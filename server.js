@@ -1,14 +1,23 @@
 require("dotenv").config();
-if (!GROQ_API_KEY) {
-  console.error("Groq API Key missing!");
-}
-const GROQ_API_KEY = process.env.GROQ_API_KEY_VIDEO_CALL;
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const path = require("path");
 const admin = require("firebase-admin");
+
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_API_KEY_VIDEO_CALL =
+  process.env.GROQ_API_KEY_VIDEO_CALL || GROQ_API_KEY;
+
+if (!GROQ_API_KEY) {
+  console.warn("[AXON-AI] Warning: GROQ_API_KEY is missing.");
+}
+
+if (!GROQ_API_KEY_VIDEO_CALL) {
+  console.warn("[AXON-AI] Warning: GROQ_API_KEY_VIDEO_CALL is missing.");
+}
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -1037,7 +1046,7 @@ function getSupabaseConfig() {
 
   if (!url || !key) {
     throw new Error(
-      "Supabase variables missing. Check Railway settings."
+      "Supabase variables missing. Check server environment settings."
     );
   }
 
@@ -1436,29 +1445,4 @@ If asked what Ms means, reply:
 
 app.use((err, req, res, next) => {
   console.error(
-    "[AXON-AI] UNHANDLED ERROR:",
-    err?.message || err
-  );
-
-  if (err?.type === "entity.too.large") {
-    return res.status(413).json({
-      error: "Uploaded payload is too large."
-    });
-  }
-
-  return res.status(500).json({
-    error: "Internal server error."
-  });
-});
-
-// ==================== START SERVER ====================
-
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(
-    "AXON-AI Secure Server running on port " + PORT
-  );
-
-  console.log(
-    `[AXON-AI] Models -> Chat: ${CHAT_MODEL} | Vision: ${VISION_MODEL} | Gemini Image: ${IMAGE_EDIT_MODEL}`
-  );
-});
+    "[AXON-AI]
