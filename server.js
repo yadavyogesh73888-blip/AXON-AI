@@ -1445,4 +1445,29 @@ If asked what Ms means, reply:
 
 app.use((err, req, res, next) => {
   console.error(
-    "[AXON-AI]
+    "[AXON-AI] UNHANDLED ERROR:",
+    err?.message || err
+  );
+
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({
+      error: "Uploaded payload is too large."
+    });
+  }
+
+  return res.status(500).json({
+    error: "Internal server error."
+  });
+});
+
+// ==================== START SERVER ====================
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(
+    "AXON-AI Secure Server running on port " + PORT
+  );
+
+  console.log(
+    `[AXON-AI] Models -> Chat: ${CHAT_MODEL} | Vision: ${VISION_MODEL} | Gemini Image: ${IMAGE_EDIT_MODEL}`
+  );
+});
