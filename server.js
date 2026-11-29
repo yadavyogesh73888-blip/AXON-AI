@@ -1,3 +1,8 @@
+require("dotenv").config();
+if (!GROQ_API_KEY) {
+  console.error("Groq API Key missing!");
+}
+const GROQ_API_KEY = process.env.GROQ_API_KEY_VIDEO_CALL;
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
