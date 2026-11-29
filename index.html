@@ -84,7 +84,7 @@
 
     /* ==================== LIVE ROBOT WORD REACTIONS ==================== */
     #axon-live-robot-svg {
-      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+      transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), filter 170ms ease;
       transform-origin: 60px 65px;
     }
     .robot-word-talk {
@@ -1388,7 +1388,7 @@
       const STORAGE_KEY = 'axon_ai_workspace_v5';
       const SUPABASE_LOCAL_CREDS_KEY = 'axon_supabase_creds_v1';
       const FEEDBACK_STORAGE_KEY = 'axon_user_feedback_v1';
-      const AXON_VERSION = 'v2.9.0 Pro';
+      const AXON_VERSION = 'v2.9.1 Pro';
 
       // ==================== 500+ SMART ANIMATED STATUS LIBRARY ====================
       const BASE_STATUS_LIBRARY = [
@@ -2826,13 +2826,17 @@
         state.settings.profileEmail = cleanEmail;
         if (photo) state.settings.profilePhoto = photo;
 
+        if (!state.chats.length) createNewChat(false);
+        if (!state.activeChatId && state.chats.length) state.activeChatId = state.chats[0].id;
+        $('login-screen')?.classList.add('hidden');
+        $('google-picker-modal')?.classList.add('hidden');
+        enterApp();
+
         autoLoadUserMemoryAndChats().then(() => {
           if (!state.chats.length) createNewChat(false);
           if (!state.activeChatId && state.chats.length) state.activeChatId = state.chats[0].id;
           saveState();
-          $('login-screen')?.classList.add('hidden');
-          $('google-picker-modal')?.classList.add('hidden');
-          enterApp();
+          renderAll();
         });
       }
 
@@ -3400,50 +3404,33 @@
                 <button id="btn-open-vc-from-voice" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-xs font-semibold">52 Voices</button>
               </div>
               <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-                <div>
-                  <p class="text-xs font-semibold text-white">Auto-Speak AI Replies (TTS)</p>
-                  <p class="text-[11px] text-slate-400">Read responses aloud automatically</p>
-                </div>
-                <input id="modal-tts-enabled" type="checkbox" ${state.settings.voiceTTS ? 'checked' : ''} class="w-4 h-4 accent-cyan-500" />
+                <div><p class="text-xs font-semibold text-white">Voice Command Listening</p><p class="text-[11px] text-slate-400">Continuous speech commands</p></div>
+                <input id="modal-voice-cmd" type="checkbox" ${state.settings.voiceControl ? 'checked' : ''} class="w-4 h-4 accent-cyan-500" />
               </div>
-              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-                <label class="block text-xs font-semibold text-white">System Voice</label>
-                <select id="modal-voice-select" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></select>
-                <button id="btn-test-voice-modal" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-xs font-semibold">Test Voice</button>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+                <div><p class="text-xs font-semibold text-white">Auto-Speak AI Replies</p><p class="text-[11px] text-slate-400">Read responses aloud automatically</p></div>
+                <input id="modal-voice-tts" type="checkbox" ${state.settings.voiceTTS ? 'checked' : ''} class="w-4 h-4 accent-cyan-500" />
               </div>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
-          const mSel = $('modal-voice-select');
-          if (mSel) {
-            mSel.innerHTML = availableVoices.length
-              ? availableVoices.map((v, idx) => `<option value="${idx}" ${idx === state.settings.selectedVoiceIndex ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('')
-              : `<option value="0">Default System Voice</option>`;
-            mSel.addEventListener('change', () => {
-              state.settings.selectedVoiceIndex = Number(mSel.value) || 0;
-              lockedVoiceObj = availableVoices[state.settings.selectedVoiceIndex] || null;
-              if ($('setting-voice-select')) $('setting-voice-select').value = String(state.settings.selectedVoiceIndex);
-              saveState();
-            });
-          }
-          $('modal-tts-enabled')?.addEventListener('change', (e) => {
+          $('btn-open-vc-from-voice')?.addEventListener('click', () => openAdvancedSettingDialog('voice-changer'));
+          $('modal-voice-cmd')?.addEventListener('change', (e) => {
+            state.settings.voiceControl = e.target.checked;
+            if (state.settings.voiceControl) startVoiceRecognition(); else stopVoiceRecognition();
+            renderToggles(); saveState();
+          });
+          $('modal-voice-tts')?.addEventListener('change', (e) => {
             state.settings.voiceTTS = e.target.checked;
+            if (!e.target.checked) stopSpeechPlayback();
             saveState();
           });
-          $('btn-test-voice-modal')?.addEventListener('click', () => {
-            const cur = getActiveVoicePreset();
-            speakText(`Hello, this is ${cur.name} from AXON AI.`, cur.lang);
-          });
-          $('btn-open-vc-from-voice')?.addEventListener('click', () => openAdvancedSettingDialog('voice-changer'));
-          return;
-        }
-
-        if (panelKey === 'language') {
-          titleEl.textContent = 'Language Settings';
+        } else if (panelKey === 'language') {
+          titleEl.textContent = 'Language';
           bodyEl.innerHTML = `
             <div class="space-y-3">
-              <p class="text-xs text-slate-400">Select the language AXON AI uses for replies and voice recognition.</p>
-              <select id="modal-lang-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white">
+              <label class="block text-xs text-slate-400">Select AXON AI Response Language</label>
+              <select id="modal-lang-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
                 ${SUPPORTED_LANGUAGES.map(l => `<option value="${l.value}" ${state.settings.appLanguage === l.value ? 'selected' : ''}>${l.label}</option>`).join('')}
               </select>
             </div>
@@ -3451,21 +3438,14 @@
           $('settings-detail-modal').classList.remove('hidden');
           $('modal-lang-select')?.addEventListener('change', (e) => {
             state.settings.appLanguage = e.target.value;
-            if ($('setting-app-language')) $('setting-app-language').value = e.target.value;
-            saveState();
-            showToast(`Language set to ${e.target.value}`);
+            $('setting-app-language').value = e.target.value;
+            saveState(); showToast(`Language set to ${e.target.value}`);
           });
-          return;
-        }
-
-        if (panelKey === 'notification') {
-          titleEl.textContent = 'Notification Preferences';
+        } else if (panelKey === 'notification') {
+          titleEl.textContent = 'Notification';
           bodyEl.innerHTML = `
-            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-              <div>
-                <p class="text-xs font-semibold text-white">Workspace Alerts &amp; Toasts</p>
-                <p class="text-[11px] text-slate-400">Show notifications for completed tasks &amp; updates</p>
-              </div>
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+              <div><p class="text-xs font-semibold text-white">In-App Alerts &amp; Toasts</p><p class="text-[11px] text-slate-400">Show notifications for actions and updates</p></div>
               <input id="modal-notif-toggle" type="checkbox" ${state.settings.notifications ? 'checked' : ''} class="w-4 h-4 accent-cyan-500" />
             </div>
           `;
@@ -3473,454 +3453,341 @@
           $('modal-notif-toggle')?.addEventListener('change', (e) => {
             state.settings.notifications = e.target.checked;
             saveState();
-            showToast(`Notifications ${e.target.checked ? 'enabled' : 'muted'}`);
           });
-          return;
-        }
-
-        if (panelKey === 'privacy') {
+        } else if (panelKey === 'privacy') {
           titleEl.textContent = 'Privacy & Security';
           bodyEl.innerHTML = `
-            <div class="space-y-3">
-              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
-                <p class="text-xs font-semibold text-white">Account Scope &amp; Session Security</p>
-                <p class="text-xs text-slate-400">Active Scope: <span class="text-cyan-300 font-mono">${escapeHtml(getUserScopeKey())}</span></p>
-                <p class="text-xs text-slate-400">Chats, memories, and settings are isolated per user profile and can be locked per chat.</p>
+            <div class="space-y-2.5">
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <p class="text-xs font-semibold text-white">User-Scoped Storage Isolation</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Active User Scope: <span class="text-cyan-300 font-mono">${escapeHtml(getUserScopeKey())}</span></p>
               </div>
-              <button id="btn-modal-lock-all" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/30 text-xs font-semibold">Manage Locked Chats</button>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <p class="text-xs font-semibold text-white">Supabase Memory Sync</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Status: ${isSupabaseConfigured() ? '<span class="text-emerald-400">Connected</span>' : '<span class="text-amber-300">Local User Scope Only</span>'}</p>
+              </div>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
-          $('btn-modal-lock-all')?.addEventListener('click', () => {
-            $('settings-detail-modal').classList.add('hidden');
-            openSidebarMobile();
-            showToast('Use ⋮ on any chat in the sidebar to Lock or Unlock it');
-          });
-          return;
-        }
-
-        if (panelKey === 'data') {
+        } else if (panelKey === 'data') {
           titleEl.textContent = 'Data Management';
           bodyEl.innerHTML = `
             <div class="space-y-3">
-              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-                <div>
-                  <p class="text-xs font-semibold text-white">Save Chat History &amp; Memory</p>
-                  <p class="text-[11px] text-slate-400">Persist conversations and long-term memories</p>
-                </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+                <div><p class="text-xs font-semibold text-white">Save Chat History &amp; Memory</p><p class="text-[11px] text-slate-400">Store conversations and memories</p></div>
                 <input id="modal-save-history" type="checkbox" ${state.settings.saveHistory ? 'checked' : ''} class="w-4 h-4 accent-cyan-500" />
               </div>
               <div class="flex flex-wrap gap-2">
-                <button id="btn-modal-export" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-xs font-semibold">Export JSON Backup</button>
-                <button id="btn-modal-clear-chats" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-semibold">Clear All Chats</button>
+                <button id="modal-export-json" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-xs font-semibold">Export JSON</button>
+                <button id="modal-clear-chats" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold">Clear All Chats</button>
               </div>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
           $('modal-save-history')?.addEventListener('change', (e) => {
             state.settings.saveHistory = e.target.checked;
-            saveState();
-            renderToggles();
+            renderToggles(); saveState();
           });
-          $('btn-modal-export')?.addEventListener('click', exportChatHistoryJson);
-          $('btn-modal-clear-chats')?.addEventListener('click', () => {
-            state.chats = [];
-            state.activeChatId = null;
-            createNewChat(false);
-            saveState();
-            renderAll();
-            showToast('All chats cleared');
-          });
-          return;
-        }
-
-        if (panelKey === 'media') {
+          $('modal-export-json')?.addEventListener('click', () => exportAllDataJson());
+          $('modal-clear-chats')?.addEventListener('click', () => clearAllChatsAction());
+        } else if (panelKey === 'media') {
           titleEl.textContent = 'File & Media';
           bodyEl.innerHTML = `
-            <div class="space-y-3">
-              <p class="text-xs text-slate-400">Captured &amp; edited items in this session: <strong class="text-cyan-300">${state.photoVault.length}</strong> photos, <strong class="text-indigo-300">${state.pureCodeHistory.length}</strong> code snapshots.</p>
-              <div class="flex flex-wrap gap-2">
-                <button id="btn-go-photo-studio" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">Open Xone Photo Studio</button>
-                <button id="btn-go-video-studio" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Open AXON Video Studio</button>
-              </div>
+            <div class="space-y-2.5">
+              <p class="text-xs text-slate-300">Saved Photos &amp; Media Items: <strong class="text-cyan-300">${state.photoVault.length}</strong></p>
+              <button id="modal-open-photo-studio" type="button" class="w-full py-2.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-xs font-semibold">Open Xone Photo Studio</button>
+              <button id="modal-open-video-studio" type="button" class="w-full py-2.5 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/30 text-xs font-semibold">Open AXON Video Studio</button>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
-          $('btn-go-photo-studio')?.addEventListener('click', () => {
-            $('settings-detail-modal').classList.add('hidden');
-            switchView('photo-studio');
-          });
-          $('btn-go-video-studio')?.addEventListener('click', () => {
-            $('settings-detail-modal').classList.add('hidden');
-            switchView('video-studio');
-          });
-          return;
-        }
-
-        if (panelKey === 'model') {
-          titleEl.textContent = 'AI Model & Reasoning Mode';
+          $('modal-open-photo-studio')?.addEventListener('click', () => { $('settings-detail-modal').classList.add('hidden'); switchView('photo-studio'); });
+          $('modal-open-video-studio')?.addEventListener('click', () => { $('settings-detail-modal').classList.add('hidden'); switchView('video-studio'); });
+        } else if (panelKey === 'model') {
+          titleEl.textContent = 'AI Model';
           bodyEl.innerHTML = `
             <div class="space-y-3">
-              <label class="block text-xs font-semibold text-white">Default AI Model</label>
-              <select id="modal-model-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white">
+              <label class="block text-xs text-slate-400">Active Reasoning Model</label>
+              <select id="modal-model-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
                 <option value="AXON Pro 2.5" ${state.settings.aiModel === 'AXON Pro 2.5' ? 'selected' : ''}>AXON Pro 2.5</option>
                 <option value="AXON Ultra Reasoning" ${state.settings.aiModel === 'AXON Ultra Reasoning' ? 'selected' : ''}>AXON Ultra Reasoning</option>
                 <option value="AXON Flash Speed" ${state.settings.aiModel === 'AXON Flash Speed' ? 'selected' : ''}>AXON Flash Speed</option>
               </select>
-              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-                <span class="text-xs font-semibold text-white">Deep Think Mode</span>
-                <input id="modal-deep-think" type="checkbox" ${state.deepThink ? 'checked' : ''} class="w-4 h-4 accent-cyan-500" />
-              </div>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
           $('modal-model-select')?.addEventListener('change', (e) => {
             state.settings.aiModel = e.target.value;
-            state.settings.defaultModel = e.target.value;
-            if ($('setting-ai-model')) $('setting-ai-model').value = e.target.value;
-            saveState();
-            showToast(`Model set to ${e.target.value}`);
+            $('setting-ai-model').value = e.target.value;
+            saveState(); showToast(`Model set to ${e.target.value}`);
           });
-          $('modal-deep-think')?.addEventListener('change', (e) => {
-            state.deepThink = e.target.checked;
-            $('deep-think-status').textContent = state.deepThink ? 'On — Deep reasoning active' : 'Off — Standard speed';
-            showToast(`Deep Think ${state.deepThink ? 'enabled' : 'disabled'}`);
-          });
-          return;
-        }
-
-        if (panelKey === 'usage') {
+        } else if (panelKey === 'usage') {
           const totalMsgs = state.chats.reduce((acc, c) => acc + c.messages.length, 0);
           titleEl.textContent = 'Usage & Limits';
           bodyEl.innerHTML = `
             <div class="grid grid-cols-3 gap-2.5 text-center">
-              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span class="text-lg font-extrabold text-cyan-400 block">${state.chats.length}</span>
-                <span class="text-[11px] text-slate-400">Chats</span>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span class="text-lg font-extrabold text-indigo-400 block">${totalMsgs}</span>
-                <span class="text-[11px] text-slate-400">Messages</span>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span class="text-lg font-extrabold text-emerald-400 block">${state.memories.length}</span>
-                <span class="text-[11px] text-slate-400">Memories</span>
-              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-lg font-bold text-cyan-400">${state.chats.length}</div><div class="text-[11px] text-slate-400">Chats</div></div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-lg font-bold text-indigo-400">${totalMsgs}</div><div class="text-[11px] text-slate-400">Messages</div></div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-lg font-bold text-emerald-400">${state.memories.length}</div><div class="text-[11px] text-slate-400">Memories</div></div>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
-          return;
-        }
-
-        if (panelKey === 'update-center') {
+        } else if (panelKey === 'update-center') {
           titleEl.textContent = 'AI Update Center';
           bodyEl.innerHTML = `
             <div class="space-y-3">
-              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
-                <p class="text-xs font-bold text-cyan-300">Installed Build: ${AXON_VERSION}</p>
-                <p class="text-xs text-slate-400 mt-1">Includes ${AXON_STATUS_LIBRARY.length}+ animated statuses, ${VOICE_CHANGER_PRESETS.length} voice presets, word-reactive live robot call with chat sync, and Photo/Video studios.</p>
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-cyan-500/30">
+                <p class="text-xs font-bold text-cyan-300">Current Release: AXON AI ${AXON_VERSION}</p>
+                <p class="text-xs text-slate-300 mt-1">All modules including ${AXON_STATUS_LIBRARY.length}+ statuses, 52 voices, word-reactive live robot &amp; chat save are active.</p>
               </div>
-              <button id="btn-check-update-now" type="button" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-xs font-semibold">Check for Updates</button>
+              <button id="btn-run-update-check" type="button" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-xs font-semibold">Check for Updates Now</button>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
-          $('btn-check-update-now')?.addEventListener('click', () => {
-            showToast(`AXON AI is up to date (${AXON_VERSION})`);
-          });
-          return;
-        }
-
-        if (panelKey === 'feedback') {
+          $('btn-run-update-check')?.addEventListener('click', () => showToast(`AXON AI ${AXON_VERSION} is up to date.`));
+        } else if (panelKey === 'feedback') {
           titleEl.textContent = 'AI Feedback';
           bodyEl.innerHTML = `
             <div class="space-y-3">
-              <textarea id="feedback-input-text" rows="3" placeholder="Share suggestions, bug reports, or feature ideas..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white resize-none"></textarea>
-              <button id="btn-submit-feedback" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white text-xs font-semibold">Send Feedback</button>
+              <textarea id="modal-feedback-text" rows="3" placeholder="Share your feedback or feature suggestion..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+              <button id="modal-submit-feedback" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-semibold text-white">Submit Feedback</button>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
-          $('btn-submit-feedback')?.addEventListener('click', () => {
-            const txt = ($('feedback-input-text')?.value || '').trim();
-            if (!txt) return showToast('Please enter feedback first');
+          $('modal-submit-feedback')?.addEventListener('click', () => {
+            const txt = ($('modal-feedback-text')?.value || '').trim();
+            if (!txt) return showToast('Please enter feedback first.');
             try {
               const prev = JSON.parse(localStorage.getItem(FEEDBACK_STORAGE_KEY) || '[]');
-              prev.unshift({ text: txt, at: new Date().toISOString(), user: getUserScopeKey() });
+              prev.unshift({ text, date: new Date().toISOString(), user: getUserScopeKey() });
               localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(prev.slice(0, 30)));
             } catch (e) {}
-            $('feedback-input-text').value = '';
-            showToast('Thank you! Feedback saved');
+            showToast('Thank you! Feedback saved.');
+            $('settings-detail-modal').classList.add('hidden');
           });
-          return;
-        }
-
-        if (panelKey === 'whats-new') {
+        } else if (panelKey === 'whats-new') {
           titleEl.textContent = "What's New in AXON AI";
           bodyEl.innerHTML = `
             <div class="space-y-2 text-xs text-slate-300">
-              <p>• <strong>Word-by-Word Live Robot Call:</strong> AXON Robot animates per word with mood &amp; laugh/curious/excited reactions and saves call exchanges to Chat UI.</p>
-              <p>• <strong>${AXON_STATUS_LIBRARY.length}+ Animated Statuses:</strong> Dynamic progress pipeline across 14 task categories.</p>
-              <p>• <strong>52 Voice Changer Presets:</strong> Switch pitch, speed, and persona voice presets anytime.</p>
-              <p>• <strong>Xone Photo &amp; AXON Video Studios:</strong> Edit photos, trim/speed videos, capture frames, and run AI analysis.</p>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><strong class="text-cyan-300">• Word-by-Word Live Robot:</strong> Every spoken AI &amp; user word animates robot expressions &amp; laughs in live video call.</div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><strong class="text-cyan-300">• Live Call Chat Save:</strong> Live call conversations automatically save to the main chat UI.</div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><strong class="text-cyan-300">• ${AXON_STATUS_LIBRARY.length}+ Statuses &amp; 52 Voices:</strong> Full animated status library and voice changer presets.</div>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
-          return;
-        }
-
-        if (panelKey === 'help') {
+        } else if (panelKey === 'help') {
           titleEl.textContent = 'Help & Support';
           bodyEl.innerHTML = `
             <div class="space-y-2 text-xs text-slate-300">
-              <p>• Press <strong>Ctrl+K</strong> anytime to open the Quick Command Palette.</p>
-              <p>• Use <strong>+</strong> menu or video icon for Live Video Call, Camera, Photo/Video upload, or Mini Calculator.</p>
-              <p>• Use <strong>New Page</strong> in the top bar to open the editable Pure Code drawer.</p>
+              <p>• Use <strong>Web Search: ...</strong> or the top <strong>Web Search</strong> button for live search.</p>
+              <p>• Use <strong>Create image: ...</strong> or <strong>photo banao ...</strong> to generate images.</p>
+              <p>• Click the <strong>Video Call</strong> button to start live robot video call with automatic chat UI saving.</p>
+              <p>• Press <strong>Ctrl+K</strong> anytime for the Quick Command Palette.</p>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
-          return;
+        } else {
+          titleEl.textContent = 'About AXON AI';
+          bodyEl.innerHTML = `
+            <div class="space-y-2 text-xs text-slate-300">
+              <p><strong class="text-white">AXON AI Workspace</strong> (${AXON_VERSION})</p>
+              <p>Developer Attribution: <strong>Ms Devlopers</strong></p>
+              <p>Features: Firebase Auth, Supabase + Scoped Long-Term Memory, ${AXON_STATUS_LIBRARY.length}+ Animated Statuses, 52 Voice Presets, Word-Reactive Live Robot Call, Photo &amp; Video Studios.</p>
+            </div>
+          `;
+          $('settings-detail-modal').classList.remove('hidden');
         }
-
-        titleEl.textContent = 'About AXON AI';
-        bodyEl.innerHTML = `
-          <div class="space-y-2 text-xs text-slate-300">
-            <p class="font-bold text-white">AXON AI — Intelligent Neural Workspace (${AXON_VERSION})</p>
-            <p>Developed by <strong>Ms Devlopers</strong>. Multi-view workspace with Firebase user scope, Supabase long-term memory, live voice &amp; video call, photo/video editing, and code tools.</p>
-          </div>
-        `;
-        $('settings-detail-modal').classList.remove('hidden');
       }
 
-      function openEditProfileDialog() {
-        const titleEl = $('detail-modal-title');
-        const bodyEl = $('detail-modal-body');
-        const footerEl = $('detail-modal-footer');
-        const curName = state.user?.name || state.settings.profileName || '';
-        const curEmail = state.user?.email || state.settings.profileEmail || '';
-        const curPhoto = state.settings.profilePhoto || '';
-
-        titleEl.textContent = 'Edit Profile';
-        bodyEl.innerHTML = `
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Display Name</label>
-              <input id="edit-prof-name" type="text" value="${escapeHtml(curName)}" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Email</label>
-              <input id="edit-prof-email" type="email" value="${escapeHtml(curEmail)}" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Profile Photo</label>
-              <input id="edit-prof-photo-file" type="file" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-cyan-600 file:text-white" />
-              ${curPhoto ? `<button id="btn-remove-prof-photo" type="button" class="mt-1.5 text-[11px] text-rose-400 hover:underline">Remove current photo</button>` : ''}
-            </div>
-          </div>
-        `;
-        footerEl.innerHTML = `
-          <button type="button" class="close-detail-btn px-3.5 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
-          <button id="btn-save-prof-modal" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-semibold text-white">Save Profile</button>
-        `;
-        $('settings-detail-modal').classList.remove('hidden');
-
-        let pendingPhoto = curPhoto;
-        $('edit-prof-photo-file')?.addEventListener('change', (e) => {
-          const f = e.target.files?.[0];
-          if (!f) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => { pendingPhoto = ev.target.result; };
-          reader.readAsDataURL(f);
-        });
-        $('btn-remove-prof-photo')?.addEventListener('click', () => {
-          pendingPhoto = '';
-          showToast('Profile photo marked for removal');
-        });
-        $('btn-save-prof-modal')?.addEventListener('click', () => {
-          const newName = ($('edit-prof-name')?.value || '').trim() || 'AXON Demo User';
-          const newEmail = ($('edit-prof-email')?.value || '').trim() || 'demo@axon.ai';
-          const initials = newName.split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'AD';
-          state.settings.profileName = newName;
-          state.settings.profileEmail = newEmail;
-          state.settings.profilePhoto = pendingPhoto;
-          state.user = {
-            ...(state.user || {}),
-            name: newName,
-            email: newEmail,
-            initials,
-            photo: pendingPhoto
-          };
-          $('user-display-name').textContent = newName;
-          $('user-display-email').textContent = newEmail;
-          renderUserAvatarElement($('user-avatar'), state.user);
-          saveState();
-          renderSettingsPanel();
-          $('settings-detail-modal').classList.add('hidden');
-          showToast('Profile updated');
-        });
+      function exportAllDataJson() {
+        const blob = new Blob([JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          userScope: getUserScopeKey(),
+          settings: state.settings,
+          chats: state.chats,
+          memories: state.memories
+        }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `axon-ai-backup-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Workspace data exported.');
       }
 
-      // ==================== TTS VOICE ENGINE (52 PRESETS + PAUSE/RESUME/STOP) ====================
+      function clearAllChatsAction() {
+        state.chats = [];
+        state.activeChatId = null;
+        createNewChat(true);
+        showToast('All chats cleared.');
+      }
+
+      // ==================== TTS ENGINE WITH 52 VOICE CHANGER PRESETS ====================
       function populateVoicesDropdown() {
         if (!('speechSynthesis' in window)) return;
-        const voices = window.speechSynthesis.getVoices();
-        if (!voices || !voices.length) return;
-        availableVoices = voices;
-        if (!lockedVoiceObj) {
-          lockedVoiceObj = voices[state.settings.selectedVoiceIndex] || voices.find(v => /en/i.test(v.lang)) || voices[0];
-        }
+        availableVoices = window.speechSynthesis.getVoices() || [];
         const sel = $('setting-voice-select');
-        if (sel) {
-          sel.innerHTML = voices.map((v, idx) => `<option value="${idx}" ${idx === state.settings.selectedVoiceIndex ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('');
+        if (!sel) return;
+        if (!availableVoices.length) {
+          sel.innerHTML = `<option value="0">Default System Voice</option>`;
+          return;
         }
+        sel.innerHTML = availableVoices.map((v, idx) =>
+          `<option value="${idx}" ${idx === Number(state.settings.selectedVoiceIndex) ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+        ).join('');
       }
 
-      function cleanTextForSpeech(text) {
-        return String(text || '')
-          .replace(/\[AXON_GENERATED_IMAGE:[^\]]*\]/gi, ' Image generated. ')
-          .replace(/\[AXON_SEARCH_RESULTS:[\s\S]*?\]/g, ' Search results displayed. ')
-          .replace(/```[\s\S]*?```/g, ' Code block provided. ')
-          .replace(/\[NEWS_CARD:[^\]]*\]/g, ' News item. ')
-          .replace(/\[COLOR:\s*[^|\]]+\|\s*([^\]]+)\]/gi, '$1')
-          .replace(/\[MINI_CALCULATOR\]/g, ' Calculator opened. ')
-          .replace(/[#*`~_]/g, '')
+      function resolveVoiceForPreset(preset) {
+        if (!availableVoices.length && 'speechSynthesis' in window) {
+          availableVoices = window.speechSynthesis.getVoices() || [];
+        }
+        if (!availableVoices.length) return null;
+        const langPrefix = String(preset?.lang || 'en').split('-')[0].toLowerCase();
+        const langMatch = availableVoices.find(v => String(v.lang || '').toLowerCase().startsWith(langPrefix));
+        if (langMatch) return langMatch;
+        return availableVoices[Number(state.settings.selectedVoiceIndex)] || availableVoices[0] || null;
+      }
+
+      function splitSpeechIntoChunks(cleanText) {
+        const sentences = String(cleanText || '')
           .replace(/\s+/g, ' ')
-          .trim();
-      }
-
-      function splitSpeechChunks(text, maxLen = 170) {
-        const clean = cleanTextForSpeech(text);
-        if (!clean) return [];
-        const sentences = clean.match(/[^.!?]+[.!?]*|[^.!?]+$/g) || [clean];
+          .match(/[^.!?।]+[.!?।]*|[^.!?।]+$/g) || [cleanText];
         const chunks = [];
-        let current = '';
         for (const s of sentences) {
-          const part = s.trim();
-          if (!part) continue;
-          if ((current + ' ' + part).trim().length <= maxLen) {
-            current = (current + ' ' + part).trim();
+          const trimmed = s.trim();
+          if (!trimmed) continue;
+          if (trimmed.length <= 220) {
+            chunks.push(trimmed);
           } else {
-            if (current) chunks.push(current);
-            current = part;
+            const parts = trimmed.match(/.{1,200}(?:\s|$)/g) || [trimmed];
+            parts.forEach(p => { if (p.trim()) chunks.push(p.trim()); });
           }
         }
-        if (current) chunks.push(current);
-        return chunks;
+        return chunks.length ? chunks : [cleanText];
       }
 
-      function stopSpeaking() {
-        ttsQueue = [];
-        ttsQueueIndex = 0;
-        ttsPaused = false;
-        activeSpeakingMsgId = null;
+      function stopSpeechPlayback() {
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
         if (robotWordTimer) {
           clearInterval(robotWordTimer);
           robotWordTimer = null;
         }
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
+        ttsQueue = [];
+        ttsQueueIndex = 0;
+        ttsPaused = false;
+        lockedVoiceObj = null;
+        activeSpeakingMsgId = null;
+        applyRobotWordPose('Ready', 'AXON');
         if ($('tts-controller-state')) $('tts-controller-state').textContent = 'Natural Speech Ready';
         renderMessages(false);
       }
 
-      function playNextSpeechChunk(langHint = null) {
-        if (!('speechSynthesis' in window) || ttsQueueIndex >= ttsQueue.length) {
-          stopSpeaking();
+      function playNextSpeechChunk() {
+        if (!('speechSynthesis' in window)) return;
+        if (ttsQueueIndex >= ttsQueue.length) {
+          stopSpeechPlayback();
           return;
         }
-        const chunk = ttsQueue[ttsQueueIndex];
+        const chunkText = ttsQueue[ttsQueueIndex];
         const preset = getActiveVoicePreset();
-        const utter = new SpeechSynthesisUtterance(chunk);
+        const utter = new SpeechSynthesisUtterance(chunkText);
+        if (lockedVoiceObj) utter.voice = lockedVoiceObj;
+        utter.lang = preset.lang || 'en-US';
+        utter.pitch = preset.pitch || 1.0;
+        utter.rate = preset.rate || 0.98;
 
-        const targetLang = langHint || preset.lang || '';
-        let chosenVoice = lockedVoiceObj || availableVoices[state.settings.selectedVoiceIndex] || null;
-        if (targetLang && availableVoices.length) {
-          const langPrefix = targetLang.split('-')[0].toLowerCase();
-          const langMatch = availableVoices.find(v => String(v.lang || '').toLowerCase().startsWith(langPrefix));
-          if (langMatch) chosenVoice = langMatch;
-        }
-        if (chosenVoice) utter.voice = chosenVoice;
-
-        utter.pitch = Math.min(2, Math.max(0.1, Number(preset.pitch) || 1.0));
-        utter.rate = Math.min(2, Math.max(0.1, Number(preset.rate) || 0.98));
-
-        if (!$('videocall-modal')?.classList.contains('hidden')) {
-          animateRobotWordByWord(chunk, 'AI');
+        const isCallOpen = !$('videocall-modal')?.classList.contains('hidden');
+        if (isCallOpen) {
+          animateRobotWordByWord(chunkText, 'AI');
         }
 
         utter.onend = () => {
           ttsQueueIndex++;
-          if (!ttsPaused) playNextSpeechChunk(langHint);
+          if (!ttsPaused) playNextSpeechChunk();
         };
         utter.onerror = () => {
           ttsQueueIndex++;
-          if (!ttsPaused) playNextSpeechChunk(langHint);
+          if (!ttsPaused) playNextSpeechChunk();
         };
 
-        if ($('tts-controller-state')) {
-          $('tts-controller-state').textContent = `Speaking (${preset.id} • ${preset.name})`;
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          stopSpeechPlayback();
         }
-        window.speechSynthesis.speak(utter);
       }
 
-      function speakText(text, langHint = null, msgId = null) {
-        const chunks = splitSpeechChunks(text);
-        if (!chunks.length) return;
-        if (!('speechSynthesis' in window)) {
-          if (!$('videocall-modal')?.classList.contains('hidden')) {
-            animateRobotWordByWord(text, 'AI');
-          }
-          return;
-        }
+      function speakText(text, langOverride = '', msgId = '') {
+        if (!('speechSynthesis' in window)) return;
+        const clean = String(text || '')
+          .replace(/\[NEWS_CARD:[\s\S]*?\]/g, ' ')
+          .replace(/\[AXON_GENERATED_IMAGE:[\s\S]*?\]/g, ' ')
+          .replace(/\[AXON_SEARCH_RESULTS:[\s\S]*?\]/g, ' ')
+          .replace(/\[MINI_CALCULATOR\]/g, ' ')
+          .replace(/\[COLOR:\s*[^|\]]+\|\s*([^\]]+)\]/gi, '$1')
+          .replace(/```[\s\S]*?```/g, ' Code block provided. ')
+          .replace(/[*_`#>-]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!clean) return;
 
-        if (msgId && activeSpeakingMsgId === msgId && ttsQueue.length) {
-          if (!ttsPaused && window.speechSynthesis.speaking) {
-            window.speechSynthesis.pause();
+        if (msgId && activeSpeakingMsgId === msgId) {
+          if (ttsPaused) {
+            ttsPaused = false;
+            try { window.speechSynthesis.resume(); } catch (e) {}
+            if ($('tts-controller-state')) $('tts-controller-state').textContent = 'Speaking...';
+            renderMessages(false);
+            return;
+          } else {
             ttsPaused = true;
+            try { window.speechSynthesis.pause(); } catch (e) {}
             if ($('tts-controller-state')) $('tts-controller-state').textContent = 'Paused';
             renderMessages(false);
             return;
-          } else if (ttsPaused) {
-            ttsPaused = false;
-            window.speechSynthesis.resume();
-            if ($('tts-controller-state')) $('tts-controller-state').textContent = 'Resumed';
-            renderMessages(false);
-            return;
           }
         }
 
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-        ttsQueue = chunks;
+        stopSpeechPlayback();
+        const preset = getActiveVoicePreset();
+        lockedVoiceObj = resolveVoiceForPreset({
+          ...preset,
+          lang: langOverride || preset.lang
+        });
+        ttsQueue = splitSpeechIntoChunks(clean);
         ttsQueueIndex = 0;
         ttsPaused = false;
-        activeSpeakingMsgId = msgId || null;
+        activeSpeakingMsgId = msgId || '__direct__';
+        if ($('tts-controller-state')) $('tts-controller-state').textContent = `Speaking (${preset.id})...`;
         renderMessages(false);
-        playNextSpeechChunk(langHint);
+        playNextSpeechChunk();
       }
 
-      // ==================== VOICE RECOGNITION (GLOBAL + LIVE CALL) ====================
+      // ==================== VOICE RECOGNITION (COMMANDS & CHAT) ====================
       function initSpeechRecognition() {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) return null;
-        const rec = new SR();
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) return null;
+        const rec = new SpeechRec();
         rec.continuous = true;
         rec.interimResults = true;
-        rec.lang = 'en-IN';
+        rec.lang = getActiveVoicePreset().lang || 'en-US';
 
         rec.onresult = (event) => {
           let interim = '';
-          let finalText = '';
+          let finalStr = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
-            const tr = event.results[i][0].transcript;
-            if (event.results[i].isFinal) finalText += tr;
-            else interim += tr;
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalStr += transcript;
+            else interim += transcript;
           }
-          const spoken = (finalText || interim).trim();
-          if ($('voice-hud-transcript')) $('voice-hud-transcript').textContent = spoken ? `"${spoken}"` : '"Listening..."';
-          if (finalText.trim()) handleVoiceCommand(finalText.trim());
+          const display = (finalStr || interim).trim();
+          if ($('voice-hud-transcript') && display) $('voice-hud-transcript').textContent = `"${display}"`;
+          if (finalStr.trim()) handleVoiceCommand(finalStr.trim());
         };
 
         rec.onerror = () => {
-          if ($('voice-hud-action')) $('voice-hud-action').textContent = 'Mic standby';
+          if ($('voice-hud-action')) $('voice-hud-action').textContent = 'Mic error or permission denied';
         };
 
         rec.onend = () => {
@@ -3931,585 +3798,356 @@
         return rec;
       }
 
-      function toggleVoiceControl(forceState = null) {
-        const next = typeof forceState === 'boolean' ? forceState : !state.settings.voiceControl;
-        state.settings.voiceControl = next;
-        saveState();
-        renderToggles();
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (next) {
-          if (!SR) {
-            showToast('Voice HUD active (SpeechRecognition not supported on this browser)');
-            return;
-          }
-          if (!recognition) recognition = initSpeechRecognition();
-          try { recognition.start(); } catch (e) {}
-          showToast('Voice control enabled');
-        } else {
-          try { recognition?.stop(); } catch (e) {}
-          stopSpeaking();
-          showToast('Voice control off');
+      function startVoiceRecognition() {
+        if (!recognition) recognition = initSpeechRecognition();
+        if (!recognition) {
+          showToast('Voice recognition is not supported in this browser.');
+          state.settings.voiceControl = false;
+          renderToggles();
+          return;
         }
+        try {
+          recognition.lang = getActiveVoicePreset().lang || 'en-US';
+          recognition.start();
+          state.settings.voiceControl = true;
+          if ($('voice-hud-action')) $('voice-hud-action').textContent = 'Listening...';
+          renderToggles();
+          saveState();
+        } catch (e) {}
+      }
+
+      function stopVoiceRecognition() {
+        state.settings.voiceControl = false;
+        try { recognition?.stop(); } catch (e) {}
+        renderToggles();
+        saveState();
       }
 
       function handleVoiceCommand(rawText) {
         const lower = rawText.toLowerCase().trim();
-        if (/^(new chat|start new chat)/.test(lower)) {
-          createNewChat(true);
-          return;
-        }
-        if (/(open settings|settings kholo)/.test(lower)) {
-          switchView('settings');
-          return;
-        }
-        if (/(photo studio|image studio)/.test(lower)) {
-          switchView('photo-studio');
-          return;
-        }
-        if (/(video studio|video editor)/.test(lower)) {
-          switchView('video-studio');
-          return;
-        }
-        if (/(app hub|open apps)/.test(lower)) {
-          switchView('apps');
-          return;
-        }
+        const actionEl = $('voice-hud-action');
+
         for (const app of APP_DIRECTORY) {
-          if (app.aliases.some(a => lower.includes(`open ${a}`) || lower === a)) {
+          if (app.aliases.some(alias => new RegExp(`\\b(open|launch|start)\\s+${alias}\\b`, 'i').test(lower))) {
+            if (actionEl) actionEl.textContent = `Opening ${app.name}...`;
             window.open(app.url, '_blank', 'noopener,noreferrer');
-            showToast(`Opening ${app.name}`);
             return;
           }
         }
-        if ($('chat-input')) {
-          $('chat-input').value = rawText;
-          sendMessage();
+
+        if (/\b(new chat|start new chat)\b/i.test(lower)) {
+          if (actionEl) actionEl.textContent = 'Started new chat';
+          createNewChat(true);
+          return;
+        }
+        if (/\b(open settings|settings)\b/i.test(lower)) {
+          if (actionEl) actionEl.textContent = 'Opened Settings';
+          switchView('settings');
+          return;
+        }
+        if (/\b(photo studio|xone studio)\b/i.test(lower)) {
+          if (actionEl) actionEl.textContent = 'Opened Xone Photo Studio';
+          switchView('photo-studio');
+          return;
+        }
+        if (/\b(video studio)\b/i.test(lower)) {
+          if (actionEl) actionEl.textContent = 'Opened AXON Video Studio';
+          switchView('video-studio');
+          return;
+        }
+        if (/\b(calculator|open calc)\b/i.test(lower)) {
+          if (actionEl) actionEl.textContent = 'Opened Mini Calculator';
+          openMiniCalculatorInChat();
+          return;
+        }
+        if (/\b(stop speaking|be quiet|shut up)\b/i.test(lower)) {
+          stopSpeechPlayback();
+          if (actionEl) actionEl.textContent = 'Stopped speaking';
+          return;
+        }
+
+        const sendMatch = rawText.match(/^(?:send message|ask axon|search for)\s+(.+)$/i);
+        const promptToSend = sendMatch ? sendMatch[1].trim() : rawText;
+        if (promptToSend) {
+          if (actionEl) actionEl.textContent = `Sending: "${promptToSend.slice(0, 28)}..."`;
+          $('chat-input').value = promptToSend;
+          sendChatMessage();
         }
       }
 
-      // ==================== ATTACHMENT HANDLING ====================
+      // ==================== ATTACHMENT & CAMERA ====================
       function setPendingAttachment(att) {
         state.pendingAttachment = att;
-        const wrap = $('attachment-preview');
-        const img = $('attachment-thumb');
-        const vid = $('attachment-video-thumb');
+        const preview = $('attachment-preview');
+        const imgThumb = $('attachment-thumb');
+        const vidThumb = $('attachment-video-thumb');
         const fileIcon = $('attachment-file-icon');
         if (!att) {
-          wrap?.classList.add('hidden');
-          if (vid) vid.src = '';
+          preview?.classList.add('hidden');
           return;
         }
-        wrap?.classList.remove('hidden');
+        preview?.classList.remove('hidden');
         $('attachment-name').textContent = att.name;
-        $('attachment-size').textContent = att.sizeLabel || 'Ready';
-        img?.classList.add('hidden');
-        vid?.classList.add('hidden');
+        $('attachment-size').textContent = att.sizeLabel || 'Ready to send';
+        imgThumb?.classList.add('hidden');
+        vidThumb?.classList.add('hidden');
         fileIcon?.classList.add('hidden');
 
-        if (att.type === 'image' && img) {
-          img.src = att.dataUrl;
-          img.classList.remove('hidden');
-        } else if (att.type === 'video' && vid) {
-          vid.src = att.dataUrl;
-          vid.classList.remove('hidden');
+        if (att.type === 'image') {
+          imgThumb.src = att.dataUrl;
+          imgThumb.classList.remove('hidden');
+        } else if (att.type === 'video') {
+          vidThumb.src = att.dataUrl || '';
+          vidThumb.classList.remove('hidden');
         } else {
           fileIcon?.classList.remove('hidden');
         }
       }
 
-      async function extractVideoFramesDataUrls(dataUrl, maxFrames = 4) {
-        return new Promise((resolve) => {
-          try {
-            const vid = document.createElement('video');
-            vid.muted = true;
-            vid.playsInline = true;
-            vid.src = dataUrl;
-            const frames = [];
-
-            vid.onloadedmetadata = () => {
-              const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 4;
-              const times = [];
-              for (let i = 0; i < maxFrames; i++) {
-                times.push(Math.min(dur * 0.9, (dur / (maxFrames + 1)) * (i + 1)));
-              }
-              let idx = 0;
-              const canvas = document.createElement('canvas');
-              const ctx = canvas.getContext('2d');
-
-              const captureNext = () => {
-                if (idx >= times.length) {
-                  resolve(frames);
-                  return;
-                }
-                vid.currentTime = times[idx];
-              };
-
-              vid.onseeked = () => {
-                try {
-                  const scale = Math.min(1, 640 / Math.max(vid.videoWidth || 640, vid.videoHeight || 360));
-                  canvas.width = Math.round((vid.videoWidth || 640) * scale);
-                  canvas.height = Math.round((vid.videoHeight || 360) * scale);
-                  ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
-                  frames.push(canvas.toDataURL('image/jpeg', 0.72));
-                } catch (e) {}
-                idx++;
-                captureNext();
-              };
-
-              vid.onerror = () => resolve(frames);
-              captureNext();
-            };
-
-            vid.onerror = () => resolve([]);
-            setTimeout(() => resolve(frames), 4500);
-          } catch (e) {
-            resolve([]);
-          }
-        });
-      }
-
-      function handleFileChosen(file, forcedType = null) {
+      function handleFileChosen(file, forcedType) {
         if (!file) return;
-        const isImg = forcedType === 'image' || file.type.startsWith('image/');
-        const isVid = forcedType === 'video' || file.type.startsWith('video/');
+        const type = forcedType || (file.type.startsWith('image/') ? 'image' : file.type.startsWith('video/') ? 'video' : 'file');
         const sizeKb = Math.max(1, Math.round(file.size / 1024));
 
-        if (isVid && file.size > 22 * 1024 * 1024) {
-          showToast('Please select a video under 22 MB for smooth browser analysis');
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = async (ev) => {
-          const dataUrl = ev.target.result;
-          if (isImg) {
-            setPendingAttachment({ type: 'image', name: file.name, dataUrl, sizeLabel: `${sizeKb} KB • Image` });
-            state.photoVault.unshift({ name: file.name, dataUrl, createdAt: new Date().toISOString() });
-            saveState();
-          } else if (isVid) {
-            showToast('Extracting video frames for AI analysis...');
-            const frames = await extractVideoFramesDataUrls(dataUrl, 4);
+        if (type === 'image') {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
             setPendingAttachment({
-              type: 'video',
+              type: 'image',
               name: file.name,
-              dataUrl,
-              frames,
-              sizeLabel: `${sizeKb} KB • ${frames.length} frames ready`
+              sizeLabel: `${sizeKb} KB • Image`,
+              dataUrl: ev.target.result
             });
-          } else {
-            const textPreview = typeof dataUrl === 'string' && dataUrl.startsWith('data:text')
-              ? atob(dataUrl.split(',')[1] || '').slice(0, 2000)
-              : '';
-            setPendingAttachment({ type: 'file', name: file.name, dataUrl, textContent: textPreview, sizeLabel: `${sizeKb} KB • File` });
-          }
-        };
-        reader.readAsDataURL(file);
-      }
+          };
+          reader.readAsDataURL(file);
+        } else if (type === 'video') {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const dataUrl = ev.target.result;
+            const tempVid = document.createElement('video');
+            tempVid.muted = true;
+            tempVid.playsInline = true;
+            tempVid.src = dataUrl;
+            const frames = [];
 
-      // ==================== SAFE LOCAL MATH / CALCULATION HELPER ====================
-      function tryEvaluateSafeMath(exprText) {
-        const raw = String(exprText || '').trim();
-        if (!raw) return null;
-        if (!/^[0-9+\-*/().%\s^×÷−]+$/.test(raw)) return null;
-        if (!/\d/.test(raw) || !/[+\-*/%^×÷−]/.test(raw)) return null;
-        const normalized = raw
-          .replace(/×/g, '*')
-          .replace(/÷/g, '/')
-          .replace(/−/g, '-')
-          .replace(/\^/g, '**');
-        try {
-          const val = Function(`"use strict"; return (${normalized});`)();
-          if (typeof val === 'number' && Number.isFinite(val)) {
-            return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(6)));
-          }
-        } catch (e) {}
-        return null;
-      }
+            const captureFrameAt = (t) => new Promise((resolve) => {
+              const onSeeked = () => {
+                tempVid.removeEventListener('seeked', onSeeked);
+                try {
+                  const c = document.createElement('canvas');
+                  const maxW = 480;
+                  const scale = Math.min(1, maxW / (tempVid.videoWidth || 480));
+                  c.width = Math.max(160, Math.round((tempVid.videoWidth || 480) * scale));
+                  c.height = Math.max(120, Math.round((tempVid.videoHeight || 270) * scale));
+                  const ctx = c.getContext('2d');
+                  ctx.drawImage(tempVid, 0, 0, c.width, c.height);
+                  resolve(c.toDataURL('image/jpeg', 0.72));
+                } catch (e) { resolve(''); }
+              };
+              tempVid.addEventListener('seeked', onSeeked);
+              tempVid.currentTime = Math.max(0.05, Math.min(t, Math.max(0.1, (tempVid.duration || 1) - 0.05)));
+            });
 
-      // ==================== AI BACKEND INTEGRATION (CHAT + WEB SEARCH + IMAGE GEN) ====================
-      function isWebSearchRequest(text) {
-        const t = String(text || '').toLowerCase();
-        return /\b(web search|search web|search online|latest news|news today|current price|live score|weather in|who won|latest update|search for)\b/i.test(t)
-          || /^web search\s*:/i.test(t.trim());
-      }
-
-      function isImageGenerationRequest(text, hasAttachment) {
-        if (hasAttachment) return false;
-        const t = String(text || '').toLowerCase().trim();
-        return /\b(create image|generate image|draw image|make an image|image banao|photo banao|picture banao|generate art|create artwork|logo banao|poster banao)\b/i.test(t);
-      }
-
-      async function callWebSearchEndpoint(query, signal) {
-        const cleanQuery = String(query || '').replace(/^web search\s*:\s*/i, '').trim();
-        if (!cleanQuery) {
-          return { ok: false, error: 'Please type a search query after "Web search:"' };
-        }
-        const res = await fetch('/api/web-search', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: cleanQuery, limit: 5 }),
-          signal
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          return { ok: false, error: data.error || `Web search request failed (${res.status})` };
-        }
-        const results = Array.isArray(data.results) ? data.results : (Array.isArray(data.items) ? data.items : []);
-        return { ok: true, results, answer: data.answer || data.summary || '' };
-      }
-
-      async function callImageGenerateEndpoint(promptText, signal) {
-        const cleanPrompt = String(promptText || '').trim();
-        if (!cleanPrompt) {
-          return { ok: false, error: 'Please provide an image prompt.' };
-        }
-        const res = await fetch('/api/image-generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: cleanPrompt }),
-          signal
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          return { ok: false, error: data.error || `Image generation failed (${res.status})` };
-        }
-        const imageUrl = data.imageUrl || data.url || data.image || '';
-        return { ok: true, imageUrl, prompt: cleanPrompt };
-      }
-
-      async function generateAIResponse(promptText, attachment, chat) {
-        const recalledMemories = recallRelevantMemories(promptText, 10);
-        const memoryBlock = recalledMemories.length
-          ? `\nUser Long-Term Memories (use naturally when relevant):\n- ${recalledMemories.join('\n- ')}`
-          : '';
-
-        const systemPrompt = [
-          'You are AXON AI, an intelligent, helpful assistant developed by Ms Devlopers.',
-          `Preferred response language: ${state.settings.appLanguage}.`,
-          state.deepThink ? 'Deep Think mode is active: reason step-by-step clearly and thoroughly.' : 'Give clear, accurate, well-structured responses.',
-          memoryBlock
-        ].join('\n');
-
-        const historyContext = buildManagedContextHistory(chat, 14);
-        const userPayloadContent = [];
-        if (attachment?.type === 'image' && attachment.dataUrl) {
-          userPayloadContent.push({ type: 'image_url', image_url: { url: attachment.dataUrl } });
-        } else if (attachment?.type === 'video' && Array.isArray(attachment.frames) && attachment.frames.length) {
-          attachment.frames.slice(0, 4).forEach((frameUrl) => {
-            userPayloadContent.push({ type: 'image_url', image_url: { url: frameUrl } });
-          });
-        }
-
-        let combinedText = promptText;
-        if (attachment?.type === 'file' && attachment.textContent) {
-          combinedText = `${promptText}\n\n[Attached File "${attachment.name}" Content]:\n${attachment.textContent}`;
-        } else if (attachment?.type === 'video') {
-          combinedText = `${promptText} [Analyzing ${attachment.frames?.length || 0} extracted frames from video "${attachment.name}"]`;
-        }
-
-        userPayloadContent.push({ type: 'text', text: combinedText });
-
-        const messages = [
-          { role: 'system', content: systemPrompt },
-          ...historyContext,
-          { role: 'user', content: userPayloadContent }
-        ];
-
-        const controller = new AbortController();
-        generationAbort = controller;
-
-        try {
-          // 1. Direct Image Generation Flow
-          if (isImageGenerationRequest(promptText, Boolean(attachment))) {
-            startAnimatedStatusSequence(['Image', 'Workflow'], `Generating image: "${promptText.slice(0, 42)}"`);
-            const imgRes = await callImageGenerateEndpoint(promptText, controller.signal);
-            stopAnimatedStatusSequence(false);
-            if (imgRes.ok && imgRes.imageUrl) {
-              return `Here is your generated image for **${escapeHtml(promptText)}**:\n\n[AXON_GENERATED_IMAGE: ${imgRes.imageUrl} | ${encodeURIComponent(promptText)}]`;
-            }
-            return `Image generation could not complete right now (${imgRes.error || 'please check /api/image-generate on your server'}).`;
-          }
-
-          // 2. Direct Web Search Flow
-          if (isWebSearchRequest(promptText)) {
-            startAnimatedStatusSequence(['Web Search', 'Research'], `Searching live web for "${promptText.slice(0, 40)}"`);
-            const searchRes = await callWebSearchEndpoint(promptText, controller.signal);
-            stopAnimatedStatusSequence(false);
-            if (searchRes.ok && searchRes.results.length) {
-              const serialized = JSON.stringify(searchRes.results.slice(0, 5)).replace(/\]/g, '&#93;');
-              const intro = searchRes.answer ? `${searchRes.answer}\n\n` : `Top web search results for **${escapeHtml(promptText)}**:\n\n`;
-              return `${intro}[AXON_SEARCH_RESULTS: ${serialized}]`;
-            }
-            return `Web search returned no results or encountered an issue (${searchRes.error || 'try another query'}).`;
-          }
-
-          // 3. Standard Chat / Vision / Multi-frame Video Flow
-          const cats = attachment?.type === 'video'
-            ? ['Video', 'Thinking', 'Response']
-            : attachment?.type === 'image'
-              ? ['Image', 'Thinking', 'Response']
-              : state.deepThink
-                ? ['Thinking', 'Research', 'Response']
-                : ['Thinking', 'Response'];
-
-          startAnimatedStatusSequence(cats, `Model: ${state.settings.aiModel}`);
-
-          const res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              model: state.settings.aiModel || 'AXON Pro 2.5',
-              deepThink: Boolean(state.deepThink),
-              messages
-            }),
-            signal: controller.signal
-          });
-
-          stopAnimatedStatusSequence(false);
-
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
-            return `Server error (${res.status}): ${data.error || data.message || 'Unable to process request'}`;
-          }
-
-          const reply = data.reply
-            || data.message
-            || data.text
-            || data.choices?.[0]?.message?.content
-            || '';
-
-          return String(reply || 'I received your message, please try again.');
-        } catch (err) {
-          stopAnimatedStatusSequence(false);
-          if (err && err.name === 'AbortError') {
-            return 'Response generation stopped.';
-          }
-          const mathFallback = tryEvaluateSafeMath(promptText);
-          if (mathFallback !== null) {
-            return `Result: **${mathFallback}**`;
-          }
-          return `Connection issue while reaching AXON server (${err?.message || 'network error'}). Please check your server or try again.`;
-        } finally {
-          generationAbort = null;
-        }
-      }
-
-      // ==================== SEND MESSAGE & COMPOSER ====================
-      function syncSendStopButton() {
-        const btn = $('btn-send');
-        if (!btn) return;
-        if (state.isGenerating) {
-          btn.title = 'Stop Generating';
-          btn.classList.add('btn-stop-blink');
-          btn.innerHTML = `<span class="w-3.5 h-3.5 rounded-sm bg-white block"></span>`;
+            tempVid.onloadedmetadata = async () => {
+              const dur = Number.isFinite(tempVid.duration) && tempVid.duration > 0 ? tempVid.duration : 2;
+              const times = [dur * 0.15, dur * 0.5, dur * 0.85];
+              for (const t of times) {
+                const fr = await captureFrameAt(t);
+                if (fr) frames.push(fr);
+              }
+              setPendingAttachment({
+                type: 'video',
+                name: file.name,
+                sizeLabel: `${sizeKb} KB • Video (${frames.length} frames)`,
+                dataUrl,
+                frames,
+                durationSec: Math.round(dur)
+              });
+            };
+            tempVid.onerror = () => {
+              setPendingAttachment({
+                type: 'video',
+                name: file.name,
+                sizeLabel: `${sizeKb} KB • Video`,
+                dataUrl,
+                frames: []
+              });
+            };
+          };
+          reader.readAsDataURL(file);
         } else {
-          btn.title = 'Send Message';
-          btn.classList.remove('btn-stop-blink');
-          btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const rawText = typeof ev.target.result === 'string' ? ev.target.result : '';
+            setPendingAttachment({
+              type: 'file',
+              name: file.name,
+              sizeLabel: `${sizeKb} KB • Document`,
+              textContent: rawText.slice(0, 14000)
+            });
+          };
+          reader.readAsText(file);
         }
       }
 
-      async function sendMessage(overrideText = null) {
-        if (state.isGenerating) {
-          if (generationAbort) generationAbort.abort();
-          stopAnimatedStatusSequence(false);
-          state.isGenerating = false;
-          syncSendStopButton();
-          renderMessages(false);
-          return;
-        }
-
-        const inputEl = $('chat-input');
-        const text = (overrideText !== null ? overrideText : inputEl?.value || '').trim();
-        const att = state.pendingAttachment;
-        if (!text && !att) return;
-
-        let chat = getActiveChat();
-        if (!chat) chat = createNewChat(false);
-
-        const displayText = text || (att?.type === 'image' ? 'Analyze this photo' : att?.type === 'video' ? 'Analyze this video' : `Analyze file: ${att?.name || 'file'}`);
-        const userMsg = {
-          id: 'm_' + Date.now(),
-          role: 'user',
-          text: displayText,
-          attachment: att ? {
-            type: att.type,
-            name: att.name,
-            dataUrl: att.type === 'video' ? '' : att.dataUrl,
-            textContent: att.textContent || ''
-          } : null,
-          createdAt: new Date().toISOString()
-        };
-
-        chat.messages.push(userMsg);
-        if (chat.title === 'New Conversation') {
-          chat.title = displayText.slice(0, 28) || 'AI Chat';
-        }
-        chat.updatedAt = new Date().toISOString();
-
-        extractImportantMemoriesFromTurn(displayText);
-
-        if (overrideText === null && inputEl) {
-          inputEl.value = '';
-          inputEl.style.height = 'auto';
-        }
-        setPendingAttachment(null);
-
-        state.isGenerating = true;
-        syncSendStopButton();
-        saveState();
-        renderSidebarChats();
-        renderMessages(false);
-
-        const aiText = await generateAIResponse(displayText, att, chat);
-
-        chat.messages.push({
-          id: 'm_' + (Date.now() + 1),
-          role: 'assistant',
-          text: aiText,
-          createdAt: new Date().toISOString()
-        });
-        chat.updatedAt = new Date().toISOString();
-
-        state.isGenerating = false;
-        syncSendStopButton();
-        saveState();
-        renderSidebarChats();
-        renderMessages(true);
-
-        if (state.settings.voiceTTS && aiText) {
-          speakText(aiText);
-        }
-      }
-
-      // ==================== PURE CODE AREA DRAWER ====================
-      function openPureCodeDrawer(codeText = '', langLabel = 'PURE CODE AREA') {
-        const drawer = $('pure-code-drawer');
-        const area = $('pure-code-content');
-        const badge = $('pure-code-lang');
-        if (!drawer || !area) return;
-        drawer.classList.remove('hidden');
-        if (badge) badge.textContent = langLabel;
-        area.value = codeText || '// Write or edit code here...\nconsole.log("AXON AI Pure Code Ready");';
-        area.focus();
-      }
-
-      function extractCodeBlockFromMessage(msgId, blockIdx = 0) {
-        const chat = getActiveChat();
-        const msg = chat?.messages.find(m => m.id === msgId);
-        if (!msg) return '';
-        const matches = [...String(msg.text || '').matchAll(/```(\w+)?\n?([\s\S]*?)```/g)];
-        return (matches[blockIdx]?.[2] || matches[0]?.[2] || '').trim();
-      }
-
-      // ==================== CAMERA & LIVE VIDEO CALL ====================
       async function openCameraModal() {
         $('camera-modal')?.classList.remove('hidden');
         $('camera-fallback')?.classList.add('hidden');
         try {
-          if (navigator.mediaDevices?.getUserMedia) {
-            cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-            const vid = $('camera-video');
-            if (vid) vid.srcObject = cameraStream;
-          } else {
-            $('camera-fallback')?.classList.remove('hidden');
-          }
+          if (!navigator.mediaDevices?.getUserMedia) throw new Error('No camera API');
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+          $('camera-video').srcObject = cameraStream;
         } catch (e) {
           $('camera-fallback')?.classList.remove('hidden');
         }
       }
 
       function closeCameraModal() {
+        $('camera-modal')?.classList.add('hidden');
         if (cameraStream) {
           cameraStream.getTracks().forEach(t => t.stop());
           cameraStream = null;
         }
-        $('camera-modal')?.classList.add('hidden');
       }
 
-      function captureCameraPhoto() {
+      function capturePhotoFromCamera() {
         const video = $('camera-video');
         const canvas = $('camera-canvas');
-        if (!video || !canvas || !video.videoWidth) {
-          $('input-photo')?.click();
-          closeCameraModal();
-          return;
-        }
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        canvas.getContext('2d').drawImage(video, 0, 0);
+        if (!video || !cameraStream) return closeCameraModal();
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-        setPendingAttachment({ type: 'image', name: `axon_cam_${Date.now()}.jpg`, dataUrl, sizeLabel: 'Captured photo' });
-        state.photoVault.unshift({ name: 'Camera Capture', dataUrl, createdAt: new Date().toISOString() });
-        saveState();
         closeCameraModal();
-        showToast('Photo captured and attached');
+        setPendingAttachment({
+          type: 'image',
+          name: `axon-capture-${Date.now()}.jpg`,
+          sizeLabel: 'Captured Photo',
+          dataUrl
+        });
       }
 
-      async function startCallCameraStream(facing = 'user') {
+      // ==================== LIVE VIDEO CALL + WORD-REACTIVE ROBOT + CHAT SAVE + VISION ====================
+      function updateCameraModeBadge() {
+        const badge = $('call-camera-mode-badge');
+        if (badge) {
+          badge.textContent = callFacingMode === 'environment' ? 'Back Cam' : 'Front Cam';
+        }
+      }
+
+      async function startCallCameraStream(facing = callFacingMode) {
         if (callStream) {
           callStream.getTracks().forEach(t => t.stop());
           callStream = null;
         }
-        if (!navigator.mediaDevices?.getUserMedia) return false;
-        callStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facing } },
-          audio: false
-        });
-        const pip = $('call-pip-video');
-        if (pip) {
-          pip.srcObject = callStream;
-          pip.classList.remove('hidden');
+        try {
+          if (!navigator.mediaDevices?.getUserMedia) return false;
+          callStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facing } },
+            audio: false
+          });
+          const pip = $('call-pip-video');
+          if (pip) {
+            pip.srcObject = callStream;
+            pip.classList.remove('hidden');
+          }
+          callCamOff = false;
+          updateCameraModeBadge();
+          return true;
+        } catch (e) {
+          try {
+            callStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            const pip = $('call-pip-video');
+            if (pip) {
+              pip.srcObject = callStream;
+              pip.classList.remove('hidden');
+            }
+            callCamOff = false;
+            return true;
+          } catch (err2) {
+            return false;
+          }
         }
-        if ($('call-camera-mode-badge')) {
-          $('call-camera-mode-badge').textContent = facing === 'environment' ? 'Back Cam' : 'Front Cam';
-        }
-        return true;
       }
 
-      function startLiveCallSpeechListener() {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) return;
-        try { callRecognition?.stop(); } catch (e) {}
-        const rec = new SR();
+      async function flipCallCamera() {
+        callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
+        updateCameraModeBadge();
+        const ok = await startCallCameraStream(callFacingMode);
+        showToast(ok ? `Switched to ${callFacingMode === 'environment' ? 'Back Camera' : 'Front Camera'}` : 'Camera flip unavailable');
+      }
+
+      function captureCurrentCallFrameDataUrl() {
+        const pip = $('call-pip-video');
+        const canvas = $('call-vision-canvas');
+        if (!pip || !canvas || !callStream || callCamOff) return '';
+        const w = pip.videoWidth || 640;
+        const h = pip.videoHeight || 480;
+        if (!w || !h) return '';
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(pip, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', 0.78);
+      }
+
+      function initCallSpeechRecognition() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) return null;
+        const rec = new SpeechRec();
         rec.continuous = true;
         rec.interimResults = true;
-        rec.lang = state.settings.appLanguage === 'Hindi' || state.settings.appLanguage === 'Hinglish' ? 'hi-IN' : 'en-IN';
+        rec.lang = getActiveVoicePreset().lang || 'en-US';
 
         rec.onresult = async (event) => {
           if (callMicMuted) return;
           let interim = '';
-          let finalSpoken = '';
+          let finalStr = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const tr = event.results[i][0].transcript;
-            if (event.results[i].isFinal) finalSpoken += tr;
+            if (event.results[i].isFinal) finalStr += tr;
             else interim += tr;
           }
-          const liveWordSample = (finalSpoken || interim).trim().split(/\s+/).pop();
-          if (liveWordSample) {
-            applyRobotWordPose(liveWordSample, 'You');
+          const liveWords = (finalStr || interim).trim();
+          if (liveWords) {
+            const lastWord = liveWords.split(/\s+/).pop();
+            applyRobotWordPose(lastWord, 'You');
+            if ($('call-caption')) $('call-caption').textContent = `You: "${liveWords}"`;
           }
-          if ($('call-voice-status')) {
-            $('call-voice-status').textContent = finalSpoken ? 'Processing...' : 'Listening...';
-          }
-
-          if (finalSpoken.trim()) {
-            const cleanSpeech = finalSpoken.trim();
-            if ($('call-caption')) $('call-caption').textContent = `You: "${cleanSpeech}"`;
-            const chat = getActiveChat() || createNewChat(false);
-            const aiReply = await generateAIResponse(cleanSpeech, null, chat);
-            saveLiveCallExchangeToChat(cleanSpeech, aiReply);
-            if ($('call-caption')) $('call-caption').textContent = `AXON: "${cleanSpeechForSpeech(aiReply)}"`;
-            animateRobotWordByWord(cleanTextForSpeech(aiReply), 'AI');
-            if (state.settings.voiceTTS) {
+          if (finalStr.trim()) {
+            const userSpoken = finalStr.trim();
+            if ($('call-voice-status')) $('call-voice-status').textContent = 'Thinking...';
+            try {
+              const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  message: userSpoken,
+                  history: [],
+                  memories: recallRelevantMemories(userSpoken, 6),
+                  language: state.settings.appLanguage,
+                  model: state.settings.aiModel,
+                  deepThink: false
+                })
+              });
+              const data = await res.json();
+              const aiReply = (data.reply || 'I heard you clearly!').trim();
+              saveLiveCallExchangeToChat(userSpoken, aiReply);
+              if ($('call-caption')) $('call-caption').textContent = `AI: "${aiReply}"`;
+              if ($('call-voice-status')) $('call-voice-status').textContent = 'Speaking...';
               speakText(aiReply);
+              animateRobotWordByWord(aiReply, 'AI', () => {
+                if ($('call-voice-status')) $('call-voice-status').textContent = 'Listening...';
+              });
+            } catch (e) {
+              const fallbackMsg = 'I heard you! Let us continue.';
+              saveLiveCallExchangeToChat(userSpoken, fallbackMsg);
+              if ($('call-caption')) $('call-caption').textContent = `AI: "${fallbackMsg}"`;
+              animateRobotWordByWord(fallbackMsg, 'AI', () => {
+                if ($('call-voice-status')) $('call-voice-status').textContent = 'Listening...';
+              });
             }
-            if ($('call-voice-status')) $('call-voice-status').textContent = 'Mic Ready';
           }
-        };
-
-        rec.onerror = () => {
-          if ($('call-voice-status')) $('call-voice-status').textContent = 'Mic Standby';
         };
 
         rec.onend = () => {
@@ -4517,46 +4155,91 @@
             try { rec.start(); } catch (e) {}
           }
         };
+        return rec;
+      }
 
-        callRecognition = rec;
-        try { rec.start(); } catch (e) {}
+      async function triggerCallVisionAnalysis() {
+        const frameUrl = captureCurrentCallFrameDataUrl();
+        if (!frameUrl) {
+          showToast('Turn camera ON first to capture a frame for Vision Analysis.');
+          return;
+        }
+        if ($('call-voice-status')) $('call-voice-status').textContent = 'Analyzing Frame...';
+        if ($('call-caption')) $('call-caption').textContent = 'Analyzing live camera frame with AXON Vision...';
+        animateRobotWordByWord('Scanning live camera frame now', 'AXON');
+
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: 'Analyze what you see in this live video call camera frame clearly and concisely.',
+              imageDataUrl: frameUrl,
+              history: [],
+              memories: recallRelevantMemories('vision camera frame', 5),
+              language: state.settings.appLanguage,
+              model: state.settings.aiModel,
+              deepThink: state.deepThink
+            })
+          });
+          const data = await res.json();
+          const visionReply = (data.reply || 'I can see the live camera feed.').trim();
+          saveLiveCallExchangeToChat('Vision Analysis frame check', visionReply);
+          if ($('call-caption')) $('call-caption').textContent = `Vision AI: "${visionReply}"`;
+          speakText(visionReply);
+          animateRobotWordByWord(visionReply, 'AI', () => {
+            if ($('call-voice-status')) $('call-voice-status').textContent = 'Listening...';
+          });
+        } catch (e) {
+          if ($('call-voice-status')) $('call-voice-status').textContent = 'Vision Error';
+          showToast('Vision analysis failed.');
+        }
       }
 
       async function openVideoCallModal() {
+        stopSpeechPlayback();
         $('videocall-modal')?.classList.remove('hidden');
         callSeconds = 0;
         callMicMuted = false;
         callCamOff = false;
         callFacingMode = 'user';
+        updateCameraModeBadge();
         $('call-timer').textContent = '00:00';
-        $('call-pip-video')?.classList.add('hidden');
-        animateRobotWordByWord('Hello! I am AXON AI. Speak anytime and I will move word by word and save our chat!', 'AXON');
+        $('call-voice-status').textContent = 'Connecting...';
+        applyRobotWordPose('Hello!', 'AXON');
         clearInterval(callInterval);
         callInterval = setInterval(() => {
           callSeconds++;
-          const mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-          const ss = String(callSeconds % 60).padStart(2, '0');
-          $('call-timer').textContent = `${mm}:${ss}`;
+          const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const s = String(callSeconds % 60).padStart(2, '0');
+          $('call-timer').textContent = `${m}:${s}`;
         }, 1000);
 
-        try {
-          await startCallCameraStream('user');
-        } catch (e) {
-          $('call-pip-video')?.classList.add('hidden');
+        await startCallCameraStream('user');
+
+        const greeting = 'Hello! I am AXON AI. Speak anytime — every word animates the robot live and saves to your chat UI.';
+        $('call-caption').textContent = greeting;
+        $('call-voice-status').textContent = 'Listening...';
+        animateRobotWordByWord(greeting, 'AI');
+
+        callRecognition = initCallSpeechRecognition();
+        if (callRecognition) {
+          try {
+            callRecognition.lang = getActiveVoicePreset().lang || 'en-US';
+            callRecognition.start();
+          } catch (e) {}
         }
-        startLiveCallSpeechListener();
       }
 
-      function endVideoCallModal() {
+      function closeVideoCallModal() {
+        $('videocall-modal')?.classList.add('hidden');
         clearInterval(callInterval);
-        callInterval = null;
         if (robotWordTimer) {
           clearInterval(robotWordTimer);
           robotWordTimer = null;
         }
         try { callRecognition?.stop(); } catch (e) {}
         callRecognition = null;
-        stopSpeaking();
         if (callStream) {
           callStream.getTracks().forEach(t => t.stop());
           callStream = null;
@@ -4566,113 +4249,488 @@
           pip.srcObject = null;
           pip.classList.add('hidden');
         }
-        $('videocall-modal')?.classList.add('hidden');
+        stopSpeechPlayback();
       }
 
-      async function runLiveCallVisionAnalysis() {
-        const pip = $('call-pip-video');
-        const canvas = $('call-vision-canvas');
-        if (!pip || !canvas || !callStream || callCamOff || !pip.videoWidth) {
-          showToast('Turn on your camera first to run Vision Analysis');
+      // ==================== MINI CALCULATOR & PURE CODE DRAWER ====================
+      function openMiniCalculatorInChat() {
+        let chat = getActiveChat();
+        if (!chat) chat = createNewChat(false);
+        chat.messages.push({
+          id: 'm_' + Date.now() + '_calc',
+          role: 'assistant',
+          text: '[MINI_CALCULATOR]',
+          createdAt: new Date().toISOString()
+        });
+        chat.updatedAt = new Date().toISOString();
+        saveState();
+        switchView('chat');
+        renderMessages(false);
+      }
+
+      function handleCalculatorClick(calcId, act, val) {
+        const st = state.calcStates[calcId] || { display: '0', expr: '' };
+        if (act === 'ac') {
+          st.display = '0';
+          st.expr = '';
+        } else if (act === 'back') {
+          if (st.expr.length > 0) st.expr = st.expr.slice(0, -1);
+          st.display = st.expr || '0';
+        } else if (act === 'num') {
+          if (val === '.' && st.display.includes('.')) return;
+          if (st.display === '0' && val !== '.') st.expr = val;
+          else st.expr += val;
+          st.display = st.expr || '0';
+        } else if (act === 'op') {
+          if (!st.expr) st.expr = st.display;
+          const lastChar = st.expr.slice(-1);
+          if ('+-*/'.includes(lastChar)) st.expr = st.expr.slice(0, -1) + val;
+          else st.expr += val;
+          st.display = st.expr;
+        } else if (act === 'eq') {
+          try {
+            const sanitized = st.expr.replace(/[^0-9+\-*/.() ]/g, '');
+            if (!sanitized) return;
+            const result = Function(`"use strict"; return (${sanitized})`)();
+            const formatted = Number.isFinite(result) ? String(Number(result.toFixed(8))) : 'Error';
+            st.display = formatted;
+            st.expr = formatted === 'Error' ? '' : formatted;
+          } catch (e) {
+            st.display = 'Error';
+            st.expr = '';
+          }
+        }
+        state.calcStates[calcId] = st;
+        saveState();
+        const dispEl = document.getElementById(`calc-disp-${calcId}`);
+        if (dispEl) dispEl.textContent = st.display;
+      }
+
+      function openPureCodeDrawer(codeStr, langLabel = 'PURE CODE AREA') {
+        const drawer = $('pure-code-drawer');
+        const area = $('pure-code-content');
+        const langEl = $('pure-code-lang');
+        if (!drawer || !area) return;
+        const cleanCode = String(codeStr || '');
+        if (langEl) langEl.textContent = langLabel;
+        area.value = cleanCode;
+        drawer.classList.remove('hidden');
+        if (cleanCode.trim()) {
+          state.pureCodeHistory.unshift({
+            id: 'code_' + Date.now(),
+            lang: langLabel,
+            code: cleanCode,
+            createdAt: new Date().toISOString()
+          });
+          state.pureCodeHistory = state.pureCodeHistory.slice(0, 15);
+          saveState();
+        }
+        area.focus();
+      }
+
+      function extractCodeBlockFromMessage(msgText, blockIdx = 0) {
+        const matches = [...String(msgText || '').matchAll(/```(\w+)?\n?([\s\S]*?)```/g)];
+        if (!matches.length) return { code: String(msgText || ''), lang: 'PURE CODE AREA' };
+        const chosen = matches[Math.min(blockIdx, matches.length - 1)];
+        return {
+          code: (chosen[2] || '').trim(),
+          lang: (chosen[1] || 'CODE').toUpperCase()
+        };
+      }
+
+      function setSendStopButtonState(generating) {
+        const btn = $('btn-send');
+        if (!btn) return;
+        if (generating) {
+          btn.title = 'Stop Generating';
+          btn.classList.add('btn-stop-blink');
+          btn.style.background = 'linear-gradient(135deg, #e11d48 0%, #be123c 100%)';
+          btn.innerHTML = `<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
+        } else {
+          btn.title = 'Send Message';
+          btn.classList.remove('btn-stop-blink');
+          btn.style.background = '';
+          btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+        }
+      }
+
+      function stopGenerationNow() {
+        if (generationAbort) {
+          try { generationAbort.abort(); } catch (e) {}
+          generationAbort = null;
+        }
+        state.isGenerating = false;
+        stopAnimatedStatusSequence(false);
+        setSendStopButtonState(false);
+        renderMessages(false);
+        showToast('Generation stopped.');
+      }
+
+      function tryLocalInstantMath(text) {
+        const cleaned = String(text || '').trim().replace(/^(calculate|calc|solve)\s+/i, '');
+        if (/^[0-9+\-*/().\s%]+$/.test(cleaned) && /[+\-*/]/.test(cleaned)) {
+          try {
+            const val = Function(`"use strict"; return (${cleaned.replace(/%/g, '/100')})`)();
+            if (typeof val === 'number' && Number.isFinite(val)) {
+              return `**Result:** \`${Number(val.toFixed(8))}\``;
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      // ==================== IMAGE GENERATION & WEB SEARCH ====================
+      async function generateImagePrompt(rawPrompt, chat, userMsg) {
+        const cleanPrompt = String(rawPrompt || '').replace(/^(create image|generate image|draw|image|photo banao|tasveer banao|image banao)\s*:?\s*/i, '').trim() || 'Futuristic glowing neon neural core in dark space';
+        startAnimatedStatusSequence(['Image', 'Workflow'], `Prompt: "${cleanPrompt.slice(0, 34)}..."`);
+
+        try {
+          const res = await fetch('/api/image-generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: generationAbort?.signal,
+            body: JSON.stringify({ prompt: cleanPrompt })
+          });
+          const data = await res.json();
+          const imgUrl = sanitizeHttpsUrl(data.imageUrl || data.url || '');
+          stopAnimatedStatusSequence(false);
+          state.isGenerating = false;
+          setSendStopButtonState(false);
+
+          if (!res.ok || !imgUrl) {
+            chat.messages.push({
+              id: 'm_' + Date.now() + '_a',
+              role: 'assistant',
+              text: data.error || 'Image generation service is unavailable right now. Please check server configuration and try again.',
+              createdAt: new Date().toISOString()
+            });
+          } else {
+            chat.messages.push({
+              id: 'm_' + Date.now() + '_a',
+              role: 'assistant',
+              text: `Generated image for: **${cleanPrompt}**\n\n[AXON_GENERATED_IMAGE: ${imgUrl} | ${encodeURIComponent(cleanPrompt)}]`,
+              createdAt: new Date().toISOString()
+            });
+          }
+          chat.updatedAt = new Date().toISOString();
+          saveState();
+          renderSidebarChats();
+          renderMessages(true);
+        } catch (err) {
+          stopAnimatedStatusSequence(false);
+          state.isGenerating = false;
+          setSendStopButtonState(false);
+          if (err?.name !== 'AbortError') {
+            chat.messages.push({
+              id: 'm_' + Date.now() + '_a',
+              role: 'assistant',
+              text: 'Image generation request failed. Please verify `/api/image-generate` and try again.',
+              createdAt: new Date().toISOString()
+            });
+            saveState();
+            renderMessages(false);
+          }
+        }
+      }
+
+      async function runWebSearchPrompt(rawQuery, chat) {
+        const query = String(rawQuery || '').replace(/^(web search|search|google|news)\s*:?\s*/i, '').trim() || 'latest technology news';
+        startAnimatedStatusSequence(['Web Search', 'Research'], `Query: "${query.slice(0, 34)}..."`);
+
+        try {
+          const res = await fetch('/api/web-search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: generationAbort?.signal,
+            body: JSON.stringify({ query })
+          });
+          const data = await res.json();
+          const results = Array.isArray(data.results) ? data.results : [];
+          stopAnimatedStatusSequence(false);
+          state.isGenerating = false;
+          setSendStopButtonState(false);
+
+          if (!res.ok || !results.length) {
+            chat.messages.push({
+              id: 'm_' + Date.now() + '_a',
+              role: 'assistant',
+              text: data.error || `No web search results found for "${query}".`,
+              createdAt: new Date().toISOString()
+            });
+          } else {
+            chat.messages.push({
+              id: 'm_' + Date.now() + '_a',
+              role: 'assistant',
+              text: `Search results for **${query}**:\n\n[AXON_SEARCH_RESULTS: ${JSON.stringify(results)}]`,
+              createdAt: new Date().toISOString()
+            });
+          }
+          chat.updatedAt = new Date().toISOString();
+          saveState();
+          renderSidebarChats();
+          renderMessages(true);
+        } catch (err) {
+          stopAnimatedStatusSequence(false);
+          state.isGenerating = false;
+          setSendStopButtonState(false);
+          if (err?.name !== 'AbortError') {
+            chat.messages.push({
+              id: 'm_' + Date.now() + '_a',
+              role: 'assistant',
+              text: 'Web search failed. Please check `/api/web-search` and try again.',
+              createdAt: new Date().toISOString()
+            });
+            saveState();
+            renderMessages(false);
+          }
+        }
+      }
+
+      // ==================== SEND MESSAGE & /API/CHAT ====================
+      async function sendChatMessage(overrideText = null, forcedAttachment = null) {
+        if (state.isGenerating) {
+          stopGenerationNow();
           return;
         }
-        canvas.width = pip.videoWidth;
-        canvas.height = pip.videoHeight;
-        canvas.getContext('2d').drawImage(pip, 0, 0);
-        const frameDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        const input = $('chat-input');
+        const text = overrideText !== null ? String(overrideText).trim() : (input?.value || '').trim();
+        const att = forcedAttachment || state.pendingAttachment;
+        if (!text && !att) return;
 
-        $('call-caption').textContent = 'Analyzing live camera frame with AXON Vision...';
-        animateRobotWordByWord('Scanning live camera frame now', 'AXON');
-        const chat = getActiveChat() || createNewChat(false);
-        const analysisText = await generateAIResponse(
-          'Describe what you see in this live video call camera frame clearly and concisely.',
-          { type: 'image', name: 'live_call_frame.jpg', dataUrl: frameDataUrl },
-          chat
-        );
-        saveLiveCallExchangeToChat('Live Call Vision Frame Analysis', analysisText);
-        $('call-caption').textContent = analysisText;
-        animateRobotWordByWord(cleanTextForSpeech(analysisText), 'AXON');
-        if (state.settings.voiceTTS) speakText(analysisText);
+        let chat = getActiveChat();
+        if (!chat) chat = createNewChat(false);
+
+        const userMsg = {
+          id: 'm_' + Date.now() + '_u',
+          role: 'user',
+          text: text || (att?.type === 'image' ? 'Analyze this image' : att?.type === 'video' ? 'Analyze this video' : 'Analyze this file'),
+          attachment: att ? {
+            type: att.type,
+            name: att.name,
+            dataUrl: att.dataUrl || '',
+            frames: Array.isArray(att.frames) ? att.frames : [],
+            durationSec: att.durationSec || 0,
+            textContent: att.textContent || ''
+          } : null,
+          createdAt: new Date().toISOString()
+        };
+
+        chat.messages.push(userMsg);
+        if (chat.title === 'New Conversation') {
+          chat.title = (userMsg.text || 'AI Chat').slice(0, 28);
+        }
+        chat.updatedAt = new Date().toISOString();
+
+        if (userMsg.text) extractImportantMemoriesFromTurn(userMsg.text);
+
+        if (overrideText === null && input) {
+          input.value = '';
+          input.style.height = 'auto';
+        }
+        if (!forcedAttachment) setPendingAttachment(null);
+
+        state.isGenerating = true;
+        setSendStopButtonState(true);
+        generationAbort = new AbortController();
+        saveState();
+        renderSidebarChats();
+        renderMessages(false);
+
+        const lower = userMsg.text.toLowerCase();
+
+        if (/^(create image|generate image|draw|image|photo banao|tasveer banao|image banao)\b/i.test(lower)) {
+          await generateImagePrompt(userMsg.text, chat, userMsg);
+          return;
+        }
+
+        if (/^(web search|search|google|news)\b/i.test(lower)) {
+          await runWebSearchPrompt(userMsg.text, chat);
+          return;
+        }
+
+        const instantMath = tryLocalInstantMath(userMsg.text);
+        if (instantMath && !att) {
+          stopAnimatedStatusSequence(false);
+          state.isGenerating = false;
+          setSendStopButtonState(false);
+          chat.messages.push({
+            id: 'm_' + Date.now() + '_a',
+            role: 'assistant',
+            text: instantMath,
+            createdAt: new Date().toISOString()
+          });
+          chat.updatedAt = new Date().toISOString();
+          saveState();
+          renderMessages(true);
+          return;
+        }
+
+        const statusCats = att?.type === 'video'
+          ? ['Video', 'Thinking', 'Response']
+          : att?.type === 'image'
+            ? ['Image', 'Thinking', 'Response']
+            : att?.type === 'file'
+              ? ['File & Doc', 'Thinking', 'Response']
+              : state.deepThink
+                ? ['Thinking', 'Research', 'Response']
+                : ['Thinking', 'Response'];
+
+        startAnimatedStatusSequence(statusCats, `Model: ${state.settings.aiModel} • Lang: ${state.settings.appLanguage}`);
+
+        try {
+          const contextHistory = buildManagedContextHistory(chat, 16);
+          const recalledMemories = recallRelevantMemories(userMsg.text, 10);
+          const payload = {
+            message: userMsg.text,
+            history: contextHistory,
+            memories: recalledMemories,
+            language: state.settings.appLanguage,
+            model: state.settings.aiModel,
+            deepThink: state.deepThink
+          };
+          if (att?.type === 'image' && att.dataUrl) {
+            payload.imageDataUrl = att.dataUrl;
+          } else if (att?.type === 'video') {
+            payload.videoMeta = {
+              name: att.name,
+              durationSec: att.durationSec || 0,
+              frameCount: Array.isArray(att.frames) ? att.frames.length : 0
+            };
+            if (Array.isArray(att.frames) && att.frames.length) {
+              payload.videoFrames = att.frames.slice(0, 4);
+              payload.imageDataUrl = att.frames[Math.floor(att.frames.length / 2)];
+            }
+          } else if (att?.type === 'file' && att.textContent) {
+            payload.fileContext = `File: ${att.name}\n${att.textContent}`;
+          }
+
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: generationAbort.signal,
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          const replyText = (data.reply || data.message || '').trim();
+          stopAnimatedStatusSequence(false);
+          state.isGenerating = false;
+          setSendStopButtonState(false);
+
+          if (!res.ok && !replyText) {
+            throw new Error(data.error || `Server responded with status ${res.status}`);
+          }
+
+          const finalText = replyText || 'I processed your request, but received an empty text response.';
+          chat.messages.push({
+            id: 'm_' + Date.now() + '_a',
+            role: 'assistant',
+            text: finalText,
+            createdAt: new Date().toISOString()
+          });
+          chat.updatedAt = new Date().toISOString();
+          saveState();
+          renderSidebarChats();
+          renderMessages(true);
+
+          if (state.settings.voiceTTS) {
+            speakText(finalText, '', chat.messages[chat.messages.length - 1].id);
+          }
+        } catch (err) {
+          stopAnimatedStatusSequence(false);
+          state.isGenerating = false;
+          setSendStopButtonState(false);
+          if (err?.name !== 'AbortError') {
+            chat.messages.push({
+              id: 'm_' + Date.now() + '_a',
+              role: 'assistant',
+              text: `Connection or server issue: ${err?.message || 'Unable to reach /api/chat'}. Please check your server connection and try again.`,
+              createdAt: new Date().toISOString()
+            });
+            chat.updatedAt = new Date().toISOString();
+            saveState();
+            renderMessages(false);
+          }
+        }
       }
 
-      function exportChatHistoryJson() {
-        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), chats: state.chats, memories: state.memories }, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `axon-ai-backup-${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Chat & memory backup exported');
-      }
-
-      // ==================== EVENT BINDINGS ====================
+      // ==================== EVENT BINDING ====================
       function bindEvents() {
-        setAuthMode('signin');
-
         $('tab-signin')?.addEventListener('click', () => setAuthMode('signin'));
         $('tab-signup')?.addEventListener('click', () => setAuthMode('signup'));
 
         $('btn-toggle-pw')?.addEventListener('click', () => {
           const pw = $('auth-password');
-          if (pw) pw.type = pw.type === 'password' ? 'text' : 'password';
+          if (!pw) return;
+          pw.type = pw.type === 'password' ? 'text' : 'password';
         });
 
         $('btn-forgot-pw')?.addEventListener('click', async () => {
           const email = ($('auth-email')?.value || '').trim();
           if (!email) return showAuthError('Enter your email address first to reset password.');
-          if (firebaseReady && firebaseAuth) {
-            try {
-              await firebaseAuth.sendPasswordResetEmail(email);
-              showToast('Password reset email sent');
-            } catch (err) {
-              showAuthError(firebaseErrorMessage(err));
-            }
-          } else {
-            showToast('Password reset instructions sent');
+          if (!firebaseReady || !firebaseAuth) return showAuthError('Firebase Auth is not configured.');
+          try {
+            await firebaseAuth.sendPasswordResetEmail(email);
+            showToast('Password reset email sent.');
+          } catch (err) {
+            showAuthError(firebaseErrorMessage(err));
           }
         });
 
         $('auth-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          $('auth-error')?.classList.add('hidden');
-          const nameInput = ($('auth-name')?.value || '').trim();
+          const name = ($('auth-name')?.value || '').trim();
           const email = ($('auth-email')?.value || '').trim();
           const password = ($('auth-password')?.value || '').trim();
+          if (!email || !password) return showAuthError('Please enter both email and password.');
+          if (!email.includes('@')) return showAuthError('Please enter a valid email address.');
+          if (password.length < 6) return showAuthError('Password must be at least 6 characters.');
 
-          if (!email || !email.includes('@')) return showAuthError('Please enter a valid email address.');
-          if (!password || password.length < 6) return showAuthError('Password must be at least 6 characters.');
+          $('auth-error')?.classList.add('hidden');
+          const submitBtn = $('btn-auth-submit');
+          const origLabel = submitBtn?.textContent || 'Sign In to AXON AI';
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Authenticating...';
+          }
 
-          demoSession = false;
           if (firebaseReady && firebaseAuth) {
             try {
+              demoSession = false;
               if (state.authMode === 'signup') {
                 const cred = await firebaseAuth.createUserWithEmailAndPassword(email, password);
-                if (nameInput && cred.user) {
-                  await cred.user.updateProfile({ displayName: nameInput });
+                if (name && cred.user) {
+                  try { await cred.user.updateProfile({ displayName: name }); } catch (e) {}
                 }
-                completeLogin(nameInput || email.split('@')[0], email, cred.user?.photoURL || '', cred.user?.uid || '');
+                completeLogin(name || cred.user?.displayName || email.split('@')[0], email, cred.user?.photoURL || '', cred.user?.uid || '');
               } else {
                 const cred = await firebaseAuth.signInWithEmailAndPassword(email, password);
-                const u = cred.user;
-                completeLogin(u?.displayName || nameInput || email.split('@')[0], u?.email || email, u?.photoURL || '', u?.uid || '');
+                completeLogin(cred.user?.displayName || email.split('@')[0], email, cred.user?.photoURL || '', cred.user?.uid || '');
               }
             } catch (err) {
               showAuthError(firebaseErrorMessage(err));
+            } finally {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = origLabel;
+              }
             }
-            return;
+          } else {
+            demoSession = true;
+            completeLogin(name || email.split('@')[0], email, '', '');
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = origLabel;
+            }
           }
-
-          completeLogin(nameInput || email.split('@')[0], email);
         });
 
         $('btn-google-login')?.addEventListener('click', () => {
-          if (firebaseReady && firebaseAuth) {
-            $('google-picker-modal')?.classList.remove('hidden');
-          } else {
+          if (!firebaseReady || !firebaseAuth) {
             demoSession = true;
-            completeLogin('Google AXON User', 'google.user@axon.ai');
+            completeLogin('Google Demo User', 'google.demo@axon.ai', '', '');
+            return;
           }
+          $('google-picker-modal')?.classList.remove('hidden');
         });
 
         $('btn-close-google-picker')?.addEventListener('click', () => {
@@ -4680,34 +4738,41 @@
         });
 
         $('btn-firebase-google-auth')?.addEventListener('click', async () => {
-          $('google-picker-modal')?.classList.add('hidden');
-          if (!firebaseReady || !firebaseAuth) return showAuthError('Firebase Google Sign-In unavailable.');
+          if (!firebaseReady || !firebaseAuth) return;
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
           try {
-            const provider = new firebase.auth.GoogleAuthProvider();
-            provider.setCustomParameters({ prompt: 'select_account' });
-            const result = await firebaseAuth.signInWithPopup(provider);
-            if (result && result.user) {
-              demoSession = false;
-              const u = result.user;
-              completeLogin(u.displayName || u.email?.split('@')[0] || 'AXON User', u.email || '', u.photoURL || '', u.uid || '');
+            demoSession = false;
+            const res = await firebaseAuth.signInWithPopup(provider);
+            if (res && res.user) {
+              const u = res.user;
+              completeLogin(u.displayName || u.email?.split('@')[0] || 'Google User', u.email || '', u.photoURL || '', u.uid || '');
             }
           } catch (err) {
-            if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-              const provider = new firebase.auth.GoogleAuthProvider();
-              await firebaseAuth.signInWithRedirect(provider);
-              return;
+            if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') {
+              try {
+                await firebaseAuth.signInWithRedirect(provider);
+              } catch (redErr) {
+                $('google-picker-modal')?.classList.add('hidden');
+                showAuthError(firebaseErrorMessage(redErr));
+              }
+            } else {
+              $('google-picker-modal')?.classList.add('hidden');
+              showAuthError(firebaseErrorMessage(err));
             }
-            showAuthError(firebaseErrorMessage(err));
           }
         });
 
         $('btn-guest-login')?.addEventListener('click', () => {
           demoSession = true;
-          completeLogin('AXON Demo User', 'demo@axon.ai');
+          completeLogin('AXON Demo User', 'demo@axon.ai', '', '');
         });
 
         $('btn-logout')?.addEventListener('click', async () => {
-          stopSpeaking();
+          saveState();
+          stopSpeechPlayback();
+          stopVoiceRecognition();
+          closeVideoCallModal();
           demoSession = false;
           if (firebaseReady && firebaseAuth) {
             try { await firebaseAuth.signOut(); } catch (e) {}
@@ -4715,355 +4780,125 @@
           state.user = null;
           $('app-screen')?.classList.add('hidden');
           $('login-screen')?.classList.remove('hidden');
-          showToast('Signed out');
         });
 
-        // Navigation & Header
         $('btn-open-sidebar')?.addEventListener('click', openSidebarMobile);
         $('btn-close-sidebar')?.addEventListener('click', closeSidebarMobile);
         $('sidebar-backdrop')?.addEventListener('click', closeSidebarMobile);
         $('btn-new-chat')?.addEventListener('click', () => createNewChat(true));
         $('nav-settings')?.addEventListener('click', () => switchView('settings'));
         $('btn-settings-back')?.addEventListener('click', () => switchView('chat'));
+        $('btn-settings-info')?.addEventListener('click', () => openAdvancedSettingDialog('about'));
         $('btn-studio-back')?.addEventListener('click', () => switchView('chat'));
         $('btn-video-studio-back')?.addEventListener('click', () => switchView('chat'));
         $('btn-apps-back')?.addEventListener('click', () => switchView('chat'));
-        $('btn-settings-info')?.addEventListener('click', () => openAdvancedSettingDialog('about'));
 
         $('btn-header-websearch')?.addEventListener('click', () => {
-          switchView('chat');
           const inp = $('chat-input');
-          if (inp) {
-            inp.value = 'Web search: ';
-            inp.focus();
-          }
-          showToast('Type your query after "Web search:" and press Send');
+          if (!inp) return;
+          switchView('chat');
+          inp.value = 'Web search: ';
+          inp.focus();
         });
 
         $('btn-new-page')?.addEventListener('click', () => {
           switchView('chat');
-          openPureCodeDrawer('', 'PURE CODE AREA');
+          const drawer = $('pure-code-drawer');
+          if (drawer?.classList.contains('hidden')) {
+            const latest = state.pureCodeHistory[0];
+            openPureCodeDrawer(latest ? latest.code : '', latest ? latest.lang : 'PURE CODE AREA');
+          } else {
+            drawer?.classList.add('hidden');
+          }
         });
 
-        $('btn-close-pure-code')?.addEventListener('click', () => {
-          $('pure-code-drawer')?.classList.add('hidden');
-        });
-
+        $('btn-close-pure-code')?.addEventListener('click', () => $('pure-code-drawer')?.classList.add('hidden'));
         $('btn-copy-pure-code')?.addEventListener('click', () => {
-          const code = $('pure-code-content')?.value || '';
-          if (!code) return;
-          navigator.clipboard?.writeText(code);
-          state.pureCodeHistory.unshift({ code, at: new Date().toISOString() });
-          saveState();
-          showToast('Pure code copied');
+          const txt = $('pure-code-content')?.value || '';
+          if (!txt) return showToast('Nothing to copy.');
+          navigator.clipboard?.writeText(txt).then(() => showToast('Pure code copied.'));
         });
 
-        $('btn-header-voice')?.addEventListener('click', () => toggleVoiceControl());
-        $('btn-hud-stop-voice')?.addEventListener('click', () => toggleVoiceControl(false));
+        $('btn-header-voice')?.addEventListener('click', () => {
+          if (state.settings.voiceControl) stopVoiceRecognition();
+          else startVoiceRecognition();
+        });
+        $('btn-hud-stop-voice')?.addEventListener('click', stopVoiceRecognition);
 
-        // Sidebar chat selection, context menu & delete
-        $('sidebar-chat-list')?.addEventListener('click', (e) => {
-          const ctxBtn = e.target.closest('.open-chat-ctx-btn');
-          if (ctxBtn) {
-            e.stopPropagation();
-            openChatContextMenu(ctxBtn.dataset.chatId, ctxBtn);
-            return;
-          }
-          const delBtn = e.target.closest('.delete-chat-btn');
-          if (delBtn) {
-            e.stopPropagation();
-            const cid = delBtn.dataset.chatId;
-            state.chats = state.chats.filter(c => c.id !== cid);
-            if (state.activeChatId === cid) {
-              state.activeChatId = state.chats[0]?.id || null;
-              if (!state.activeChatId) createNewChat(false);
-            }
-            saveState();
-            renderAll();
-            return;
-          }
-          const sel = e.target.closest('.select-chat-btn');
-          if (sel) {
-            const targetChat = state.chats.find(c => c.id === sel.dataset.chatId);
-            if (!targetChat) return;
-            if (targetChat.locked && targetChat.pinCode) {
-              const entered = prompt('Enter chat PIN to unlock:');
-              if (entered !== targetChat.pinCode) {
-                showToast('Incorrect chat PIN');
-                return;
-              }
-            }
-            state.activeChatId = targetChat.id;
-            saveState();
-            switchView('chat');
-            renderAll();
-          }
-        });
+        $('row-edit-profile')?.addEventListener('click', () => {
+          const titleEl = $('detail-modal-title');
+          const bodyEl = $('detail-modal-body');
+          const footerEl = $('detail-modal-footer');
+          titleEl.textContent = 'Edit Profile';
+          bodyEl.innerHTML = `
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Display Name</label>
+                <input id="edit-prof-name" type="text" value="${escapeHtml(state.user?.name || state.settings.profileName || '')}" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Profile Photo</label>
+                <input id="edit-prof-photo-file" type="file" accept="image/*" class="w-full text-xs text-slate-300" />
+              </div>
+            </div>
+          `;
+          footerEl.innerHTML = `
+            <button type="button" class="close-detail-btn px-3.5 py-2 rounded-xl bg-slate-800 text-xs text-slate-200">Cancel</button>
+            <button id="btn-save-profile-modal" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-semibold text-white">Save Profile</button>
+          `;
+          $('settings-detail-modal').classList.remove('hidden');
 
-        document.addEventListener('click', (e) => {
-          const menu = $('chat-context-menu');
-          if (menu && !menu.classList.contains('hidden')) {
-            if (!e.target.closest('#chat-context-menu') && !e.target.closest('.open-chat-ctx-btn')) {
-              menu.classList.add('hidden');
-            }
-          }
-        });
-
-        $('chat-context-menu')?.addEventListener('click', (e) => {
-          const actBtn = e.target.closest('[data-chat-action]');
-          if (!actBtn || !state.contextMenuChatId) return;
-          const chat = state.chats.find(c => c.id === state.contextMenuChatId);
-          if (!chat) return;
-          const action = actBtn.dataset.chatAction;
-
-          if (action === 'pin') {
-            chat.pinned = !chat.pinned;
-            showToast(chat.pinned ? 'Chat pinned' : 'Chat unpinned');
-          } else if (action === 'lock') {
-            if (chat.locked) {
-              chat.locked = false;
-              chat.pinCode = '';
-              showToast('Chat unlocked');
-            } else {
-              const pin = prompt('Set a 4-digit PIN for this chat:');
-              if (pin && pin.trim().length >= 3) {
-                chat.locked = true;
-                chat.pinCode = pin.trim();
-                showToast('Chat locked with PIN');
-              }
-            }
-          } else if (action === 'rename') {
-            const nextTitle = prompt('Enter new chat name:', chat.title);
-            if (nextTitle && nextTitle.trim()) {
-              chat.title = nextTitle.trim().slice(0, 48);
-              showToast('Chat renamed');
-            }
-          } else if (action === 'archive') {
-            chat.archived = !chat.archived;
-            showToast(chat.archived ? 'Chat archived' : 'Chat unarchived');
-          } else if (action === 'delete') {
-            state.chats = state.chats.filter(c => c.id !== chat.id);
-            if (state.activeChatId === chat.id) {
-              state.activeChatId = state.chats[0]?.id || null;
-              if (!state.activeChatId) createNewChat(false);
-            }
-            showToast('Chat deleted');
-          }
-
-          $('chat-context-menu')?.classList.add('hidden');
-          saveState();
-          renderAll();
-        });
-
-        // Composer & Plus Menu
-        $('btn-plus-menu')?.addEventListener('click', (e) => {
-          e.stopPropagation();
-          $('plus-menu')?.classList.toggle('hidden');
-        });
-        document.addEventListener('click', (e) => {
-          if (!e.target.closest('#plus-menu') && !e.target.closest('#btn-plus-menu')) {
-            $('plus-menu')?.classList.add('hidden');
-          }
-        });
-
-        $('menu-send-photo')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          $('input-photo')?.click();
-        });
-        $('menu-send-video')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          $('input-video')?.click();
-        });
-        $('menu-video-editor')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          switchView('video-studio');
-        });
-        $('menu-open-camera')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          openCameraModal();
-        });
-        $('menu-send-file')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          $('input-file')?.click();
-        });
-        $('menu-mini-calc')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          const chat = getActiveChat() || createNewChat(true);
-          chat.messages.push({
-            id: 'm_calc_' + Date.now(),
-            role: 'assistant',
-            text: '[MINI_CALCULATOR]',
-            createdAt: new Date().toISOString()
+          let uploadedPhotoUrl = state.settings.profilePhoto || '';
+          $('edit-prof-photo-file')?.addEventListener('change', (ev) => {
+            const f = ev.target.files?.[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = (rEv) => { uploadedPhotoUrl = rEv.target.result; };
+            reader.readAsDataURL(f);
           });
-          saveState();
-          renderMessages(false);
-        });
-        $('menu-video-call')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          openVideoCallModal();
-        });
-        $('btn-inline-videocall')?.addEventListener('click', openVideoCallModal);
-        $('menu-deep-think')?.addEventListener('click', () => {
-          state.deepThink = !state.deepThink;
-          $('deep-think-status').textContent = state.deepThink ? 'On — Deep reasoning active' : 'Off — Standard speed';
-          $('plus-menu')?.classList.add('hidden');
-          showToast(`Deep Think ${state.deepThink ? 'enabled' : 'disabled'}`);
-        });
 
-        $('input-photo')?.addEventListener('change', (e) => { handleFileChosen(e.target.files?.[0], 'image'); e.target.value = ''; });
-        $('input-video')?.addEventListener('change', (e) => { handleFileChosen(e.target.files?.[0], 'video'); e.target.value = ''; });
-        $('input-file')?.addEventListener('change', (e) => { handleFileChosen(e.target.files?.[0], 'file'); e.target.value = ''; });
-        $('btn-remove-attachment')?.addEventListener('click', () => setPendingAttachment(null));
-
-        $('btn-send')?.addEventListener('click', () => sendMessage());
-        $('chat-input')?.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            sendMessage();
-          }
-        });
-        $('chat-input')?.addEventListener('input', (e) => {
-          e.target.style.height = 'auto';
-          e.target.style.height = Math.min(e.target.scrollHeight, 128) + 'px';
-        });
-
-        // Quick Action Bar (Share • Copy • Save)
-        $('btn-quick-share')?.addEventListener('click', async () => {
-          const chat = getActiveChat();
-          const summary = chat?.messages.slice(-2).map(m => `${m.role === 'user' ? 'You' : 'AXON'}: ${m.text}`).join('\n') || 'AXON AI Chat';
-          if (navigator.share) {
-            try { await navigator.share({ title: chat?.title || 'AXON AI', text: summary }); return; } catch (e) {}
-          }
-          navigator.clipboard?.writeText(summary);
-          showToast('Conversation summary copied to share');
-        });
-        $('btn-quick-copy')?.addEventListener('click', () => {
-          const chat = getActiveChat();
-          const lastBot = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
-          if (!lastBot) return showToast('No AI reply to copy');
-          navigator.clipboard?.writeText(lastBot.text);
-          showToast('Last AI reply copied');
-        });
-        $('btn-quick-save')?.addEventListener('click', () => {
-          const chat = getActiveChat();
-          const lastBot = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
-          if (!lastBot) return showToast('Nothing to save');
-          saveLongTermMemory(lastBot.text.slice(0, 220), ['saved-reply']);
-          showToast('Saved to Long-Term Memory');
-        });
-
-        // Chat message actions (Copy, Speak, Pure Code, Regenerate Image, Mini Calculator)
-        $('chat-messages')?.addEventListener('click', (e) => {
-          const calcBtn = e.target.closest('.axon-calc-btn');
-          if (calcBtn) {
-            const shell = calcBtn.closest('.axon-calc-shell');
-            const calcId = shell?.dataset.calcId;
-            if (!calcId) return;
-            const st = state.calcStates[calcId] || { display: '0', expr: '' };
-            const act = calcBtn.dataset.calcAct;
-            const val = calcBtn.dataset.calcVal || '';
-
-            if (act === 'ac') {
-              st.display = '0';
-              st.expr = '';
-            } else if (act === 'back') {
-              st.display = st.display.length > 1 ? st.display.slice(0, -1) : '0';
-            } else if (act === 'num') {
-              if (val === '.' && st.display.includes('.')) return;
-              st.display = (st.display === '0' && val !== '.') ? val : st.display + val;
-              st.expr += val;
-            } else if (act === 'op') {
-              st.expr = `${st.display} ${val} `;
-              st.display = '0';
-            } else if (act === 'eq') {
-              const fullExpr = st.expr || st.display;
-              const evalRes = tryEvaluateSafeMath(fullExpr);
-              if (evalRes !== null) {
-                st.display = evalRes;
-                st.expr = evalRes;
-              }
+          $('btn-save-profile-modal')?.addEventListener('click', () => {
+            const newName = ($('edit-prof-name')?.value || '').trim() || 'AXON User';
+            state.settings.profileName = newName;
+            state.settings.profilePhoto = uploadedPhotoUrl;
+            if (state.user) {
+              state.user.name = newName;
+              state.user.photo = uploadedPhotoUrl;
+              state.user.initials = newName.split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'AU';
+              $('user-display-name').textContent = state.user.name;
+              renderUserAvatarElement($('user-avatar'), state.user);
             }
-            state.calcStates[calcId] = st;
             saveState();
-            const dispEl = $(`calc-disp-${calcId}`);
-            if (dispEl) dispEl.textContent = st.display;
-            return;
-          }
-
-          const regenBtn = e.target.closest('.btn-regenerate-image');
-          if (regenBtn) {
-            const p = decodeURIComponent(regenBtn.dataset.imgPrompt || '');
-            if (p) sendMessage(`Create image: ${p}`);
-            return;
-          }
-
-          const editCodeBtn = e.target.closest('.btn-edit-code-block');
-          if (editCodeBtn) {
-            const code = extractCodeBlockFromMessage(editCodeBtn.dataset.msgId, Number(editCodeBtn.dataset.blockIdx || 0));
-            openPureCodeDrawer(code, 'EDITING CODE BLOCK');
-            return;
-          }
-
-          const copyCodeBtn = e.target.closest('.btn-copy-code-block');
-          if (copyCodeBtn) {
-            const code = extractCodeBlockFromMessage(copyCodeBtn.dataset.msgId, Number(copyCodeBtn.dataset.blockIdx || 0));
-            if (code) {
-              navigator.clipboard?.writeText(code);
-              showToast('Code block copied');
-            }
-            return;
-          }
-
-          const starter = e.target.closest('.starter-prompt');
-          if (starter) {
-            sendMessage(starter.dataset.prompt);
-            return;
-          }
-
-          const copyBtn = e.target.closest('.btn-copy-msg');
-          if (copyBtn) {
-            const chat = getActiveChat();
-            const m = chat?.messages.find(x => x.id === copyBtn.dataset.msgId);
-            if (m) {
-              navigator.clipboard?.writeText(m.text);
-              showToast('Copied to clipboard');
-            }
-            return;
-          }
-
-          const stopSpkBtn = e.target.closest('.btn-stop-speak');
-          if (stopSpkBtn) {
-            stopSpeaking();
-            return;
-          }
-
-          const speakBtn = e.target.closest('.btn-speak-msg');
-          if (speakBtn) {
-            const chat = getActiveChat();
-            const m = chat?.messages.find(x => x.id === speakBtn.dataset.msgId);
-            if (m) speakText(m.text, null, m.id);
-            return;
-          }
-
-          const openCodeBtn = e.target.closest('.btn-open-code-msg');
-          if (openCodeBtn) {
-            const code = extractCodeBlockFromMessage(openCodeBtn.dataset.msgId, 0);
-            openPureCodeDrawer(code, 'PURE CODE AREA');
-          }
+            renderSettingsPanel();
+            $('settings-detail-modal').classList.add('hidden');
+            showToast('Profile updated.');
+          });
         });
 
-        // Settings & Profile
-        $('row-edit-profile')?.addEventListener('click', openEditProfileDialog);
-        $('btn-theme-dark')?.addEventListener('click', () => { state.settings.theme = 'dark'; applyAppearance(); saveState(); });
-        $('btn-theme-light')?.addEventListener('click', () => { state.settings.theme = 'light'; applyAppearance(); saveState(); });
-        $('setting-font-size')?.addEventListener('change', (e) => { state.settings.fontSize = e.target.value; applyAppearance(); saveState(); });
-        $('toggle-autoscroll')?.addEventListener('click', () => { state.settings.autoScroll = !state.settings.autoScroll; renderToggles(); saveState(); });
+        $('btn-theme-dark')?.addEventListener('click', () => {
+          state.settings.theme = 'dark';
+          applyAppearance();
+          saveState();
+        });
+        $('btn-theme-light')?.addEventListener('click', () => {
+          state.settings.theme = 'light';
+          applyAppearance();
+          saveState();
+        });
+        $('setting-font-size')?.addEventListener('change', (e) => {
+          state.settings.fontSize = e.target.value;
+          applyAppearance();
+          saveState();
+        });
+        $('toggle-autoscroll')?.addEventListener('click', () => {
+          state.settings.autoScroll = !state.settings.autoScroll;
+          renderToggles();
+          saveState();
+        });
 
         $('btn-open-memory-drawer')?.addEventListener('click', () => {
           $('memory-manager-drawer')?.classList.toggle('hidden');
-          renderSettingsMemory();
         });
-
         $('btn-save-supabase')?.addEventListener('click', async () => {
           const urlVal = ($('supabase-url-input')?.value || '').trim();
           const keyVal = ($('supabase-key-input')?.value || '').trim();
@@ -5072,38 +4907,35 @@
           try {
             localStorage.setItem(SUPABASE_LOCAL_CREDS_KEY, JSON.stringify({ url: urlVal, anonKey: keyVal }));
           } catch (e) {}
-          showToast('Supabase config saved — syncing memories...');
+          showToast('Supabase settings saved. Syncing...');
           await autoLoadUserMemoryAndChats();
         });
-
         $('btn-add-memory')?.addEventListener('click', async () => {
-          const inp = $('memory-manual-input');
-          const txt = (inp?.value || '').trim();
-          if (!txt) return showToast('Enter a memory first');
-          await saveLongTermMemory(txt, ['manual']);
-          if (inp) inp.value = '';
-          showToast('Saved to Long-Term Memory');
+          const txt = ($('memory-manual-input')?.value || '').trim();
+          if (!txt) return showToast('Enter a memory first.');
+          const saved = await saveLongTermMemory(txt, ['manual']);
+          if (saved) {
+            $('memory-manual-input').value = '';
+            showToast('Saved to Long-Term Memory.');
+          }
         });
-
         $('memory-search-input')?.addEventListener('input', renderSettingsMemory);
         $('btn-reload-memory')?.addEventListener('click', async () => {
           await autoLoadUserMemoryAndChats();
-          showToast('Memory & chat state reloaded');
+          showToast('Memories reloaded.');
         });
-
         $('btn-clear-memories')?.addEventListener('click', async () => {
           state.memories = [];
-          await supabaseDeleteMemory(getUserScopeKey(), null);
+          await supabaseDeleteMemory(getUserScopeKey());
           saveState();
           renderSettingsMemory();
           renderSidebarChats();
-          showToast('All memories cleared');
+          showToast('All memories deleted.');
         });
-
         $('settings-memory-list')?.addEventListener('click', async (e) => {
-          const delBtn = e.target.closest('.delete-memory-btn');
-          if (!delBtn) return;
-          const memId = delBtn.dataset.memId;
+          const btn = e.target.closest('.delete-memory-btn');
+          if (!btn) return;
+          const memId = btn.dataset.memId;
           state.memories = state.memories.filter(m => m.id !== memId);
           await supabaseDeleteMemory(getUserScopeKey(), memId);
           saveState();
@@ -5122,101 +4954,7 @@
           }
         });
 
-        // Photo Studio
-        $('studio-file-input')?.addEventListener('change', (e) => { loadStudioPhotoFile(e.target.files?.[0]); e.target.value = ''; });
-        $('studio-brightness')?.addEventListener('input', renderStudioCanvas);
-        $('studio-contrast')?.addEventListener('input', renderStudioCanvas);
-        $('studio-grayscale')?.addEventListener('input', renderStudioCanvas);
-        $('studio-reset-btn')?.addEventListener('click', () => {
-          if ($('studio-brightness')) $('studio-brightness').value = '100';
-          if ($('studio-contrast')) $('studio-contrast').value = '100';
-          if ($('studio-grayscale')) $('studio-grayscale').value = '0';
-          renderStudioCanvas();
-        });
-        $('studio-download-btn')?.addEventListener('click', () => {
-          const canvas = $('studio-canvas');
-          if (!canvas || !studioImageObj) return showToast('Upload a photo first');
-          const a = document.createElement('a');
-          a.href = canvas.toDataURL('image/png');
-          a.download = `axon-photo-${Date.now()}.png`;
-          a.click();
-          showToast('Photo downloaded');
-        });
-        $('studio-ai-generate-btn')?.addEventListener('click', () => {
-          if (!studioImageObj) return showToast('Upload a photo first');
-          const mode = $('studio-ai-mode')?.value || 'cgi';
-          const prompt = ($('studio-ai-prompt')?.value || '').trim();
-          const canvas = $('studio-canvas');
-          if (mode === 'cgi') {
-            $('studio-contrast').value = '124';
-            $('studio-brightness').value = '106';
-          } else if (mode === 'style') {
-            $('studio-contrast').value = '132';
-            $('studio-grayscale').value = '15';
-          } else {
-            $('studio-brightness').value = '110';
-            $('studio-contrast').value = '114';
-          }
-          renderStudioCanvas();
-          if (canvas) {
-            state.photoVault.unshift({ name: `AI_${mode}_${Date.now()}.png`, dataUrl: canvas.toDataURL('image/jpeg', 0.85), createdAt: new Date().toISOString() });
-            saveState();
-          }
-          if ($('studio-status')) $('studio-status').textContent = `Applied ${mode.toUpperCase()} edit${prompt ? `: ${prompt}` : ''}`;
-          showToast('AI photo edit applied');
-        });
-
-        // Video Studio
-        $('video-studio-file-input')?.addEventListener('change', (e) => { loadVideoStudioFile(e.target.files?.[0]); e.target.value = ''; });
-        $('vid-trim-start')?.addEventListener('input', (e) => {
-          const sec = Number(e.target.value) || 0;
-          if ($('vid-trim-start-val')) $('vid-trim-start-val').textContent = `${sec}s`;
-          const player = $('video-studio-player');
-          if (player && player.src) player.currentTime = sec;
-        });
-        $('vid-speed')?.addEventListener('input', (e) => {
-          const spd = Number(e.target.value) || 1.0;
-          if ($('vid-speed-val')) $('vid-speed-val').textContent = `${spd.toFixed(2).replace(/\.00$/, '.0')}x`;
-          const player = $('video-studio-player');
-          if (player) player.playbackRate = spd;
-        });
-        $('btn-vid-capture-frame')?.addEventListener('click', () => {
-          const player = $('video-studio-player');
-          const canvas = $('video-studio-canvas');
-          if (!player || !player.src || !player.videoWidth) return showToast('Load a video first');
-          canvas.width = player.videoWidth;
-          canvas.height = player.videoHeight;
-          canvas.getContext('2d').drawImage(player, 0, 0);
-          const frameUrl = canvas.toDataURL('image/jpeg', 0.86);
-          setPendingAttachment({ type: 'image', name: `frame_${Date.now()}.jpg`, dataUrl: frameUrl, sizeLabel: 'Captured video frame' });
-          switchView('chat');
-          showToast('Frame captured and attached to chat');
-        });
-        $('btn-vid-send-analyse')?.addEventListener('click', async () => {
-          if (!videoStudioUrl) return showToast('Upload a video first');
-          showToast('Extracting video frames for AI analysis...');
-          const frames = await extractVideoFramesDataUrls(videoStudioUrl, 4);
-          setPendingAttachment({
-            type: 'video',
-            name: videoStudioFileName || 'video_clip.mp4',
-            dataUrl: videoStudioUrl,
-            frames,
-            sizeLabel: `${frames.length} frames ready`
-          });
-          switchView('chat');
-          sendMessage(`Analyze this video (${videoStudioFileName || 'video'}) in detail.`);
-        });
-
-        // App Hub
-        $('app-launcher-grid')?.addEventListener('click', (e) => {
-          const btn = e.target.closest('.launch-app-btn');
-          if (!btn) return;
-          window.open(btn.dataset.url, '_blank', 'noopener,noreferrer');
-          showToast(`Opening ${btn.dataset.name}`);
-        });
-
-        // Command Palette (Ctrl+K)
-        document.addEventListener('keydown', (e) => {
+        window.addEventListener('keydown', (e) => {
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
             $('cmdk-modal')?.classList.toggle('hidden');
@@ -5226,84 +4964,352 @@
           }
         });
         $('btn-close-cmdk')?.addEventListener('click', () => $('cmdk-modal')?.classList.add('hidden'));
-        $('cmdk-modal')?.addEventListener('click', (e) => {
-          if (e.target.id === 'cmdk-modal') $('cmdk-modal')?.classList.add('hidden');
-          const item = e.target.closest('[data-cmdk]');
-          if (!item) return;
-          $('cmdk-modal')?.classList.add('hidden');
-          const cmd = item.dataset.cmdk;
-          if (cmd === 'new-chat') createNewChat(true);
-          else if (cmd === 'web-search') { switchView('chat'); $('chat-input').value = 'Web search: '; $('chat-input').focus(); }
-          else if (cmd === 'calculator') $('menu-mini-calc')?.click();
-          else if (cmd === 'settings') switchView('settings');
-          else if (cmd === 'photo-studio') switchView('photo-studio');
-          else if (cmd === 'video-studio') switchView('video-studio');
-          else if (cmd === 'apps') switchView('apps');
-          else if (cmd === 'video-call') openVideoCallModal();
+        document.querySelectorAll('.cmdk-item').forEach(item => {
+          item.addEventListener('click', () => {
+            const act = item.dataset.cmdk;
+            $('cmdk-modal')?.classList.add('hidden');
+            if (act === 'new-chat') createNewChat(true);
+            else if (act === 'web-search') { switchView('chat'); $('chat-input').value = 'Web search: '; $('chat-input').focus(); }
+            else if (act === 'calculator') openMiniCalculatorInChat();
+            else if (act === 'settings') switchView('settings');
+            else if (act === 'photo-studio') switchView('photo-studio');
+            else if (act === 'video-studio') switchView('video-studio');
+            else if (act === 'apps') switchView('apps');
+            else if (act === 'video-call') openVideoCallModal();
+          });
         });
 
-        // Camera & Live Video Call controls
+        $('btn-plus-menu')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          $('plus-menu')?.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#plus-menu') && !e.target.closest('#btn-plus-menu')) {
+            $('plus-menu')?.classList.add('hidden');
+          }
+          if (!e.target.closest('#chat-context-menu') && !e.target.closest('.open-chat-ctx-btn')) {
+            $('chat-context-menu')?.classList.add('hidden');
+          }
+        });
+
+        $('menu-send-photo')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); $('input-photo')?.click(); });
+        $('menu-send-video')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); $('input-video')?.click(); });
+        $('menu-video-editor')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); switchView('video-studio'); });
+        $('menu-open-camera')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); openCameraModal(); });
+        $('menu-send-file')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); $('input-file')?.click(); });
+        $('menu-mini-calc')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); openMiniCalculatorInChat(); });
+        $('menu-video-call')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); openVideoCallModal(); });
+        $('btn-inline-videocall')?.addEventListener('click', () => openVideoCallModal());
+        $('menu-deep-think')?.addEventListener('click', () => {
+          state.deepThink = !state.deepThink;
+          $('deep-think-status').textContent = state.deepThink ? 'On — Step-by-step reasoning' : 'Off — Standard speed';
+          $('plus-menu')?.classList.add('hidden');
+          showToast(state.deepThink ? 'Deep Think enabled.' : 'Deep Think disabled.');
+        });
+
+        $('input-photo')?.addEventListener('change', (e) => { handleFileChosen(e.target.files?.[0], 'image'); e.target.value = ''; });
+        $('input-video')?.addEventListener('change', (e) => { handleFileChosen(e.target.files?.[0], 'video'); e.target.value = ''; });
+        $('input-file')?.addEventListener('change', (e) => { handleFileChosen(e.target.files?.[0], 'file'); e.target.value = ''; });
+        $('btn-remove-attachment')?.addEventListener('click', () => setPendingAttachment(null));
+
+        $('btn-quick-share')?.addEventListener('click', () => {
+          const chat = getActiveChat();
+          const last = chat?.messages?.[chat.messages.length - 1];
+          const txt = last?.text || chat?.title || 'AXON AI';
+          if (navigator.share) navigator.share({ title: 'AXON AI', text: txt }).catch(() => {});
+          else navigator.clipboard?.writeText(txt).then(() => showToast('Copied share text.'));
+        });
+        $('btn-quick-copy')?.addEventListener('click', () => {
+          const chat = getActiveChat();
+          const last = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
+          if (!last) return showToast('No AI reply to copy.');
+          navigator.clipboard?.writeText(last.text).then(() => showToast('Latest reply copied.'));
+        });
+        $('btn-quick-save')?.addEventListener('click', () => {
+          saveState();
+          showToast('Chat & workspace saved.');
+        });
+
+        $('btn-send')?.addEventListener('click', () => sendChatMessage());
+        $('chat-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendChatMessage();
+          }
+        });
+        $('chat-input')?.addEventListener('input', function () {
+          this.style.height = 'auto';
+          this.style.height = Math.min(this.scrollHeight, 128) + 'px';
+        });
+
+        $('sidebar-chat-list')?.addEventListener('click', (e) => {
+          const ctxBtn = e.target.closest('.open-chat-ctx-btn');
+          if (ctxBtn) {
+            e.stopPropagation();
+            openChatContextMenu(ctxBtn.dataset.chatId, ctxBtn);
+            return;
+          }
+          const delBtn = e.target.closest('.delete-chat-btn');
+          if (delBtn) {
+            e.stopPropagation();
+            const id = delBtn.dataset.chatId;
+            state.chats = state.chats.filter(c => c.id !== id);
+            if (state.activeChatId === id) state.activeChatId = state.chats[0]?.id || null;
+            if (!state.chats.length) createNewChat(false);
+            saveState();
+            renderAll();
+            return;
+          }
+          const sel = e.target.closest('.select-chat-btn');
+          if (sel) {
+            const targetChat = state.chats.find(c => c.id === sel.dataset.chatId);
+            if (!targetChat) return;
+            if (targetChat.locked && targetChat.pinCode) {
+              const entered = prompt('Enter chat PIN to unlock:');
+              if (entered !== targetChat.pinCode) return showToast('Incorrect chat PIN.');
+            }
+            state.activeChatId = targetChat.id;
+            saveState();
+            switchView('chat');
+            renderAll();
+          }
+        });
+
+        document.querySelectorAll('#chat-context-menu [data-chat-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = btn.dataset.chatAction;
+            const chatId = state.contextMenuChatId;
+            $('chat-context-menu')?.classList.add('hidden');
+            const chat = state.chats.find(c => c.id === chatId);
+            if (!chat) return;
+            if (act === 'pin') {
+              chat.pinned = !chat.pinned;
+              showToast(chat.pinned ? 'Chat pinned.' : 'Chat unpinned.');
+            } else if (act === 'lock') {
+              if (chat.locked) {
+                chat.locked = false;
+                chat.pinCode = '';
+                showToast('Chat unlocked.');
+              } else {
+                const pin = prompt('Set a 4-digit PIN for this chat:');
+                if (pin && pin.trim().length >= 3) {
+                  chat.locked = true;
+                  chat.pinCode = pin.trim();
+                  showToast('Chat locked.');
+                }
+              }
+            } else if (act === 'rename') {
+              const name = prompt('Enter new chat name:', chat.title);
+              if (name && name.trim()) {
+                chat.title = name.trim();
+                showToast('Chat renamed.');
+              }
+            } else if (act === 'archive') {
+              chat.archived = !chat.archived;
+              showToast(chat.archived ? 'Chat archived.' : 'Chat unarchived.');
+            } else if (act === 'delete') {
+              state.chats = state.chats.filter(c => c.id !== chatId);
+              if (state.activeChatId === chatId) state.activeChatId = state.chats[0]?.id || null;
+              if (!state.chats.length) createNewChat(false);
+              showToast('Chat deleted.');
+            }
+            saveState();
+            renderAll();
+          });
+        });
+
+        $('chat-messages')?.addEventListener('click', (e) => {
+          const calcBtn = e.target.closest('.axon-calc-btn');
+          if (calcBtn) {
+            const shell = calcBtn.closest('.axon-calc-shell');
+            if (shell) handleCalculatorClick(shell.dataset.calcId, calcBtn.dataset.calcAct, calcBtn.dataset.calcVal);
+            return;
+          }
+          const regenImgBtn = e.target.closest('.btn-regenerate-image');
+          if (regenImgBtn) {
+            const pText = decodeURIComponent(regenImgBtn.dataset.imgPrompt || '');
+            if (pText) sendChatMessage(`Create image: ${pText}`);
+            return;
+          }
+          const starter = e.target.closest('.starter-prompt');
+          if (starter) {
+            $('chat-input').value = starter.dataset.prompt || '';
+            sendChatMessage();
+            return;
+          }
+          const editCodeBtn = e.target.closest('.btn-edit-code-block');
+          if (editCodeBtn) {
+            const chat = getActiveChat();
+            const msg = chat?.messages.find(m => m.id === editCodeBtn.dataset.msgId);
+            if (msg) {
+              const extracted = extractCodeBlockFromMessage(msg.text, Number(editCodeBtn.dataset.blockIdx || 0));
+              openPureCodeDrawer(extracted.code, extracted.lang);
+            }
+            return;
+          }
+          const copyCodeBtn = e.target.closest('.btn-copy-code-block');
+          if (copyCodeBtn) {
+            const chat = getActiveChat();
+            const msg = chat?.messages.find(m => m.id === copyCodeBtn.dataset.msgId);
+            if (msg) {
+              const extracted = extractCodeBlockFromMessage(msg.text, Number(copyCodeBtn.dataset.blockIdx || 0));
+              navigator.clipboard?.writeText(extracted.code).then(() => showToast('Code block copied.'));
+            }
+            return;
+          }
+          const openCodeBtn = e.target.closest('.btn-open-code-msg');
+          if (openCodeBtn) {
+            const chat = getActiveChat();
+            const msg = chat?.messages.find(m => m.id === openCodeBtn.dataset.msgId);
+            if (msg) {
+              const extracted = extractCodeBlockFromMessage(msg.text, 0);
+              openPureCodeDrawer(extracted.code, extracted.lang);
+            }
+            return;
+          }
+          const copyBtn = e.target.closest('.btn-copy-msg');
+          if (copyBtn) {
+            const chat = getActiveChat();
+            const msg = chat?.messages.find(m => m.id === copyBtn.dataset.msgId);
+            if (msg) navigator.clipboard?.writeText(msg.text).then(() => showToast('Copied to clipboard.'));
+            return;
+          }
+          const speakBtn = e.target.closest('.btn-speak-msg');
+          if (speakBtn) {
+            const chat = getActiveChat();
+            const msg = chat?.messages.find(m => m.id === speakBtn.dataset.msgId);
+            if (msg) speakText(msg.text, '', msg.id);
+            return;
+          }
+          const stopSpeakBtn = e.target.closest('.btn-stop-speak');
+          if (stopSpeakBtn) {
+            stopSpeechPlayback();
+          }
+        });
+
+        $('studio-file-input')?.addEventListener('change', (e) => { loadStudioPhotoFile(e.target.files?.[0]); e.target.value = ''; });
+        $('studio-brightness')?.addEventListener('input', renderStudioCanvas);
+        $('studio-contrast')?.addEventListener('input', renderStudioCanvas);
+        $('studio-grayscale')?.addEventListener('input', renderStudioCanvas);
+        $('studio-reset-btn')?.addEventListener('click', () => {
+          $('studio-brightness').value = 100;
+          $('studio-contrast').value = 100;
+          $('studio-grayscale').value = 0;
+          renderStudioCanvas();
+        });
+        $('studio-download-btn')?.addEventListener('click', () => {
+          const canvas = $('studio-canvas');
+          if (!canvas || !studioImageObj) return showToast('Upload a photo first.');
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `axon-photo-${Date.now()}.png`;
+          a.click();
+        });
+        $('studio-ai-generate-btn')?.addEventListener('click', () => {
+          const promptTxt = ($('studio-ai-prompt')?.value || '').trim();
+          const modeVal = $('studio-ai-mode')?.value || 'cgi';
+          switchView('chat');
+          sendChatMessage(`Create image: ${promptTxt || 'Cinematic 3D CGI render'} (${modeVal} style)`);
+        });
+
+        $('video-studio-file-input')?.addEventListener('change', (e) => { loadVideoStudioFile(e.target.files?.[0]); e.target.value = ''; });
+        $('vid-trim-start')?.addEventListener('input', (e) => {
+          const sec = Number(e.target.value || 0);
+          $('vid-trim-start-val').textContent = `${sec}s`;
+          const player = $('video-studio-player');
+          if (player && videoStudioUrl) player.currentTime = sec;
+        });
+        $('vid-speed')?.addEventListener('input', (e) => {
+          const spd = Number(e.target.value || 1.0);
+          $('vid-speed-val').textContent = `${spd.toFixed(2)}x`;
+          const player = $('video-studio-player');
+          if (player) player.playbackRate = spd;
+        });
+        $('btn-vid-capture-frame')?.addEventListener('click', () => {
+          const player = $('video-studio-player');
+          const canvas = $('video-studio-canvas');
+          if (!player || !videoStudioUrl || !canvas) return showToast('Upload a video first.');
+          canvas.width = player.videoWidth || 640;
+          canvas.height = player.videoHeight || 360;
+          canvas.getContext('2d').drawImage(player, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          switchView('chat');
+          setPendingAttachment({
+            type: 'image',
+            name: `frame-${Date.now()}.jpg`,
+            sizeLabel: 'Captured Video Frame',
+            dataUrl
+          });
+          showToast('Frame attached to chat.');
+        });
+        $('btn-vid-send-analyse')?.addEventListener('click', () => {
+          if (!videoStudioUrl) return showToast('Upload a video first.');
+          switchView('chat');
+          sendChatMessage(`Analyze this video (${videoStudioFileName || 'video'}) and summarize what happens.`, {
+            type: 'video',
+            name: videoStudioFileName || 'video.mp4',
+            sizeLabel: 'Video Studio Clip',
+            dataUrl: videoStudioUrl,
+            frames: []
+          });
+        });
+
+        $('app-launcher-grid')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('.launch-app-btn');
+          if (!btn) return;
+          window.open(btn.dataset.url, '_blank', 'noopener,noreferrer');
+        });
+
         $('btn-close-camera')?.addEventListener('click', closeCameraModal);
         $('btn-camera-upload-alt')?.addEventListener('click', () => { closeCameraModal(); $('input-photo')?.click(); });
-        $('btn-camera-capture')?.addEventListener('click', captureCameraPhoto);
+        $('btn-camera-capture')?.addEventListener('click', capturePhotoFromCamera);
 
-        $('btn-end-call')?.addEventListener('click', endVideoCallModal);
+        $('btn-end-call')?.addEventListener('click', closeVideoCallModal);
         $('btn-call-mic')?.addEventListener('click', () => {
           callMicMuted = !callMicMuted;
-          $('call-voice-status').textContent = callMicMuted ? 'Mic Muted' : 'Mic Ready';
+          $('call-voice-status').textContent = callMicMuted ? 'Mic Muted' : 'Listening...';
           if (callMicMuted) {
             try { callRecognition?.stop(); } catch (e) {}
           } else {
-            startLiveCallSpeechListener();
+            try { callRecognition?.start(); } catch (e) {}
           }
-          showToast(callMicMuted ? 'Microphone muted' : 'Microphone unmuted');
         });
         $('btn-call-cam')?.addEventListener('click', async () => {
-          callCamOff = !callCamOff;
+          const pip = $('call-pip-video');
           if (callCamOff) {
+            const ok = await startCallCameraStream(callFacingMode);
+            showToast(ok ? 'Camera turned ON.' : 'Camera unavailable.');
+          } else {
+            callCamOff = true;
             if (callStream) {
               callStream.getTracks().forEach(t => t.stop());
               callStream = null;
             }
-            $('call-pip-video')?.classList.add('hidden');
-            showToast('Camera turned off');
-          } else {
-            try {
-              await startCallCameraStream(callFacingMode);
-              showToast('Camera turned on');
-            } catch (e) {
-              showToast('Unable to start camera');
+            if (pip) {
+              pip.srcObject = null;
+              pip.classList.add('hidden');
             }
+            showToast('Camera turned OFF.');
           }
         });
-        $('btn-call-flip')?.addEventListener('click', async () => {
-          callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
-          callCamOff = false;
-          try {
-            await startCallCameraStream(callFacingMode);
-            showToast(`Switched to ${callFacingMode === 'environment' ? 'Back Camera' : 'Front Camera'}`);
-          } catch (e) {
-            showToast('Camera switch unavailable on this device');
-          }
-        });
-        $('btn-call-vision')?.addEventListener('click', runLiveCallVisionAnalysis);
+        $('btn-call-flip')?.addEventListener('click', flipCallCamera);
+        $('btn-call-vision')?.addEventListener('click', triggerCallVisionAnalysis);
 
         if ('speechSynthesis' in window) {
           window.speechSynthesis.onvoiceschanged = populateVoicesDropdown;
         }
       }
 
-      // ==================== BOOT ====================
       document.addEventListener('DOMContentLoaded', () => {
-        bindEvents();
+        setAuthMode('signin');
         loadStateForCurrentUser();
         applyAppearance();
-        populateVoicesDropdown();
-
-        const hasFirebase = initializeFirebaseAuth();
+        updateVoiceChangerBadge();
+        bindEvents();
+        initializeFirebaseAuth();
         setTimeout(() => {
           if (!state.user) dismissSplashToLogin();
-        }, hasFirebase ? 1600 : 1200);
+        }, 1600);
       });
     })();
   </script>
