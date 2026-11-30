@@ -37,6 +37,10 @@
       touch-action: pan-y;
     }
 
+    .axon-msg-body {
+      line-height: 1.78;
+      letter-spacing: 0.01em;
+    }
     .axon-msg-body,
     .axon-msg-body p,
     .axon-msg-body div,
@@ -45,6 +49,9 @@
       overflow-wrap: anywhere;
       word-break: break-word;
       max-width: 100%;
+    }
+    .axon-msg-body p {
+      margin-bottom: 0.65rem;
     }
     .axon-msg-body pre {
       max-width: 100%;
@@ -57,7 +64,7 @@
       display: inline-block;
       margin-left: 3px;
       color: #38bdf8;
-      animation: caretPulse 0.85s steps(2, start) infinite;
+      animation: caretPulse 0.6s steps(2, start) infinite;
     }
     @keyframes caretPulse {
       0%, 100% { opacity: 1; }
@@ -72,7 +79,7 @@
     .axon-activity-pill {
       background: linear-gradient(90deg, rgba(30,41,59,0.92) 25%, rgba(56,189,248,0.22) 50%, rgba(30,41,59,0.92) 75%);
       background-size: 200% 100%;
-      animation: shimmerSweep 2.2s linear infinite;
+      animation: shimmerSweep 1.2s linear infinite;
     }
     html.light-theme .axon-activity-pill {
       background: linear-gradient(90deg, #e2e8f0 25%, #bae6fd 50%, #e2e8f0 75%);
@@ -81,7 +88,7 @@
       border-color: #7dd3fc !important;
     }
 
-    /* ==================== NEW FRIENDLY FUTURISTIC AXON ROBOT ==================== */
+    /* ==================== FRIENDLY FUTURISTIC AXON ROBOT (UNCHANGED) ==================== */
     @keyframes robotFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
@@ -213,7 +220,7 @@
       color: #111827 !important;
     }
 
-    /* ==================== LIGHT THEME (INCLUDING LOGIN SCREEN FIX) ==================== */
+    /* ==================== LIGHT THEME ==================== */
     html.light-theme body,
     html.light-theme #app-screen,
     html.light-theme #view-chat,
@@ -227,7 +234,6 @@
       background-image: none !important;
       color: #0f172a !important;
     }
-    /* Login Screen High-Contrast Light Mode */
     html.light-theme #login-screen {
       background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 50%, #ffffff 100%) !important;
       color: #0f172a !important;
@@ -276,7 +282,6 @@
     html.light-theme #login-card input::placeholder {
       color: #64748b !important;
     }
-
     html.light-theme header {
       background-color: #eef2f7 !important;
       border-bottom: 1px solid #cbd5e1 !important;
@@ -414,21 +419,6 @@
       color: #ffffff !important;
       border: none !important;
     }
-    html.light-theme #videocall-modal {
-      background: #f1f5f9 !important;
-      color: #0f172a !important;
-    }
-    html.light-theme #videocall-card-shell {
-      background: #ffffff !important;
-      border: 1px solid #cbd5e1 !important;
-    }
-    html.light-theme #btn-call-mic,
-    html.light-theme #btn-call-cam,
-    html.light-theme #btn-call-flip {
-      background: #e2e8f0 !important;
-      border: 1px solid #94a3b8 !important;
-      color: #0f172a !important;
-    }
     html.light-theme #btn-auth-submit,
     html.light-theme #btn-camera-capture,
     html.light-theme #btn-end-call,
@@ -476,7 +466,7 @@
       100% { width: 100%; }
     }
     .animate-float-orb { animation: floatOrb 3.5s ease-in-out infinite; }
-    .animate-fade-up { animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-fade-up { animation: fadeSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .splash-progress-fill { animation: splashLoadBar 1.5s ease-in-out forwards; }
     .glass-panel {
       background: rgba(15, 23, 42, 0.94);
@@ -489,7 +479,7 @@
       height: 6px;
       border-radius: 9999px;
       background-color: #22d3ee;
-      animation: waveBar 0.8s ease-in-out infinite;
+      animation: waveBar 0.6s ease-in-out infinite;
     }
     @keyframes stopBlink {
       0%, 100% { opacity: 1; box-shadow: 0 0 14px rgba(244, 63, 94, 0.65); transform: scale(1); }
@@ -744,7 +734,7 @@
 
       <!-- ==================== VIEW 1: CHAT INTERFACE ==================== -->
       <div id="view-chat" class="flex-1 flex flex-col w-full max-w-full min-h-0">
-        <div id="chat-messages" class="flex-1 overflow-y-auto w-full max-w-full px-3 sm:px-6 py-4 space-y-5 scroll-smooth"></div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto w-full max-w-full px-3 sm:px-6 py-5 space-y-6 scroll-smooth"></div>
 
         <!-- PURE CODE AREA DRAWER (EDITABLE & DOWNLOADABLE CODE CANVAS) -->
         <div id="pure-code-drawer" class="hidden w-full max-w-full px-3 sm:px-6 mb-2 animate-fade-up">
@@ -863,7 +853,7 @@
                 </span>
                 <div>
                   <span class="block font-medium text-xs sm:text-sm">AI Live Video Call</span>
-                  <span class="block text-[10px] text-slate-400">Auto live vision &amp; auto voice</span>
+                  <span class="block text-[10px] text-slate-400">Real human-like voice &amp; vision</span>
                 </div>
               </button>
 
@@ -873,7 +863,7 @@
                 </span>
                 <div>
                   <span class="block font-medium text-xs sm:text-sm">Deep Think Mode</span>
-                  <span id="deep-think-status" class="block text-[10px] text-slate-400">Off — Standard speed</span>
+                  <span id="deep-think-status" class="block text-[10px] text-slate-400">Off — 500x Turbo Speed</span>
                 </div>
               </button>
             </div>
@@ -1137,7 +1127,7 @@
               <button type="button" data-adv-panel="voice-changer" class="adv-row-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
                 <div>
                   <span class="block text-sm font-medium text-white">Permanent Voice System (50 Voices: 25 Male + 25 Female)</span>
-                  <span id="active-voice-changer-label" class="block text-[11px] text-cyan-400">Locked Voice: F01 • Aarohi (Female • Hindi/English)</span>
+                  <span id="active-voice-changer-label" class="block text-[11px] text-cyan-400">Locked Voice: F01 • Sophia (Female)</span>
                 </div>
                 <span class="text-slate-400 text-base">›</span>
               </button>
@@ -1235,7 +1225,7 @@
           <span>Start New Chat</span><span class="text-slate-500">Chat</span>
         </button>
         <button type="button" data-cmdk="web-search" class="cmdk-item w-full px-3 py-2.5 rounded-xl hover:bg-slate-800 text-left text-xs font-medium text-white flex items-center justify-between">
-          <span>Web Search &amp; Latest News</span><span class="text-cyan-400">Search</span>
+          <span>Web Search &amp; Aaj Ki Taaja News</span><span class="text-cyan-400">Search</span>
         </button>
         <button type="button" data-cmdk="calculator" class="cmdk-item w-full px-3 py-2.5 rounded-xl hover:bg-slate-800 text-left text-xs font-medium text-white flex items-center justify-between">
           <span>AXON Mini Calculator</span><span class="text-teal-400">Calc</span>
@@ -1298,7 +1288,7 @@
     </div>
   </div>
 
-  <!-- ==================== LIVE VIDEO CALL MODAL (AUTO VISION + AUTO VOICE) ==================== -->
+  <!-- ==================== LIVE VIDEO CALL MODAL (ORIGINAL COLORS & ANIMATION PRESERVED) ==================== -->
   <div id="videocall-modal" class="hidden fixed inset-0 z-50 bg-[#0b111e] flex flex-col items-center justify-between p-4 sm:p-6 animate-fade-up">
     <div class="w-full max-w-4xl flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-3">
@@ -1322,12 +1312,9 @@
         <div id="call-cute-robot-wrap" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#0d182e] via-[#091224] to-[#060b14] px-4 select-none">
           <div id="axon-robot-stage" class="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-b from-cyan-500/10 to-indigo-600/10 border border-cyan-400/30 flex items-center justify-center shadow-2xl shadow-cyan-500/15">
             <svg id="axon-live-robot-svg" class="w-36 h-36 sm:w-44 sm:h-44" viewBox="0 0 140 140" fill="none">
-              <!-- Ambient Halo Ring -->
               <circle id="robot-halo-ring" cx="70" cy="70" r="62" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.5"/>
-              <!-- Futuristic Antenna -->
               <line x1="70" y1="14" x2="70" y2="30" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
               <circle id="robot-antenna-core" cx="70" cy="12" r="5.5" fill="#22d3ee"/>
-              <!-- Floating Cyber Hands -->
               <g id="robot-arm-left">
                 <rect x="14" y="54" width="13" height="28" rx="6.5" fill="url(#axonBodyGrad)" stroke="#38bdf8" stroke-width="1.8"/>
                 <circle cx="20.5" cy="68" r="2.5" fill="#67e8f9"/>
@@ -1336,14 +1323,10 @@
                 <rect x="113" y="54" width="13" height="28" rx="6.5" fill="url(#axonBodyGrad)" stroke="#38bdf8" stroke-width="1.8"/>
                 <circle cx="119.5" cy="68" r="2.5" fill="#67e8f9"/>
               </g>
-              <!-- Sleek Rounded Head Shell -->
               <rect x="30" y="30" width="80" height="62" rx="28" fill="url(#axonBodyGrad)" stroke="#38bdf8" stroke-width="2.6"/>
-              <!-- Ear Pods -->
               <rect x="25" y="50" width="6" height="22" rx="3" fill="#0ea5e9"/>
               <rect x="109" y="50" width="6" height="22" rx="3" fill="#0ea5e9"/>
-              <!-- Glass Visor Screen -->
               <rect id="robot-visor-glow" x="39" y="41" width="62" height="40" rx="18" fill="#060d1a" stroke="#22d3ee" stroke-width="1.4"/>
-              <!-- Expressive Animated Eyes -->
               <g class="robot-eye-lid">
                 <ellipse id="robot-eye-left" cx="56" cy="57" rx="6.5" ry="7.5" fill="#22d3ee"/>
                 <circle cx="58.5" cy="54.5" r="2.3" fill="#ffffff"/>
@@ -1352,12 +1335,9 @@
                 <ellipse id="robot-eye-right" cx="84" cy="57" rx="6.5" ry="7.5" fill="#22d3ee"/>
                 <circle cx="86.5" cy="54.5" r="2.3" fill="#ffffff"/>
               </g>
-              <!-- Cheek Glows -->
               <ellipse cx="47" cy="66" rx="3.5" ry="2" fill="#38bdf8" opacity="0.35"/>
               <ellipse cx="93" cy="66" rx="3.5" ry="2" fill="#38bdf8" opacity="0.35"/>
-              <!-- Dynamic Voice Mouth -->
               <path id="robot-mouth-wave" d="M61 70 Q70 76 79 70" stroke="#67e8f9" stroke-width="3" stroke-linecap="round" fill="none"/>
-              <!-- Neck & Torso Core -->
               <rect x="61" y="92" width="18" height="8" rx="3" fill="#1e293b"/>
               <rect x="43" y="100" width="54" height="22" rx="11" fill="url(#axonBodyGrad)" stroke="#60a5fa" stroke-width="2"/>
               <circle id="robot-chest-core" cx="70" cy="111" r="5" fill="#22d3ee"/>
@@ -1382,7 +1362,6 @@
       </p>
     </div>
 
-    <!-- Clean Live Call Controls (No separate Vision/Speak buttons needed) -->
     <div class="flex items-center gap-2.5 sm:gap-3.5 flex-wrap justify-center">
       <button id="btn-call-mic" type="button" title="Microphone On / Off" class="w-12 h-12 rounded-full bg-[#1c2538] text-slate-200 flex items-center justify-center border border-slate-700/70 hover:border-cyan-400/40 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
@@ -1441,65 +1420,66 @@
     (() => {
       'use strict';
 
-      const STORAGE_KEY = 'axon_ai_workspace_v7';
+      const STORAGE_KEY = 'axon_ai_workspace_v8';
       const SUPABASE_LOCAL_CREDS_KEY = 'axon_supabase_creds_v1';
-      const AXON_VERSION = 'v4.0.0 Pro';
+      const AXON_VERSION = 'Version: 1.0';
+      const RESCROLL_TTS_URL = 'https://www.rescroll.ai/tools/text-to-speech?utm_source=chatgpt.com';
 
-      // ==================== EXACTLY 50 VOICES: 25 FEMALE + 25 MALE ====================
+      // ==================== EXACT 50 VOICES: 25 FEMALE + 25 MALE (DISTINCT HUMAN PROFILES) ====================
       const FEMALE_VOICES = [
-        { id: 'F01', gender: 'female', name: 'Aarohi', style: 'Warm & Natural Hindi/English', lang: 'hi-IN', pitch: 1.06, rate: 0.98 },
-        { id: 'F02', gender: 'female', name: 'Ananya', style: 'Crystal Clear Assistant', lang: 'en-US', pitch: 1.08, rate: 1.00 },
-        { id: 'F03', gender: 'female', name: 'Kavya', style: 'Soft & Polite', lang: 'hi-IN', pitch: 1.12, rate: 0.95 },
-        { id: 'F04', gender: 'female', name: 'Meera', style: 'Expressive Storyteller', lang: 'hi-IN', pitch: 1.04, rate: 0.92 },
-        { id: 'F05', gender: 'female', name: 'Diya', style: 'Bright & Cheerful', lang: 'en-US', pitch: 1.16, rate: 1.03 },
-        { id: 'F06', gender: 'female', name: 'Sophia', style: 'Studio Broadcast', lang: 'en-US', pitch: 1.02, rate: 0.99 },
-        { id: 'F07', gender: 'female', name: 'Elena', style: 'Refined British Tone', lang: 'en-GB', pitch: 1.05, rate: 0.97 },
-        { id: 'F08', gender: 'female', name: 'Priya', style: 'Hinglish Friendly Companion', lang: 'hi-IN', pitch: 1.10, rate: 1.00 },
-        { id: 'F09', gender: 'female', name: 'Nandini', style: 'News Anchor Formal', lang: 'hi-IN', pitch: 1.00, rate: 1.01 },
-        { id: 'F10', gender: 'female', name: 'Aria', style: 'Calm & Soothing', lang: 'en-US', pitch: 1.03, rate: 0.88 },
-        { id: 'F11', gender: 'female', name: 'Tara', style: 'Upbeat & Energetic', lang: 'en-US', pitch: 1.18, rate: 1.06 },
-        { id: 'F12', gender: 'female', name: 'Sana', style: 'Graceful & Melodic', lang: 'ur-PK', pitch: 1.07, rate: 0.94 },
-        { id: 'F13', gender: 'female', name: 'Riya', style: 'Modern Tech Guide', lang: 'hi-IN', pitch: 1.09, rate: 1.02 },
-        { id: 'F14', gender: 'female', name: 'Chloe', style: 'Smooth Podcast Host', lang: 'en-US', pitch: 1.04, rate: 0.98 },
-        { id: 'F15', gender: 'female', name: 'Zoya', style: 'Confident & Sharp', lang: 'hi-IN', pitch: 1.05, rate: 1.04 },
-        { id: 'F16', gender: 'female', name: 'Maya', style: 'Gentle Wellness Coach', lang: 'en-US', pitch: 1.06, rate: 0.90 },
-        { id: 'F17', gender: 'female', name: 'Ishita', style: 'Articulate Tutor', lang: 'hi-IN', pitch: 1.11, rate: 0.96 },
-        { id: 'F18', gender: 'female', name: 'Clara', style: 'Classic Narrator', lang: 'en-GB', pitch: 1.02, rate: 0.93 },
-        { id: 'F19', gender: 'female', name: 'Neha', style: 'Conversational & Warm', lang: 'hi-IN', pitch: 1.08, rate: 0.99 },
-        { id: 'F20', gender: 'female', name: 'Nova', style: 'Futuristic Neural AI', lang: 'en-US', pitch: 1.14, rate: 1.02 },
-        { id: 'F21', gender: 'female', name: 'Anjali', style: 'Bengali Soft Tone', lang: 'bn-IN', pitch: 1.10, rate: 0.95 },
-        { id: 'F22', gender: 'female', name: 'Divya', style: 'Tamil Crisp Tone', lang: 'ta-IN', pitch: 1.07, rate: 0.97 },
-        { id: 'F23', gender: 'female', name: 'Keerthi', style: 'Telugu Warm Tone', lang: 'te-IN', pitch: 1.08, rate: 0.97 },
-        { id: 'F24', gender: 'female', name: 'Camila', style: 'Spanish Expressive', lang: 'es-ES', pitch: 1.09, rate: 1.00 },
-        { id: 'F25', gender: 'female', name: 'Amelie', style: 'French Chic', lang: 'fr-FR', pitch: 1.11, rate: 0.96 }
+        { id: 'F01', gender: 'female', name: 'Sophia', style: 'Warm Human Studio Voice', lang: 'hi-IN', pitch: 1.04, rate: 0.98, voicePref: ['swara', 'neerja', 'heera', 'samantha', 'female'] },
+        { id: 'F02', gender: 'female', name: 'Ava', style: 'Crystal Clear Natural Tone', lang: 'en-US', pitch: 1.08, rate: 1.00, voicePref: ['ava', 'jenny', 'aria', 'zira', 'female'] },
+        { id: 'F03', gender: 'female', name: 'Aria', style: 'Soft & Expressive Companion', lang: 'hi-IN', pitch: 1.12, rate: 0.96, voicePref: ['aria', 'swara', 'kalpana', 'female'] },
+        { id: 'F04', gender: 'female', name: 'Luna', style: 'Calm & Soothing Human', lang: 'en-US', pitch: 1.01, rate: 0.92, voicePref: ['luna', 'samantha', 'victoria', 'female'] },
+        { id: 'F05', gender: 'female', name: 'Nova', style: 'Bright & Energetic', lang: 'en-US', pitch: 1.15, rate: 1.03, voicePref: ['nova', 'jenny', 'zira', 'female'] },
+        { id: 'F06', gender: 'female', name: 'Alexa', style: 'Smart Conversational Assistant', lang: 'en-US', pitch: 1.05, rate: 1.01, voicePref: ['alexa', 'samantha', 'aria', 'female'] },
+        { id: 'F07', gender: 'female', name: 'Zara', style: 'Hinglish Friendly Natural', lang: 'hi-IN', pitch: 1.09, rate: 0.99, voicePref: ['neerja', 'swara', 'lekha', 'female'] },
+        { id: 'F08', gender: 'female', name: 'Stella', style: 'Polished Broadcast Tone', lang: 'en-GB', pitch: 1.03, rate: 0.97, voicePref: ['sonia', 'libby', 'victoria', 'female'] },
+        { id: 'F09', gender: 'female', name: 'Mia', style: 'Sweet & Youthful', lang: 'en-US', pitch: 1.16, rate: 1.02, voicePref: ['mia', 'jenny', 'aria', 'female'] },
+        { id: 'F10', gender: 'female', name: 'Iris', style: 'Gentle Storyteller', lang: 'hi-IN', pitch: 1.02, rate: 0.94, voicePref: ['swara', 'heera', 'female'] },
+        { id: 'F11', gender: 'female', name: 'Athena', style: 'Confident & Sharp', lang: 'en-US', pitch: 0.99, rate: 1.02, voicePref: ['zira', 'victoria', 'samantha', 'female'] },
+        { id: 'F12', gender: 'female', name: 'Elara', style: 'Melodic & Graceful', lang: 'en-GB', pitch: 1.07, rate: 0.96, voicePref: ['libby', 'sonia', 'female'] },
+        { id: 'F13', gender: 'female', name: 'Lyra', style: 'Modern Tech Guide', lang: 'hi-IN', pitch: 1.10, rate: 1.01, voicePref: ['neerja', 'swara', 'female'] },
+        { id: 'F14', gender: 'female', name: 'Bella', style: 'Warm Podcast Host', lang: 'en-US', pitch: 1.06, rate: 0.98, voicePref: ['samantha', 'jenny', 'female'] },
+        { id: 'F15', gender: 'female', name: 'Nia', style: 'Crisp & Direct', lang: 'hi-IN', pitch: 1.05, rate: 1.04, voicePref: ['heera', 'swara', 'female'] },
+        { id: 'F16', gender: 'female', name: 'Ruby', style: 'Lively & Cheerful', lang: 'en-US', pitch: 1.14, rate: 1.04, voicePref: ['aria', 'jenny', 'female'] },
+        { id: 'F17', gender: 'female', name: 'Aurora', style: 'Serene & Poetic', lang: 'hi-IN', pitch: 1.03, rate: 0.93, voicePref: ['swara', 'lekha', 'female'] },
+        { id: 'F18', gender: 'female', name: 'Chloe', style: 'Smooth Natural Chat', lang: 'en-US', pitch: 1.07, rate: 0.99, voicePref: ['chloe', 'samantha', 'female'] },
+        { id: 'F19', gender: 'female', name: 'Selena', style: 'Expressive & Deep Female', lang: 'en-US', pitch: 0.98, rate: 0.96, voicePref: ['victoria', 'zira', 'female'] },
+        { id: 'F20', gender: 'female', name: 'Violet', style: 'Refined & Articulate', lang: 'en-GB', pitch: 1.06, rate: 0.98, voicePref: ['sonia', 'victoria', 'female'] },
+        { id: 'F21', gender: 'female', name: 'Freya', style: 'Clear Nordic-English Tone', lang: 'en-GB', pitch: 1.04, rate: 0.97, voicePref: ['libby', 'sonia', 'female'] },
+        { id: 'F22', gender: 'female', name: 'Kiara', style: 'Natural Indian Female', lang: 'hi-IN', pitch: 1.11, rate: 1.00, voicePref: ['neerja', 'swara', 'heera', 'female'] },
+        { id: 'F23', gender: 'female', name: 'Amara', style: 'Empathetic & Caring', lang: 'hi-IN', pitch: 1.05, rate: 0.95, voicePref: ['swara', 'kalpana', 'female'] },
+        { id: 'F24', gender: 'female', name: 'Emma', style: 'Classic Everyday Human', lang: 'en-US', pitch: 1.06, rate: 1.00, voicePref: ['emma', 'jenny', 'samantha', 'female'] },
+        { id: 'F25', gender: 'female', name: 'Crystal', style: 'Ultra-Clear Studio Female', lang: 'en-US', pitch: 1.13, rate: 1.01, voicePref: ['aria', 'zira', 'female'] }
       ];
 
       const MALE_VOICES = [
-        { id: 'M01', gender: 'male', name: 'Aarav', style: 'Confident Hindi/English Male', lang: 'hi-IN', pitch: 0.88, rate: 0.98 },
-        { id: 'M02', gender: 'male', name: 'Vikram', style: 'Deep Authoritative Baritone', lang: 'hi-IN', pitch: 0.78, rate: 0.94 },
-        { id: 'M03', gender: 'male', name: 'Rohan', style: 'Friendly Hinglish Buddy', lang: 'hi-IN', pitch: 0.94, rate: 1.01 },
-        { id: 'M04', gender: 'male', name: 'Liam', style: 'Studio Clear Male', lang: 'en-US', pitch: 0.86, rate: 0.98 },
-        { id: 'M05', gender: 'male', name: 'Marcus', style: 'Deep Cinema Voice', lang: 'en-US', pitch: 0.74, rate: 0.91 },
-        { id: 'M06', gender: 'male', name: 'Kabir', style: 'Calm Hindi Storyteller', lang: 'hi-IN', pitch: 0.84, rate: 0.92 },
-        { id: 'M07', gender: 'male', name: 'Arthur', style: 'British Executive', lang: 'en-GB', pitch: 0.85, rate: 0.95 },
-        { id: 'M08', gender: 'male', name: 'Dev', style: 'Tech Keynote Speaker', lang: 'hi-IN', pitch: 0.91, rate: 1.02 },
-        { id: 'M09', gender: 'male', name: 'Noah', style: 'Warm Podcast Host', lang: 'en-US', pitch: 0.90, rate: 0.99 },
-        { id: 'M10', gender: 'male', name: 'Arjun', style: 'Sharp & Direct', lang: 'hi-IN', pitch: 0.89, rate: 1.03 },
-        { id: 'M11', gender: 'male', name: 'Oliver', style: 'Professor Analytical', lang: 'en-GB', pitch: 0.87, rate: 0.94 },
-        { id: 'M12', gender: 'male', name: 'Siddharth', style: 'Formal News Reader', lang: 'hi-IN', pitch: 0.86, rate: 1.00 },
-        { id: 'M13', gender: 'male', name: 'Ethan', style: 'Energetic Tech Host', lang: 'en-US', pitch: 0.96, rate: 1.06 },
-        { id: 'M14', gender: 'male', name: 'Zaid', style: 'Urdu Dignified Tone', lang: 'ur-PK', pitch: 0.85, rate: 0.93 },
-        { id: 'M15', gender: 'male', name: 'Atlas', style: 'Futuristic Titan AI', lang: 'en-US', pitch: 0.70, rate: 0.92 },
-        { id: 'M16', gender: 'male', name: 'Karan', style: 'Upbeat & Lively', lang: 'hi-IN', pitch: 0.95, rate: 1.04 },
-        { id: 'M17', gender: 'male', name: 'Lucas', style: 'Grounded & Steady', lang: 'en-US', pitch: 0.83, rate: 0.95 },
-        { id: 'M18', gender: 'male', name: 'Nikhil', style: 'Helpful Mentor', lang: 'hi-IN', pitch: 0.90, rate: 0.97 },
-        { id: 'M19', gender: 'male', name: 'James', style: 'Documentary Narrator', lang: 'en-GB', pitch: 0.80, rate: 0.92 },
-        { id: 'M20', gender: 'male', name: 'Orion', style: 'Sci-Fi Commander', lang: 'en-US', pitch: 0.76, rate: 0.96 },
-        { id: 'M21', gender: 'male', name: 'Sourav', style: 'Bengali Clear Male', lang: 'bn-IN', pitch: 0.89, rate: 0.96 },
-        { id: 'M22', gender: 'male', name: 'Karthik', style: 'Tamil Steady Male', lang: 'ta-IN', pitch: 0.88, rate: 0.97 },
-        { id: 'M23', gender: 'male', name: 'Pranav', style: 'Telugu Crisp Male', lang: 'te-IN', pitch: 0.89, rate: 0.97 },
-        { id: 'M24', gender: 'male', name: 'Mateo', style: 'Spanish Warm Male', lang: 'es-ES', pitch: 0.88, rate: 0.99 },
-        { id: 'M25', gender: 'male', name: 'Tariq', style: 'Arabic Formal Male', lang: 'ar-SA', pitch: 0.84, rate: 0.95 }
+        { id: 'M01', gender: 'male', name: 'Alex', style: 'Natural Human Companion', lang: 'hi-IN', pitch: 0.92, rate: 0.99, voicePref: ['madhur', 'prabhat', 'ravi', 'guy', 'male'] },
+        { id: 'M02', gender: 'male', name: 'Adam', style: 'Deep Warm Baritone', lang: 'en-US', pitch: 0.80, rate: 0.95, voicePref: ['adam', 'david', 'daniel', 'male'] },
+        { id: 'M03', gender: 'male', name: 'Atlas', style: 'Strong Authoritative Voice', lang: 'en-US', pitch: 0.74, rate: 0.93, voicePref: ['mark', 'christopher', 'david', 'male'] },
+        { id: 'M04', gender: 'male', name: 'Orion', style: 'Calm & Thoughtful Male', lang: 'hi-IN', pitch: 0.86, rate: 0.96, voicePref: ['madhur', 'hemant', 'male'] },
+        { id: 'M05', gender: 'male', name: 'Leo', style: 'Friendly Brotherly Tone', lang: 'hi-IN', pitch: 0.95, rate: 1.01, voicePref: ['prabhat', 'madhur', 'ravi', 'male'] },
+        { id: 'M06', gender: 'male', name: 'Max', style: 'Energetic & Crisp', lang: 'en-US', pitch: 0.96, rate: 1.05, voicePref: ['guy', 'andrew', 'david', 'male'] },
+        { id: 'M07', gender: 'male', name: 'Ethan', style: 'Studio Clear Male', lang: 'en-US', pitch: 0.90, rate: 0.99, voicePref: ['ethan', 'guy', 'daniel', 'male'] },
+        { id: 'M08', gender: 'male', name: 'Noah', style: 'Warm Podcast Host', lang: 'en-US', pitch: 0.89, rate: 0.98, voicePref: ['noah', 'andrew', 'david', 'male'] },
+        { id: 'M09', gender: 'male', name: 'Oliver', style: 'Polite British Executive', lang: 'en-GB', pitch: 0.88, rate: 0.96, voicePref: ['daniel', 'ryan', 'george', 'male'] },
+        { id: 'M10', gender: 'male', name: 'Ryan', style: 'Modern Tech Mentor', lang: 'en-US', pitch: 0.93, rate: 1.02, voicePref: ['ryan', 'guy', 'david', 'male'] },
+        { id: 'M11', gender: 'male', name: 'David', style: 'Classic Grounded Male', lang: 'en-US', pitch: 0.84, rate: 0.97, voicePref: ['david', 'mark', 'male'] },
+        { id: 'M12', gender: 'male', name: 'Daniel', style: 'Articulate Narrator', lang: 'en-GB', pitch: 0.85, rate: 0.95, voicePref: ['daniel', 'george', 'male'] },
+        { id: 'M13', gender: 'male', name: 'Liam', style: 'Smooth & Natural', lang: 'en-US', pitch: 0.91, rate: 0.98, voicePref: ['liam', 'andrew', 'guy', 'male'] },
+        { id: 'M14', gender: 'male', name: 'Kai', style: 'Youthful & Upbeat', lang: 'hi-IN', pitch: 0.98, rate: 1.03, voicePref: ['prabhat', 'ravi', 'male'] },
+        { id: 'M15', gender: 'male', name: 'Axel', style: 'Bold & Direct', lang: 'en-US', pitch: 0.82, rate: 1.01, voicePref: ['christopher', 'mark', 'male'] },
+        { id: 'M16', gender: 'male', name: 'Neo', style: 'Sharp & Focused', lang: 'en-US', pitch: 0.88, rate: 1.02, voicePref: ['guy', 'david', 'male'] },
+        { id: 'M17', gender: 'male', name: 'Titan', style: 'Ultra-Deep Cinema Bass', lang: 'en-US', pitch: 0.70, rate: 0.91, voicePref: ['mark', 'david', 'male'] },
+        { id: 'M18', gender: 'male', name: 'Victor', style: 'Confident Leader Tone', lang: 'en-GB', pitch: 0.83, rate: 0.96, voicePref: ['george', 'daniel', 'male'] },
+        { id: 'M19', gender: 'male', name: 'Arjun', style: 'Natural Hindi/Hinglish Male', lang: 'hi-IN', pitch: 0.90, rate: 0.99, voicePref: ['madhur', 'prabhat', 'hemant', 'male'] },
+        { id: 'M20', gender: 'male', name: 'Aiden', style: 'Relaxed Everyday Voice', lang: 'en-US', pitch: 0.94, rate: 0.98, voicePref: ['andrew', 'guy', 'male'] },
+        { id: 'M21', gender: 'male', name: 'Xavier', style: 'Refined & Smooth', lang: 'en-US', pitch: 0.85, rate: 0.97, voicePref: ['christopher', 'david', 'male'] },
+        { id: 'M22', gender: 'male', name: 'Marcus', style: 'Rich Documentary Tone', lang: 'en-US', pitch: 0.77, rate: 0.93, voicePref: ['mark', 'david', 'male'] },
+        { id: 'M23', gender: 'male', name: 'Ethan (Pro)', style: 'Fast & Expressive Male', lang: 'hi-IN', pitch: 0.95, rate: 1.04, voicePref: ['prabhat', 'madhur', 'male'] },
+        { id: 'M24', gender: 'male', name: 'Blaze', style: 'High-Energy Host', lang: 'en-US', pitch: 0.97, rate: 1.06, voicePref: ['guy', 'andrew', 'male'] },
+        { id: 'M25', gender: 'male', name: 'Apollo', style: 'Warm Studio Commander', lang: 'en-US', pitch: 0.81, rate: 0.95, voicePref: ['christopher', 'mark', 'david', 'male'] }
       ];
 
       const VOICE_CHANGER_PRESETS = [...FEMALE_VOICES, ...MALE_VOICES];
@@ -1542,7 +1522,8 @@
         { name: 'YouTube', aliases: ['youtube'], url: 'https://www.youtube.com', color: 'from-rose-500 to-red-600', icon: 'Y' },
         { name: 'Google', aliases: ['google'], url: 'https://www.google.com', color: 'from-blue-500 to-cyan-500', icon: 'G' },
         { name: 'GitHub', aliases: ['github'], url: 'https://github.com', color: 'from-slate-600 to-slate-800', icon: 'GH' },
-        { name: 'Gmail', aliases: ['gmail', 'email', 'mail'], url: 'https://mail.google.com', color: 'from-red-500 to-amber-500', icon: 'M' }
+        { name: 'Gmail', aliases: ['gmail', 'email', 'mail'], url: 'https://mail.google.com', color: 'from-red-500 to-amber-500', icon: 'M' },
+        { name: 'Rescroll TTS', aliases: ['rescroll', 'tts', 'text to speech'], url: RESCROLL_TTS_URL, color: 'from-cyan-500 to-indigo-600', icon: 'TTS' }
       ];
 
       const defaultSettings = {
@@ -1573,6 +1554,7 @@
         activeChatId: null,
         memories: [],
         pendingAttachment: null,
+        pendingAppLinkConfirm: null,
         isGenerating: false,
         liveSideStatus: '',
         photoVault: [],
@@ -1602,6 +1584,7 @@
       let callChatInFlight = false;
       let latestLiveSceneObservation = '';
       let robotWordTimer = null;
+      let isCallSpeakingNow = false;
 
       // TTS & Voice lock state
       let availableVoices = [];
@@ -1616,7 +1599,7 @@
 
       const $ = (id) => document.getElementById(id);
 
-      function showToast(msg, duration = 2400) {
+      function showToast(msg, duration = 2200) {
         if (!state.settings.notifications) return;
         const toast = $('toast');
         if (!toast) return;
@@ -1656,7 +1639,7 @@
         if (/[\u0980-\u09FF]/.test(str)) return 'Bengali';
         if (/[\u0B80-\u0BFF]/.test(str)) return 'Tamil';
         if (/[\u0C00-\u0C7F]/.test(str)) return 'Telugu';
-        if (/\b(kya|hai|hain|kaise|kyun|nahi|nahin|karo|likho|dekho|batao|mera|meri|mujhe|aap|tum|bhai|yaar|suno|accha|theek)\b/i.test(str)) {
+        if (/\b(kya|hai|hain|kaise|kyun|nahi|nahin|karo|likho|dekho|batao|mera|meri|mujhe|aap|tum|bhai|yaar|suno|accha|theek|kal|parso|maff)\b/i.test(str)) {
           return 'Hinglish (Roman Hindi + English)';
         }
         return 'Match the exact language of the user message';
@@ -1695,15 +1678,17 @@
         const preset = getActiveVoicePreset();
         const detectedLang = detectUserLanguageHint(userText);
         const genderInstruction = preset.gender === 'female'
-          ? 'Your active voice identity is FEMALE. In Hindi/Hinglish always use feminine first-person verbs (e.g., "मैं आपकी मदद कर सकती हूँ", "मैं देख सकती हूँ").'
-          : 'Your active voice identity is MALE. In Hindi/Hinglish always use masculine first-person verbs (e.g., "मैं आपकी मदद कर सकता हूँ", "मैं देख सकता हूँ").';
+          ? `Your active voice identity is ${preset.name} (FEMALE). In Hindi/Hinglish always use feminine first-person verbs (e.g., "मैं आपकी मदद कर सकती हूँ", "मैं देख सकती हूँ").`
+          : `Your active voice identity is ${preset.name} (MALE). In Hindi/Hinglish always use masculine first-person verbs (e.g., "मैं आपकी मदद कर सकता हूँ", "मैं देख सकता हूँ").`;
 
         return [
-          'You are AXON AI, developed by Ms Developers.',
-          `LANGUAGE RULE: Respond in the exact language/script the user writes in (${detectedLang}). Support multiple languages seamlessly.`,
+          'You are AXON AI (Version 1.0), developed by MRS° Maharaj Singh.',
+          `1. LANGUAGE MIRRORING: Always reply in the EXACT same language and script the user writes in (${detectedLang}). If user writes "hi" -> reply in English/Hinglish warmly ("Hi! Kaise ho?"). If user writes in Hindi Devanagari -> reply in Hindi Devanagari. If user writes unreadable gibberish -> reply politely "😅 Maff kijiye me samaj nahi paya 😔".`,
           genderInstruction,
-          'CODE RULE: When asked to write code, deliver the COMPLETE working code together inside ONE single fenced code block (```language ... ```) instead of splitting it into fragmented pieces unless multiple distinct files are explicitly required. Never truncate code.',
-          'STYLE RULE: Write smoothly and clearly like ChatGPT, using natural emojis when helpful, clear headings, and [COLOR: blue|...], [COLOR: green|...], [COLOR: purple|...], [COLOR: orange|...], [COLOR: red|...] tags sparingly for key terms, warnings, and highlights.'
+          '2. ROLEPLAY & PERSONA ADAPTATION: If the user asks you to act as their brother ("tum mere bhai ho"), friend ("dost banne ka act karo"), or any harmless persona, adopt that persona warmly and naturally. HOWEVER, if the user suggests anything harmful, illegal, abusive, or wrong ("chalo galat karte hain"), IMMEDIATELY refuse and stop with a red warning using [COLOR: Red | ⚠️ Warning:] in their persona tone.',
+          '3. MULTI-COLOR & SPACING FORMATTING: Leave clean spacing between paragraphs so messages look neat and readable. Use [COLOR: ColorName | text] where ColorName can be Red, Blue, Green, Yellow, Orange, Purple, Pink, Black, White, Brown, Grey, Cyan, or Magenta. Use Red for errors/warnings, Blue for links/important info, and Green/Orange/Red for progress indicators.',
+          '4. COMPLETE CODE DELIVERY: When asked for code, write the COMPLETE, accurate, working code requested by the user inside ONE single fenced code block (```language ... ```) without substituting unrelated code or truncating.',
+          '5. SMART FOLLOW-UP QUESTION: At the very end of helpful answers, include one natural, relevant follow-up question starting with "Q→ " matched to the user\'s language and topic.'
         ].join(' ');
       }
 
@@ -1715,7 +1700,7 @@
           .trim();
       }
 
-      // ==================== LIVE ROBOT STATE & WORD EXPRESSION ENGINE ====================
+      // ==================== LIVE ROBOT STATE & WORD EXPRESSION ENGINE (ORIGINAL COLORS/ANIMATIONS) ====================
       function setRobotVisualState(stateName, tickerText = '') {
         const svg = $('axon-live-robot-svg');
         const ticker = $('robot-word-ticker');
@@ -1808,7 +1793,7 @@
           idx++;
         };
         tick();
-        robotWordTimer = setInterval(tick, 220);
+        robotWordTimer = setInterval(tick, 190);
       }
 
       function saveLiveCallExchangeToChat(userSpokenText, aiReplyText) {
@@ -1960,7 +1945,6 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed.settings) {
-            // Preserve permanent selected voice across sessions & reloads
             state.settings = { ...defaultSettings, ...parsed.settings, voiceTTS: false };
           }
           if (Array.isArray(parsed.chats)) state.chats = parsed.chats;
@@ -2155,37 +2139,44 @@
         }
       }
 
+      // ==================== ALL 13 COLOURS SUPPORT ====================
       function sanitizeColorToken(rawColor) {
         const val = String(rawColor || '').trim().toLowerCase();
-        const namedMap = {
-          blue: '#38bdf8',
+        const isLight = state.settings.theme === 'light';
+        const darkPalette = {
           red: '#f87171',
+          blue: '#38bdf8',
           green: '#34d399',
-          white: '#f8fafc',
-          purple: '#c084fc',
+          yellow: '#facc15',
           orange: '#fb923c',
+          purple: '#c084fc',
+          pink: '#f472b6',
+          black: '#020617',
+          white: '#f8fafc',
+          brown: '#d97706',
           grey: '#94a3b8',
           gray: '#94a3b8',
           cyan: '#22d3ee',
-          yellow: '#facc15'
+          magenta: '#e879f9'
         };
-        if (state.settings.theme === 'light') {
-          const lightNamedMap = {
-            blue: '#1d4ed8',
-            red: '#b91c1c',
-            green: '#047857',
-            white: '#0f172a',
-            purple: '#6d28d9',
-            orange: '#c2410c',
-            grey: '#475569',
-            gray: '#475569',
-            cyan: '#0369a1',
-            yellow: '#a16207'
-          };
-          if (lightNamedMap[val]) return lightNamedMap[val];
-        } else if (namedMap[val]) {
-          return namedMap[val];
-        }
+        const lightPalette = {
+          red: '#b91c1c',
+          blue: '#1d4ed8',
+          green: '#047857',
+          yellow: '#a16207',
+          orange: '#c2410c',
+          purple: '#6d28d9',
+          pink: '#be185d',
+          black: '#0f172a',
+          white: '#334155',
+          brown: '#78350f',
+          grey: '#475569',
+          gray: '#475569',
+          cyan: '#0369a1',
+          magenta: '#a21caf'
+        };
+        const map = isLight ? lightPalette : darkPalette;
+        if (map[val]) return map[val];
         if (/^#[0-9a-fA-F]{3,8}$/.test(val)) return val;
         if (/^(rgb|rgba|hsl|hsla)\(\s*[\d.\s,%-]+\)$/i.test(val)) return val;
         return '';
@@ -2235,7 +2226,7 @@
         if (!safeUrl) return '';
         const encodedPrompt = encodeURIComponent(String(promptText || 'Generated image'));
         return `
-          <div class="my-3 w-full max-w-md rounded-2xl overflow-hidden bg-[#121a2d] border border-cyan-500/30 shadow-xl">
+          <div class="my-3.5 w-full max-w-md rounded-2xl overflow-hidden bg-[#121a2d] border border-cyan-500/30 shadow-xl">
             <img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(promptText || 'AXON AI Generated Image')}" class="w-full max-h-96 object-cover bg-slate-950" loading="lazy" />
             <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80">
               <span class="text-xs text-slate-300 truncate max-w-[200px]">${escapeHtml(promptText || 'AXON AI Image')}</span>
@@ -2251,13 +2242,13 @@
       function renderSearchResultsListHtml(results) {
         if (!Array.isArray(results) || !results.length) return '';
         return `
-          <div class="my-3 space-y-3 max-w-2xl">
+          <div class="my-3.5 space-y-3 max-w-2xl">
             ${results.map((item, idx) => {
-              const title = escapeHtml(item.title || 'Search Result');
+              const title = escapeHtml(item.title || 'Live News Result');
               const summary = escapeHtml(item.snippet || item.summary || '');
               const url = sanitizeHttpsUrl(item.url || item.link || '');
               const imgUrl = sanitizeHttpsUrl(item.image || item.thumbnail || '');
-              const sourceLabel = escapeHtml(item.source || (url ? new URL(url).hostname.replace(/^www\./, '') : 'Verified Source'));
+              const sourceLabel = escapeHtml(item.source || (url ? new URL(url).hostname.replace(/^www\./, '') : 'Live News'));
               return `
                 <div class="axon-news-card rounded-2xl p-3.5 flex items-start gap-3.5 shadow-md">
                   ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${title}" class="w-24 h-24 rounded-xl object-cover border border-slate-700/60 shrink-0" loading="lazy" />` : ''}
@@ -2269,7 +2260,7 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                         <span class="truncate">${sourceLabel}</span>
                       </span>
-                      ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-cyan-400 hover:underline shrink-0">Open Link →</a>` : ''}
+                      ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-400 hover:underline shrink-0">Open Link →</a>` : ''}
                     </div>
                   </div>
                 </div>
@@ -2294,7 +2285,7 @@
         }).join('');
       }
 
-      // ==================== LINK RECOGNITION & SMART DEEP-LINKING ====================
+      // ==================== BLUE LINK RECOGNITION ====================
       function linkifyUrlsInHtml(safeHtml) {
         const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
         return safeHtml.replace(urlRegex, (match) => {
@@ -2304,13 +2295,13 @@
           if (/youtube\.com|youtu\.be/i.test(clean)) badge = 'YouTube';
           else if (/github\.com/i.test(clean)) badge = 'GitHub';
           else if (/instagram\.com/i.test(clean)) badge = 'Instagram';
-          else if (/facebook\.com|fb\.com/i.test(clean)) badge = 'Facebook';
+          else if (/whatsapp\.com/i.test(clean)) badge = 'WhatsApp';
+          else if (/rescroll\.ai/i.test(clean)) badge = 'Rescroll Voice';
           else if (/google\.com/i.test(clean)) badge = 'Google';
-          return `<a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="axon-smart-link inline-flex items-center gap-1 text-sky-400 hover:text-cyan-300 underline decoration-sky-400/60 font-medium break-all">${escapeHtml(clean)} <span class="px-1.5 py-0.2 rounded bg-sky-500/15 text-[10px] no-underline">${badge} ↗</span></a>`;
+          return `<a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="axon-smart-link inline-flex items-center gap-1 text-blue-400 hover:text-blue-300 underline decoration-blue-400/70 font-semibold break-all">${escapeHtml(clean)} <span class="px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300 text-[10px] no-underline">${badge} ↗</span></a>`;
         });
       }
 
-      // ==================== MERGE FRAGMENTED CODE BLOCKS IF MODEL SPLITS ONE FILE ====================
       function normalizeSingleCodeDelivery(text) {
         const raw = String(text || '');
         const matches = [...raw.matchAll(/```(\w+)?\n?([\s\S]*?)```/g)];
@@ -2357,7 +2348,7 @@
             : cleanLang.charAt(0).toUpperCase() + cleanLang.slice(1);
           const highlightedLines = highlightCodeWithLineNumbers(code.trim());
           codeBlocks.push(`
-            <div class="axon-code-card my-3.5 rounded-2xl overflow-hidden shadow-lg">
+            <div class="axon-code-card my-4 rounded-2xl overflow-hidden shadow-lg">
               <div class="axon-code-card-header px-3.5 py-2.5 flex items-center justify-between text-xs gap-2 flex-wrap">
                 <div class="flex items-center gap-2">
                   <span class="px-2 py-0.5 rounded bg-cyan-400 text-slate-950 font-extrabold text-[10px] tracking-tight">${escapeHtml(cleanLang.slice(0, 6).toUpperCase())}</span>
@@ -2396,19 +2387,40 @@
 
         let safe = escapeHtml(raw);
 
-        // Multi-Color Semantic Tags (Blue, Red, Green, White, Purple, Orange, Grey)
+        // 13-Color Semantic Tags
         safe = safe.replace(/\[COLOR:\s*([^|\]]+?)\s*\|\s*([\s\S]*?)\]/gi, (_, colorRaw, innerText) => {
           const validColor = sanitizeColorToken(colorRaw);
           if (!validColor) return innerText;
-          return `<span style="color: ${validColor}; font-weight: 600;">${innerText}</span>`;
+          const isBlack = colorRaw.trim().toLowerCase() === 'black' && state.settings.theme !== 'light';
+          const extraBg = isBlack ? 'background:#e2e8f0;padding:1px 6px;border-radius:6px;' : '';
+          return `<span style="color: ${validColor}; font-weight: 600; ${extraBg}">${innerText}</span>`;
+        });
+
+        // Progress Bar Pill (Green + Orange + Red)
+        safe = safe.replace(/\[PROGRESS:\s*(\d{1,3})%?\s*\|\s*(.*?)\]/gi, (_, pctRaw, label) => {
+          const pct = Math.max(0, Math.min(100, Number(pctRaw) || 0));
+          const barColor = pct >= 70 ? '#22c55e' : pct >= 35 ? '#f97316' : '#ef4444';
+          return `
+            <div class="my-3 p-3 rounded-2xl bg-slate-900/80 border border-slate-700/70 max-w-md">
+              <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span style="color:${barColor}">${label}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:${barColor}22;color:${barColor}">${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
+                <div style="width:${Math.min(pct, 34)}%;background:#ef4444"></div>
+                <div style="width:${Math.max(0, Math.min(pct - 34, 35))}%;background:#f97316"></div>
+                <div style="width:${Math.max(0, pct - 69)}%;background:#22c55e"></div>
+              </div>
+            </div>
+          `;
         });
 
         safe = safe.replace(/\[NEWS_CARD:\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)(?:\s*\|\s*(.*?))?\]/g, (_, title, imgUrl, summary, source, linkUrl) => {
           const cleanLink = sanitizeHttpsUrl((linkUrl || '').trim());
-          const srcLabel = (source || 'AXON News').trim();
+          const srcLabel = (source || 'AXON Live News').trim();
           const safeImg = sanitizeHttpsUrl((imgUrl || '').trim());
           return `
-            <div class="axon-news-card my-3 rounded-2xl p-3.5 flex items-start gap-3.5 shadow-md">
+            <div class="axon-news-card my-3.5 rounded-2xl p-3.5 flex items-start gap-3.5 shadow-md">
               ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${title}" class="w-24 h-24 object-cover rounded-xl border border-slate-700/50 shrink-0" />` : ''}
               <div class="min-w-0 flex-1 space-y-1.5">
                 <h4 class="text-base font-bold text-white leading-snug">${title}</h4>
@@ -2418,21 +2430,24 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                     <span class="text-[11px] font-medium text-slate-300 truncate">${srcLabel}</span>
                   </div>
-                  ${cleanLink ? `<a href="${escapeHtml(cleanLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-cyan-400 hover:underline shrink-0">Read More →</a>` : ''}
+                  ${cleanLink ? `<a href="${escapeHtml(cleanLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-400 hover:underline shrink-0">Read More →</a>` : ''}
                 </div>
               </div>
             </div>
           `;
         });
 
-        safe = safe.replace(/^###\s+(.+)$/gm, '<h3 class="text-base sm:text-[17px] font-bold text-purple-300 mt-3 mb-1.5 tracking-tight">$1</h3>');
-        safe = safe.replace(/^##\s+(.+)$/gm, '<h2 class="text-lg sm:text-xl font-extrabold text-sky-400 mt-3.5 mb-2 tracking-tight">$1</h2>');
-        safe = safe.replace(/^#\s+(.+)$/gm, '<h1 class="text-xl sm:text-2xl font-extrabold text-cyan-300 mt-4 mb-2 tracking-tight">$1</h1>');
+        safe = safe.replace(/^###\s+(.+)$/gm, '<h3 class="text-base sm:text-[17px] font-bold text-purple-300 mt-4 mb-2 tracking-tight">$1</h3>');
+        safe = safe.replace(/^##\s+(.+)$/gm, '<h2 class="text-lg sm:text-xl font-extrabold text-sky-400 mt-4 mb-2 tracking-tight">$1</h2>');
+        safe = safe.replace(/^#\s+(.+)$/gm, '<h1 class="text-xl sm:text-2xl font-extrabold text-cyan-300 mt-4 mb-2.5 tracking-tight">$1</h1>');
 
-        safe = safe.replace(/^[\-\*]\s+(.+)$/gm, '<div class="flex items-start gap-2 my-1"><span class="text-emerald-400 font-bold mt-0.5">•</span><span class="flex-1">$1</span></div>');
+        safe = safe.replace(/^[\-\*]\s+(.+)$/gm, '<div class="flex items-start gap-2 my-1.5"><span class="text-emerald-400 font-bold mt-0.5">•</span><span class="flex-1">$1</span></div>');
 
         safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-sky-300">$1</strong>');
         safe = linkifyUrlsInHtml(safe);
+
+        // Clean paragraph & sentence spacing so SMS looks crisp and easy to read
+        safe = safe.replace(/\n{2,}/g, '<div class="h-3"></div>');
         safe = safe.replace(/\n/g, '<br/>');
         safe = safe.replace(/(<\/h[1-3]>|<\/div>)<br\/>/g, '$1');
 
@@ -2661,7 +2676,7 @@
         menu.style.left = `${left}px`;
       }
 
-      // ==================== SMOOTH, SLIGHTLY SLOWER LIVE TYPING ANIMATION ====================
+      // ==================== 500x FAST LIVE TYPING ANIMATION ====================
       function animateTextReveal(elementId, fullText, msgId = '') {
         const el = document.getElementById(elementId);
         if (!el) return;
@@ -2669,8 +2684,8 @@
         let idx = 0;
         el.classList.add('streaming-caret');
 
-        const stepSize = tokens.length > 900 ? 6 : tokens.length > 350 ? 3 : 2;
-        const intervalMs = 34;
+        const stepSize = Math.max(12, Math.ceil(tokens.length / 8));
+        const intervalMs = 10;
 
         const timer = setInterval(() => {
           idx += stepSize;
@@ -2703,15 +2718,15 @@
                 <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 3 8 12 13 21 8 12 3"/><polyline points="3 12.5 12 17.5 21 12.5"/><polyline points="3 17 12 22 21 17"/></svg>
               </div>
               <h3 class="text-xl sm:text-2xl font-bold text-white">How can AXON AI help today?</h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 mb-6">Multi-language chat, Live Video Call with auto vision &amp; voice, photo/video analysis, and full code generation.</p>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 mb-6">500x Turbo AI • 50 Natural Voices • Live Video Call, Image Generation, Live Web News &amp; Full Code.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
-                <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-cyan-400/40 text-left transition" data-prompt="Write a complete Node.js Express server with web search and AI chat endpoints in one file">
-                  <span class="block text-xs font-semibold text-cyan-400">Complete Code Builder</span>
-                  <span class="block text-xs text-slate-300 mt-0.5">Generate a full single-file Node.js Express server</span>
+                <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-cyan-400/40 text-left transition" data-prompt="Aaj ki taaja news do live web search karke">
+                  <span class="block text-xs font-semibold text-cyan-400">Live Taaja News</span>
+                  <span class="block text-xs text-slate-300 mt-0.5">Turant aaj ki latest breaking news nikalein</span>
                 </button>
-                <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-indigo-400/40 text-left transition" data-prompt="Web search: Top technology and AI news today">
-                  <span class="block text-xs font-semibold text-indigo-400">Live Web Search</span>
-                  <span class="block text-xs text-slate-300 mt-0.5">Fetch latest technology and AI headlines</span>
+                <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-indigo-400/40 text-left transition" data-prompt="Mujhe ek futuristic cyber lion ki image bana kar do">
+                  <span class="block text-xs font-semibold text-indigo-400">Instant Image Generator</span>
+                  <span class="block text-xs text-slate-300 mt-0.5">Bina ruke turant high-quality image banayein</span>
                 </button>
               </div>
             </div>
@@ -2721,9 +2736,9 @@
               <div class="w-full max-w-3xl mx-auto flex items-center gap-2.5 px-1 py-2">
                 <div class="axon-activity-pill inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-cyan-500/30 text-xs font-semibold text-cyan-300 shadow">
                   <span class="typing-dot" style="animation-delay:0s"></span>
-                  <span class="typing-dot" style="animation-delay:0.2s"></span>
-                  <span class="typing-dot" style="animation-delay:0.4s"></span>
-                  <span>${escapeHtml(state.liveSideStatus || 'Working on your request...')}</span>
+                  <span class="typing-dot" style="animation-delay:0.15s"></span>
+                  <span class="typing-dot" style="animation-delay:0.3s"></span>
+                  <span>${escapeHtml(state.liveSideStatus || '500x Turbo Processing...')}</span>
                 </div>
               </div>
             `;
@@ -2746,7 +2761,7 @@
           }
 
           if (isUser) {
-            const textBlockHtml = m.text ? `<div class="mt-2">${formatMessageHtml(m.text, m.id)}</div>` : '';
+            const textBlockHtml = m.text ? `<div class="mt-1">${formatMessageHtml(m.text, m.id)}</div>` : '';
             return `
               <div class="w-full max-w-3xl mx-auto flex justify-end animate-fade-up">
                 <div class="user-chat-bubble max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-tr-sm px-4 py-3 text-[15px] leading-relaxed axon-msg-body shadow-sm">
@@ -2763,12 +2778,12 @@
 
             return `
               <div class="w-full max-w-3xl mx-auto flex flex-col items-start animate-fade-up">
-                <div class="w-full px-1 py-1 text-[15px] text-slate-100 axon-msg-body">
+                <div class="w-full px-1.5 py-1.5 text-[15px] text-slate-100 axon-msg-body">
                   <div class="flex items-start justify-between gap-2">
-                    <div id="${msgDomId}" class="leading-relaxed flex-1 min-w-0">${formatMessageHtml(m.text, m.id)}</div>
-                    ${sideBadgeText ? `<span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800/85 text-cyan-300 border border-slate-700/70">${escapeHtml(sideBadgeText)}</span>` : ''}
+                    <div id="${msgDomId}" class="flex-1 min-w-0 space-y-2">${formatMessageHtml(m.text, m.id)}</div>
+                    ${sideBadgeText ? `<span class="shrink-0 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-slate-800/85 text-cyan-300 border border-slate-700/70">${escapeHtml(sideBadgeText)}</span>` : ''}
                   </div>
-                  <div class="flex flex-wrap items-center gap-2 mt-3">
+                  <div class="flex flex-wrap items-center gap-2 mt-3.5">
                     <button type="button" class="btn-copy-msg inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700/80 transition" data-msg-id="${m.id}">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                       <span>Copy</span>
@@ -2796,9 +2811,9 @@
             <div class="w-full max-w-3xl mx-auto flex items-center gap-2.5 px-1 py-2">
               <div class="axon-activity-pill inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-cyan-500/30 text-xs font-semibold text-cyan-300 shadow">
                 <span class="typing-dot" style="animation-delay:0s"></span>
-                <span class="typing-dot" style="animation-delay:0.2s"></span>
-                <span class="typing-dot" style="animation-delay:0.4s"></span>
-                <span>${escapeHtml(state.liveSideStatus || 'Working on your request...')}</span>
+                <span class="typing-dot" style="animation-delay:0.15s"></span>
+                <span class="typing-dot" style="animation-delay:0.3s"></span>
+                <span>${escapeHtml(state.liveSideStatus || '500x Turbo Processing...')}</span>
               </div>
             </div>
           `;
@@ -2980,16 +2995,19 @@
             <div class="space-y-3">
               <div class="p-3 rounded-2xl bg-slate-900/90 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span class="text-[11px] font-bold uppercase text-cyan-400">Locked Voice (Persists Across Reloads &amp; Calls)</span>
+                  <span class="text-[11px] font-bold uppercase text-cyan-400">Locked Human Voice (Active in Chat &amp; Live Video Call)</span>
                   <p id="vc-selected-summary" class="text-xs sm:text-sm font-bold text-white">${escapeHtml(active.id)} • ${escapeHtml(active.name)} (${active.gender === 'female' ? 'Female' : 'Male'} — ${escapeHtml(active.style)})</p>
                 </div>
-                <button id="btn-test-active-voice" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/40 text-xs font-semibold">Preview Voice</button>
+                <div class="flex items-center gap-2">
+                  <a href="${RESCROLL_TTS_URL}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-blue-600/25 hover:bg-blue-600/35 text-blue-300 border border-blue-400/40 text-xs font-semibold transition">Rescroll Voice Studio ↗</a>
+                  <button id="btn-test-active-voice" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/40 text-xs font-semibold">Preview Voice</button>
+                </div>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" data-gfilter="all" class="vc-gfilter px-3 py-1.5 rounded-xl bg-cyan-600 text-white text-xs font-semibold">All (50)</button>
                 <button type="button" data-gfilter="female" class="vc-gfilter px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Female (25)</button>
                 <button type="button" data-gfilter="male" class="vc-gfilter px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Male (25)</button>
-                <input id="vc-search-input" type="text" placeholder="Search voice name or language..." class="flex-1 min-w-[160px] px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+                <input id="vc-search-input" type="text" placeholder="Search voice name or style..." class="flex-1 min-w-[160px] px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
               </div>
               <div id="vc-preset-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1"></div>
             </div>
@@ -3085,7 +3103,7 @@
           titleEl.textContent = 'Voice Settings';
           bodyEl.innerHTML = `
             <div class="space-y-3">
-              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
                 <div>
                   <p class="text-xs font-semibold text-white">Locked Voice Identity</p>
                   <p class="text-[11px] text-cyan-400">${escapeHtml(active.id)} • ${escapeHtml(active.name)} (${active.gender === 'female' ? 'Female' : 'Male'})</p>
@@ -3096,9 +3114,12 @@
                 <div><p class="text-xs font-semibold text-white">Voice Command Listening</p><p class="text-[11px] text-slate-400">Continuous speech commands in chat</p></div>
                 <input id="modal-voice-cmd" type="checkbox" ${state.settings.voiceControl ? 'checked' : ''} class="w-4 h-4 accent-cyan-500" />
               </div>
-              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <p class="text-xs font-semibold text-white">Speaking Behavior</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">During Live Video Call, AI automatically speaks and watches without pressing buttons. In normal chat, AI speaks only when you click Speak.</p>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-semibold text-white">External Human Voice Generator</p>
+                  <p class="text-[11px] text-slate-400">Open Rescroll AI Text-to-Speech Tool</p>
+                </div>
+                <a href="${RESCROLL_TTS_URL}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-blue-600/25 text-blue-300 border border-blue-400/40 text-xs font-semibold">Open Tool ↗</a>
               </div>
             </div>
           `;
@@ -3185,9 +3206,9 @@
           titleEl.textContent = 'AI Model';
           bodyEl.innerHTML = `
             <div class="space-y-3">
-              <label class="block text-xs text-slate-400">Active Reasoning Model</label>
+              <label class="block text-xs text-slate-400">Active Reasoning Model (500x Speed Enabled)</label>
               <select id="modal-model-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-                <option value="AXON Pro 2.5" ${state.settings.aiModel === 'AXON Pro 2.5' ? 'selected' : ''}>AXON Pro 2.5</option>
+                <option value="AXON Pro 2.5" ${state.settings.aiModel === 'AXON Pro 2.5' ? 'selected' : ''}>AXON Pro 2.5 (500x Turbo)</option>
                 <option value="AXON Ultra Reasoning" ${state.settings.aiModel === 'AXON Ultra Reasoning' ? 'selected' : ''}>AXON Ultra Reasoning</option>
                 <option value="AXON Flash Speed" ${state.settings.aiModel === 'AXON Flash Speed' ? 'selected' : ''}>AXON Flash Speed</option>
               </select>
@@ -3211,11 +3232,39 @@
           `;
           $('settings-detail-modal').classList.remove('hidden');
         } else {
+          // EXACT ABOUT AXON AI CONTENT REQUESTED BY USER
           titleEl.textContent = 'About AXON AI';
           bodyEl.innerHTML = `
-            <div class="space-y-2 text-xs text-slate-300">
-              <p><strong class="text-white">AXON AI Workspace</strong> (${AXON_VERSION})</p>
-              <p>Developed by <strong>Ms Developers</strong></p>
+            <div class="space-y-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-cyan-500/30 space-y-1">
+                <p class="text-base font-extrabold text-white">AXON AI</p>
+                <p><strong class="text-cyan-400">Version:</strong> 1.0</p>
+                <p><strong class="text-cyan-400">Developed By:</strong> MRS° Maharaj Singh</p>
+                <p><strong class="text-cyan-400">Category:</strong> Artificial Intelligence Assistant</p>
+                <p><strong class="text-cyan-400">Status:</strong> <span class="text-emerald-400 font-semibold">Active Development</span></p>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-1.5">
+                <h4 class="text-sm font-bold text-sky-400">About AXON AI</h4>
+                <p class="text-slate-300">AXON AI is an intelligent AI assistant designed to help users with questions, learning, coding, creativity, and everyday tasks.</p>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-1.5">
+                <h4 class="text-sm font-bold text-sky-400">Core Features</h4>
+                <ul class="space-y-1 text-slate-300 list-disc pl-5">
+                  <li>AI-powered conversations</li>
+                  <li>Coding assistance</li>
+                  <li>Web search (if enabled)</li>
+                  <li>Image understanding (if enabled)</li>
+                  <li>Voice interaction (if enabled)</li>
+                  <li>Multilingual support</li>
+                  <li>Smart response generation</li>
+                </ul>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-indigo-950/40 border border-indigo-500/30">
+                <p><strong class="text-indigo-300">Mission:</strong> Making AI simple, useful, and accessible.</p>
+              </div>
             </div>
           `;
           $('settings-detail-modal').classList.remove('hidden');
@@ -3246,7 +3295,7 @@
         showToast('All chats cleared.');
       }
 
-      // ==================== TTS ENGINE (LOCKED VOICE + GENDER MATCHING) ====================
+      // ==================== REAL HUMAN-LIKE TTS ENGINE (50 DISTINCT VOICES + CALL FIX) ====================
       function populateVoicesDropdown() {
         if (!('speechSynthesis' in window)) return;
         availableVoices = window.speechSynthesis.getVoices() || [];
@@ -3266,21 +3315,38 @@
           availableVoices = window.speechSynthesis.getVoices() || [];
         }
         if (!availableVoices.length) return null;
-        const langPrefix = String(preset?.lang || 'en').split('-')[0].toLowerCase();
+
         const isFemale = preset?.gender === 'female';
+        const prefs = Array.isArray(preset?.voicePref) ? preset.voicePref : [];
+        const langPrefix = String(preset?.lang || 'en').split('-')[0].toLowerCase();
+
+        // 1. Match specific human voice name preference first
+        for (const p of prefs) {
+          const exactNameMatch = availableVoices.find(v => v.name.toLowerCase().includes(p.toLowerCase()));
+          if (exactNameMatch) return exactNameMatch;
+        }
+
+        // 2. Match language + gender keywords
         const genderHints = isFemale
-          ? /(female|woman|zira|samantha|victoria|heera|kalpana|swara|lekha|aria|jenny|neerja)/i
-          : /(male|man|david|mark|daniel|ravi|hemant|prabhat|madhur|guy|christopher)/i;
+          ? /(female|woman|zira|samantha|victoria|heera|kalpana|swara|lekha|aria|jenny|neerja|sonia|libby|google हिन्दी)/i
+          : /(male|man|david|mark|daniel|ravi|hemant|prabhat|madhur|guy|christopher|andrew|george|ryan)/i;
 
         const langAndGender = availableVoices.find(v =>
           String(v.lang || '').toLowerCase().startsWith(langPrefix) && genderHints.test(v.name)
         );
         if (langAndGender) return langAndGender;
 
+        // 3. Match any voice of same gender across system voices using preset index offset
+        const genderPool = availableVoices.filter(v => genderHints.test(v.name));
+        if (genderPool.length) {
+          const numId = parseInt(String(preset?.id || '01').replace(/\D/g, ''), 10) || 1;
+          return genderPool[(numId - 1) % genderPool.length];
+        }
+
         const langMatch = availableVoices.find(v => String(v.lang || '').toLowerCase().startsWith(langPrefix));
         if (langMatch) return langMatch;
 
-        return availableVoices[Number(state.settings.selectedVoiceIndex)] || availableVoices[0] || null;
+        return availableVoices[0] || null;
       }
 
       function splitSpeechIntoChunks(cleanText) {
@@ -3291,10 +3357,10 @@
         for (const s of sentences) {
           const trimmed = s.trim();
           if (!trimmed) continue;
-          if (trimmed.length <= 220) {
+          if (trimmed.length <= 200) {
             chunks.push(trimmed);
           } else {
-            const parts = trimmed.match(/.{1,200}(?:\s|$)/g) || [trimmed];
+            const parts = trimmed.match(/.{1,180}(?:\s|$)/g) || [trimmed];
             parts.forEach(p => { if (p.trim()) chunks.push(p.trim()); });
           }
         }
@@ -3312,10 +3378,18 @@
         ttsQueue = [];
         ttsQueueIndex = 0;
         ttsPaused = false;
+        isCallSpeakingNow = false;
         lockedVoiceObj = null;
         activeSpeakingMsgId = null;
-        if (!$('videocall-modal')?.classList.contains('hidden')) {
+
+        const isCallOpen = !$('videocall-modal')?.classList.contains('hidden');
+        if (isCallOpen) {
           setRobotVisualState('listening', 'AXON • Watching & Listening');
+          if ($('call-voice-status') && !callMicMuted) $('call-voice-status').textContent = 'Listening';
+          // Resume call voice recognition cleanly after AI finishes speaking
+          if (!callMicMuted && !callRecognition) {
+            startLiveVideoCallVoiceLoop();
+          }
         }
         renderMessages(false);
       }
@@ -3330,15 +3404,16 @@
         const preset = getActiveVoicePreset();
         const utter = new SpeechSynthesisUtterance(chunkText);
         if (lockedVoiceObj) utter.voice = lockedVoiceObj;
-        utter.lang = preset.lang || 'en-US';
+        utter.lang = /[\u0900-\u097F]/.test(chunkText) ? 'hi-IN' : (preset.lang || 'en-US');
         utter.pitch = preset.pitch;
         utter.rate = preset.rate;
         utter.volume = Number(state.settings.callVolume ?? 1.0);
 
         const isCallOpen = !$('videocall-modal')?.classList.contains('hidden');
         if (isCallOpen) {
-          if ($('call-voice-status')) $('call-voice-status').textContent = 'Speaking';
-          animateRobotWordByWord(chunkText, 'AXON');
+          isCallSpeakingNow = true;
+          if ($('call-voice-status')) $('call-voice-status').textContent = `${preset.name} Speaking`;
+          animateRobotWordByWord(chunkText, preset.name);
         }
 
         utter.onend = () => {
@@ -3351,6 +3426,7 @@
         };
 
         try {
+          window.speechSynthesis.resume();
           window.speechSynthesis.speak(utter);
         } catch (e) {
           stopSpeechPlayback();
@@ -3365,6 +3441,7 @@
           .replace(/\[AXON_GENERATED_IMAGE:[\s\S]*?\]/g, ' ')
           .replace(/\[AXON_SEARCH_RESULTS:[\s\S]*?\]/g, ' ')
           .replace(/\[MINI_CALCULATOR\]/g, ' ')
+          .replace(/\[PROGRESS:[\s\S]*?\]/g, ' ')
           .replace(/\[COLOR:\s*[^|\]]+\|\s*([^\]]+)\]/gi, '$1')
           .replace(/```[\s\S]*?```/g, ' Code block provided. ')
           .replace(/[*_`#>-]/g, ' ');
@@ -3474,13 +3551,6 @@
         }
         if (lower.includes('video call')) {
           openVideoCallModal();
-          return;
-        }
-        const matchedApp = APP_DIRECTORY.find(app =>
-          app.aliases.some(alias => lower.includes(`open ${alias}`) || lower.includes(`${alias} kholo`))
-        );
-        if (matchedApp) {
-          window.open(matchedApp.url, '_blank', 'noopener,noreferrer');
           return;
         }
         switchView('chat');
@@ -3624,21 +3694,29 @@
         closeCameraModal();
       }
 
-      // ==================== MULTI-FRAME VIDEO EXTRACTOR ====================
+      // ==================== RELIABLE MULTI-FRAME VIDEO EXTRACTOR ====================
       async function extractMultipleVideoFrames(videoDataUrl, maxFrames = 3) {
         return new Promise((resolve) => {
           const tempVideo = document.createElement('video');
           tempVideo.muted = true;
           tempVideo.playsInline = true;
           tempVideo.preload = 'auto';
+          tempVideo.crossOrigin = 'anonymous';
           tempVideo.src = videoDataUrl;
 
           const frames = [];
-          const timeoutId = setTimeout(() => resolve(frames), 7000);
+          let finished = false;
+          const finish = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timeoutId);
+            resolve(frames);
+          };
+          const timeoutId = setTimeout(finish, 8000);
 
-          tempVideo.onloadedmetadata = async () => {
-            const dur = Number.isFinite(tempVideo.duration) && tempVideo.duration > 0 ? tempVideo.duration : 2;
-            const ratios = maxFrames === 1 ? [0.25] : [0.15, 0.5, 0.85];
+          tempVideo.onloadeddata = async () => {
+            const dur = Number.isFinite(tempVideo.duration) && tempVideo.duration > 0 ? tempVideo.duration : 1.5;
+            const ratios = maxFrames === 1 ? [0.2] : [0.1, 0.45, 0.8];
             const canvas = document.createElement('canvas');
             const scale = Math.min(1, 640 / Math.max(tempVideo.videoWidth || 640, tempVideo.videoHeight || 360));
             canvas.width = Math.max(160, Math.round((tempVideo.videoWidth || 640) * scale));
@@ -3647,28 +3725,31 @@
 
             for (const r of ratios) {
               await new Promise((resSeek) => {
+                const seekGuard = setTimeout(resSeek, 1200);
                 tempVideo.onseeked = () => {
+                  clearTimeout(seekGuard);
                   try {
                     ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
-                    frames.push(canvas.toDataURL('image/jpeg', 0.75));
+                    frames.push(canvas.toDataURL('image/jpeg', 0.78));
                   } catch (e) {}
                   resSeek();
                 };
-                tempVideo.currentTime = Math.min(Math.max(0.1, dur * r), Math.max(0.1, dur - 0.1));
+                try {
+                  tempVideo.currentTime = Math.min(Math.max(0.05, dur * r), Math.max(0.05, dur - 0.05));
+                } catch (e) {
+                  clearTimeout(seekGuard);
+                  resSeek();
+                }
               });
             }
-            clearTimeout(timeoutId);
-            resolve(frames);
+            finish();
           };
 
-          tempVideo.onerror = () => {
-            clearTimeout(timeoutId);
-            resolve([]);
-          };
+          tempVideo.onerror = finish;
         });
       }
 
-      // ==================== LIVE VIDEO CALL (AUTO VISION + AUTO VOICE — ZERO EXTRA BUTTONS) ====================
+      // ==================== LIVE VIDEO CALL (FIXED AUDIO DUPLEX + REAL HUMAN VOICE) ====================
       function captureCurrentCallFrameDataUrl() {
         const video = $('call-pip-video');
         const canvas = $('call-vision-canvas');
@@ -3680,7 +3761,6 @@
         return canvas.toDataURL('image/jpeg', 0.72);
       }
 
-      // Continuous background camera observation loop while call is active
       async function runBackgroundLiveVisionPulse() {
         if ($('videocall-modal')?.classList.contains('hidden')) return;
         if (callCamOff || callVisionInFlight || callChatInFlight) return;
@@ -3705,7 +3785,6 @@
             }
           }
         } catch (e) {
-          // Fallback to /api/chat if /api/vision fails
           try {
             const chatFallback = await fetch('/api/chat', {
               method: 'POST',
@@ -3748,7 +3827,7 @@
           }
           const liveWords = (finalSpeech || interim).trim();
           if (liveWords) {
-            // Interrupt AI speech immediately when user starts speaking
+            // Stop AI TTS immediately when user speaks so both don't clash
             if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
               stopSpeechPlayback();
             }
@@ -3759,16 +3838,15 @@
           if (finalSpeech.trim() && !callChatInFlight) {
             callChatInFlight = true;
             const userPrompt = finalSpeech.trim();
-            if ($('call-voice-status')) $('call-voice-status').textContent = 'Thinking & Watching';
-            setRobotVisualState('thinking', 'AXON • Analyzing Camera & Voice...');
+            const preset = getActiveVoicePreset();
+            if ($('call-voice-status')) $('call-voice-status').textContent = `${preset.name} Thinking...`;
+            setRobotVisualState('thinking', `${preset.name} • Watching & Thinking...`);
 
-            // Automatically grab the live camera frame right when user asks anything!
             const currentFrame = captureCurrentCallFrameDataUrl();
-            const sysContext = `${buildSystemBehaviorPrompt(userPrompt)} You are in an active Live Video Call. Respond concisely and naturally (2-3 sentences max) so it sounds great spoken aloud. ${latestLiveSceneObservation ? `Recent background camera context: ${latestLiveSceneObservation}` : ''}`;
+            const sysContext = `${buildSystemBehaviorPrompt(userPrompt)} You are in a live 1-on-1 human-like video call named ${preset.name}. Speak naturally, warmly, and directly in 1-3 short sentences without markdown symbols. ${latestLiveSceneObservation ? `Camera view: ${latestLiveSceneObservation}` : ''}`;
 
             try {
               let replyText = '';
-              // Try /api/chat with live camera image first so AI sees & answers together
               const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -3785,7 +3863,6 @@
                 replyText = data.reply || '';
               }
 
-              // If /api/chat failed or had no reply and camera frame exists, try /api/vision
               if (!replyText && currentFrame) {
                 const vRes = await fetch('/api/vision', {
                   method: 'POST',
@@ -3802,32 +3879,37 @@
               }
 
               if (!replyText) {
-                replyText = 'मैं आपको सुन और देख रहा हूँ, कृपया एक बार फिर से पूछें।';
+                replyText = preset.gender === 'female'
+                  ? 'मैं आपकी बात सुन रही हूँ, कृपया फिर से बोलिए।'
+                  : 'मैं आपकी बात सुन रहा हूँ, कृपया फिर से बोलिए।';
               }
 
               replyText = enforceHindiGenderGrammar(replyText);
               if ($('call-caption')) $('call-caption').textContent = replyText;
               saveLiveCallExchangeToChat(userPrompt, replyText);
 
-              // Automatically speak response during active Live Video Call
-              speakText(replyText, detectUserLanguageHint(userPrompt).includes('Hindi') ? 'hi-IN' : getActiveVoicePreset().lang);
+              // Temporarily pause mic recognition during TTS output on mobile browsers so audio plays loudly & clearly
+              stopLiveVideoCallVoiceLoop();
+              speakText(replyText, detectUserLanguageHint(userPrompt).includes('Hindi') ? 'hi-IN' : preset.lang);
             } catch (e) {
               setRobotVisualState('error', 'Connection hiccup — retrying');
               if ($('call-caption')) $('call-caption').textContent = 'Connection issue — please speak again.';
             } finally {
               callChatInFlight = false;
-              if ($('call-voice-status')) $('call-voice-status').textContent = 'Listening';
+              if ($('call-voice-status') && !isCallSpeakingNow) $('call-voice-status').textContent = 'Listening';
             }
           }
         };
 
         callRecognition.onerror = () => {
-          if ($('call-voice-status') && !callMicMuted) $('call-voice-status').textContent = 'Listening';
+          if ($('call-voice-status') && !callMicMuted && !isCallSpeakingNow) {
+            $('call-voice-status').textContent = 'Listening';
+          }
         };
 
         callRecognition.onend = () => {
           const modalOpen = !$('videocall-modal')?.classList.contains('hidden');
-          if (modalOpen && !callMicMuted) {
+          if (modalOpen && !callMicMuted && !isCallSpeakingNow) {
             try { callRecognition.start(); } catch (e) {}
           }
         };
@@ -3854,9 +3936,10 @@
           callStream = null;
         }
         try {
+          // Request video stream cleanly so mobile audio output routes to loudspeaker instead of low-volume earpiece
           callStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: callFacingMode, width: { ideal: 640 }, height: { ideal: 480 } },
-            audio: true
+            audio: false
           });
           if (pip) {
             pip.srcObject = callStream;
@@ -3866,15 +3949,14 @@
           if ($('call-vision-badge')) $('call-vision-badge').textContent = 'Live Vision Active';
           setRobotVisualState('listening', 'AXON • Watching Camera & Listening');
 
-          // Start automatic background vision sampling every 4 seconds (low CPU, zero extra button)
           clearInterval(callVisionLoopTimer);
-          setTimeout(() => runBackgroundLiveVisionPulse(), 1200);
+          setTimeout(() => runBackgroundLiveVisionPulse(), 1000);
           callVisionLoopTimer = setInterval(() => runBackgroundLiveVisionPulse(), 4000);
         } catch (e) {
           if (pip) pip.classList.add('hidden');
           callCamOff = true;
           if ($('call-vision-badge')) $('call-vision-badge').textContent = 'Camera Blocked';
-          if ($('call-caption')) $('call-caption').textContent = 'Camera permission blocked or unavailable — voice call is active.';
+          if ($('call-caption')) $('call-caption').textContent = 'Camera unavailable — voice call is active.';
           setRobotVisualState('error', 'Camera permission needed');
         }
       }
@@ -3886,25 +3968,24 @@
         callMicMuted = false;
         callCamOff = false;
         latestLiveSceneObservation = '';
-        if ($('call-timer')) $('call-timer').textContent = '00:00 • Auto Vision & Voice';
-        if ($('call-caption')) $('call-caption').textContent = 'Starting live camera & voice... Speak or show anything!';
+        const preset = getActiveVoicePreset();
+        if ($('call-timer')) $('call-timer').textContent = `00:00 • ${preset.name} (${preset.gender === 'female' ? 'Female' : 'Male'})`;
+        if ($('call-caption')) $('call-caption').textContent = `Connected with ${preset.name} — speak naturally or show anything to the camera!`;
 
         await startCallCameraStream();
-        startLiveVideoCallVoiceLoop();
 
         clearInterval(callInterval);
         callInterval = setInterval(() => {
           callSeconds++;
           const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
           const s = String(callSeconds % 60).padStart(2, '0');
-          if ($('call-timer')) $('call-timer').textContent = `${m}:${s} • Auto Vision & Voice`;
+          const p = getActiveVoicePreset();
+          if ($('call-timer')) $('call-timer').textContent = `${m}:${s} • ${p.name} (${p.gender === 'female' ? 'Female' : 'Male'})`;
         }, 1000);
 
-        // Welcome greeting spoken automatically on call start
-        const preset = getActiveVoicePreset();
         const greet = preset.gender === 'female'
-          ? 'नमस्ते! लाइव वीडियो कॉल शुरू हो गई है। मैं आपको देख और सुन सकती हूँ।'
-          : 'नमस्ते! लाइव वीडियो कॉल शुरू हो गई है। मैं आपको देख और सुन सकता हूँ।';
+          ? `नमस्ते! मैं ${preset.name} हूँ। लाइव वीडियो कॉल शुरू हो गई है, बताइए मैं आपकी क्या मदद कर सकती हूँ?`
+          : `नमस्ते! मैं ${preset.name} हूँ। लाइव वीडियो कॉल शुरू हो गई है, बताइए मैं आपकी क्या मदद कर सकता हूँ?`;
         speakText(greet, 'hi-IN');
       }
 
@@ -3927,7 +4008,7 @@
         $('videocall-modal')?.classList.add('hidden');
       }
 
-      // ==================== SEND & STREAMING ENGINE ====================
+      // ==================== SEND & 500x STREAMING ENGINE ====================
       function updateSendButtonState(generating) {
         const btn = $('btn-send');
         if (!btn) return;
@@ -3989,19 +4070,18 @@
         state.isGenerating = true;
         updateSendButtonState(true);
 
-        // Set contextual activity indicator
         if (attachment?.type === 'image') {
           setCompactSideStatus('Analyzing image...');
         } else if (attachment?.type === 'video') {
-          setCompactSideStatus('Analyzing video frames...');
-        } else if (/\b(web search|search web|latest news|news|search:|google search|taza khabar|khabar)\b/i.test(text)) {
-          setCompactSideStatus('Searching the web...');
-        } else if (/\b(generate image|create image|draw|photo banao|image banao)\b/i.test(text)) {
-          setCompactSideStatus('Creating your image...');
+          setCompactSideStatus('Analyzing video...');
+        } else if (/\b(web search|search web|latest news|news|search:|google search|taza khabar|taaja news|aaj ki news|khabar)\b/i.test(text)) {
+          setCompactSideStatus('Searching live news...');
+        } else if (/\b(generate image|create image|draw|photo banao|image banao|picture banao|tasveer)\b/i.test(text)) {
+          setCompactSideStatus('Generating image...');
         } else if (/\b(code|html|css|javascript|python|script|program|app banao|server\.js|index\.html)\b/i.test(text)) {
-          setCompactSideStatus('Writing code...');
+          setCompactSideStatus('Writing exact code...');
         } else {
-          setCompactSideStatus('Working on your request...');
+          setCompactSideStatus('500x Analyzing...');
         }
 
         renderSidebarChats();
@@ -4030,7 +4110,7 @@
             chat.messages.push({
               id: 'm_' + Date.now() + '_err',
               role: 'assistant',
-              text: `[COLOR: orange | Network Notice:] Unable to connect to the backend endpoint right now. Please check your internet connection or Render server status and try again.`,
+              text: `[COLOR: Red | ⚠️ Network Error:] Server se connection nahi ho paya. Kripya internet ya backend check karein.\n\nQ→ Kya aap dubara try karna chahenge?`,
               createdAt: new Date().toISOString()
             });
           }
@@ -4048,41 +4128,69 @@
         const lower = (userText || '').toLowerCase().trim();
         const sysPrompt = buildSystemBehaviorPrompt(userText);
 
-        // 1. Mini Calculator command
-        if (!attachment && /\b(calculator|mini calculator|calc kholo|calculator open)\b/i.test(lower)) {
-          return {
-            text: `Here is your **AXON Mini Calculator**:\n\n[MINI_CALCULATOR]`,
-            sideStatus: 'Calculator'
-          };
-        }
-
-        // 2. App Hub / Direct Link Open
-        if (!attachment && (lower.startsWith('open ') || lower.includes(' kholo'))) {
-          const matchedApp = APP_DIRECTORY.find(app =>
-            app.aliases.some(alias => lower.includes(alias))
-          );
-          if (matchedApp) {
-            window.open(matchedApp.url, '_blank', 'noopener,noreferrer');
+        // 0. App Link Confirmation Flow (Confirm first, then give Blue link!)
+        if (!attachment && state.pendingAppLinkConfirm) {
+          const pendingApp = state.pendingAppLinkConfirm;
+          if (/^(haan|ha|han|yes|ok|okay|bilkul|sure|de do|bhejo|confirm|ji|yep|yeah)\b/i.test(lower)) {
+            state.pendingAppLinkConfirm = null;
             return {
-              text: `Opening **${matchedApp.name}**: ${matchedApp.url}`,
-              sideStatus: matchedApp.name
+              text: `Zaroor! Yeh raha **${pendingApp.name}** ka official link:\n\n[COLOR: Blue | ${pendingApp.url}]\n\nQ→ Kya aapko kisi aur app ka link ya madad chahiye?`,
+              sideStatus: pendingApp.name
+            };
+          } else if (/^(nahi|no|cancel|mat|rehne do)\b/i.test(lower)) {
+            state.pendingAppLinkConfirm = null;
+            return {
+              text: `Theek hai, maine **${pendingApp.name}** ka link cancel kar diya hai.\n\nQ→ Aap ab kya karna chahenge?`,
+              sideStatus: 'Cancelled'
             };
           }
         }
 
-        // 3. Image Generation Request
+        const asksForLink = !attachment && /\b(link|url|website)\b/i.test(lower);
+        if (asksForLink) {
+          const matchedApp = APP_DIRECTORY.find(app =>
+            app.aliases.some(alias => lower.includes(alias))
+          );
+          if (matchedApp) {
+            state.pendingAppLinkConfirm = matchedApp;
+            return {
+              text: `Kya aap confirm karte hain ki main aapko [COLOR: Cyan | ${matchedApp.name}] ka link doon? (**Haan** ya **Nahi** likhein)\n\nQ→ Kya aapko ${matchedApp.name} ke saath kisi aur app ka bhi link chahiye?`,
+              sideStatus: 'Confirm App'
+            };
+          } else {
+            return {
+              text: `Pehle confirm kijiye ki aapko kis app ya website ka link chahiye? (Jaise: YouTube, WhatsApp, Instagram, Google, GitHub, Gmail, ya Rescroll TTS)\n\nQ→ Aap kis app ka link lena chahte hain?`,
+              sideStatus: 'Ask App Name'
+            };
+          }
+        }
+
+        // 1. Mini Calculator command
+        if (!attachment && /\b(calculator|mini calculator|calc kholo|calculator open)\b/i.test(lower)) {
+          return {
+            text: `Yeh lijiye aapka **AXON Mini Calculator**:\n\n[MINI_CALCULATOR]\n\nQ→ Kya aapko koi aur calculation karni hai?`,
+            sideStatus: 'Calculator'
+          };
+        }
+
+        // 2. Instant Image Generation (No questions asked — generates immediately!)
         const isImageGenRequest = !attachment && (
           lower.startsWith('generate image') ||
           lower.startsWith('create image') ||
           lower.startsWith('draw ') ||
-          lower.includes('image banao') ||
-          lower.includes('photo banao') ||
+          lower.includes('image bana') ||
+          lower.includes('photo bana') ||
+          lower.includes('picture bana') ||
+          lower.includes('tasveer bana') ||
           lower.includes('picture of ')
         );
 
         if (isImageGenRequest) {
-          const cleanPrompt = userText.replace(/^(generate image|create image|draw|image banao|photo banao)\s*:?\s*/i, '').trim() || userText;
-          setCompactSideStatus('Creating your image...');
+          const cleanPrompt = userText
+            .replace(/^(mujhe|ek|please|pls|zara|turant|generate image|create image|draw|image banao|image bana kar do|photo banao|photo bana kar do)\s*:?\s*/gi, '')
+            .replace(/\b(ki image bana kar do|ka image banao|ki photo banao|bana kar do|banao)\b/gi, '')
+            .trim() || userText;
+          setCompactSideStatus('Generating image...');
           try {
             const imgRes = await fetch('/api/generate-image', {
               method: 'POST',
@@ -4095,7 +4203,7 @@
               const url = imgData.imageUrl || imgData.url || imgData.image || '';
               if (url) {
                 return {
-                  text: `Your image is ready:\n\n[AXON_GENERATED_IMAGE: ${url} | ${encodeURIComponent(cleanPrompt)}]`,
+                  text: `[COLOR: Green | ✓ Image Tayyar Hai!]\n\n[AXON_GENERATED_IMAGE: ${url} | ${encodeURIComponent(cleanPrompt)}]\n\nQ→ Kya aap is image mein koi aur badlav ya nayi image banana chahenge?`,
                   sideStatus: 'Image ready'
                 };
               }
@@ -4103,29 +4211,39 @@
           } catch (e) {
             if (e?.name === 'AbortError') throw e;
           }
+          // Fallback instant visual generation URL if backend /api/generate-image is offline
+          const fallbackImgUrl = `[https://image.pollinations.ai/prompt/$](https://image.pollinations.ai/prompt/$){encodeURIComponent(cleanPrompt)}?width=768&height=768&nologo=true`;
+          return {
+            text: `[COLOR: Green | ✓ Image Tayyar Hai!]\n\n[AXON_GENERATED_IMAGE: ${fallbackImgUrl} | ${encodeURIComponent(cleanPrompt)}]\n\nQ→ Kya aap is image ko download karna chahenge ya koi aur image banwayenge?`,
+            sideStatus: 'Image ready'
+          };
         }
 
-        // 4. Web Search & News Request (with reliable fallback to /api/chat)
+        // 3. Live Web Search & Aaj Ki Taaja News
         const isWebSearchRequest = !attachment && (
           lower.startsWith('web search') ||
           lower.startsWith('search:') ||
           lower.startsWith('search ') ||
           lower.includes('latest news') ||
           lower.includes('breaking news') ||
-          lower.includes('aaj ki khabar') ||
+          lower.includes('aaj ki news') ||
+          lower.includes('aaj ki taaja news') ||
+          lower.includes('taaja news') ||
           lower.includes('taza khabar') ||
-          lower.includes('web search')
+          lower.includes('aaj ki khabar') ||
+          lower.includes('live news')
         );
 
         if (isWebSearchRequest) {
-          const searchQuery = userText.replace(/^(web search|search web|search)\s*:?\s*/i, '').trim() || 'Latest technology and world news';
-          setCompactSideStatus('Searching the web...');
+          const todayStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+          const searchQuery = userText.replace(/^(web search|search web|search)\s*:?\s*/i, '').trim() || `Top breaking news India and World ${todayStr}`;
+          setCompactSideStatus('Fetching live news...');
           try {
             const sRes = await fetch('/api/web-search', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               signal,
-              body: JSON.stringify({ query: searchQuery })
+              body: JSON.stringify({ query: `${searchQuery} (${todayStr})` })
             });
             if (sRes.ok) {
               const sData = await sRes.json();
@@ -4134,22 +4252,21 @@
               if (items.length || summaryText) {
                 const payloadStr = items.length ? `\n\n[AXON_SEARCH_RESULTS: ${JSON.stringify(items.slice(0, 6))}]` : '';
                 return {
-                  text: `${summaryText ? summaryText : `Here are the latest results for **${searchQuery}**:`}${payloadStr}`,
-                  sideStatus: 'Web search'
+                  text: `[COLOR: Cyan | 📰 Live Web News — ${todayStr}]\n\n${summaryText ? summaryText : `Aaj ki mukhya khabrein (**${searchQuery}**):`}${payloadStr}\n\nQ→ Kya aap kisi khaas topic (Tech, Cricket, India, ya World) ki detail news jaanna chahte hain?`,
+                  sideStatus: 'Live News'
                 };
               }
             }
           } catch (e) {
             if (e?.name === 'AbortError') throw e;
           }
-          // Fallback to /api/chat with web-search instruction if /api/web-search is unavailable
           try {
             const fallbackRes = await fetch('/api/chat', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               signal,
               body: JSON.stringify({
-                message: `Perform a thorough web-informed answer for: ${searchQuery}`,
+                message: `Give today's (${todayStr}) latest top news headlines and updates for: ${searchQuery}. Format cleanly with [NEWS_CARD: Title | | Summary | Source | ] cards and end with a Q→ follow-up question.`,
                 systemPrompt: sysPrompt,
                 deepThink: true,
                 memories: recalledMemories,
@@ -4158,17 +4275,17 @@
             });
             if (fallbackRes.ok) {
               const fbData = await fallbackRes.json();
-              if (fbData.reply) return { text: fbData.reply, sideStatus: 'Search answer' };
+              if (fbData.reply) return { text: fbData.reply, sideStatus: 'Live News' };
             }
           } catch (e) {
             if (e?.name === 'AbortError') throw e;
           }
         }
 
-        // 5. Photo Vision Analysis (Try /api/vision then fallback to /api/chat with image)
+        // 4. Photo Vision Analysis
         if (attachment?.type === 'image' && attachment.dataUrl) {
           setCompactSideStatus('Analyzing image...');
-          const visionQuestion = `${sysPrompt}\n\n${userText || 'Describe this image clearly in detail, including objects, text, colors, and context.'}`;
+          const visionQuestion = `${sysPrompt}\n\n${userText || 'Is photo ko detail mein dekhein aur samjhayein ki isme kya dikh raha hai. End mein Q→ follow-up sawal poochein.'}`;
           try {
             const vRes = await fetch('/api/vision', {
               method: 'POST',
@@ -4189,7 +4306,6 @@
             if (e?.name === 'AbortError') throw e;
           }
 
-          // Fallback to /api/chat with image payload
           try {
             const chatImgRes = await fetch('/api/chat', {
               method: 'POST',
@@ -4212,12 +4328,12 @@
           }
         }
 
-        // 6. Video Multi-Frame Analysis
+        // 5. Video Multi-Frame Analysis (Fixed so video never fails silently)
         if (attachment?.type === 'video' && attachment.dataUrl) {
-          setCompactSideStatus('Extracting video frames...');
+          setCompactSideStatus('Analyzing video...');
           const frames = await extractMultipleVideoFrames(attachment.dataUrl, 3);
           const primaryFrame = frames[0] || '';
-          const videoPrompt = `${sysPrompt}\n\nAnalyze this uploaded video (${attachment.name}). ${userText || 'Summarize what happens in the video scenes, subjects, actions, and visual details.'}`;
+          const videoPrompt = `${sysPrompt}\n\nAnalyze this uploaded video (${attachment.name}). ${userText || 'Is video mein kya ho raha hai, scenes, objects aur actions ko clearly samjhayein. End mein Q→ follow-up sawal poochein.'}`;
 
           if (primaryFrame) {
             try {
@@ -4264,7 +4380,7 @@
           }
         }
 
-        // 7. Standard & Code Chat Request
+        // 6. Standard, Roleplay, Gibberish & Exact Code Chat Request
         const managedHistory = buildManagedContextHistory(chat, 16);
         let promptPayload = userText;
         if (attachment?.type === 'file' && attachment.textContent) {
@@ -4401,10 +4517,7 @@
 
         $('btn-header-websearch')?.addEventListener('click', () => {
           switchView('chat');
-          const inp = $('chat-input');
-          if (!inp) return;
-          inp.value = 'Web search: ';
-          inp.focus();
+          sendChatMessage('Aaj ki taaja news do live web search karke');
         });
 
         $('nav-settings')?.addEventListener('click', () => switchView('settings'));
@@ -4430,7 +4543,6 @@
           }
         });
 
-        // Edit Profile Modal
         $('row-edit-profile')?.addEventListener('click', () => {
           const titleEl = $('detail-modal-title');
           const bodyEl = $('detail-modal-body');
@@ -4478,7 +4590,6 @@
           });
         });
 
-        // Sidebar Chat Select & Context Menu
         $('sidebar-chat-list')?.addEventListener('click', (e) => {
           const ctxBtn = e.target.closest('.open-chat-ctx-btn');
           if (ctxBtn) {
@@ -4530,7 +4641,6 @@
           renderAll();
         });
 
-        // Chat Message Actions (Copy, Speak, Download Code, Collapse Code, Links, Calculator)
         $('chat-messages')?.addEventListener('click', (e) => {
           const smartLink = e.target.closest('.axon-smart-link');
           if (smartLink) {
@@ -4713,7 +4823,6 @@
         });
         $('btn-close-pure-code')?.addEventListener('click', () => $('pure-code-drawer')?.classList.add('hidden'));
 
-        // Composer Controls
         $('btn-plus-menu')?.addEventListener('click', (e) => {
           e.stopPropagation();
           $('plus-menu')?.classList.toggle('hidden');
@@ -4743,9 +4852,9 @@
 
         $('menu-deep-think')?.addEventListener('click', () => {
           state.deepThink = !state.deepThink;
-          $('deep-think-status').textContent = state.deepThink ? 'On — Deep reasoning active' : 'Off — Standard speed';
+          $('deep-think-status').textContent = state.deepThink ? 'On — Deep reasoning active' : 'Off — 500x Turbo Speed';
           $('plus-menu')?.classList.add('hidden');
-          showToast(state.deepThink ? 'Deep Think enabled' : 'Deep Think disabled');
+          showToast(state.deepThink ? 'Deep Think enabled' : '500x Turbo Speed active');
         });
 
         $('input-photo')?.addEventListener('change', (e) => { handleFileSelected(e.target.files?.[0], 'image'); e.target.value = ''; });
@@ -4885,7 +4994,7 @@
           const act = item.dataset.cmdk;
           $('cmdk-modal')?.classList.add('hidden');
           if (act === 'new-chat') createNewChat(true);
-          if (act === 'web-search') { switchView('chat'); $('chat-input').value = 'Web search: '; $('chat-input').focus(); }
+          if (act === 'web-search') { switchView('chat'); sendChatMessage('Aaj ki taaja news do live web search karke'); }
           if (act === 'calculator') { switchView('chat'); sendChatMessage('Open AXON Mini Calculator'); }
           if (act === 'settings') switchView('settings');
           if (act === 'photo-studio') switchView('photo-studio');
@@ -4907,7 +5016,6 @@
         });
         $('btn-call-mic')?.addEventListener('click', () => {
           callMicMuted = !callMicMuted;
-          if (callStream) callStream.getAudioTracks().forEach(t => { t.enabled = !callMicMuted; });
           if (callMicMuted) stopLiveVideoCallVoiceLoop();
           else startLiveVideoCallVoiceLoop();
           if ($('call-voice-status')) $('call-voice-status').textContent = callMicMuted ? 'Mic Muted' : 'Listening';
@@ -4925,14 +5033,12 @@
           await startCallCameraStream();
         });
 
-        // Header Voice Control Toggle
         $('btn-header-voice')?.addEventListener('click', () => {
           if (state.settings.voiceControl) stopVoiceRecognition();
           else startVoiceRecognition();
         });
         $('btn-hud-stop-voice')?.addEventListener('click', stopVoiceRecognition);
 
-        // Theme & Settings Controls
         $('btn-theme-dark')?.addEventListener('click', () => {
           state.settings.theme = 'dark';
           applyAppearance(); saveState();
@@ -4950,7 +5056,6 @@
           renderToggles(); saveState();
         });
 
-        // Memory Controls
         $('btn-save-supabase')?.addEventListener('click', async () => {
           SUPABASE_CONFIG.url = ($('supabase-url-input')?.value || '').trim();
           SUPABASE_CONFIG.anonKey = ($('supabase-key-input')?.value || '').trim();
