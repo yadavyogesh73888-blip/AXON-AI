@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -6,7 +5,16 @@ const cors = require("cors");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const path = require("path");
+const crypto = require("crypto");
 const admin = require("firebase-admin");
+
+// Safe pdf-parse loader (compatible with both v1 function export and v2 PDFParse class export)
+let pdfParseModule = null;
+try {
+  pdfParseModule = require("pdf-parse");
+} catch (err) {
+  console.warn("[AXON-AI] Warning: pdf-parse module not loaded:", err.message);
+}
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_API_KEY_VIDEO_CALL =
@@ -45,6 +53,10 @@ if (!admin.apps.length) {
       });
 
       console.log("[AXON-AI] Firebase Admin initialized.");
+    } else {
+      console.warn(
+        "[AXON-AI] Warning: Firebase Admin credentials not set (FIREBASE_SERVICE_ACCOUNT_JSON missing)."
+      );
     }
   } catch (err) {
     console.warn("[AXON-AI] Firebase Admin warning:", err.message);
@@ -109,22 +121,112 @@ const visionLimiter = rateLimit({
   }
 });
 
-// ==================== MIDDLEWARE ====================
+const pdfLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    ok: false,
+    error: "Too many PDF extraction requests. Please wait a minute (max 5/min)."
+  }
+});
 
+const searchLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    ok: false,
+    error: "Too many web search requests. Please wait a minute."
+  }
+});
+
+const codeLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 15,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    ok: false,
+    error: "Too many coding assistant requests. Please wait a minute."
+  }
+});
+
+const backupLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    ok: false,
+    error: "Too many backup/restore requests. Please wait a minute."
+  }
+});
+
+// ==================== SECURITY & CORS MIDDLEWARE ====================
+
+// Allow Google Sign-In popup communication (prevents COOP blocking Firebase signInWithPopup)
 app.use(
   helmet({
-    contentSecurityPolicy: false
+    contentSecurityPolicy: false,
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+    crossOriginEmbedderPolicy: false
   })
 );
 
-app.use(cors());
+const defaultAllowedOrigins = [
+  "https://on-ai-1y10.onrender.com",
+  "http://localhost:3000",
+  "http://localhost:5173",
+  "http://localhost:10000",
+  "http://127.0.0.1:10000"
+];
 
+const envAllowedOrigins = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const allowedOriginsSet = new Set([
+  ...defaultAllowedOrigins,
+  ...envAllowedOrigins
+]);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow same-origin browser requests / curl / server-to-server where Origin header is omitted
+      if (!origin) return callback(null, true);
+
+      if (allowedOriginsSet.has(origin)) {
+        return callback(null, true);
+      }
+
+      // Allow Render preview subdomains for this service if configured
+      if (/^https:\/\/on-ai-[a-z0-9-]+\.onrender\.com$/i.test(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("CORS_NOT_ALLOWED"));
+    },
+    methods: ["GET", "POST", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+    maxAge: 86400
+  })
+);
+
+// Route-specific large-payload bypass before global 2MB JSON parser
 app.use((req, res, next) => {
   if (
     req.path === "/api/vision" ||
     req.path === "/api/video" ||
     req.path === "/api/photo-edit" ||
-    req.path === "/api/photo-studio-edit"
+    req.path === "/api/photo-studio-edit" ||
+    req.path === "/api/pdf-extract" ||
+    req.path === "/api/backup/restore"
   ) {
     return next();
   }
@@ -132,18 +234,616 @@ app.use((req, res, next) => {
   express.json({ limit: "2mb" })(req, res, next);
 });
 
-// ==================== AI HORDE IMAGE GENERATION ====================
+// ==================== FIREBASE AUTH HELPERS ====================
+
+async function verifyUser(req) {
+  const authHeader = req.headers.authorization || "";
+
+  const token = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : authHeader.split(" ")[1];
+
+  if (!token) return null;
+
+  if (!admin.apps.length) {
+    throw new Error(
+      "Firebase Admin is not initialized on the server."
+    );
+  }
+
+  const decoded = await admin.auth().verifyIdToken(token);
+
+  return {
+    uid: decoded.uid,
+    name: decoded.name || "",
+    email: decoded.email || ""
+  };
+}
+
+async function requireAuth(req, res, next) {
+  try {
+    const user = await verifyUser(req);
+
+    if (!user) {
+      return res.status(401).json({
+        ok: false,
+        error: "Unauthorized: please sign in to continue."
+      });
+    }
+
+    req.user = user;
+    return next();
+  } catch (err) {
+    console.error(
+      "[AXON-AI] AUTH VERIFY ERROR:",
+      err?.message || err
+    );
+
+    return res.status(401).json({
+      ok: false,
+      error: "Unauthorized: invalid or expired login session."
+    });
+  }
+}
+
+async function optionalAuth(req, res, next) {
+  try {
+    const user = await verifyUser(req);
+    if (user) {
+      req.user = user;
+    }
+  } catch (err) {
+    console.warn(
+      "[AXON-AI] OPTIONAL AUTH SKIPPED:",
+      err?.message || err
+    );
+  }
+  return next();
+}
+
+// Auth verification helper endpoint for frontend login button diagnostics
+app.get("/api/auth/me", requireAuth, (req, res) => {
+  return res.json({
+    ok: true,
+    user: {
+      uid: req.user.uid,
+      name: req.user.name,
+      email: req.user.email
+    }
+  });
+});
+
+// ==================== A. PDF PROCESSING ====================
+
+async function extractTextFromPdfBuffer(pdfBuffer) {
+  if (!pdfParseModule) {
+    throw new Error("PDF_PARSER_UNAVAILABLE");
+  }
+
+  // Case 1: pdf-parse v1.x (default export is a function)
+  if (typeof pdfParseModule === "function") {
+    const parsed = await pdfParseModule(pdfBuffer);
+    return {
+      text: typeof parsed?.text === "string" ? parsed.text : "",
+      numPages: Number(parsed?.numpages) || 0,
+      info: parsed?.info || {}
+    };
+  }
+
+  // Case 2: pdf-parse v2.x (named export PDFParse class)
+  if (typeof pdfParseModule?.PDFParse === "function") {
+    const parser = new pdfParseModule.PDFParse({ data: pdfBuffer });
+    try {
+      const textResult = await parser.getText();
+      return {
+        text: typeof textResult?.text === "string" ? textResult.text : "",
+        numPages:
+          Number(textResult?.total) ||
+          (Array.isArray(textResult?.pages) ? textResult.pages.length : 0),
+        info: {}
+      };
+    } finally {
+      if (typeof parser.destroy === "function") {
+        await parser.destroy().catch(() => {});
+      }
+    }
+  }
+
+  throw new Error("PDF_PARSER_UNSUPPORTED_EXPORT");
+}
+
+app.post(
+  "/api/pdf-extract",
+  requireAuth,
+  pdfLimiter,
+  express.json({ limit: "15mb" }),
+  async (req, res) => {
+    try {
+      if (!pdfParseModule) {
+        return res.status(503).json({
+          ok: false,
+          error:
+            "PDF processing dependency (pdf-parse) is not installed on the server."
+        });
+      }
+
+      const rawPdf = req.body?.pdfBase64 || req.body?.fileData;
+      const fileName =
+        typeof req.body?.fileName === "string"
+          ? req.body.fileName.trim().slice(0, 120)
+          : "document.pdf";
+
+      if (typeof rawPdf !== "string" || !rawPdf.trim()) {
+        return res.status(400).json({
+          ok: false,
+          error: "PDF Base64 data is required."
+        });
+      }
+
+      // Accept either raw base64 or data:application/pdf;base64,... URI
+      let base64Payload = rawPdf.trim();
+      const dataUriMatch = base64Payload.match(
+        /^data:application\/pdf(?:;[^;,]+)*;base64,([A-Za-z0-9+/=\s]+)$/i
+      );
+
+      if (dataUriMatch) {
+        base64Payload = dataUriMatch[1].replace(/\s+/g, "");
+      } else {
+        base64Payload = base64Payload.replace(/\s+/g, "");
+      }
+
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64Payload)) {
+        return res.status(400).json({
+          ok: false,
+          error: "Invalid Base64 encoding for PDF file."
+        });
+      }
+
+      const pdfBuffer = Buffer.from(base64Payload, "base64");
+      const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB binary limit
+
+      if (!pdfBuffer.length) {
+        return res.status(400).json({
+          ok: false,
+          error: "Uploaded PDF file is empty."
+        });
+      }
+
+      if (pdfBuffer.length > MAX_PDF_BYTES) {
+        return res.status(413).json({
+          ok: false,
+          error: "PDF file must be 10 MB or smaller."
+        });
+      }
+
+      // Validate PDF magic-byte signature (%PDF-)
+      const headerSignature = pdfBuffer.subarray(0, 5).toString("ascii");
+      if (headerSignature !== "%PDF-") {
+        return res.status(400).json({
+          ok: false,
+          error: "Invalid file signature. Only valid PDF files are supported."
+        });
+      }
+
+      let parsed;
+      try {
+        parsed = await extractTextFromPdfBuffer(pdfBuffer);
+      } catch (parseErr) {
+        console.error(
+          "[AXON-AI] PDF PARSE ERROR:",
+          parseErr?.message || parseErr
+        );
+        return res.status(422).json({
+          ok: false,
+          error:
+            "Could not parse PDF. The file may be corrupted, password-protected, or unsupported."
+        });
+      }
+
+      const cleanedText = (parsed.text || "")
+        .replace(/\u0000/g, "")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+      if (!cleanedText) {
+        return res.status(422).json({
+          ok: false,
+          pageCount: parsed.numPages || 0,
+          ocrSupported: false,
+          error:
+            "No selectable text found in this PDF. Scanned/image-only PDF OCR is not supported yet."
+        });
+      }
+
+      const MAX_EXTRACTED_CHARS = 30000;
+      const truncated = cleanedText.length > MAX_EXTRACTED_CHARS;
+      const finalText = cleanedText.slice(0, MAX_EXTRACTED_CHARS);
+
+      return res.json({
+        ok: true,
+        fileName,
+        pageCount: parsed.numPages || 1,
+        characterCount: finalText.length,
+        truncated,
+        ocrSupported: false,
+        text: finalText
+      });
+    } catch (error) {
+      console.error("[AXON-AI] PDF ROUTE ERROR:", error?.message || error);
+      return res.status(500).json({
+        ok: false,
+        error: "Failed to process PDF document."
+      });
+    }
+  }
+);
+
+// ==================== B. LIVE WEB SEARCH (FREE / NO PAID APIs) ====================
+
+function decodeHtmlEntities(str) {
+  if (!str) return "";
+  return str
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#x27;/g, "'")
+    .replace(/&#x2F;/g, "/")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveDuckDuckGoRedirect(rawHref) {
+  if (!rawHref) return "";
+  try {
+    const normalized = rawHref.startsWith("//")
+      ? `https:${rawHref}`
+      : rawHref;
+    const parsed = new URL(normalized, "https://duckduckgo.com");
+    const uddg = parsed.searchParams.get("uddg");
+    if (uddg) return decodeURIComponent(uddg);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+async function searchDuckDuckGoHtml(query, maxResults = 6, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(
+      query
+    )}`;
+
+    const response = await fetch(searchUrl, {
+      method: "GET",
+      signal: controller.signal,
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`DuckDuckGo HTTP ${response.status}`);
+    }
+
+    const html = await response.text();
+    const results = [];
+
+    const blockRegex =
+      /<div[^>]*class="[^"]*result__body[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/gi;
+    let match;
+
+    while ((match = blockRegex.exec(html)) !== null && results.length < maxResults) {
+      const block = match[1];
+      const titleMatch = block.match(
+        /<a[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i
+      );
+      if (!titleMatch) continue;
+
+      const url = resolveDuckDuckGoRedirect(titleMatch[1]);
+      const title = decodeHtmlEntities(titleMatch[2]);
+      const snippetMatch = block.match(
+        /<a[^>]*class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>|<div[^>]*class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/div>/i
+      );
+      const snippet = decodeHtmlEntities(
+        snippetMatch ? snippetMatch[1] || snippetMatch[2] : ""
+      );
+
+      if (title && url) {
+        results.push({
+          title,
+          url,
+          snippet,
+          publishedAt: null,
+          source: "web"
+        });
+      }
+    }
+
+    return results;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function searchGoogleNewsRss(query, maxResults = 6, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(
+      query
+    )}&hl=en-IN&gl=IN&ceid=IN:en`;
+
+    const response = await fetch(rssUrl, {
+      method: "GET",
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "AXON-AI/1.0 (+https://on-ai-1y10.onrender.com)",
+        Accept: "application/rss+xml, application/xml, text/xml"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`News RSS HTTP ${response.status}`);
+    }
+
+    const xml = await response.text();
+    const items = [];
+    const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
+    let match;
+
+    while ((match = itemRegex.exec(xml)) !== null && items.length < maxResults) {
+      const itemXml = match[1];
+      const titleMatch = itemXml.match(/<title>([\s\S]*?)<\/title>/i);
+      const linkMatch = itemXml.match(/<link>([\s\S]*?)<\/link>/i);
+      const pubDateMatch = itemXml.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
+      const sourceMatch = itemXml.match(/<source[^>]*>([\s\S]*?)<\/source>/i);
+
+      const title = decodeHtmlEntities(titleMatch ? titleMatch[1] : "");
+      const url = decodeHtmlEntities(linkMatch ? linkMatch[1] : "");
+      const pubDateRaw = decodeHtmlEntities(pubDateMatch ? pubDateMatch[1] : "");
+      const publisher = decodeHtmlEntities(sourceMatch ? sourceMatch[1] : "");
+
+      let publishedAt = null;
+      if (pubDateRaw) {
+        const parsedDate = new Date(pubDateRaw);
+        if (!Number.isNaN(parsedDate.getTime())) {
+          publishedAt = parsedDate.toISOString();
+        }
+      }
+
+      if (title && url) {
+        items.push({
+          title,
+          url,
+          snippet: publisher ? `Source: ${publisher}` : "",
+          publishedAt,
+          source: publisher || "news"
+        });
+      }
+    }
+
+    // Sort newest first when dates exist
+    items.sort((a, b) => {
+      const ta = a.publishedAt ? Date.parse(a.publishedAt) : 0;
+      const tb = b.publishedAt ? Date.parse(b.publishedAt) : 0;
+      return tb - ta;
+    });
+
+    return items;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function performLiveWebSearch(query, { newsMode = false, limit = 6 } = {}) {
+  const cleanQuery = String(query || "").trim().slice(0, 300);
+  if (!cleanQuery) {
+    return { ok: false, results: [], error: "Search query is empty." };
+  }
+
+  const isNewsQuery =
+    newsMode ||
+    /\b(news|latest|today|breaking|update|updates|score|weather|price|election|result|2026|aaj|khabar|taaza|samachar)\b/i.test(
+      cleanQuery
+    );
+
+  const combined = [];
+  const seenUrls = new Set();
+  const errors = [];
+
+  if (isNewsQuery) {
+    try {
+      const newsResults = await searchGoogleNewsRss(cleanQuery, limit);
+      for (const item of newsResults) {
+        if (!seenUrls.has(item.url)) {
+          seenUrls.add(item.url);
+          combined.push(item);
+        }
+      }
+    } catch (err) {
+      errors.push(err?.message || "News feed error");
+    }
+  }
+
+  if (combined.length < limit) {
+    try {
+      const webResults = await searchDuckDuckGoHtml(cleanQuery, limit);
+      for (const item of webResults) {
+        if (!seenUrls.has(item.url) && combined.length < limit) {
+          seenUrls.add(item.url);
+          combined.push(item);
+        }
+      }
+    } catch (err) {
+      errors.push(err?.message || "Web search error");
+    }
+  }
+
+  // Fallback to News RSS if web search returned 0 results
+  if (!combined.length && !isNewsQuery) {
+    try {
+      const fallbackNews = await searchGoogleNewsRss(cleanQuery, limit);
+      for (const item of fallbackNews) {
+        if (!seenUrls.has(item.url) && combined.length < limit) {
+          seenUrls.add(item.url);
+          combined.push(item);
+        }
+      }
+    } catch (err) {
+      errors.push(err?.message || "Fallback news error");
+    }
+  }
+
+  if (!combined.length) {
+    return {
+      ok: false,
+      results: [],
+      error:
+        errors.length > 0
+          ? "Live web search sources could not be reached right now."
+          : "No live web results found for this query."
+    };
+  }
+
+  return {
+    ok: true,
+    query: cleanQuery,
+    retrievedAt: new Date().toISOString(),
+    results: combined.slice(0, limit)
+  };
+}
+
+app.post(
+  "/api/search",
+  optionalAuth,
+  searchLimiter,
+  async (req, res) => {
+    try {
+      const query = req.body?.query;
+      const newsMode = Boolean(req.body?.newsMode);
+      const summarize = Boolean(req.body?.summarize);
+
+      if (typeof query !== "string" || !query.trim()) {
+        return res.status(400).json({
+          ok: false,
+          error: "Search query is required."
+        });
+      }
+
+      if (query.trim().length > 300) {
+        return res.status(400).json({
+          ok: false,
+          error: "Search query must be 300 characters or less."
+        });
+      }
+
+      const searchOutcome = await performLiveWebSearch(query, {
+        newsMode,
+        limit: 6
+      });
+
+      if (!searchOutcome.ok) {
+        return res.status(502).json({
+          ok: false,
+          error: searchOutcome.error,
+          results: []
+        });
+      }
+
+      let summary = null;
+      if (summarize && GROQ_API_KEY && GROQ_API_KEY.trim()) {
+        const evidenceLines = searchOutcome.results
+          .map(
+            (r, idx) =>
+              `[${idx + 1}] ${r.title}\nURL: ${r.url}\nDate: ${
+                r.publishedAt || "Unknown"
+              }\nSnippet: ${r.snippet || "N/A"}`
+          )
+          .join("\n\n");
+
+        const sumRes = await callGroqChat(
+          GROQ_API_KEY,
+          [
+            {
+              role: "system",
+              content:
+                "Summarize ONLY the provided live web search results accurately in the user's language. Include source names and dates when available. Do NOT invent facts, URLs, or dates not present in the results."
+            },
+            {
+              role: "user",
+              content: `Query: ${query.trim()}\n\nSearch Results:\n${evidenceLines}`
+            }
+          ],
+          { maxTokens: 500, temperature: 0.2, timeoutMs: 20000 }
+        );
+
+        if (sumRes.ok && sumRes.reply) {
+          summary = sumRes.reply;
+        }
+      }
+
+      return res.json({
+        ok: true,
+        query: searchOutcome.query,
+        retrievedAt: searchOutcome.retrievedAt,
+        results: searchOutcome.results,
+        summary
+      });
+    } catch (error) {
+      console.error("[AXON-AI] SEARCH ROUTE ERROR:", error?.message || error);
+      return res.status(500).json({
+        ok: false,
+        error: "Live web search failed due to a server error."
+      });
+    }
+  }
+);
+
+// ==================== C. AI HORDE IMAGE GENERATION ====================
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 app.post(
   "/api/image-generate",
+  optionalAuth,
   visionLimiter,
   async (req, res) => {
     try {
       const apiKey = process.env.AI_HORDE_API_KEY;
       const prompt = req.body?.prompt;
+      const negativePrompt =
+        typeof req.body?.negativePrompt === "string"
+          ? req.body.negativePrompt.trim().slice(0, 500)
+          : "";
 
       if (!apiKey || !apiKey.trim()) {
         return res.status(503).json({
+          ok: false,
           error: "AI_HORDE_API_KEY is missing."
         });
       }
@@ -151,14 +851,19 @@ app.post(
       if (
         typeof prompt !== "string" ||
         !prompt.trim() ||
-        prompt.length > 1500
+        prompt.trim().length > 1500
       ) {
         return res.status(400).json({
-          error: "Valid image prompt is required."
+          ok: false,
+          error: "Valid image prompt is required (1 to 1500 characters)."
         });
       }
 
-      const response = await fetch(
+      const fullPrompt = negativePrompt
+        ? `${prompt.trim()} ### ${negativePrompt}`
+        : prompt.trim();
+
+      const response = await fetchWithTimeout(
         "https://aihorde.net/api/v2/generate/async",
         {
           method: "POST",
@@ -169,7 +874,7 @@ app.post(
               "AXON-AI:1.0:github.com/yadavyogesh73888-blip/AXON-AI"
           },
           body: JSON.stringify({
-            prompt: prompt.trim(),
+            prompt: fullPrompt,
             params: {
               width: 512,
               height: 512,
@@ -179,16 +884,25 @@ app.post(
             },
             nsfw: false,
             censor_nsfw: true,
-            trusted_workers: true,
+            trusted_workers: false,
+            slow_workers: true,
             r2: true
           })
-        }
+        },
+        20000
       );
 
-      const data = await response.json();
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = {};
+      }
 
       if (!response.ok || !data.id) {
-        return res.status(502).json({
+        return res.status(response.status === 429 ? 429 : 502).json({
+          ok: false,
           error: data.message || "AI Horde request failed."
         });
       }
@@ -196,13 +910,18 @@ app.post(
       return res.json({
         ok: true,
         requestId: data.id,
+        kudos: data.kudos ?? null,
         message: "Image generation started."
       });
     } catch (error) {
-      console.error("[AXON-AI] HORDE ERROR:", error);
+      console.error("[AXON-AI] HORDE ERROR:", error?.message || error);
 
-      return res.status(500).json({
-        error: "Image generation request failed."
+      return res.status(error?.name === "AbortError" ? 504 : 500).json({
+        ok: false,
+        error:
+          error?.name === "AbortError"
+            ? "AI Horde request timed out."
+            : "Image generation request failed."
       });
     }
   }
@@ -210,20 +929,23 @@ app.post(
 
 app.get(
   "/api/image-generate/:id",
+  optionalAuth,
   visionLimiter,
   async (req, res) => {
     try {
       const apiKey = process.env.AI_HORDE_API_KEY;
       const id = req.params.id;
 
-      if (!apiKey) {
+      if (!apiKey || !apiKey.trim()) {
         return res.status(503).json({
+          ok: false,
           error: "AI_HORDE_API_KEY is missing."
         });
       }
 
       if (!/^[a-zA-Z0-9-]{10,60}$/.test(id)) {
         return res.status(400).json({
+          ok: false,
           error: "Invalid request ID."
         });
       }
@@ -234,16 +956,42 @@ app.get(
           "AXON-AI:1.0:github.com/yadavyogesh73888-blip/AXON-AI"
       };
 
-      const checkResponse = await fetch(
+      const checkResponse = await fetchWithTimeout(
         `https://aihorde.net/api/v2/generate/check/${id}`,
-        { headers }
+        { headers },
+        15000
       );
 
-      const check = await checkResponse.json();
+      if (checkResponse.status === 404) {
+        return res.status(404).json({
+          ok: false,
+          error: "Image generation job expired or not found."
+        });
+      }
+
+      const check = await checkResponse.json().catch(() => ({}));
 
       if (!checkResponse.ok) {
         return res.status(502).json({
-          error: "Could not check image status."
+          ok: false,
+          error: check?.message || "Could not check image status."
+        });
+      }
+
+      if (check.faulted) {
+        return res.status(502).json({
+          ok: false,
+          done: false,
+          faulted: true,
+          error: "AI Horde worker encountered an error while generating the image."
+        });
+      }
+
+      if (check.is_possible === false) {
+        return res.status(503).json({
+          ok: false,
+          done: false,
+          error: "No AI Horde worker is currently available for this request."
         });
       }
 
@@ -252,41 +1000,66 @@ app.get(
           ok: true,
           done: false,
           waiting: check.waiting || 0,
-          processing: check.processing || 0
+          processing: check.processing || 0,
+          queuePosition: check.queue_position ?? null,
+          waitTime: check.wait_time ?? null
         });
       }
 
-      const statusResponse = await fetch(
+      const statusResponse = await fetchWithTimeout(
         `https://aihorde.net/api/v2/generate/status/${id}`,
-        { headers }
+        { headers },
+        20000
       );
 
-      const result = await statusResponse.json();
+      const result = await statusResponse.json().catch(() => ({}));
 
       if (!statusResponse.ok) {
         return res.status(502).json({
+          ok: false,
           error: "Could not retrieve generated image."
         });
       }
 
-      const imageUrl = result?.generations?.[0]?.img;
+      const generation = result?.generations?.[0];
+      const rawImg = generation?.img;
 
-      if (!imageUrl) {
+      if (!rawImg || typeof rawImg !== "string") {
         return res.status(502).json({
+          ok: false,
           error: "Image generation completed, but no image was returned."
         });
       }
 
+      if (generation?.censored) {
+        return res.status(422).json({
+          ok: false,
+          error: "Generated image was filtered by safety checks. Try another prompt."
+        });
+      }
+
+      // Support both R2 HTTPS URLs and raw base64 fallback from AI Horde
+      const imageUrl = /^https?:\/\//i.test(rawImg)
+        ? rawImg
+        : rawImg.startsWith("data:image/")
+        ? rawImg
+        : `data:image/webp;base64,${rawImg}`;
+
       return res.json({
         ok: true,
         done: true,
-        imageUrl
+        imageUrl,
+        model: generation?.model || "AI Horde"
       });
     } catch (error) {
-      console.error("[AXON-AI] HORDE STATUS ERROR:", error);
+      console.error("[AXON-AI] HORDE STATUS ERROR:", error?.message || error);
 
-      return res.status(500).json({
-        error: "Image status check failed."
+      return res.status(error?.name === "AbortError" ? 504 : 500).json({
+        ok: false,
+        error:
+          error?.name === "AbortError"
+            ? "Image status check timed out."
+            : "Image status check failed."
       });
     }
   }
@@ -336,7 +1109,8 @@ function sanitizeHistory(rawHistory) {
 
   const safeMessages = [];
 
-  for (const item of rawHistory.slice(-12)) {
+  // Increased from 12 to 30 messages so longer conversations stay coherent
+  for (const item of rawHistory.slice(-30)) {
     if (!item || typeof item !== "object") continue;
 
     const role =
@@ -373,10 +1147,7 @@ async function callGroqChat(
 ) {
   const controller = new AbortController();
 
-  const timeout = setTimeout(
-    () => controller.abort(),
-    timeoutMs
-  );
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(
@@ -454,10 +1225,7 @@ async function analyzeWithVisionModel(
 ) {
   const controller = new AbortController();
 
-  const timeout = setTimeout(
-    () => controller.abort(),
-    timeoutMs
-  );
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(
@@ -533,9 +1301,7 @@ app.get("/", (req, res) => {
 });
 
 app.get("/IMG_20261114_073941.png", (req, res) => {
-  res.sendFile(
-    path.join(__dirname, "IMG_20261114_073941.png")
-  );
+  res.sendFile(path.join(__dirname, "IMG_20261114_073941.png"));
 });
 
 app.get("/health", (req, res) => {
@@ -584,14 +1350,24 @@ app.get("/api/health", healthLimiter, async (req, res) => {
     server: "online",
     ai_api: "connected",
     model: CHAT_MODEL,
+    integrations: {
+      firebaseAdmin: admin.apps.length > 0,
+      supabase: Boolean(
+        process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
+      ),
+      geminiImage: Boolean(process.env.GEMINI_API_KEY),
+      aiHorde: Boolean(process.env.AI_HORDE_API_KEY),
+      pdfParse: Boolean(pdfParseModule)
+    },
     message: "AXON-AI Groq connection successful."
   });
 });
 
-// ==================== ADVANCE PHOTO STUDIO ====================
+// ==================== ADVANCE PHOTO STUDIO (GEMINI IMAGE) ====================
 
 app.post(
   "/api/photo-studio-edit",
+  optionalAuth,
   visionLimiter,
   express.json({ limit: "12mb" }),
   async (req, res) => {
@@ -601,19 +1377,20 @@ app.post(
 
     if (!geminiKey || !geminiKey.trim()) {
       return res.status(503).json({
+        ok: false,
         error: "GEMINI_API_KEY set nahi hai ya empty hai."
       });
     }
 
     if (typeof prompt !== "string" || !prompt.trim()) {
       return res.status(400).json({
+        ok: false,
         error: "Prompt zaroori hai."
       });
     }
 
     const hasImage =
-      typeof imageBase64 === "string" &&
-      imageBase64.trim().length > 0;
+      typeof imageBase64 === "string" && imageBase64.trim().length > 0;
 
     let imgCheck = null;
 
@@ -622,6 +1399,7 @@ app.post(
 
       if (!imgCheck.ok) {
         return res.status(400).json({
+          ok: false,
           error: imgCheck.error
         });
       }
@@ -632,6 +1410,7 @@ app.post(
       mode !== "imaginative"
     ) {
       return res.status(400).json({
+        ok: false,
         error: "Image is required for this editing mode."
       });
     }
@@ -673,17 +1452,13 @@ app.post(
 
     parts.push({ text: finalPrompt });
 
-    const endpoint =
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        IMAGE_EDIT_MODEL
-      )}:generateContent`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      IMAGE_EDIT_MODEL
+    )}:generateContent`;
 
     const controller = new AbortController();
 
-    const timeout = setTimeout(
-      () => controller.abort(),
-      45000
-    );
+    const timeout = setTimeout(() => controller.abort(), 45000);
 
     try {
       const response = await fetch(endpoint, {
@@ -722,27 +1497,35 @@ app.post(
           data?.error?.message || response.status
         );
 
-        return res.status(502).json({
+        return res.status(response.status === 429 ? 429 : 502).json({
+          ok: false,
           error:
-            data?.error?.message ||
-            "Gemini image generation/edit failed."
+            data?.error?.message || "Gemini image generation/edit failed."
         });
       }
 
-      const resParts =
-        data?.candidates?.[0]?.content?.parts || [];
+      const candidate = data?.candidates?.[0];
+      const finishReason = candidate?.finishReason;
 
-      const imagePart = resParts.find(
-        (p) => p?.inlineData?.data
-      );
+      if (finishReason === "SAFETY" || finishReason === "IMAGE_SAFETY") {
+        return res.status(422).json({
+          ok: false,
+          error: "Prompt or image was blocked by Gemini safety filters."
+        });
+      }
+
+      const resParts = candidate?.content?.parts || [];
+
+      const imagePart = resParts.find((p) => p?.inlineData?.data);
 
       if (imagePart?.inlineData?.data) {
-        const outMime =
-          imagePart.inlineData.mimeType || "image/png";
+        const outMime = imagePart.inlineData.mimeType || "image/png";
+        const dataUri = `data:${outMime};base64,${imagePart.inlineData.data}`;
 
         return res.json({
-          editedImage:
-            `data:${outMime};base64,${imagePart.inlineData.data}`,
+          ok: true,
+          editedImage: dataUri,
+          imageUrl: dataUri,
           model: IMAGE_EDIT_MODEL,
           mode: mode || "default"
         });
@@ -753,17 +1536,14 @@ app.post(
       )?.text;
 
       return res.status(502).json({
+        ok: false,
         error: textPart || "Gemini se image data nahi mila."
       });
     } catch (err) {
-      console.error(
-        "[AXON-AI] PHOTO STUDIO ERROR:",
-        err?.message || err
-      );
+      console.error("[AXON-AI] PHOTO STUDIO ERROR:", err?.message || err);
 
-      return res.status(
-        err?.name === "AbortError" ? 504 : 500
-      ).json({
+      return res.status(err?.name === "AbortError" ? 504 : 500).json({
+        ok: false,
         error:
           err?.name === "AbortError"
             ? "Gemini image request timed out."
@@ -779,6 +1559,7 @@ app.post(
 
 app.post(
   "/api/vision",
+  optionalAuth,
   visionLimiter,
   express.json({ limit: "8mb" }),
   async (req, res) => {
@@ -843,6 +1624,7 @@ ${userNote}`
 
 app.post(
   "/api/photo-edit",
+  optionalAuth,
   visionLimiter,
   express.json({ limit: "8mb" }),
   async (req, res) => {
@@ -908,6 +1690,7 @@ User instruction: ${prompt || ""}
 
 app.post(
   "/api/video",
+  optionalAuth,
   visionLimiter,
   express.json({ limit: "15mb" }),
   async (req, res) => {
@@ -967,10 +1750,7 @@ User question: ${prompt || ""}
 
     const result = await analyzeWithVisionModel(
       apiKey,
-      [
-        { type: "text", text: headerText },
-        ...validParts
-      ],
+      [{ type: "text", text: headerText }, ...validParts],
       950,
       0.5,
       35000
@@ -988,58 +1768,7 @@ User question: ${prompt || ""}
   }
 );
 
-// ==================== FIREBASE AUTH HELPERS ====================
-
-async function verifyUser(req) {
-  const authHeader = req.headers.authorization || "";
-
-  const token = authHeader.startsWith("Bearer ")
-    ? authHeader.slice(7).trim()
-    : authHeader.split(" ")[1];
-
-  if (!token) return null;
-
-  if (!admin.apps.length) {
-    throw new Error(
-      "Firebase Admin is not initialized on the server."
-    );
-  }
-
-  const decoded = await admin.auth().verifyIdToken(token);
-
-  return {
-    uid: decoded.uid,
-    name: decoded.name || "",
-    email: decoded.email || ""
-  };
-}
-
-async function requireAuth(req, res, next) {
-  try {
-    const user = await verifyUser(req);
-
-    if (!user) {
-      return res.status(401).json({
-        error: "Unauthorized: missing or invalid token."
-      });
-    }
-
-    req.user = user;
-
-    return next();
-  } catch (err) {
-    console.error(
-      "[AXON-AI] AUTH VERIFY ERROR:",
-      err?.message || err
-    );
-
-    return res.status(401).json({
-      error: "Unauthorized: token verification failed."
-    });
-  }
-}
-
-// ==================== SUPABASE MEMORY SYSTEM ====================
+// ==================== D. SUPABASE LONG-TERM MEMORY SYSTEM ====================
 
 function getSupabaseConfig() {
   const url = process.env.SUPABASE_URL;
@@ -1057,73 +1786,161 @@ function getSupabaseConfig() {
   };
 }
 
-async function supabaseRequest(endpoint, options = {}) {
+async function supabaseRequest(endpoint, options = {}, timeoutMs = 12000) {
   const { url, key } = getSupabaseConfig();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  const response = await fetch(
-    `${url}/rest/v1/memories?${endpoint}`,
-    {
+  try {
+    const querySuffix = endpoint ? `?${endpoint}` : "";
+    const response = await fetch(`${url}/rest/v1/memories${querySuffix}`, {
       ...options,
+      signal: controller.signal,
       headers: {
         apikey: key,
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
         ...(options.headers || {})
       }
+    });
+
+    const responseText = await response.text();
+
+    let data = null;
+
+    if (responseText) {
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        data = responseText;
+      }
     }
-  );
 
-  const responseText = await response.text();
+    if (!response.ok) {
+      console.error(
+        "[AXON-AI] SUPABASE ERROR:",
+        response.status,
+        data?.message || response.statusText
+      );
 
-  let data = null;
-
-  if (responseText) {
-    try {
-      data = JSON.parse(responseText);
-    } catch {
-      data = responseText;
+      throw new Error(data?.message || "Supabase request failed.");
     }
+
+    return data;
+  } finally {
+    clearTimeout(timer);
   }
+}
 
-  if (!response.ok) {
-    console.error(
-      "[AXON-AI] SUPABASE ERROR:",
-      response.status,
-      data?.message || response.statusText
+async function fetchUserMemories(firebaseUid, limit = 50) {
+  const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 150);
+  const params = new URLSearchParams({
+    select: "id,memory,category,created_at,updated_at",
+    firebase_uid: `eq.${firebaseUid}`,
+    order: "created_at.desc",
+    limit: String(safeLimit)
+  });
+
+  const rows = await supabaseRequest(params.toString());
+  return Array.isArray(rows) ? rows : [];
+}
+
+// Extracts durable user facts/preferences silently in background when user is signed in
+async function autoExtractAndSaveMemory(firebaseUid, userMessage, existingMemories = []) {
+  try {
+    if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) return;
+    if (!firebaseUid || typeof userMessage !== "string") return;
+
+    const trimmed = userMessage.trim();
+    if (trimmed.length < 12 || trimmed.length > 3000) return;
+
+    // Trigger extraction when user states personal facts, preferences, or explicit "remember" requests
+    const hasMemoryCue =
+      /\b(remember|yaad rakh|mera naam|my name|i am|main .* hoon|mujhe .* pasand|i prefer|i live|my project|mera project|my goal|stack|use karte|don't like|mat karna)\b/i.test(
+        trimmed
+      );
+
+    if (!hasMemoryCue) return;
+
+    const existingList = existingMemories
+      .slice(0, 25)
+      .map((m) => m.memory)
+      .join(" | ");
+
+    const extraction = await callGroqChat(
+      GROQ_API_KEY,
+      [
+        {
+          role: "system",
+          content:
+            'Extract at most ONE concise, durable user fact or preference from the message if present. Reply ONLY with valid JSON: {"save":true,"category":"preference|profile|project|general","fact":"..."} or {"save":false}. Never duplicate existing memories. Never store passwords, tokens, or sensitive IDs.'
+        },
+        {
+          role: "user",
+          content: `Existing memories: ${existingList || "None"}\nUser message: ${trimmed}`
+        }
+      ],
+      { maxTokens: 140, temperature: 0.1, timeoutMs: 10000 }
     );
 
-    throw new Error(
-      data?.message || "Supabase request failed."
-    );
-  }
+    if (!extraction.ok || !extraction.reply) return;
 
-  return data;
+    const jsonMatch = extraction.reply.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return;
+
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (!parsed?.save || typeof parsed.fact !== "string") return;
+
+    const cleanFact = parsed.fact.trim().slice(0, 500);
+    if (!cleanFact) return;
+
+    const alreadyExists = existingMemories.some(
+      (m) =>
+        typeof m.memory === "string" &&
+        m.memory.toLowerCase() === cleanFact.toLowerCase()
+    );
+    if (alreadyExists) return;
+
+    const allowedCategories = new Set([
+      "preference",
+      "profile",
+      "project",
+      "general"
+    ]);
+    const category = allowedCategories.has(parsed.category)
+      ? parsed.category
+      : "general";
+
+    await supabaseRequest("", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify([
+        {
+          firebase_uid: firebaseUid,
+          memory: cleanFact,
+          category
+        }
+      ])
+    });
+  } catch (err) {
+    console.warn("[AXON-AI] AUTO MEMORY SKIPPED:", err?.message || err);
+  }
 }
 
 // GET USER MEMORIES
 
 app.get("/api/memories", requireAuth, async (req, res) => {
   try {
-    const params = new URLSearchParams({
-      select: "id,memory,category,created_at,updated_at",
-      firebase_uid: `eq.${req.user.uid}`,
-      order: "created_at.desc",
-      limit: "100"
-    });
-
-    const memories = await supabaseRequest(
-      params.toString()
-    );
+    const requestedLimit = Number(req.query?.limit) || 100;
+    const memories = await fetchUserMemories(req.user.uid, requestedLimit);
 
     return res.json({
       ok: true,
-      memories: Array.isArray(memories) ? memories : []
+      count: memories.length,
+      memories
     });
   } catch (err) {
-    console.error(
-      "[AXON-AI] MEMORY LIST ERROR:",
-      err?.message || err
-    );
+    console.error("[AXON-AI] MEMORY LIST ERROR:", err?.message || err);
 
     return res.status(500).json({
       ok: false,
@@ -1137,9 +1954,7 @@ app.get("/api/memories", requireAuth, async (req, res) => {
 app.post("/api/memories", requireAuth, async (req, res) => {
   try {
     const memory =
-      typeof req.body?.memory === "string"
-        ? req.body.memory.trim()
-        : "";
+      typeof req.body?.memory === "string" ? req.body.memory.trim() : "";
 
     const category =
       typeof req.body?.category === "string"
@@ -1157,6 +1972,26 @@ app.post("/api/memories", requireAuth, async (req, res) => {
       return res.status(400).json({
         ok: false,
         error: "Memory must be 2000 characters or less."
+      });
+    }
+
+    // Check existing count & prevent exact duplicates for this user
+    const existing = await fetchUserMemories(req.user.uid, 150);
+    if (existing.length >= 150) {
+      return res.status(400).json({
+        ok: false,
+        error: "Memory limit (150 items) reached. Please delete old memories first."
+      });
+    }
+
+    const duplicate = existing.find(
+      (item) => item.memory.trim().toLowerCase() === memory.toLowerCase()
+    );
+    if (duplicate) {
+      return res.status(200).json({
+        ok: true,
+        duplicate: true,
+        memory: duplicate
       });
     }
 
@@ -1179,10 +2014,7 @@ app.post("/api/memories", requireAuth, async (req, res) => {
       memory: Array.isArray(saved) ? saved[0] : saved
     });
   } catch (err) {
-    console.error(
-      "[AXON-AI] MEMORY SAVE ERROR:",
-      err?.message || err
-    );
+    console.error("[AXON-AI] MEMORY SAVE ERROR:", err?.message || err);
 
     return res.status(500).json({
       ok: false,
@@ -1191,50 +2023,450 @@ app.post("/api/memories", requireAuth, async (req, res) => {
   }
 });
 
-// DELETE USER MEMORY
+// DELETE SINGLE USER MEMORY
 
-app.delete(
-  "/api/memories/:id",
+app.delete("/api/memories/:id", requireAuth, async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (!uuidPattern.test(id)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Invalid memory ID."
+      });
+    }
+
+    const params = new URLSearchParams({
+      id: `eq.${id}`,
+      firebase_uid: `eq.${req.user.uid}`
+    });
+
+    await supabaseRequest(params.toString(), {
+      method: "DELETE",
+      headers: {
+        Prefer: "return=minimal"
+      }
+    });
+
+    return res.json({
+      ok: true,
+      message: "Memory deleted."
+    });
+  } catch (err) {
+    console.error("[AXON-AI] MEMORY DELETE ERROR:", err?.message || err);
+
+    return res.status(500).json({
+      ok: false,
+      error: "Memory delete nahi ho paayi."
+    });
+  }
+});
+
+// CLEAR ALL MEMORIES FOR AUTHENTICATED USER ONLY (Privacy / Reset)
+
+app.delete("/api/memories", requireAuth, async (req, res) => {
+  try {
+    if (req.body?.confirmClearAll !== true) {
+      return res.status(400).json({
+        ok: false,
+        error: "Explicit confirmation (confirmClearAll: true) is required."
+      });
+    }
+
+    const params = new URLSearchParams({
+      firebase_uid: `eq.${req.user.uid}`
+    });
+
+    await supabaseRequest(params.toString(), {
+      method: "DELETE",
+      headers: {
+        Prefer: "return=minimal"
+      }
+    });
+
+    return res.json({
+      ok: true,
+      message: "All memories for your account have been deleted."
+    });
+  } catch (err) {
+    console.error("[AXON-AI] MEMORY CLEAR ALL ERROR:", err?.message || err);
+    return res.status(500).json({
+      ok: false,
+      error: "Failed to clear user memories."
+    });
+  }
+});
+
+// ==================== E. CODING ASSISTANT ====================
+
+app.post(
+  "/api/code-assistant",
   requireAuth,
+  codeLimiter,
   async (req, res) => {
     try {
-      const id = req.params.id;
+      const allowedActions = new Set([
+        "generate",
+        "add_feature",
+        "debug_fix",
+        "continue",
+        "review"
+      ]);
 
-      const uuidPattern =
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const action =
+        typeof req.body?.action === "string"
+          ? req.body.action.trim().toLowerCase()
+          : "";
 
-      if (!uuidPattern.test(id)) {
+      const prompt =
+        typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
+
+      const code =
+        typeof req.body?.code === "string" ? req.body.code : "";
+
+      const language =
+        typeof req.body?.language === "string"
+          ? req.body.language.trim().slice(0, 40)
+          : "auto";
+
+      const errorLog =
+        typeof req.body?.errorLog === "string"
+          ? req.body.errorLog.trim().slice(0, 4000)
+          : "";
+
+      if (!allowedActions.has(action)) {
         return res.status(400).json({
           ok: false,
-          error: "Invalid memory ID."
+          error:
+            "Invalid action. Supported actions: generate, add_feature, debug_fix, continue, review."
         });
       }
 
-      const params = new URLSearchParams({
-        id: `eq.${id}`,
-        firebase_uid: `eq.${req.user.uid}`
-      });
+      if (!prompt && !code.trim()) {
+        return res.status(400).json({
+          ok: false,
+          error: "Provide a prompt or source code."
+        });
+      }
 
-      await supabaseRequest(params.toString(), {
-        method: "DELETE",
-        headers: {
-          Prefer: "return=minimal"
+      if (prompt.length > 8000 || code.length > 40000) {
+        return res.status(400).json({
+          ok: false,
+          error: "Input exceeds maximum allowed size."
+        });
+      }
+
+      if (action !== "generate" && !code.trim()) {
+        return res.status(400).json({
+          ok: false,
+          error: `Source code is required for action '${action}'.`
+        });
+      }
+
+      if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
+        return res.status(503).json({
+          ok: false,
+          error: "AI service is not configured."
+        });
+      }
+
+      const actionDirectives = {
+        generate:
+          "Write clean, complete, production-ready code matching the user's requirements.",
+        add_feature:
+          "Integrate the requested feature into the existing code while preserving existing functionality and structure.",
+        debug_fix:
+          "Identify the root cause of the bug/error, fix it cleanly, and explain what was wrong.",
+        continue:
+          "Continue implementing the incomplete code seamlessly from where it stops, matching its style and conventions.",
+        review:
+          "Review the code for security vulnerabilities, bugs, edge cases, and performance improvements. Provide improved code if fixes are needed."
+      };
+
+      const systemPrompt = `You are AXON-AI Senior Software Engineer.
+Action: ${action}
+Directive: ${actionDirectives[action]}
+Rules:
+- Never claim code was executed.
+- Do not hardcode secrets or API keys.
+- Return ONLY a valid JSON object with keys:
+  "language": string,
+  "summary": string,
+  "code": string (complete runnable code or patched code; empty string only if review has no code changes),
+  "changes": array of strings,
+  "warnings": array of strings`;
+
+      const userPayload = [
+        `Target Language: ${language}`,
+        prompt ? `Instruction:\n${prompt}` : "",
+        errorLog ? `Error / Stack Trace:\n${errorLog}` : "",
+        code.trim() ? `Existing Code:\n${code}` : ""
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+
+      const result = await callGroqChat(
+        GROQ_API_KEY,
+        [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPayload }
+        ],
+        {
+          model: CHAT_MODEL,
+          maxTokens: 2200,
+          temperature: 0.25,
+          timeoutMs: 40000
         }
+      );
+
+      if (!result.ok) {
+        return res.status(result.status || 502).json({
+          ok: false,
+          error: result.error || "Coding assistant request failed."
+        });
+      }
+
+      let structured = null;
+      try {
+        const match = result.reply.match(/\{[\s\S]*\}/);
+        if (match) {
+          structured = JSON.parse(match[0]);
+        }
+      } catch {
+        structured = null;
+      }
+
+      if (structured && typeof structured === "object") {
+        return res.json({
+          ok: true,
+          action,
+          executed: false,
+          language:
+            typeof structured.language === "string"
+              ? structured.language
+              : language,
+          summary:
+            typeof structured.summary === "string" ? structured.summary : "",
+          code: typeof structured.code === "string" ? structured.code : "",
+          changes: Array.isArray(structured.changes)
+            ? structured.changes.map(String)
+            : [],
+          warnings: Array.isArray(structured.warnings)
+            ? structured.warnings.map(String)
+            : []
+        });
+      }
+
+      // Safe fallback if model returned plain markdown instead of JSON
+      return res.json({
+        ok: true,
+        action,
+        executed: false,
+        language,
+        summary: "Code response generated.",
+        code: result.reply,
+        changes: [],
+        warnings: []
       });
+    } catch (error) {
+      console.error("[AXON-AI] CODE ASSISTANT ERROR:", error?.message || error);
+      return res.status(500).json({
+        ok: false,
+        error: "Coding assistant encountered an internal error."
+      });
+    }
+  }
+);
+
+// ==================== G. BACKUP & RECOVERY ====================
+
+function computeBackupChecksum(uid, memories) {
+  const canonical = JSON.stringify({
+    uid,
+    memories: memories.map((m) => ({
+      memory: m.memory,
+      category: m.category || "general"
+    }))
+  });
+  return crypto.createHash("sha256").update(canonical).digest("hex");
+}
+
+// Export isolated user backup
+app.get(
+  "/api/backup/export",
+  requireAuth,
+  backupLimiter,
+  async (req, res) => {
+    try {
+      const memories = await fetchUserMemories(req.user.uid, 150);
+
+      const sanitizedMemories = memories.map((m) => ({
+        id: m.id,
+        memory: m.memory,
+        category: m.category || "general",
+        created_at: m.created_at || null
+      }));
+
+      const checksum = computeBackupChecksum(
+        req.user.uid,
+        sanitizedMemories
+      );
 
       return res.json({
         ok: true,
-        message: "Memory deleted."
+        backup: {
+          version: "1.0",
+          service: "AXON-AI",
+          exportedAt: new Date().toISOString(),
+          ownerUid: req.user.uid,
+          checksum,
+          data: {
+            memories: sanitizedMemories
+          }
+        }
       });
     } catch (err) {
-      console.error(
-        "[AXON-AI] MEMORY DELETE ERROR:",
-        err?.message || err
-      );
-
+      console.error("[AXON-AI] BACKUP EXPORT ERROR:", err?.message || err);
       return res.status(500).json({
         ok: false,
-        error: "Memory delete nahi ho paayi."
+        error: "Failed to export backup."
+      });
+    }
+  }
+);
+
+// Restore isolated user backup (never overwrites production data without explicit confirmOverwrite: true)
+app.post(
+  "/api/backup/restore",
+  requireAuth,
+  backupLimiter,
+  express.json({ limit: "2mb" }),
+  async (req, res) => {
+    try {
+      const { backup, mode = "merge", confirmOverwrite = false } = req.body || {};
+
+      if (!backup || typeof backup !== "object" || !backup.data) {
+        return res.status(400).json({
+          ok: false,
+          error: "Valid backup payload is required."
+        });
+      }
+
+      if (backup.ownerUid && backup.ownerUid !== req.user.uid) {
+        return res.status(403).json({
+          ok: false,
+          error: "Access denied: backup belongs to a different user account."
+        });
+      }
+
+      const incomingMemories = Array.isArray(backup.data.memories)
+        ? backup.data.memories
+        : [];
+
+      if (incomingMemories.length > 150) {
+        return res.status(400).json({
+          ok: false,
+          error: "Backup exceeds maximum 150 memory items."
+        });
+      }
+
+      // Verify integrity checksum if provided
+      if (typeof backup.checksum === "string" && backup.checksum.length === 64) {
+        const expectedChecksum = computeBackupChecksum(
+          req.user.uid,
+          incomingMemories
+        );
+        if (expectedChecksum !== backup.checksum) {
+          return res.status(400).json({
+            ok: false,
+            error: "Backup integrity check failed (checksum mismatch)."
+          });
+        }
+      }
+
+      if (mode !== "merge" && mode !== "replace") {
+        return res.status(400).json({
+          ok: false,
+          error: "Restore mode must be 'merge' or 'replace'."
+        });
+      }
+
+      if (mode === "replace" && confirmOverwrite !== true) {
+        return res.status(409).json({
+          ok: false,
+          requiresConfirmation: true,
+          error:
+            "Replace mode will overwrite existing memories. Resend with confirmOverwrite: true to proceed."
+        });
+      }
+
+      const cleanItems = [];
+      for (const item of incomingMemories) {
+        if (!item || typeof item.memory !== "string") continue;
+        const text = item.memory.trim().slice(0, 2000);
+        const cat =
+          typeof item.category === "string"
+            ? item.category.trim().slice(0, 40) || "general"
+            : "general";
+        if (text) {
+          cleanItems.push({ memory: text, category: cat });
+        }
+      }
+
+      if (mode === "replace") {
+        const delParams = new URLSearchParams({
+          firebase_uid: `eq.${req.user.uid}`
+        });
+        await supabaseRequest(delParams.toString(), {
+          method: "DELETE",
+          headers: { Prefer: "return=minimal" }
+        });
+      }
+
+      const currentMemories =
+        mode === "replace" ? [] : await fetchUserMemories(req.user.uid, 150);
+      const existingSet = new Set(
+        currentMemories.map((m) => m.memory.trim().toLowerCase())
+      );
+
+      const availableSlots = Math.max(0, 150 - currentMemories.length);
+      const toInsert = [];
+
+      for (const item of cleanItems) {
+        if (toInsert.length >= availableSlots) break;
+        const key = item.memory.toLowerCase();
+        if (!existingSet.has(key)) {
+          existingSet.add(key);
+          toInsert.push({
+            firebase_uid: req.user.uid,
+            memory: item.memory,
+            category: item.category
+          });
+        }
+      }
+
+      if (toInsert.length > 0) {
+        await supabaseRequest("", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(toInsert)
+        });
+      }
+
+      return res.json({
+        ok: true,
+        mode,
+        restoredCount: toInsert.length,
+        skippedDuplicates: cleanItems.length - toInsert.length
+      });
+    } catch (err) {
+      console.error("[AXON-AI] BACKUP RESTORE ERROR:", err?.message || err);
+      return res.status(500).json({
+        ok: false,
+        error: "Backup restore failed."
       });
     }
   }
@@ -1246,21 +2478,15 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
   try {
     const message = req.body?.message;
     const deepThink = Boolean(req.body?.deepThink);
+    const webSearch = Boolean(req.body?.webSearch);
 
-    const history = sanitizeHistory(
-      req.body?.history
-    );
+    const history = sanitizeHistory(req.body?.history);
 
-    const videoFrames = Array.isArray(
-      req.body?.videoFrames
-    )
+    const videoFrames = Array.isArray(req.body?.videoFrames)
       ? req.body.videoFrames.slice(0, 8)
       : [];
 
-    if (
-      typeof message !== "string" ||
-      !message.trim()
-    ) {
+    if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
         reply: "Arre bhai, kuch likho toh sahi!"
       });
@@ -1280,7 +2506,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       });
     }
 
-    // VIDEO FRAME CONTEXT
+    // 1. VIDEO FRAME CONTEXT
 
     let videoContext = "";
 
@@ -1293,9 +2519,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       ];
 
       for (let i = 0; i < videoFrames.length; i++) {
-        const check = isValidBase64Image(
-          videoFrames[i]
-        );
+        const check = isValidBase64Image(videoFrames[i]);
 
         if (check.ok) {
           parts.push({
@@ -1320,35 +2544,61 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
         );
 
         if (vidRes.ok && vidRes.reply) {
-          videoContext =
-            `\n\n[Video Frame Analysis]:\n${vidRes.reply}`;
+          videoContext = `\n\n[Video Frame Analysis]:\n${vidRes.reply}`;
         }
       }
     }
 
-    // OPTIONAL FIREBASE MEMORY CONTEXT
+    // 2. LIVE WEB SEARCH CONTEXT (when explicitly requested or news/freshness cue detected)
+
+    let searchContext = "";
+    let searchSources = [];
+
+    const autoNewsTrigger =
+      /\b(latest news|today'?s? news|breaking news|aaj ki khabar|taaza khabar|live score|current price|latest update)\b/i.test(
+        message
+      );
+
+    if (webSearch || autoNewsTrigger) {
+      const searchOutcome = await performLiveWebSearch(message.trim(), {
+        newsMode: autoNewsTrigger,
+        limit: 5
+      });
+
+      if (searchOutcome.ok && searchOutcome.results.length > 0) {
+        searchSources = searchOutcome.results;
+        const formattedResults = searchOutcome.results
+          .map(
+            (r, i) =>
+              `[${i + 1}] ${r.title} (${
+                r.publishedAt || "Date unavailable"
+              }) - ${r.url}\n${r.snippet || ""}`
+          )
+          .join("\n\n");
+
+        searchContext = `\n\n[LIVE WEB SEARCH RESULTS - Retrieved ${searchOutcome.retrievedAt}]:\n${formattedResults}\nUse these verified sources for current facts and cite source URLs/dates when helpful. Do not invent additional URLs.`;
+      } else if (webSearch) {
+        searchContext =
+          "\n\n[LIVE WEB SEARCH STATUS]: Live web search was attempted but returned no reachable results right now. Inform the user honestly rather than guessing current events.";
+      }
+    }
+
+    // 3. LONG-TERM SUPABASE MEMORY CONTEXT (Authenticated User Isolated)
 
     let memoryContext = "";
+    let authenticatedUser = null;
+    let userMemories = [];
 
     try {
-      const user = await verifyUser(req);
+      authenticatedUser = await verifyUser(req);
 
-      if (user) {
-        const params = new URLSearchParams({
-          select: "memory,category",
-          firebase_uid: `eq.${user.uid}`,
-          order: "created_at.desc",
-          limit: "30"
-        });
+      if (authenticatedUser) {
+        userMemories = await fetchUserMemories(authenticatedUser.uid, 50);
 
-        const memories = await supabaseRequest(
-          params.toString()
-        );
-
-        if (Array.isArray(memories) && memories.length) {
+        if (userMemories.length > 0) {
           memoryContext =
             "\n\nUSER MEMORY CONTEXT (use only when relevant):\n" +
-            memories
+            userMemories
               .map(
                 (item) =>
                   `- [${item.category || "general"}] ${item.memory}`
@@ -1363,7 +2613,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       );
     }
 
-    // SYSTEM PROMPT
+    // 4. SYSTEM PROMPT
 
     const systemPrompt = `
 You are AXON-AI, an intelligent, respectful, natural conversational AI.
@@ -1380,6 +2630,10 @@ CONVERSATION:
 - Keep answers easy to understand.
 - Support coding, image editing, video analysis, math and general problem solving.
 
+WEB SEARCH & FRESHNESS:
+- If live web search results are supplied below, rely on them for recent facts and include source URLs and publication dates when available.
+- Never fabricate URLs, news, or live search results.
+
 MEMORY:
 - Use the supplied user memory context only when relevant.
 - Do not claim to remember information that is not supplied.
@@ -1390,9 +2644,11 @@ CODE:
 - When providing code, use complete runnable code blocks.
 - Keep explanations separate from code.
 
-${deepThink
-  ? "Deep Think mode is ON. Give structured, careful answers."
-  : "Keep answers clear, practical and concise."}
+${
+  deepThink
+    ? "Deep Think mode is ON. Give structured, careful answers."
+    : "Keep answers clear, practical and concise."
+}
 
 CREATOR INFORMATION:
 If asked who created AXON-AI, reply:
@@ -1404,7 +2660,7 @@ If asked what Ms means, reply:
 `;
 
     const finalUserMessage =
-      message.trim() + videoContext;
+      message.trim() + videoContext + searchContext;
 
     const messagesPayload = [
       {
@@ -1418,39 +2674,38 @@ If asked what Ms means, reply:
       }
     ];
 
-    const chatResult = await callGroqChat(
-      apiKey,
-      messagesPayload,
-      {
-        model: CHAT_MODEL,
-        maxTokens: deepThink ? 1500 : 950,
-        temperature: 0.88,
-        timeoutMs: 30000
-      }
-    );
+    const chatResult = await callGroqChat(apiKey, messagesPayload, {
+      model: CHAT_MODEL,
+      maxTokens: deepThink ? 1500 : 950,
+      temperature: 0.88,
+      timeoutMs: 30000
+    });
 
     if (!chatResult.ok) {
-      console.error(
-        "[AXON-AI] GROQ CHAT ERROR:",
-        chatResult.error
-      );
+      console.error("[AXON-AI] GROQ CHAT ERROR:", chatResult.error);
 
       return res.status(chatResult.status || 502).json({
-        reply: "Yaar, abhi AI API mein dikkat aayi. Thodi der baad try karna!"
+        reply:
+          "Yaar, abhi AI API mein dikkat aayi. Thodi der baad try karna!"
       });
+    }
+
+    // Save durable user facts asynchronously in background without delaying response
+    if (authenticatedUser) {
+      autoExtractAndSaveMemory(
+        authenticatedUser.uid,
+        message.trim(),
+        userMemories
+      ).catch(() => {});
     }
 
     return res.json({
       reply:
-        chatResult.reply ||
-        "Kuch response nahi aaya. Ek baar phir puchna."
+        chatResult.reply || "Kuch response nahi aaya. Ek baar phir puchna.",
+      sources: searchSources.length > 0 ? searchSources : undefined
     });
-
   } catch (error) {
-    console.error(
-      "[AXON-AI] CHAT ROUTE ERROR:",
-      error?.message || error
-    );
+    console.error("[AXON-AI] CHAT ROUTE ERROR:", error?.message || error);
 
     return res.status(500).json({
       reply: "AXON-AI mein internal error aaya. Please try again."
@@ -1461,10 +2716,13 @@ If asked what Ms means, reply:
 // ==================== ERROR HANDLER ====================
 
 app.use((err, req, res, next) => {
-  console.error(
-    "[AXON-AI] UNHANDLED ERROR:",
-    err?.message || err
-  );
+  if (err?.message === "CORS_NOT_ALLOWED") {
+    return res.status(403).json({
+      error: "Origin not allowed by CORS policy."
+    });
+  }
+
+  console.error("[AXON-AI] UNHANDLED ERROR:", err?.message || err);
 
   if (err?.type === "entity.too.large") {
     return res.status(413).json({
@@ -1480,9 +2738,7 @@ app.use((err, req, res, next) => {
 // ==================== START SERVER ====================
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(
-    "AXON-AI Secure Server running on port " + PORT
-  );
+  console.log("AXON-AI Secure Server running on port " + PORT);
 
   console.log(
     `[AXON-AI] Models -> Chat: ${CHAT_MODEL} | Vision: ${VISION_MODEL} | Gemini Image: ${IMAGE_EDIT_MODEL}`
