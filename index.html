@@ -554,12 +554,14 @@
       background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%) !important;
       border: 1px solid #60a5fa !important;
     }
-    /* High-contrast Settings Edit Button in Light Theme */
     html.light-theme #settings-edit-badge {
       background-color: #4f46e5 !important;
       color: #ffffff !important;
       border: 1.5px solid #3730a3 !important;
       box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25) !important;
+    }
+    html.light-theme #row-edit-profile:hover #settings-edit-badge {
+      background-color: #4338ca !important;
     }
     html.light-theme .text-white { color: #0f172a !important; }
     html.light-theme .text-slate-100,
@@ -1910,6 +1912,7 @@
       let isCallSpeakingNow = false;
       let callUserSpeakingActive = false;
       let callSpeechResumeCooldown = null;
+      let callMicUnlockTimer = null;
       let callAudioCtx = null;
       let callVadFrameId = null;
 
@@ -3180,20 +3183,37 @@
         menu.style.left = `${left}px`;
       }
 
+      // ==================== SHORT TEXT ONLY REVEAL ANIMATION ====================
       function animateTextReveal(elementId, fullText, msgId = '') {
         const el = document.getElementById(elementId);
         if (!el) return;
-        const tokens = String(fullText || '').split(/(\s+)/);
+        const rawStr = String(fullText || '');
+        const hasCodeOrWidget = /```|\[NEWS_CARD:|\[AXON_GENERATED_IMAGE:|\[AXON_SEARCH_RESULTS:|\[MINI_CALCULATOR\]/.test(rawStr);
+        const tokens = rawStr.split(/(\s+)/);
+        const wordCount = tokens.filter(t => t.trim().length > 0).length;
+
+        // Long text or structured blocks: render immediately WITHOUT animation
+        if (hasCodeOrWidget || rawStr.length > 320 || wordCount > 50) {
+          el.classList.remove('streaming-caret');
+          el.innerHTML = formatMessageHtml(rawStr, msgId);
+          if (state.settings.autoScroll) {
+            const box = $('chat-messages');
+            if (box) box.scrollTop = box.scrollHeight;
+          }
+          return;
+        }
+
+        // Short text: smooth reveal animation
         let idx = 0;
         el.classList.add('streaming-caret');
 
-        const stepSize = Math.max(12, Math.ceil(tokens.length / 8));
-        const intervalMs = 10;
+        const stepSize = Math.max(2, Math.ceil(tokens.length / 10));
+        const intervalMs = 16;
 
         const timer = setInterval(() => {
           idx += stepSize;
           if (idx >= tokens.length) {
-            el.innerHTML = formatMessageHtml(fullText, msgId);
+            el.innerHTML = formatMessageHtml(rawStr, msgId);
             el.classList.remove('streaming-caret');
             clearInterval(timer);
           } else {
@@ -3296,10 +3316,10 @@
             return `
               <div class="w-full max-w-3xl mx-auto flex flex-col items-start animate-fade-up">
                 <div class="w-full px-1.5 py-1.5 text-[15px] text-slate-100 axon-msg-body">
+                  ${sideBadgeText ? `<div class="mb-2 flex items-center ${isPremium ? 'pl-11' : ''}"><span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-slate-800/85 text-cyan-300 border border-slate-700/70">${escapeHtml(sideBadgeText)}</span></div>` : ''}
                   <div class="flex items-start gap-3">
                     ${premiumAvatarBadge}
-                    <div id="${msgDomId}" class="flex-1 min-w-0 space-y-2 ${isPremium ? 'premium-ai-editorial' : ''}">${formatMessageHtml(m.text, m.id)}</div>
-                    ${sideBadgeText ? `<span class="shrink-0 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-slate-800/85 text-cyan-300 border border-slate-700/70">${escapeHtml(sideBadgeText)}</span>` : ''}
+                    <div id="${msgDomId}" class="flex-1 min-w-0 w-full space-y-2 ${isPremium ? 'premium-ai-editorial' : ''}">${formatMessageHtml(m.text, m.id)}</div>
                   </div>
                   <div class="flex flex-wrap items-center gap-2 mt-3.5 ${isPremium ? 'pl-11' : ''}">
                     <button type="button" class="btn-copy-msg inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700/80 transition" data-msg-id="${m.id}">
@@ -3733,7 +3753,6 @@
 
           let data = await res.json();
 
-          // Support async polling if backend returns a jobId
           if (data.jobId && !data.videoUrl && !data.url) {
             let done = false;
             while (!done) {
@@ -4193,6 +4212,8 @@
           clearInterval(robotWordTimer);
           robotWordTimer = null;
         }
+        clearTimeout(callMicUnlockTimer);
+        callMicUnlockTimer = null;
         ttsQueue = [];
         ttsQueueIndex = 0;
         ttsPaused = false;
@@ -4206,13 +4227,13 @@
           if ($('call-voice-status') && !callMicMuted) {
             $('call-voice-status').textContent = callPaused ? 'Paused' : 'Listening';
           }
-          // Resume microphone speech capture ONLY after AI voice finishes and user has finished speaking
+          // Wait 650ms acoustic echo-decay tail before re-opening SpeechRecognition so speaker tail is never picked up
           if (!callMicMuted && !callPaused && !callUserSpeakingActive && !callRecognition) {
-            setTimeout(() => {
+            callMicUnlockTimer = setTimeout(() => {
               if (!isCallSpeakingNow && !callMicMuted && !callPaused && !callUserSpeakingActive && !callRecognition) {
                 startLiveVideoCallVoiceLoop();
               }
-            }, 320);
+            }, 650);
           }
         }
         renderMessages(false);
@@ -4240,7 +4261,8 @@
         const isCallOpen = !$('videocall-modal')?.classList.contains('hidden');
         if (isCallOpen) {
           isCallSpeakingNow = true;
-          // Mute recognition input while AI speaks so speaker output is never recaptured as user speech
+          clearTimeout(callMicUnlockTimer);
+          // Immediately abort SpeechRecognition while AI is speaking so speaker audio cannot bleed into mic transcript
           stopLiveVideoCallVoiceLoop();
           if ($('call-voice-status')) $('call-voice-status').textContent = `${preset.name} Speaking`;
           animateRobotWordByWord(chunkText, preset.name);
@@ -4634,20 +4656,21 @@
             for (let i = 2; i < 48; i++) sum += dataArray[i];
             const avg = sum / 46;
 
-            // Detect user speech onset (higher threshold when AI is speaking to ignore speaker bleed)
-            const threshold = isCallSpeakingNow ? 48 : 26;
+            // Detect user speech onset (higher threshold during AI speech to ignore speaker bleed)
+            const threshold = isCallSpeakingNow ? 56 : 26;
             if (!callMicMuted && !callPaused && avg > threshold) {
               aboveCount++;
-              if (aboveCount >= 4) {
+              if (aboveCount >= 5) {
                 callUserSpeakingActive = true;
                 clearTimeout(callSpeechResumeCooldown);
-                // Immediately pause/interrupt AXON spoken response when user starts speaking
+                // Immediately pause/interrupt AXON spoken response and switch to Listening mode
                 if (isCallSpeakingNow || ('speechSynthesis' in window && window.speechSynthesis.speaking)) {
                   stopSpeechPlayback();
                   setRobotVisualState('understanding', 'Listening to you...');
-                  if ($('call-voice-status')) $('call-voice-status').textContent = 'User Speaking';
+                  if ($('call-voice-status')) $('call-voice-status').textContent = 'Listening';
                 }
                 if (!callRecognition && !callMicMuted && !callPaused) {
+                  clearTimeout(callMicUnlockTimer);
                   startLiveVideoCallVoiceLoop();
                 }
               }
@@ -4724,12 +4747,13 @@
         callRecognition.lang = getActiveVoicePreset().lang || 'hi-IN';
 
         callRecognition.onspeechstart = () => {
+          if (isCallSpeakingNow) return;
           callUserSpeakingActive = true;
           clearTimeout(callSpeechResumeCooldown);
-          if (isCallSpeakingNow || ('speechSynthesis' in window && window.speechSynthesis.speaking)) {
+          if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
             stopSpeechPlayback();
           }
-          if ($('call-voice-status')) $('call-voice-status').textContent = 'User Speaking';
+          if ($('call-voice-status')) $('call-voice-status').textContent = 'Listening';
         };
 
         callRecognition.onspeechend = () => {
@@ -4740,7 +4764,10 @@
         };
 
         callRecognition.onresult = async (event) => {
-          if (callMicMuted || callPaused || isCallSpeakingNow) return;
+          // Strict speaker echo guard: ignore anything captured while AI TTS is speaking
+          if (callMicMuted || callPaused || isCallSpeakingNow || ('speechSynthesis' in window && window.speechSynthesis.speaking)) {
+            return;
+          }
           let interim = '';
           let finalSpeech = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -4752,9 +4779,6 @@
           if (liveWords) {
             callUserSpeakingActive = true;
             clearTimeout(callSpeechResumeCooldown);
-            if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-              stopSpeechPlayback();
-            }
             if ($('call-caption')) $('call-caption').textContent = `You: "${liveWords}"`;
             setRobotVisualState('understanding', `Hearing: ${liveWords.slice(0, 28)}`);
           }
@@ -4768,7 +4792,7 @@
             setRobotVisualState('thinking', `${preset.name} • Watching & Thinking...`);
 
             const currentFrame = captureCurrentCallFrameDataUrl();
-            const sysContext = `${buildSystemBehaviorPrompt(userPrompt)} You are in a live 1-on-1 human-like video call named ${preset.name}. Speak naturally, warmly, and directly in 1-3 short sentences without markdown symbols. ${latestLiveSceneObservation ? `Camera view: ${latestLiveSceneObservation}` : ''}`;
+            const sysContext = `${buildSystemBehaviorPrompt(userPrompt)} You are in a live 1-on-1 human-like video call named ${preset.name}. You can see through the user's live camera and hear their voice. Speak naturally, warmly, and directly in 1-3 short sentences without markdown symbols. ${latestLiveSceneObservation ? `Camera view: ${latestLiveSceneObservation}` : ''}`;
 
             try {
               let replyText = '';
@@ -4849,7 +4873,9 @@
 
       function stopLiveVideoCallVoiceLoop() {
         if (callRecognition) {
-          try { callRecognition.stop(); } catch (e) {}
+          try { callRecognition.abort(); } catch (e) {
+            try { callRecognition.stop(); } catch (_) {}
+          }
           callRecognition = null;
         }
       }
@@ -4864,7 +4890,6 @@
           callStream = null;
         }
         try {
-          // Request hardware echoCancellation, noiseSuppression, and autoGainControl on mic track
           callStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: callFacingMode, width: { ideal: 640 }, height: { ideal: 480 } },
             audio: {
@@ -5151,7 +5176,7 @@
           } catch (e) {
             if (e?.name === 'AbortError') throw e;
           }
-          const fallbackImgUrl = `[https://image.pollinations.ai/prompt/$](https://image.pollinations.ai/prompt/$){encodeURIComponent(cleanPrompt)}?width=768&height=768&nologo=true`;
+          const fallbackImgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=768&height=768&nologo=true`;
           return {
             text: `[COLOR: Green | ✓ Image Tayyar Hai!]\n\n[AXON_GENERATED_IMAGE: ${fallbackImgUrl} | ${encodeURIComponent(cleanPrompt)}]\n\nQ→ Kya aap is image ko download karna chahenge ya koi aur image banwayenge?`,
             sideStatus: 'Image ready'
@@ -5409,12 +5434,9 @@
           completeLogin(name || email.split('@')[0], email, '', 'local_' + email.toLowerCase());
         });
 
-        $('btn-google-login')?.addEventListener('click', () => {
-          $('google-auth-modal-error')?.classList.add('hidden');
-          $('google-picker-modal')?.classList.remove('hidden');
-        });
+        // Direct Firebase Google Auth without extra intermediate modal
+        $('btn-google-login')?.addEventListener('click', triggerGoogleSignInFlow);
         $('btn-close-google-picker')?.addEventListener('click', () => $('google-picker-modal')?.classList.add('hidden'));
-
         $('btn-firebase-google-auth')?.addEventListener('click', triggerGoogleSignInFlow);
 
         $('btn-guest-login')?.addEventListener('click', () => {
