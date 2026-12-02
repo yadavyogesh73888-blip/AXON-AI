@@ -226,13 +226,19 @@ const corsOptions = {
     return callback(new Error("CORS_NOT_ALLOWED"));
   },
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "X-Requested-With",
+    "Accept"
+  ],
   credentials: true,
   maxAge: 86400
 };
 
 app.use(cors(corsOptions));
-app.options("*", cors(corsOptions));
+// Express 5 compatible wildcard preflight route (replaces Express 4 "*")
+app.options("/{*splat}", cors(corsOptions));
 
 // Route-specific large-payload bypass before global 2MB JSON parser
 app.use((req, res, next) => {
@@ -1150,7 +1156,7 @@ function sanitizeHistory(rawHistory) {
   return safeMessages;
 }
 
-// ==================== GROQ CHAT API (WITH AUTOMATIC FALLBACK & STREAMING) ====================
+// ==================== GROQ CHAT API (WITH AUTOMATIC FALLBACK) ====================
 
 async function callGroqChat(
   apiKey,
@@ -1234,7 +1240,6 @@ async function callGroqChat(
           error: apiErrorMsg
         };
 
-        // Retry with fallback model if model is invalid, deprecated, or overloaded
         if (
           response.status === 400 ||
           response.status === 404 ||
@@ -2893,9 +2898,9 @@ If asked what Ms means, reply:
   }
 });
 
-// ==================== API 404 HANDLER ====================
+// ==================== API 404 HANDLER (EXPRESS 5 SYNTAX) ====================
 
-app.use("/api/*", (req, res) => {
+app.use("/api/{*splat}", (req, res) => {
   return res.status(404).json({
     ok: false,
     error: `API route not found: ${req.method} ${req.originalUrl}`
