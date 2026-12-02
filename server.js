@@ -16,21 +16,26 @@ try {
   console.warn("[AXON-AI] Warning: pdf-parse module not loaded:", err.message);
 }
 
+// ==================== GROQ API CONFIGURATION ====================
+
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 
 const GROQ_API_KEY_VIDEO_CALL =
   process.env.GROQ_API_KEY_VIDEO_CALL || GROQ_API_KEY;
 
-if (!GROQ_API_KEY) {
+if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
   console.warn("[AXON-AI] Warning: GROQ_API_KEY is missing.");
 }
 
-if (!GROQ_API_KEY_VIDEO_CALL) {
+if (!GROQ_API_KEY_VIDEO_CALL || !GROQ_API_KEY_VIDEO_CALL.trim()) {
   console.warn("[AXON-AI] Warning: GROQ_API_KEY_VIDEO_CALL is missing.");
-}const app = express();
+}
+
+const app = express();
 const PORT = process.env.PORT || 10000;
 
 app.set("trust proxy", 1);
+
 // ==================== FIREBASE ADMIN ====================
 
 if (!admin.apps.length) {
@@ -61,30 +66,34 @@ if (!admin.apps.length) {
   }
 }
 
-// ==================== MODEL SETTINGS ====================
+// ==================== MODEL RESOLUTION HELPERS ====================
 
 function sanitizeModel(val, fallback) {
   if (typeof val !== "string") return fallback;
-
   const cleaned = val.trim().replace(/^["']+|["']+$/g, "");
-
   return cleaned || fallback;
 }
 
-const CHAT_MODEL = sanitizeModel(
-  process.env.GROQ_MODEL,
-  "openai/gpt-oss-120b"
-);
+const DEFAULT_GROQ_CHAT_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_GROQ_VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
 
-const VISION_MODEL = sanitizeModel(
-  process.env.GROQ_VISION_MODEL,
-  "qwen/qwen3.8-27b"
-);
+function getActiveChatModel() {
+  return sanitizeModel(process.env.GROQ_MODEL, DEFAULT_GROQ_CHAT_MODEL);
+}
 
-const IMAGE_EDIT_MODEL = sanitizeModel(
-  process.env.GEMINI_IMAGE_MODEL,
-  "gemini-2.5-flash-image"
-);
+function getActiveVisionModel() {
+  return sanitizeModel(
+    process.env.GROQ_VISION_MODEL,
+    DEFAULT_GROQ_VISION_MODEL
+  );
+}
+
+function getActiveGeminiImageModel() {
+  return sanitizeModel(
+    process.env.GEMINI_IMAGE_MODEL,
+    "gemini-2.5-flash-image"
+  );
+}
 
 // ==================== RATE LIMITERS ====================
 
@@ -94,13 +103,15 @@ const chatLimiter = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
+    ok: false,
+    error: "Too many requests. Please wait a minute and try again.",
     reply: "Too many requests. Please wait a minute and try again."
   }
 });
 
 const healthLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 5,
+  limit: 10,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
@@ -111,11 +122,12 @@ const healthLimiter = rateLimit({
 
 const visionLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 15,
+  limit: 20,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
-    error: "Too many image requests. Please wait a minute."
+    ok: false,
+    error: "Too many image/video requests. Please wait a minute."
   }
 });
 
@@ -192,35 +204,42 @@ const allowedOriginsSet = new Set([
   ...envAllowedOrigins
 ]);
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow same-origin browser requests / curl / server-to-server where Origin header is omitted
-      if (!origin) return callback(null, true);
+const corsOptions = {
+  origin(origin, callback) {
+    // Allow same-origin requests, mobile webviews, curl, and server-to-server calls
+    if (!origin || origin === "null") return callback(null, true);
 
-      if (allowedOriginsSet.has(origin)) {
-        return callback(null, true);
-      }
+    if (allowedOriginsSet.has(origin)) {
+      return callback(null, true);
+    }
 
-      // Allow Render preview subdomains for this service if configured
-      if (/^https:\/\/on-ai-[a-z0-9-]+\.onrender\.com$/i.test(origin)) {
-        return callback(null, true);
-      }
+    // Allow Render preview/production subdomains for AXON-AI
+    if (/^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin)) {
+      return callback(null, true);
+    }
 
-      return callback(new Error("CORS_NOT_ALLOWED"));
-    },
-    methods: ["GET", "POST", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
-    maxAge: 86400
-  })
-);
+    // Allow localhost on any port during local testing
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("CORS_NOT_ALLOWED"));
+  },
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+  credentials: true,
+  maxAge: 86400
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 // Route-specific large-payload bypass before global 2MB JSON parser
 app.use((req, res, next) => {
   if (
     req.path === "/api/vision" ||
     req.path === "/api/video" ||
+    req.path === "/api/video-call" ||
     req.path === "/api/photo-edit" ||
     req.path === "/api/photo-studio-edit" ||
     req.path === "/api/pdf-extract" ||
@@ -241,12 +260,10 @@ async function verifyUser(req) {
     ? authHeader.slice(7).trim()
     : authHeader.split(" ")[1];
 
-  if (!token) return null;
+  if (!token || token === "null" || token === "undefined") return null;
 
   if (!admin.apps.length) {
-    throw new Error(
-      "Firebase Admin is not initialized on the server."
-    );
+    throw new Error("Firebase Admin is not initialized on the server.");
   }
 
   const decoded = await admin.auth().verifyIdToken(token);
@@ -272,10 +289,7 @@ async function requireAuth(req, res, next) {
     req.user = user;
     return next();
   } catch (err) {
-    console.error(
-      "[AXON-AI] AUTH VERIFY ERROR:",
-      err?.message || err
-    );
+    console.error("[AXON-AI] AUTH VERIFY ERROR:", err?.message || err);
 
     return res.status(401).json({
       ok: false,
@@ -291,10 +305,7 @@ async function optionalAuth(req, res, next) {
       req.user = user;
     }
   } catch (err) {
-    console.warn(
-      "[AXON-AI] OPTIONAL AUTH SKIPPED:",
-      err?.message || err
-    );
+    console.warn("[AXON-AI] OPTIONAL AUTH SKIPPED:", err?.message || err);
   }
   return next();
 }
@@ -543,7 +554,10 @@ async function searchDuckDuckGoHtml(query, maxResults = 6, timeoutMs = 10000) {
       /<div[^>]*class="[^"]*result__body[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/gi;
     let match;
 
-    while ((match = blockRegex.exec(html)) !== null && results.length < maxResults) {
+    while (
+      (match = blockRegex.exec(html)) !== null &&
+      results.length < maxResults
+    ) {
       const block = match[1];
       const titleMatch = block.match(
         /<a[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i
@@ -612,7 +626,9 @@ async function searchGoogleNewsRss(query, maxResults = 6, timeoutMs = 10000) {
 
       const title = decodeHtmlEntities(titleMatch ? titleMatch[1] : "");
       const url = decodeHtmlEntities(linkMatch ? linkMatch[1] : "");
-      const pubDateRaw = decodeHtmlEntities(pubDateMatch ? pubDateMatch[1] : "");
+      const pubDateRaw = decodeHtmlEntities(
+        pubDateMatch ? pubDateMatch[1] : ""
+      );
       const publisher = decodeHtmlEntities(sourceMatch ? sourceMatch[1] : "");
 
       let publishedAt = null;
@@ -647,8 +663,13 @@ async function searchGoogleNewsRss(query, maxResults = 6, timeoutMs = 10000) {
   }
 }
 
-async function performLiveWebSearch(query, { newsMode = false, limit = 6 } = {}) {
-  const cleanQuery = String(query || "").trim().slice(0, 300);
+async function performLiveWebSearch(
+  query,
+  { newsMode = false, limit = 6 } = {}
+) {
+  const cleanQuery = String(query || "")
+    .trim()
+    .slice(0, 300);
   if (!cleanQuery) {
     return { ok: false, results: [], error: "Search query is empty." };
   }
@@ -725,91 +746,86 @@ async function performLiveWebSearch(query, { newsMode = false, limit = 6 } = {})
   };
 }
 
-app.post(
-  "/api/search",
-  optionalAuth,
-  searchLimiter,
-  async (req, res) => {
-    try {
-      const query = req.body?.query;
-      const newsMode = Boolean(req.body?.newsMode);
-      const summarize = Boolean(req.body?.summarize);
+app.post("/api/search", optionalAuth, searchLimiter, async (req, res) => {
+  try {
+    const query = req.body?.query;
+    const newsMode = Boolean(req.body?.newsMode);
+    const summarize = Boolean(req.body?.summarize);
 
-      if (typeof query !== "string" || !query.trim()) {
-        return res.status(400).json({
-          ok: false,
-          error: "Search query is required."
-        });
-      }
-
-      if (query.trim().length > 300) {
-        return res.status(400).json({
-          ok: false,
-          error: "Search query must be 300 characters or less."
-        });
-      }
-
-      const searchOutcome = await performLiveWebSearch(query, {
-        newsMode,
-        limit: 6
-      });
-
-      if (!searchOutcome.ok) {
-        return res.status(502).json({
-          ok: false,
-          error: searchOutcome.error,
-          results: []
-        });
-      }
-
-      let summary = null;
-      if (summarize && GROQ_API_KEY && GROQ_API_KEY.trim()) {
-        const evidenceLines = searchOutcome.results
-          .map(
-            (r, idx) =>
-              `[${idx + 1}] ${r.title}\nURL: ${r.url}\nDate: ${
-                r.publishedAt || "Unknown"
-              }\nSnippet: ${r.snippet || "N/A"}`
-          )
-          .join("\n\n");
-
-        const sumRes = await callGroqChat(
-          GROQ_API_KEY,
-          [
-            {
-              role: "system",
-              content:
-                "Summarize ONLY the provided live web search results accurately in the user's language. Include source names and dates when available. Do NOT invent facts, URLs, or dates not present in the results."
-            },
-            {
-              role: "user",
-              content: `Query: ${query.trim()}\n\nSearch Results:\n${evidenceLines}`
-            }
-          ],
-          { maxTokens: 500, temperature: 0.2, timeoutMs: 20000 }
-        );
-
-        if (sumRes.ok && sumRes.reply) {
-          summary = sumRes.reply;
-        }
-      }
-
-      return res.json({
-        ok: true,
-        query: searchOutcome.query,
-        retrievedAt: searchOutcome.retrievedAt,
-        results: searchOutcome.results,
-        summary
-      });
-    } catch (error) {
-      console.error("[AXON-AI] SEARCH ROUTE ERROR:", error?.message || error);
-      return res.status(500).json({
+    if (typeof query !== "string" || !query.trim()) {
+      return res.status(400).json({
         ok: false,
-        error: "Live web search failed due to a server error."
+        error: "Search query is required."
       });
     }
+
+    if (query.trim().length > 300) {
+      return res.status(400).json({
+        ok: false,
+        error: "Search query must be 300 characters or less."
+      });
+    }
+
+    const searchOutcome = await performLiveWebSearch(query, {
+      newsMode,
+      limit: 6
+    });
+
+    if (!searchOutcome.ok) {
+      return res.status(502).json({
+        ok: false,
+        error: searchOutcome.error,
+        results: []
+      });
+    }
+
+    let summary = null;
+    if (summarize && GROQ_API_KEY && GROQ_API_KEY.trim()) {
+      const evidenceLines = searchOutcome.results
+        .map(
+          (r, idx) =>
+            `[${idx + 1}] ${r.title}\nURL: ${r.url}\nDate: ${
+              r.publishedAt || "Unknown"
+            }\nSnippet: ${r.snippet || "N/A"}`
+        )
+        .join("\n\n");
+
+      const sumRes = await callGroqChat(
+        GROQ_API_KEY,
+        [
+          {
+            role: "system",
+            content:
+              "Summarize ONLY the provided live web search results accurately in the user's language. Include source names and dates when available. Do NOT invent facts, URLs, or dates not present in the results."
+          },
+          {
+            role: "user",
+            content: `Query: ${query.trim()}\n\nSearch Results:\n${evidenceLines}`
+          }
+        ],
+        { maxTokens: 500, temperature: 0.2, timeoutMs: 20000 }
+      );
+
+      if (sumRes.ok && sumRes.reply) {
+        summary = sumRes.reply;
+      }
+    }
+
+    return res.json({
+      ok: true,
+      query: searchOutcome.query,
+      retrievedAt: searchOutcome.retrievedAt,
+      results: searchOutcome.results,
+      summary
+    });
+  } catch (error) {
+    console.error("[AXON-AI] SEARCH ROUTE ERROR:", error?.message || error);
+    return res.status(500).json({
+      ok: false,
+      error: "Live web search failed due to a server error."
+    });
   }
-);
+});
 
 // ==================== C. AI HORDE IMAGE GENERATION ====================
 
@@ -981,7 +997,8 @@ app.get(
           ok: false,
           done: false,
           faulted: true,
-          error: "AI Horde worker encountered an error while generating the image."
+          error:
+            "AI Horde worker encountered an error while generating the image."
         });
       }
 
@@ -1032,7 +1049,8 @@ app.get(
       if (generation?.censored) {
         return res.status(422).json({
           ok: false,
-          error: "Generated image was filtered by safety checks. Try another prompt."
+          error:
+            "Generated image was filtered by safety checks. Try another prompt."
         });
       }
 
@@ -1107,21 +1125,22 @@ function sanitizeHistory(rawHistory) {
 
   const safeMessages = [];
 
-  // Increased from 12 to 30 messages so longer conversations stay coherent
   for (const item of rawHistory.slice(-30)) {
     if (!item || typeof item !== "object") continue;
 
     const role =
-      item.role === "assistant"
+      item.role === "assistant" || item.role === "model"
         ? "assistant"
         : item.role === "user"
         ? "user"
         : null;
 
-    const content =
-      typeof item.content === "string"
-        ? item.content.trim().slice(0, 4000)
-        : "";
+    let content = "";
+    if (typeof item.content === "string") {
+      content = item.content.trim().slice(0, 4000);
+    } else if (typeof item.text === "string") {
+      content = item.text.trim().slice(0, 4000);
+    }
 
     if (role && content) {
       safeMessages.push({ role, content });
@@ -1131,88 +1150,151 @@ function sanitizeHistory(rawHistory) {
   return safeMessages;
 }
 
-// ==================== GROQ CHAT API ====================
+// ==================== GROQ CHAT API (WITH AUTOMATIC FALLBACK & STREAMING) ====================
 
 async function callGroqChat(
   apiKey,
   messages,
   {
-    model = CHAT_MODEL,
-    maxTokens = 950,
-    temperature = 0.88,
-    timeoutMs = 30000
+    model = getActiveChatModel(),
+    maxTokens = 1024,
+    temperature = 0.8,
+    timeoutMs = 30000,
+    allowFallback = true
   } = {}
 ) {
-  const controller = new AbortController();
-
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey.trim()}`
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model,
-          messages,
-          max_tokens: maxTokens,
-          temperature
-        })
-      }
-    );
-
-    const rawText = await response.text();
-
-    let data = {};
-
-    try {
-      data = JSON.parse(rawText);
-    } catch {
-      data = {};
-    }
-
-    if (!response.ok) {
-      return {
-        ok: false,
-        status:
-          response.status >= 400 && response.status < 500
-            ? response.status
-            : 502,
-        error:
-          data?.error?.message ||
-          `Groq API request failed (HTTP ${response.status}).`
-      };
-    }
-
-    const content = data?.choices?.[0]?.message?.content;
-
-    return {
-      ok: true,
-      reply:
-        typeof content === "string" && content.trim()
-          ? content
-          : ""
-    };
-  } catch (error) {
+  if (!apiKey || !apiKey.trim()) {
     return {
       ok: false,
-      status: error?.name === "AbortError" ? 504 : 500,
-      error:
-        error?.name === "AbortError"
-          ? "Groq API request timed out."
-          : error?.message || "Groq server error."
+      status: 503,
+      error: "Groq API key is missing."
     };
-  } finally {
-    clearTimeout(timeout);
   }
+
+  const attemptModels = [model];
+  if (allowFallback && model !== DEFAULT_GROQ_CHAT_MODEL) {
+    attemptModels.push(DEFAULT_GROQ_CHAT_MODEL);
+  }
+
+  let lastError = {
+    ok: false,
+    status: 502,
+    error: "Groq API request failed."
+  };
+
+  for (const activeModel of attemptModels) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey.trim()}`
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: activeModel,
+            messages,
+            max_tokens: maxTokens,
+            temperature
+          })
+        }
+      );
+
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = {};
+      }
+
+      if (!response.ok) {
+        const apiErrorMsg =
+          data?.error?.message ||
+          `Groq API request failed (HTTP ${response.status}).`;
+
+        console.error(
+          `[AXON-AI] Groq error on model "${activeModel}" (HTTP ${response.status}):`,
+          apiErrorMsg
+        );
+
+        lastError = {
+          ok: false,
+          status:
+            response.status === 401 || response.status === 403
+              ? 502
+              : response.status >= 400 && response.status < 500
+              ? response.status
+              : 502,
+          error: apiErrorMsg
+        };
+
+        // Retry with fallback model if model is invalid, deprecated, or overloaded
+        if (
+          response.status === 400 ||
+          response.status === 404 ||
+          response.status === 422 ||
+          response.status >= 500
+        ) {
+          continue;
+        }
+
+        return lastError;
+      }
+
+      const content = data?.choices?.[0]?.message?.content;
+      const trimmedReply =
+        typeof content === "string" ? content.trim() : "";
+
+      if (!trimmedReply) {
+        console.warn(
+          `[AXON-AI] Empty reply from Groq model "${activeModel}", trying fallback if available.`
+        );
+        lastError = {
+          ok: false,
+          status: 502,
+          error: "Model returned an empty response."
+        };
+        continue;
+      }
+
+      return {
+        ok: true,
+        model: activeModel,
+        reply: trimmedReply
+      };
+    } catch (error) {
+      const isTimeout = error?.name === "AbortError";
+      console.error(
+        `[AXON-AI] Groq network error on model "${activeModel}":`,
+        error?.message || error
+      );
+
+      lastError = {
+        ok: false,
+        status: isTimeout ? 504 : 502,
+        error: isTimeout
+          ? "Groq API request timed out."
+          : "Could not reach Groq AI service."
+      };
+
+      if (isTimeout) {
+        return lastError;
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  return lastError;
 }
 
-// ==================== VISION MODEL ====================
+// ==================== VISION MODEL (WITH AUTOMATIC FALLBACK) ====================
 
 async function analyzeWithVisionModel(
   apiKey,
@@ -1221,75 +1303,127 @@ async function analyzeWithVisionModel(
   temperature = 0.5,
   timeoutMs = 30000
 ) {
-  const controller = new AbortController();
-
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey.trim()}`
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model: VISION_MODEL,
-          messages: [
-            {
-              role: "user",
-              content: contentParts
-            }
-          ],
-          max_completion_tokens: maxTokens,
-          temperature
-        })
-      }
-    );
-
-    const rawText = await response.text();
-
-    let data = {};
-
-    try {
-      data = JSON.parse(rawText);
-    } catch {
-      data = {};
-    }
-
-    if (!response.ok) {
-      return {
-        ok: false,
-        status:
-          response.status >= 400 && response.status < 500
-            ? response.status
-            : 502,
-        error:
-          data?.error?.message ||
-          "Media analysis failed. Please try again."
-      };
-    }
-
-    const replyText = data?.choices?.[0]?.message?.content;
-
-    return {
-      ok: true,
-      reply: replyText || "Analysis nahi ho paya."
-    };
-  } catch (error) {
+  if (!apiKey || !apiKey.trim()) {
     return {
       ok: false,
-      status: error?.name === "AbortError" ? 504 : 500,
-      error:
-        error?.name === "AbortError"
-          ? "Analysis timed out."
-          : "Vision server error."
+      status: 503,
+      error: "Vision API key is missing."
     };
-  } finally {
-    clearTimeout(timeout);
   }
+
+  const configuredVisionModel = getActiveVisionModel();
+  const visionModels = [configuredVisionModel];
+  if (configuredVisionModel !== DEFAULT_GROQ_VISION_MODEL) {
+    visionModels.push(DEFAULT_GROQ_VISION_MODEL);
+  }
+
+  let lastError = {
+    ok: false,
+    status: 502,
+    error: "Media analysis failed. Please try again."
+  };
+
+  for (const activeVisionModel of visionModels) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey.trim()}`
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: activeVisionModel,
+            messages: [
+              {
+                role: "user",
+                content: contentParts
+              }
+            ],
+            max_completion_tokens: maxTokens,
+            temperature
+          })
+        }
+      );
+
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = {};
+      }
+
+      if (!response.ok) {
+        const apiError =
+          data?.error?.message ||
+          "Media analysis failed. Please try again.";
+
+        console.error(
+          `[AXON-AI] Vision error on model "${activeVisionModel}" (HTTP ${response.status}):`,
+          apiError
+        );
+
+        lastError = {
+          ok: false,
+          status:
+            response.status === 401 || response.status === 403
+              ? 502
+              : response.status >= 400 && response.status < 500
+              ? response.status
+              : 502,
+          error: apiError
+        };
+
+        if (
+          response.status === 400 ||
+          response.status === 404 ||
+          response.status === 422 ||
+          response.status >= 500
+        ) {
+          continue;
+        }
+
+        return lastError;
+      }
+
+      const replyText = data?.choices?.[0]?.message?.content;
+
+      if (typeof replyText === "string" && replyText.trim()) {
+        return {
+          ok: true,
+          model: activeVisionModel,
+          reply: replyText.trim()
+        };
+      }
+
+      lastError = {
+        ok: false,
+        status: 502,
+        error: "Vision model returned an empty analysis."
+      };
+    } catch (error) {
+      const isTimeout = error?.name === "AbortError";
+      lastError = {
+        ok: false,
+        status: isTimeout ? 504 : 502,
+        error: isTimeout ? "Analysis timed out." : "Vision server error."
+      };
+
+      if (isTimeout) {
+        return lastError;
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  return lastError;
 }
 
 // ==================== BASIC ROUTES ====================
@@ -1312,9 +1446,7 @@ app.get("/health", (req, res) => {
 // ==================== API HEALTH ====================
 
 app.get("/api/health", healthLimiter, async (req, res) => {
-  const apiKey = process.env.GROQ_API_KEY;
-
-  if (!apiKey || !apiKey.trim()) {
+  if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
     return res.status(503).json({
       status: "failed",
       server: "online",
@@ -1324,11 +1456,11 @@ app.get("/api/health", healthLimiter, async (req, res) => {
   }
 
   const check = await callGroqChat(
-    apiKey,
+    GROQ_API_KEY,
     [{ role: "user", content: "Reply with OK." }],
     {
-      model: CHAT_MODEL,
-      maxTokens: 10,
+      model: getActiveChatModel(),
+      maxTokens: 16,
       temperature: 0,
       timeoutMs: 15000
     }
@@ -1347,7 +1479,7 @@ app.get("/api/health", healthLimiter, async (req, res) => {
     status: "ok",
     server: "online",
     ai_api: "connected",
-    model: CHAT_MODEL,
+    model: check.model || getActiveChatModel(),
     integrations: {
       firebaseAdmin: admin.apps.length > 0,
       supabase: Boolean(
@@ -1355,6 +1487,9 @@ app.get("/api/health", healthLimiter, async (req, res) => {
       ),
       geminiImage: Boolean(process.env.GEMINI_API_KEY),
       aiHorde: Boolean(process.env.AI_HORDE_API_KEY),
+      videoCallKeyConfigured: Boolean(
+        GROQ_API_KEY_VIDEO_CALL && GROQ_API_KEY_VIDEO_CALL.trim()
+      ),
       pdfParse: Boolean(pdfParseModule)
     },
     message: "AXON-AI Groq connection successful."
@@ -1450,12 +1585,12 @@ app.post(
 
     parts.push({ text: finalPrompt });
 
+    const imageModel = getActiveGeminiImageModel();
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      IMAGE_EDIT_MODEL
+      imageModel
     )}:generateContent`;
 
     const controller = new AbortController();
-
     const timeout = setTimeout(() => controller.abort(), 45000);
 
     try {
@@ -1480,9 +1615,7 @@ app.post(
       });
 
       const rawText = await response.text();
-
       let data = {};
-
       try {
         data = JSON.parse(rawText);
       } catch {
@@ -1513,7 +1646,6 @@ app.post(
       }
 
       const resParts = candidate?.content?.parts || [];
-
       const imagePart = resParts.find((p) => p?.inlineData?.data);
 
       if (imagePart?.inlineData?.data) {
@@ -1524,7 +1656,7 @@ app.post(
           ok: true,
           editedImage: dataUri,
           imageUrl: dataUri,
-          model: IMAGE_EDIT_MODEL,
+          model: imageModel,
           mode: mode || "default"
         });
       }
@@ -1563,10 +1695,9 @@ app.post(
   async (req, res) => {
     const { imageData, prompt, editMode } = req.body || {};
 
-    const apiKey = process.env.GROQ_API_KEY;
-
-    if (!apiKey || !apiKey.trim()) {
+    if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
       return res.status(503).json({
+        ok: false,
         error: "AI service is not configured."
       });
     }
@@ -1575,6 +1706,7 @@ app.post(
 
     if (!imgCheck.ok) {
       return res.status(400).json({
+        ok: false,
         error: imgCheck.error
       });
     }
@@ -1593,7 +1725,7 @@ ${userNote}`
         "Analyze this image clearly. Tell what is inside the photo and give practical editing ideas.";
 
     const result = await analyzeWithVisionModel(
-      apiKey,
+      GROQ_API_KEY,
       [
         { type: "text", text: question },
         {
@@ -1608,11 +1740,13 @@ ${userNote}`
 
     if (!result.ok) {
       return res.status(result.status).json({
+        ok: false,
         error: result.error
       });
     }
 
     return res.json({
+      ok: true,
       reply: result.reply
     });
   }
@@ -1628,10 +1762,9 @@ app.post(
   async (req, res) => {
     const { imageData, prompt, style } = req.body || {};
 
-    const apiKey = process.env.GROQ_API_KEY;
-
-    if (!apiKey || !apiKey.trim()) {
+    if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
       return res.status(503).json({
+        ok: false,
         error: "AI service is not configured."
       });
     }
@@ -1640,6 +1773,7 @@ app.post(
 
     if (!imgCheck.ok) {
       return res.status(400).json({
+        ok: false,
         error: imgCheck.error
       });
     }
@@ -1659,7 +1793,7 @@ User instruction: ${prompt || ""}
 `;
 
     const result = await analyzeWithVisionModel(
-      apiKey,
+      GROQ_API_KEY,
       [
         { type: "text", text: instruction },
         {
@@ -1674,66 +1808,69 @@ User instruction: ${prompt || ""}
 
     if (!result.ok) {
       return res.status(result.status).json({
+        ok: false,
         error: result.error
       });
     }
 
     return res.json({
+      ok: true,
       reply: result.reply
     });
   }
 );
 
-// ==================== VIDEO INSPECTION ====================
+// ==================== VIDEO INSPECTION & LIVE VIDEO CALL ====================
 
-app.post(
-  "/api/video",
-  optionalAuth,
-  visionLimiter,
-  express.json({ limit: "15mb" }),
-  async (req, res) => {
-    const { frames, prompt, videoName } = req.body || {};
+async function handleVideoInspection(req, res) {
+  const { frames, prompt, videoName, isLiveCall } = req.body || {};
 
-    const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = GROQ_API_KEY_VIDEO_CALL;
 
-    if (!apiKey || !apiKey.trim()) {
-      return res.status(503).json({
-        error: "AI service is not configured."
+  if (!apiKey || !apiKey.trim()) {
+    return res.status(503).json({
+      ok: false,
+      error: "Video AI service is not configured."
+    });
+  }
+
+  if (!Array.isArray(frames) || !frames.length) {
+    return res.status(400).json({
+      ok: false,
+      error: "Please send at least one valid video frame."
+    });
+  }
+
+  const frameList = frames.slice(0, 8);
+  const validParts = [];
+
+  for (let i = 0; i < frameList.length; i++) {
+    const check = isValidBase64Image(frameList[i]);
+
+    if (check.ok) {
+      validParts.push({
+        type: "text",
+        text: `Frame ${i + 1}:`
+      });
+
+      validParts.push({
+        type: "image_url",
+        image_url: { url: frameList[i] }
       });
     }
+  }
 
-    if (!Array.isArray(frames) || !frames.length) {
-      return res.status(400).json({
-        error: "Please send at least one valid video frame."
-      });
-    }
+  if (!validParts.length) {
+    return res.status(400).json({
+      ok: false,
+      error: "No valid video frames found."
+    });
+  }
 
-    const frameList = frames.slice(0, 8);
-    const validParts = [];
-
-    for (let i = 0; i < frameList.length; i++) {
-      const check = isValidBase64Image(frameList[i]);
-
-      if (check.ok) {
-        validParts.push({
-          type: "text",
-          text: `Frame ${i + 1}:`
-        });
-
-        validParts.push({
-          type: "image_url",
-          image_url: { url: frameList[i] }
-        });
-      }
-    }
-
-    if (!validParts.length) {
-      return res.status(400).json({
-        error: "No valid video frames found."
-      });
-    }
-
-    const headerText = `
+  const headerText = isLiveCall
+    ? `You are AXON-AI on a live camera video call. Reply naturally, concisely, and directly in the user's language based on what you see in the live camera frame(s).
+User said: ${prompt || "What do you see right now?"}`
+    : `
 Video file: ${videoName || "Unknown"}
 
 Inspect all provided video frames carefully.
@@ -1746,23 +1883,43 @@ Explain:
 User question: ${prompt || ""}
 `;
 
-    const result = await analyzeWithVisionModel(
-      apiKey,
-      [{ type: "text", text: headerText }, ...validParts],
-      950,
-      0.5,
-      35000
-    );
+  const result = await analyzeWithVisionModel(
+    apiKey,
+    [{ type: "text", text: headerText }, ...validParts],
+    isLiveCall ? 450 : 950,
+    0.5,
+    35000
+  );
 
-    if (!result.ok) {
-      return res.status(result.status).json({
-        error: result.error
-      });
-    }
-
-    return res.json({
-      reply: result.reply
+  if (!result.ok) {
+    return res.status(result.status).json({
+      ok: false,
+      error: result.error
     });
+  }
+
+  return res.json({
+    ok: true,
+    reply: result.reply
+  });
+}
+
+app.post(
+  "/api/video",
+  optionalAuth,
+  visionLimiter,
+  express.json({ limit: "15mb" }),
+  handleVideoInspection
+);
+
+app.post(
+  "/api/video-call",
+  optionalAuth,
+  visionLimiter,
+  express.json({ limit: "15mb" }),
+  (req, res) => {
+    req.body = { ...(req.body || {}), isLiveCall: true };
+    return handleVideoInspection(req, res);
   }
 );
 
@@ -1803,7 +1960,6 @@ async function supabaseRequest(endpoint, options = {}, timeoutMs = 12000) {
     });
 
     const responseText = await response.text();
-
     let data = null;
 
     if (responseText) {
@@ -1844,7 +2000,11 @@ async function fetchUserMemories(firebaseUid, limit = 50) {
 }
 
 // Extracts durable user facts/preferences silently in background when user is signed in
-async function autoExtractAndSaveMemory(firebaseUid, userMessage, existingMemories = []) {
+async function autoExtractAndSaveMemory(
+  firebaseUid,
+  userMessage,
+  existingMemories = []
+) {
   try {
     if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) return;
     if (!firebaseUid || typeof userMessage !== "string") return;
@@ -1852,7 +2012,6 @@ async function autoExtractAndSaveMemory(firebaseUid, userMessage, existingMemori
     const trimmed = userMessage.trim();
     if (trimmed.length < 12 || trimmed.length > 3000) return;
 
-    // Trigger extraction when user states personal facts, preferences, or explicit "remember" requests
     const hasMemoryCue =
       /\b(remember|yaad rakh|mera naam|my name|i am|main .* hoon|mujhe .* pasand|i prefer|i live|my project|mera project|my goal|stack|use karte|don't like|mat karna)\b/i.test(
         trimmed
@@ -1973,12 +2132,12 @@ app.post("/api/memories", requireAuth, async (req, res) => {
       });
     }
 
-    // Check existing count & prevent exact duplicates for this user
     const existing = await fetchUserMemories(req.user.uid, 150);
     if (existing.length >= 150) {
       return res.status(400).json({
         ok: false,
-        error: "Memory limit (150 items) reached. Please delete old memories first."
+        error:
+          "Memory limit (150 items) reached. Please delete old memories first."
       });
     }
 
@@ -2100,91 +2259,86 @@ app.delete("/api/memories", requireAuth, async (req, res) => {
 
 // ==================== E. CODING ASSISTANT ====================
 
-app.post(
-  "/api/code-assistant",
-  requireAuth,
-  codeLimiter,
-  async (req, res) => {
-    try {
-      const allowedActions = new Set([
-        "generate",
-        "add_feature",
-        "debug_fix",
-        "continue",
-        "review"
-      ]);
+app.post("/api/code-assistant", requireAuth, codeLimiter, async (req, res) => {
+  try {
+    const allowedActions = new Set([
+      "generate",
+      "add_feature",
+      "debug_fix",
+      "continue",
+      "review"
+    ]);
 
-      const action =
-        typeof req.body?.action === "string"
-          ? req.body.action.trim().toLowerCase()
-          : "";
+    const action =
+      typeof req.body?.action === "string"
+        ? req.body.action.trim().toLowerCase()
+        : "";
 
-      const prompt =
-        typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
+    const prompt =
+      typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
 
-      const code =
-        typeof req.body?.code === "string" ? req.body.code : "";
+    const code = typeof req.body?.code === "string" ? req.body.code : "";
 
-      const language =
-        typeof req.body?.language === "string"
-          ? req.body.language.trim().slice(0, 40)
-          : "auto";
+    const language =
+      typeof req.body?.language === "string"
+        ? req.body.language.trim().slice(0, 40)
+        : "auto";
 
-      const errorLog =
-        typeof req.body?.errorLog === "string"
-          ? req.body.errorLog.trim().slice(0, 4000)
-          : "";
+    const errorLog =
+      typeof req.body?.errorLog === "string"
+        ? req.body.errorLog.trim().slice(0, 4000)
+        : "";
 
-      if (!allowedActions.has(action)) {
-        return res.status(400).json({
-          ok: false,
-          error:
-            "Invalid action. Supported actions: generate, add_feature, debug_fix, continue, review."
-        });
-      }
+    if (!allowedActions.has(action)) {
+      return res.status(400).json({
+        ok: false,
+        error:
+          "Invalid action. Supported actions: generate, add_feature, debug_fix, continue, review."
+      });
+    }
 
-      if (!prompt && !code.trim()) {
-        return res.status(400).json({
-          ok: false,
-          error: "Provide a prompt or source code."
-        });
-      }
+    if (!prompt && !code.trim()) {
+      return res.status(400).json({
+        ok: false,
+        error: "Provide a prompt or source code."
+      });
+    }
 
-      if (prompt.length > 8000 || code.length > 40000) {
-        return res.status(400).json({
-          ok: false,
-          error: "Input exceeds maximum allowed size."
-        });
-      }
+    if (prompt.length > 8000 || code.length > 40000) {
+      return res.status(400).json({
+        ok: false,
+        error: "Input exceeds maximum allowed size."
+      });
+    }
 
-      if (action !== "generate" && !code.trim()) {
-        return res.status(400).json({
-          ok: false,
-          error: `Source code is required for action '${action}'.`
-        });
-      }
+    if (action !== "generate" && !code.trim()) {
+      return res.status(400).json({
+        ok: false,
+        error: `Source code is required for action '${action}'.`
+      });
+    }
 
-      if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
-        return res.status(503).json({
-          ok: false,
-          error: "AI service is not configured."
-        });
-      }
+    if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
+      return res.status(503).json({
+        ok: false,
+        error: "AI service is not configured."
+      });
+    }
 
-      const actionDirectives = {
-        generate:
-          "Write clean, complete, production-ready code matching the user's requirements.",
-        add_feature:
-          "Integrate the requested feature into the existing code while preserving existing functionality and structure.",
-        debug_fix:
-          "Identify the root cause of the bug/error, fix it cleanly, and explain what was wrong.",
-        continue:
-          "Continue implementing the incomplete code seamlessly from where it stops, matching its style and conventions.",
-        review:
-          "Review the code for security vulnerabilities, bugs, edge cases, and performance improvements. Provide improved code if fixes are needed."
-      };
+    const actionDirectives = {
+      generate:
+        "Write clean, complete, production-ready code matching the user's requirements.",
+      add_feature:
+        "Integrate the requested feature into the existing code while preserving existing functionality and structure.",
+      debug_fix:
+        "Identify the root cause of the bug/error, fix it cleanly, and explain what was wrong.",
+      continue:
+        "Continue implementing the incomplete code seamlessly from where it stops, matching its style and conventions.",
+      review:
+        "Review the code for security vulnerabilities, bugs, edge cases, and performance improvements. Provide improved code if fixes are needed."
+    };
 
-      const systemPrompt = `You are AXON-AI Senior Software Engineer.
+    const systemPrompt = `You are AXON-AI Senior Software Engineer.
 Action: ${action}
 Directive: ${actionDirectives[action]}
 Rules:
@@ -2197,87 +2351,85 @@ Rules:
   "changes": array of strings,
   "warnings": array of strings`;
 
-      const userPayload = [
-        `Target Language: ${language}`,
-        prompt ? `Instruction:\n${prompt}` : "",
-        errorLog ? `Error / Stack Trace:\n${errorLog}` : "",
-        code.trim() ? `Existing Code:\n${code}` : ""
-      ]
-        .filter(Boolean)
-        .join("\n\n");
+    const userPayload = [
+      `Target Language: ${language}`,
+      prompt ? `Instruction:\n${prompt}` : "",
+      errorLog ? `Error / Stack Trace:\n${errorLog}` : "",
+      code.trim() ? `Existing Code:\n${code}` : ""
+    ]
+      .filter(Boolean)
+      .join("\n\n");
 
-      const result = await callGroqChat(
-        GROQ_API_KEY,
-        [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPayload }
-        ],
-        {
-          model: CHAT_MODEL,
-          maxTokens: 2200,
-          temperature: 0.25,
-          timeoutMs: 40000
-        }
-      );
-
-      if (!result.ok) {
-        return res.status(result.status || 502).json({
-          ok: false,
-          error: result.error || "Coding assistant request failed."
-        });
+    const result = await callGroqChat(
+      GROQ_API_KEY,
+      [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPayload }
+      ],
+      {
+        model: getActiveChatModel(),
+        maxTokens: 2200,
+        temperature: 0.25,
+        timeoutMs: 40000
       }
+    );
 
-      let structured = null;
-      try {
-        const match = result.reply.match(/\{[\s\S]*\}/);
-        if (match) {
-          structured = JSON.parse(match[0]);
-        }
-      } catch {
-        structured = null;
+    if (!result.ok) {
+      return res.status(result.status || 502).json({
+        ok: false,
+        error: result.error || "Coding assistant request failed."
+      });
+    }
+
+    let structured = null;
+    try {
+      const match = result.reply.match(/\{[\s\S]*\}/);
+      if (match) {
+        structured = JSON.parse(match[0]);
       }
+    } catch {
+      structured = null;
+    }
 
-      if (structured && typeof structured === "object") {
-        return res.json({
-          ok: true,
-          action,
-          executed: false,
-          language:
-            typeof structured.language === "string"
-              ? structured.language
-              : language,
-          summary:
-            typeof structured.summary === "string" ? structured.summary : "",
-          code: typeof structured.code === "string" ? structured.code : "",
-          changes: Array.isArray(structured.changes)
-            ? structured.changes.map(String)
-            : [],
-          warnings: Array.isArray(structured.warnings)
-            ? structured.warnings.map(String)
-            : []
-        });
-      }
-
-      // Safe fallback if model returned plain markdown instead of JSON
+    if (structured && typeof structured === "object") {
       return res.json({
         ok: true,
         action,
         executed: false,
-        language,
-        summary: "Code response generated.",
-        code: result.reply,
-        changes: [],
-        warnings: []
-      });
-    } catch (error) {
-      console.error("[AXON-AI] CODE ASSISTANT ERROR:", error?.message || error);
-      return res.status(500).json({
-        ok: false,
-        error: "Coding assistant encountered an internal error."
+        language:
+          typeof structured.language === "string"
+            ? structured.language
+            : language,
+        summary:
+          typeof structured.summary === "string" ? structured.summary : "",
+        code: typeof structured.code === "string" ? structured.code : "",
+        changes: Array.isArray(structured.changes)
+          ? structured.changes.map(String)
+          : [],
+        warnings: Array.isArray(structured.warnings)
+          ? structured.warnings.map(String)
+          : []
       });
     }
+
+    return res.json({
+      ok: true,
+      action,
+      executed: false,
+      language,
+      summary: "Code response generated.",
+      code: result.reply,
+      changes: [],
+      warnings: []
+    });
+  } catch (error) {
+    console.error("[AXON-AI] CODE ASSISTANT ERROR:", error?.message || error);
+    return res.status(500).json({
+      ok: false,
+      error: "Coding assistant encountered an internal error."
+    });
   }
-);
+});
 
 // ==================== G. BACKUP & RECOVERY ====================
 
@@ -2292,51 +2444,41 @@ function computeBackupChecksum(uid, memories) {
   return crypto.createHash("sha256").update(canonical).digest("hex");
 }
 
-// Export isolated user backup
-app.get(
-  "/api/backup/export",
-  requireAuth,
-  backupLimiter,
-  async (req, res) => {
-    try {
-      const memories = await fetchUserMemories(req.user.uid, 150);
+app.get("/api/backup/export", requireAuth, backupLimiter, async (req, res) => {
+  try {
+    const memories = await fetchUserMemories(req.user.uid, 150);
 
-      const sanitizedMemories = memories.map((m) => ({
-        id: m.id,
-        memory: m.memory,
-        category: m.category || "general",
-        created_at: m.created_at || null
-      }));
+    const sanitizedMemories = memories.map((m) => ({
+      id: m.id,
+      memory: m.memory,
+      category: m.category || "general",
+      created_at: m.created_at || null
+    }));
 
-      const checksum = computeBackupChecksum(
-        req.user.uid,
-        sanitizedMemories
-      );
+    const checksum = computeBackupChecksum(req.user.uid, sanitizedMemories);
 
-      return res.json({
-        ok: true,
-        backup: {
-          version: "1.0",
-          service: "AXON-AI",
-          exportedAt: new Date().toISOString(),
-          ownerUid: req.user.uid,
-          checksum,
-          data: {
-            memories: sanitizedMemories
-          }
+    return res.json({
+      ok: true,
+      backup: {
+        version: "1.0",
+        service: "AXON-AI",
+        exportedAt: new Date().toISOString(),
+        ownerUid: req.user.uid,
+        checksum,
+        data: {
+          memories: sanitizedMemories
         }
-      });
-    } catch (err) {
-      console.error("[AXON-AI] BACKUP EXPORT ERROR:", err?.message || err);
-      return res.status(500).json({
-        ok: false,
-        error: "Failed to export backup."
-      });
-    }
+      }
+    });
+  } catch (err) {
+    console.error("[AXON-AI] BACKUP EXPORT ERROR:", err?.message || err);
+    return res.status(500).json({
+      ok: false,
+      error: "Failed to export backup."
+    });
   }
-);
+});
 
-// Restore isolated user backup (never overwrites production data without explicit confirmOverwrite: true)
 app.post(
   "/api/backup/restore",
   requireAuth,
@@ -2344,7 +2486,11 @@ app.post(
   express.json({ limit: "2mb" }),
   async (req, res) => {
     try {
-      const { backup, mode = "merge", confirmOverwrite = false } = req.body || {};
+      const {
+        backup,
+        mode = "merge",
+        confirmOverwrite = false
+      } = req.body || {};
 
       if (!backup || typeof backup !== "object" || !backup.data) {
         return res.status(400).json({
@@ -2371,7 +2517,6 @@ app.post(
         });
       }
 
-      // Verify integrity checksum if provided
       if (typeof backup.checksum === "string" && backup.checksum.length === 64) {
         const expectedChecksum = computeBackupChecksum(
           req.user.uid,
@@ -2474,37 +2619,53 @@ app.post(
 
 app.post("/api/chat", chatLimiter, async (req, res) => {
   try {
-    const message = req.body?.message;
-    const deepThink = Boolean(req.body?.deepThink);
-    const webSearch = Boolean(req.body?.webSearch);
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const rawMessage =
+      typeof body.message === "string"
+        ? body.message
+        : typeof body.prompt === "string"
+        ? body.prompt
+        : "";
+    const deepThink = Boolean(body.deepThink);
+    const webSearch = Boolean(body.webSearch);
+    const isVideoCall = Boolean(body.isVideoCall || body.videoCall);
+    const streamRequested = Boolean(body.stream);
 
-    const history = sanitizeHistory(req.body?.history);
+    const history = sanitizeHistory(body.history || body.messages);
 
-    const videoFrames = Array.isArray(req.body?.videoFrames)
-      ? req.body.videoFrames.slice(0, 8)
+    const videoFrames = Array.isArray(body.videoFrames)
+      ? body.videoFrames.slice(0, 8)
       : [];
 
-    if (typeof message !== "string" || !message.trim()) {
+    if (!rawMessage.trim()) {
       return res.status(400).json({
+        ok: false,
+        error: "Message is required.",
         reply: "Arre bhai, kuch likho toh sahi!"
       });
     }
 
-    if (message.length > 12000) {
+    if (rawMessage.length > 12000) {
       return res.status(400).json({
+        ok: false,
+        error: "Message exceeds 12000 characters.",
         reply: "Bhai, message thoda chhota karke bhejo."
       });
     }
 
-    const apiKey = GROQ_API_KEY;
+    const activeChatKey = isVideoCall
+      ? GROQ_API_KEY_VIDEO_CALL
+      : GROQ_API_KEY;
 
-    if (!apiKey || !apiKey.trim()) {
+    if (!activeChatKey || !activeChatKey.trim()) {
       return res.status(503).json({
+        ok: false,
+        error: "GROQ_API_KEY is not configured on the server.",
         reply: "AI service configure nahi hui hai."
       });
     }
 
-    // 1. VIDEO FRAME CONTEXT
+    // 1. VIDEO FRAME CONTEXT (uses GROQ_API_KEY_VIDEO_CALL with fallback to GROQ_API_KEY)
 
     let videoContext = "";
 
@@ -2512,7 +2673,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       const parts = [
         {
           type: "text",
-          text: `User sent a video and asked: ${message.trim()}. Analyze all frames carefully.`
+          text: `User sent video/camera frames and asked: ${rawMessage.trim()}. Analyze all frames carefully.`
         }
       ];
 
@@ -2534,7 +2695,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
 
       if (parts.length > 1) {
         const vidRes = await analyzeWithVisionModel(
-          apiKey,
+          GROQ_API_KEY_VIDEO_CALL,
           parts,
           750,
           0.5,
@@ -2547,18 +2708,18 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       }
     }
 
-    // 2. LIVE WEB SEARCH CONTEXT (when explicitly requested or news/freshness cue detected)
+    // 2. LIVE WEB SEARCH CONTEXT
 
     let searchContext = "";
     let searchSources = [];
 
     const autoNewsTrigger =
       /\b(latest news|today'?s? news|breaking news|aaj ki khabar|taaza khabar|live score|current price|latest update)\b/i.test(
-        message
+        rawMessage
       );
 
     if (webSearch || autoNewsTrigger) {
-      const searchOutcome = await performLiveWebSearch(message.trim(), {
+      const searchOutcome = await performLiveWebSearch(rawMessage.trim(), {
         newsMode: autoNewsTrigger,
         limit: 5
       });
@@ -2598,17 +2759,13 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
             "\n\nUSER MEMORY CONTEXT (use only when relevant):\n" +
             userMemories
               .map(
-                (item) =>
-                  `- [${item.category || "general"}] ${item.memory}`
+                (item) => `- [${item.category || "general"}] ${item.memory}`
               )
               .join("\n");
         }
       }
     } catch (err) {
-      console.warn(
-        "[AXON-AI] MEMORY CONTEXT SKIPPED:",
-        err?.message || err
-      );
+      console.warn("[AXON-AI] MEMORY CONTEXT SKIPPED:", err?.message || err);
     }
 
     // 4. SYSTEM PROMPT
@@ -2658,7 +2815,7 @@ If asked what Ms means, reply:
 `;
 
     const finalUserMessage =
-      message.trim() + videoContext + searchContext;
+      rawMessage.trim() + videoContext + searchContext;
 
     const messagesPayload = [
       {
@@ -2672,10 +2829,10 @@ If asked what Ms means, reply:
       }
     ];
 
-    const chatResult = await callGroqChat(apiKey, messagesPayload, {
-      model: CHAT_MODEL,
-      maxTokens: deepThink ? 1500 : 950,
-      temperature: 0.88,
+    const chatResult = await callGroqChat(activeChatKey, messagesPayload, {
+      model: getActiveChatModel(),
+      maxTokens: deepThink ? 1800 : 1100,
+      temperature: 0.85,
       timeoutMs: 30000
     });
 
@@ -2683,6 +2840,8 @@ If asked what Ms means, reply:
       console.error("[AXON-AI] GROQ CHAT ERROR:", chatResult.error);
 
       return res.status(chatResult.status || 502).json({
+        ok: false,
+        error: chatResult.error,
         reply:
           "Yaar, abhi AI API mein dikkat aayi. Thodi der baad try karna!"
       });
@@ -2692,23 +2851,55 @@ If asked what Ms means, reply:
     if (authenticatedUser) {
       autoExtractAndSaveMemory(
         authenticatedUser.uid,
-        message.trim(),
+        rawMessage.trim(),
         userMemories
       ).catch(() => {});
     }
 
+    const finalReply =
+      chatResult.reply || "Kuch response nahi aaya. Ek baar phir puchna.";
+
+    // Optional SSE streaming compatibility if frontend sets stream: true
+    if (streamRequested) {
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+
+      res.write(
+        `data: ${JSON.stringify({
+          ok: true,
+          delta: finalReply,
+          reply: finalReply,
+          sources: searchSources.length > 0 ? searchSources : undefined
+        })}\n\n`
+      );
+      res.write("data: [DONE]\n\n");
+      return res.end();
+    }
+
     return res.json({
-      reply:
-        chatResult.reply || "Kuch response nahi aaya. Ek baar phir puchna.",
+      ok: true,
+      reply: finalReply,
       sources: searchSources.length > 0 ? searchSources : undefined
     });
   } catch (error) {
     console.error("[AXON-AI] CHAT ROUTE ERROR:", error?.message || error);
 
     return res.status(500).json({
+      ok: false,
+      error: "Internal server error in chat endpoint.",
       reply: "AXON-AI mein internal error aaya. Please try again."
     });
   }
+});
+
+// ==================== API 404 HANDLER ====================
+
+app.use("/api/*", (req, res) => {
+  return res.status(404).json({
+    ok: false,
+    error: `API route not found: ${req.method} ${req.originalUrl}`
+  });
 });
 
 // ==================== ERROR HANDLER ====================
@@ -2716,7 +2907,15 @@ If asked what Ms means, reply:
 app.use((err, req, res, next) => {
   if (err?.message === "CORS_NOT_ALLOWED") {
     return res.status(403).json({
+      ok: false,
       error: "Origin not allowed by CORS policy."
+    });
+  }
+
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({
+      ok: false,
+      error: "Invalid JSON request body."
     });
   }
 
@@ -2724,11 +2923,13 @@ app.use((err, req, res, next) => {
 
   if (err?.type === "entity.too.large") {
     return res.status(413).json({
+      ok: false,
       error: "Uploaded payload is too large."
     });
   }
 
   return res.status(500).json({
+    ok: false,
     error: "Internal server error."
   });
 });
@@ -2739,6 +2940,6 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log("AXON-AI Secure Server running on port " + PORT);
 
   console.log(
-    `[AXON-AI] Models -> Chat: ${CHAT_MODEL} | Vision: ${VISION_MODEL} | Gemini Image: ${IMAGE_EDIT_MODEL}`
+    `[AXON-AI] Models -> Chat: ${getActiveChatModel()} | Vision: ${getActiveVisionModel()} | Gemini Image: ${getActiveGeminiImageModel()}`
   );
 });
