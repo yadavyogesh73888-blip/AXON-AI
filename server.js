@@ -16,7 +16,8 @@ try {
   console.warn("[AXON-AI] Warning: pdf-parse module not loaded:", err.message);
 }
 
-const GROQ_API_KEY = process."openai/gpt-oss-120b",
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+
 const GROQ_API_KEY_VIDEO_CALL =
   process.env.GROQ_API_KEY_VIDEO_CALL || GROQ_API_KEY;
 
@@ -26,13 +27,10 @@ if (!GROQ_API_KEY) {
 
 if (!GROQ_API_KEY_VIDEO_CALL) {
   console.warn("[AXON-AI] Warning: GROQ_API_KEY_VIDEO_CALL is missing.");
-}
-
-const app = express();
+}const app = express();
 const PORT = process.env.PORT || 10000;
 
 app.set("trust proxy", 1);
-
 // ==================== FIREBASE ADMIN ====================
 
 if (!admin.apps.length) {
