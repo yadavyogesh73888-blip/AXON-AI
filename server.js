@@ -65,15 +65,266 @@ if (!admin.apps.length) {
     console.warn("[AXON-AI] Firebase Admin warning:", err.message);
   }
 }
-const db = admin.apps.length
-  ? admin.firestore()
-  : null;
+
+const db = admin.apps.length ? admin.firestore() : null;
+
 // AXON-AI Firestore Storage
 if (db) {
+  try {
+    db.settings({ ignoreUndefinedProperties: true });
+  } catch {
+    // Ignore if settings were already applied
+  }
   console.log("[AXON-AI] Firestore storage connected.");
 } else {
   console.warn("[AXON-AI] Firestore storage unavailable.");
 }
+
+// ==================== FIRESTORE COLLECTIONS & HELPERS ====================
+
+const COLLECTIONS = Object.freeze({
+  USERS: "users",
+  CHAT_HISTORY: "chat_history",
+  AI_MEMORY: "ai_memory",
+  USER_SETTINGS: "user_settings",
+  FILE_RECORDS: "file_records",
+  AI_ACTIVITY: "ai_activity",
+  SYSTEM_TESTS: "system_tests"
+});
+
+const DEFAULT_USER_SETTINGS = Object.freeze({
+  theme: "dark",
+  fontSize: "standard",
+  autoScroll: true,
+  language: "auto",
+  voice: "default",
+  memoryEnabled: true
+});
+
+function isFirestoreReady() {
+  return Boolean(db && admin.apps.length > 0);
+}
+
+function getServerTimestamp() {
+  return admin.firestore.FieldValue.serverTimestamp();
+}
+
+function timestampToIso(ts) {
+  if (!ts) return null;
+  if (typeof ts.toDate === "function") {
+    return ts.toDate().toISOString();
+  }
+  if (typeof ts === "string") return ts;
+  if (ts instanceof Date) return ts.toISOString();
+  return null;
+}
+
+function sanitizeDocId(rawId, fallbackPrefix = "doc") {
+  if (typeof rawId === "string") {
+    const cleaned = rawId.trim().replace(/[^a-zA-Z0-9_-]/g, "");
+    if (cleaned.length >= 4 && cleaned.length <= 100) {
+      return cleaned;
+    }
+  }
+  return `${fallbackPrefix}_${Date.now()}_${crypto
+    .randomBytes(4)
+    .toString("hex")}`;
+}
+
+function containsSensitiveSecret(text) {
+  if (typeof text !== "string") return false;
+  return (
+    /\b(password|passwd|pin\s*code|cvv|otp|secret\s*key|api\s*key|bearer\s+[a-z0-9._-]+|private\s*key|aadhaar|pan\s*card|bank\s*account)\b/i.test(
+      text
+    ) || /-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(text)
+  );
+}
+
+// Upsert authenticated user profile in `users` collection (Spark-efficient: throttled once per 15 min in-memory per UID)
+const recentProfileSyncCache = new Map();
+
+async function ensureUserProfile(user, force = false) {
+  if (!isFirestoreReady() || !user?.uid) return null;
+
+  const now = Date.now();
+  const lastSync = recentProfileSyncCache.get(user.uid) || 0;
+  if (!force && now - lastSync < 15 * 60 * 1000) {
+    return null;
+  }
+
+  try {
+    const userRef = db.collection(COLLECTIONS.USERS).doc(user.uid);
+    const snap = await userRef.get();
+
+    const payload = {
+      uid: user.uid,
+      name: user.name || "",
+      email: user.email || "",
+      picture: user.picture || "",
+      updatedAt: getServerTimestamp(),
+      lastLoginAt: getServerTimestamp()
+    };
+
+    if (!snap.exists) {
+      payload.createdAt = getServerTimestamp();
+      payload.plan = "free";
+    }
+
+    await userRef.set(payload, { merge: true });
+    recentProfileSyncCache.set(user.uid, now);
+    return payload;
+  } catch (err) {
+    console.warn("[AXON-AI] FIRESTORE USER SYNC SKIPPED:", err?.message || err);
+    return null;
+  }
+}
+
+// Lightweight non-blocking activity logger in `ai_activity`
+async function logAiActivity(uid, type, meta = {}) {
+  if (!isFirestoreReady() || !uid) return;
+  try {
+    await db.collection(COLLECTIONS.AI_ACTIVITY).add({
+      uid,
+      type: String(type || "chat").slice(0, 40),
+      model: meta.model ? String(meta.model).slice(0, 80) : null,
+      status: meta.status ? String(meta.status).slice(0, 20) : "ok",
+      createdAt: getServerTimestamp()
+    });
+  } catch (err) {
+    console.warn("[AXON-AI] ACTIVITY LOG SKIPPED:", err?.message || err);
+  }
+}
+
+// Save file metadata (never raw binary blobs) in `file_records`
+async function saveFileMetadata(uid, fileMeta) {
+  if (!isFirestoreReady() || !uid) return null;
+  try {
+    const docRef = await db.collection(COLLECTIONS.FILE_RECORDS).add({
+      uid,
+      fileName: String(fileMeta.fileName || "untitled").slice(0, 160),
+      fileType: String(fileMeta.fileType || "unknown").slice(0, 40),
+      mimeType: String(fileMeta.mimeType || "application/octet-stream").slice(
+        0,
+        80
+      ),
+      sizeBytes: Number(fileMeta.sizeBytes) || 0,
+      pageCount: fileMeta.pageCount ? Number(fileMeta.pageCount) : null,
+      sourceFeature: String(fileMeta.sourceFeature || "general").slice(0, 40),
+      createdAt: getServerTimestamp()
+    });
+    return docRef.id;
+  } catch (err) {
+    console.warn("[AXON-AI] FILE RECORD SKIPPED:", err?.message || err);
+    return null;
+  }
+}
+
+// Save chat turn into `chat_history` without duplicates and without crashing chat on error
+async function persistChatTurn({
+  uid,
+  chatId,
+  userMessage,
+  assistantReply,
+  clientMessageId,
+  sources = [],
+  model = null
+}) {
+  if (!isFirestoreReady() || !uid) return null;
+
+  try {
+    const safeChatId = sanitizeDocId(chatId, "chat");
+    const chatRef = db.collection(COLLECTIONS.CHAT_HISTORY).doc(safeChatId);
+    const messagesCol = chatRef.collection("messages");
+
+    // Verify ownership if chat already exists
+    const existingChat = await chatRef.get();
+    if (existingChat.exists) {
+      const owner = existingChat.data()?.uid;
+      if (owner && owner !== uid) {
+        console.warn(
+          `[AXON-AI] BLOCKED CROSS-USER CHAT WRITE: uid=${uid} chatId=${safeChatId}`
+        );
+        return null;
+      }
+    }
+
+    // Deterministic deduplication ID (uses clientMessageId if supplied, else SHA-256 of chatId+userMessage)
+    const dedupeBasis =
+      typeof clientMessageId === "string" && clientMessageId.trim()
+        ? clientMessageId.trim().slice(0, 80)
+        : crypto
+            .createHash("sha256")
+            .update(`${uid}:${safeChatId}:${userMessage.trim()}`)
+            .digest("hex")
+            .slice(0, 24);
+
+    const userMsgDocId = `u_${sanitizeDocId(dedupeBasis, "msg")}`;
+    const aiMsgDocId = `a_${sanitizeDocId(dedupeBasis, "msg")}`;
+
+    const userMsgRef = messagesCol.doc(userMsgDocId);
+    const existingMsg = await userMsgRef.get();
+
+    // Prevent duplicate message writes
+    if (existingMsg.exists) {
+      return { chatId: safeChatId, duplicate: true };
+    }
+
+    const nowMs = Date.now();
+    const titlePreview = userMessage
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, 70);
+
+    const batch = db.batch();
+
+    const chatMeta = {
+      chatId: safeChatId,
+      uid,
+      lastMessagePreview: assistantReply.trim().slice(0, 140),
+      updatedAt: getServerTimestamp(),
+      updatedAtMs: nowMs,
+      messageCount: admin.firestore.FieldValue.increment(2)
+    };
+
+    if (!existingChat.exists) {
+      chatMeta.title = titlePreview || "New Chat";
+      chatMeta.createdAt = getServerTimestamp();
+      chatMeta.createdAtMs = nowMs;
+    }
+
+    batch.set(chatRef, chatMeta, { merge: true });
+
+    batch.set(userMsgRef, {
+      uid,
+      chatId: safeChatId,
+      role: "user",
+      content: userMessage.trim().slice(0, 12000),
+      createdAt: getServerTimestamp(),
+      createdAtMs: nowMs
+    });
+
+    batch.set(messagesCol.doc(aiMsgDocId), {
+      uid,
+      chatId: safeChatId,
+      role: "assistant",
+      content: assistantReply.trim().slice(0, 20000),
+      model: model || null,
+      sources: Array.isArray(sources) ? sources.slice(0, 6) : [],
+      createdAt: getServerTimestamp(),
+      createdAtMs: nowMs + 1
+    });
+
+    await batch.commit();
+    return { chatId: safeChatId, duplicate: false };
+  } catch (err) {
+    console.error(
+      "[AXON-AI] CHAT HISTORY PERSIST ERROR (non-fatal):",
+      err?.message || err
+    );
+    return null;
+  }
+}
+
 // ==================== MODEL RESOLUTION HELPERS ====================
 
 function sanitizeModel(val, fallback) {
@@ -114,6 +365,17 @@ const chatLimiter = rateLimit({
     ok: false,
     error: "Too many requests. Please wait a minute and try again.",
     reply: "Too many requests. Please wait a minute and try again."
+  }
+});
+
+const storageLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 40,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    ok: false,
+    error: "Too many storage requests. Please slow down."
   }
 });
 
@@ -233,7 +495,7 @@ const corsOptions = {
 
     return callback(new Error("CORS_NOT_ALLOWED"));
   },
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: [
     "Content-Type",
     "Authorization",
@@ -285,7 +547,8 @@ async function verifyUser(req) {
   return {
     uid: decoded.uid,
     name: decoded.name || "",
-    email: decoded.email || ""
+    email: decoded.email || "",
+    picture: decoded.picture || ""
   };
 }
 
@@ -324,17 +587,489 @@ async function optionalAuth(req, res, next) {
   return next();
 }
 
-// Auth verification helper endpoint for frontend login button diagnostics
-app.get("/api/auth/me", requireAuth, (req, res) => {
+// Auth verification + automatic Firestore `users` profile sync
+app.get("/api/auth/me", requireAuth, async (req, res) => {
+  await ensureUserProfile(req.user, true);
+
   return res.json({
     ok: true,
+    firestoreConnected: isFirestoreReady(),
     user: {
       uid: req.user.uid,
       name: req.user.name,
-      email: req.user.email
+      email: req.user.email,
+      picture: req.user.picture
     }
   });
 });
+
+// ==================== FIRESTORE USER SETTINGS ROUTES ====================
+
+app.get("/api/settings", requireAuth, storageLimiter, async (req, res) => {
+  try {
+    if (!isFirestoreReady()) {
+      return res.json({
+        ok: true,
+        source: "fallback",
+        settings: { ...DEFAULT_USER_SETTINGS }
+      });
+    }
+
+    const docRef = db.collection(COLLECTIONS.USER_SETTINGS).doc(req.user.uid);
+    const snap = await docRef.get();
+
+    if (!snap.exists) {
+      const initialSettings = {
+        uid: req.user.uid,
+        ...DEFAULT_USER_SETTINGS,
+        createdAt: getServerTimestamp(),
+        updatedAt: getServerTimestamp()
+      };
+      await docRef.set(initialSettings, { merge: true });
+      return res.json({
+        ok: true,
+        source: "firestore",
+        settings: { ...DEFAULT_USER_SETTINGS }
+      });
+    }
+
+    const data = snap.data() || {};
+    return res.json({
+      ok: true,
+      source: "firestore",
+      settings: {
+        theme: data.theme === "light" ? "light" : "dark",
+        fontSize: ["small", "standard", "large"].includes(data.fontSize)
+          ? data.fontSize
+          : "standard",
+        autoScroll:
+          typeof data.autoScroll === "boolean" ? data.autoScroll : true,
+        language:
+          typeof data.language === "string"
+            ? data.language.slice(0, 20)
+            : "auto",
+        voice:
+          typeof data.voice === "string" ? data.voice.slice(0, 40) : "default",
+        memoryEnabled:
+          typeof data.memoryEnabled === "boolean" ? data.memoryEnabled : true
+      }
+    });
+  } catch (err) {
+    console.error("[AXON-AI] SETTINGS GET ERROR:", err?.message || err);
+    return res.status(500).json({
+      ok: false,
+      error: "Failed to load user settings."
+    });
+  }
+});
+
+app.put("/api/settings", requireAuth, storageLimiter, async (req, res) => {
+  try {
+    if (!isFirestoreReady()) {
+      return res.status(503).json({
+        ok: false,
+        error: "Firestore storage is unavailable."
+      });
+    }
+
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const updates = {
+      uid: req.user.uid,
+      updatedAt: getServerTimestamp()
+    };
+
+    if (body.theme === "light" || body.theme === "dark") {
+      updates.theme = body.theme;
+    }
+    if (["small", "standard", "large"].includes(body.fontSize)) {
+      updates.fontSize = body.fontSize;
+    }
+    if (typeof body.autoScroll === "boolean") {
+      updates.autoScroll = body.autoScroll;
+    }
+    if (typeof body.language === "string" && body.language.trim()) {
+      updates.language = body.language.trim().slice(0, 20);
+    }
+    if (typeof body.voice === "string" && body.voice.trim()) {
+      updates.voice = body.voice.trim().slice(0, 40);
+    }
+    if (typeof body.memoryEnabled === "boolean") {
+      updates.memoryEnabled = body.memoryEnabled;
+    }
+
+    const docRef = db.collection(COLLECTIONS.USER_SETTINGS).doc(req.user.uid);
+    await docRef.set(updates, { merge: true });
+
+    const updatedSnap = await docRef.get();
+    const saved = updatedSnap.data() || {};
+
+    return res.json({
+      ok: true,
+      settings: {
+        theme: saved.theme || DEFAULT_USER_SETTINGS.theme,
+        fontSize: saved.fontSize || DEFAULT_USER_SETTINGS.fontSize,
+        autoScroll:
+          typeof saved.autoScroll === "boolean"
+            ? saved.autoScroll
+            : DEFAULT_USER_SETTINGS.autoScroll,
+        language: saved.language || DEFAULT_USER_SETTINGS.language,
+        voice: saved.voice || DEFAULT_USER_SETTINGS.voice,
+        memoryEnabled:
+          typeof saved.memoryEnabled === "boolean"
+            ? saved.memoryEnabled
+            : DEFAULT_USER_SETTINGS.memoryEnabled
+      }
+    });
+  } catch (err) {
+    console.error("[AXON-AI] SETTINGS UPDATE ERROR:", err?.message || err);
+    return res.status(500).json({
+      ok: false,
+      error: "Failed to save user settings."
+    });
+  }
+});
+
+// ==================== FIRESTORE CHAT HISTORY ROUTES (PAGINATED & ISOLATED) ====================
+
+// List authenticated user's chat threads with cursor pagination
+app.get("/api/chats", requireAuth, storageLimiter, async (req, res) => {
+  try {
+    if (!isFirestoreReady()) {
+      return res.json({
+        ok: true,
+        chats: [],
+        nextCursor: null,
+        hasMore: false
+      });
+    }
+
+    const limit = Math.min(Math.max(Number(req.query?.limit) || 20, 1), 30);
+    const beforeMs = Number(req.query?.before);
+
+    let query = db
+      .collection(COLLECTIONS.CHAT_HISTORY)
+      .where("uid", "==", req.user.uid)
+      .orderBy("updatedAtMs", "desc")
+      .limit(limit + 1);
+
+    if (Number.isFinite(beforeMs) && beforeMs > 0) {
+      query = db
+        .collection(COLLECTIONS.CHAT_HISTORY)
+        .where("uid", "==", req.user.uid)
+        .where("updatedAtMs", "<", beforeMs)
+        .orderBy("updatedAtMs", "desc")
+        .limit(limit + 1);
+    }
+
+    const snap = await query.get();
+    const docs = snap.docs;
+    const hasMore = docs.length > limit;
+    const pageDocs = hasMore ? docs.slice(0, limit) : docs;
+
+    const chats = pageDocs.map((doc) => {
+      const d = doc.data() || {};
+      return {
+        chatId: doc.id,
+        title: d.title || "Untitled Chat",
+        lastMessagePreview: d.lastMessagePreview || "",
+        messageCount: Number(d.messageCount) || 0,
+        createdAt: timestampToIso(d.createdAt),
+        updatedAt: timestampToIso(d.updatedAt),
+        updatedAtMs: Number(d.updatedAtMs) || 0
+      };
+    });
+
+    const nextCursor =
+      hasMore && chats.length > 0
+        ? chats[chats.length - 1].updatedAtMs
+        : null;
+
+    return res.json({
+      ok: true,
+      chats,
+      nextCursor,
+      hasMore
+    });
+  } catch (err) {
+    console.error("[AXON-AI] CHATS LIST ERROR:", err?.message || err);
+    return res.status(500).json({
+      ok: false,
+      error: "Failed to load chat history list."
+    });
+  }
+});
+
+// Load paginated messages for a single chat owned by authenticated user
+app.get(
+  "/api/chats/:chatId/messages",
+  requireAuth,
+  storageLimiter,
+  async (req, res) => {
+    try {
+      if (!isFirestoreReady()) {
+        return res.json({
+          ok: true,
+          chatId: req.params.chatId,
+          messages: [],
+          nextCursor: null,
+          hasMore: false
+        });
+      }
+
+      const safeChatId = sanitizeDocId(req.params.chatId, "chat");
+      const chatRef = db.collection(COLLECTIONS.CHAT_HISTORY).doc(safeChatId);
+      const chatSnap = await chatRef.get();
+
+      if (!chatSnap.exists) {
+        return res.status(404).json({
+          ok: false,
+          error: "Chat session not found."
+        });
+      }
+
+      if (chatSnap.data()?.uid !== req.user.uid) {
+        return res.status(403).json({
+          ok: false,
+          error: "Access denied to this chat session."
+        });
+      }
+
+      const limit = Math.min(Math.max(Number(req.query?.limit) || 30, 1), 50);
+      const beforeMs = Number(req.query?.before);
+
+      let msgQuery = chatRef
+        .collection("messages")
+        .orderBy("createdAtMs", "desc")
+        .limit(limit + 1);
+
+      if (Number.isFinite(beforeMs) && beforeMs > 0) {
+        msgQuery = chatRef
+          .collection("messages")
+          .where("createdAtMs", "<", beforeMs)
+          .orderBy("createdAtMs", "desc")
+          .limit(limit + 1);
+      }
+
+      const msgSnap = await msgQuery.get();
+      const docs = msgSnap.docs;
+      const hasMore = docs.length > limit;
+      const pageDocs = hasMore ? docs.slice(0, limit) : docs;
+
+      const messages = pageDocs
+        .map((doc) => {
+          const m = doc.data() || {};
+          return {
+            id: doc.id,
+            role: m.role === "assistant" ? "assistant" : "user",
+            content: m.content || "",
+            sources: Array.isArray(m.sources) ? m.sources : [],
+            createdAt: timestampToIso(m.createdAt),
+            createdAtMs: Number(m.createdAtMs) || 0
+          };
+        })
+        .reverse(); // Chronological order for UI rendering
+
+      const nextCursor =
+        hasMore && messages.length > 0 ? messages[0].createdAtMs : null;
+
+      return res.json({
+        ok: true,
+        chatId: safeChatId,
+        title: chatSnap.data()?.title || "Chat",
+        messages,
+        nextCursor,
+        hasMore
+      });
+    } catch (err) {
+      console.error("[AXON-AI] CHAT MESSAGES ERROR:", err?.message || err);
+      return res.status(500).json({
+        ok: false,
+        error: "Failed to load chat messages."
+      });
+    }
+  }
+);
+
+// Rename or delete a chat session owned by authenticated user
+app.patch("/api/chats/:chatId", requireAuth, storageLimiter, async (req, res) => {
+  try {
+    if (!isFirestoreReady()) {
+      return res.status(503).json({
+        ok: false,
+        error: "Firestore storage is unavailable."
+      });
+    }
+
+    const safeChatId = sanitizeDocId(req.params.chatId, "chat");
+    const title =
+      typeof req.body?.title === "string"
+        ? req.body.title.trim().slice(0, 80)
+        : "";
+
+    if (!title) {
+      return res.status(400).json({
+        ok: false,
+        error: "Valid chat title is required."
+      });
+    }
+
+    const chatRef = db.collection(COLLECTIONS.CHAT_HISTORY).doc(safeChatId);
+    const snap = await chatRef.get();
+
+    if (!snap.exists) {
+      return res.status(404).json({ ok: false, error: "Chat not found." });
+    }
+    if (snap.data()?.uid !== req.user.uid) {
+      return res.status(403).json({ ok: false, error: "Access denied." });
+    }
+
+    await chatRef.update({
+      title,
+      updatedAt: getServerTimestamp()
+    });
+
+    return res.json({ ok: true, chatId: safeChatId, title });
+  } catch (err) {
+    console.error("[AXON-AI] CHAT RENAME ERROR:", err?.message || err);
+    return res.status(500).json({
+      ok: false,
+      error: "Failed to rename chat."
+    });
+  }
+});
+
+app.delete(
+  "/api/chats/:chatId",
+  requireAuth,
+  storageLimiter,
+  async (req, res) => {
+    try {
+      if (!isFirestoreReady()) {
+        return res.status(503).json({
+          ok: false,
+          error: "Firestore storage is unavailable."
+        });
+      }
+
+      const safeChatId = sanitizeDocId(req.params.chatId, "chat");
+      const chatRef = db.collection(COLLECTIONS.CHAT_HISTORY).doc(safeChatId);
+      const snap = await chatRef.get();
+
+      if (!snap.exists) {
+        return res.json({ ok: true, deleted: true });
+      }
+      if (snap.data()?.uid !== req.user.uid) {
+        return res.status(403).json({ ok: false, error: "Access denied." });
+      }
+
+      // Delete messages subcollection in chunks (Spark-safe batching)
+      const msgsSnap = await chatRef.collection("messages").limit(200).get();
+      if (!msgsSnap.empty) {
+        const batch = db.batch();
+        msgsSnap.docs.forEach((doc) => batch.delete(doc.ref));
+        await batch.commit();
+      }
+
+      await chatRef.delete();
+      return res.json({ ok: true, deleted: true, chatId: safeChatId });
+    } catch (err) {
+      console.error("[AXON-AI] CHAT DELETE ERROR:", err?.message || err);
+      return res.status(500).json({
+        ok: false,
+        error: "Failed to delete chat session."
+      });
+    }
+  }
+);
+
+// List user's uploaded/processed file metadata (`file_records`)
+app.get("/api/files", requireAuth, storageLimiter, async (req, res) => {
+  try {
+    if (!isFirestoreReady()) {
+      return res.json({ ok: true, files: [] });
+    }
+
+    const limit = Math.min(Math.max(Number(req.query?.limit) || 25, 1), 50);
+    const snap = await db
+      .collection(COLLECTIONS.FILE_RECORDS)
+      .where("uid", "==", req.user.uid)
+      .orderBy("createdAt", "desc")
+      .limit(limit)
+      .get();
+
+    const files = snap.docs.map((doc) => {
+      const d = doc.data() || {};
+      return {
+        id: doc.id,
+        fileName: d.fileName || "document",
+        fileType: d.fileType || "unknown",
+        sizeBytes: Number(d.sizeBytes) || 0,
+        pageCount: d.pageCount || null,
+        sourceFeature: d.sourceFeature || "general",
+        createdAt: timestampToIso(d.createdAt)
+      };
+    });
+
+    return res.json({ ok: true, files });
+  } catch (err) {
+    console.error("[AXON-AI] FILES LIST ERROR:", err?.message || err);
+    return res.status(500).json({
+      ok: false,
+      error: "Failed to load file records."
+    });
+  }
+});
+
+// Authenticated Firestore diagnostic verification (`system_tests` collection)
+app.post(
+  "/api/storage/self-test",
+  requireAuth,
+  storageLimiter,
+  async (req, res) => {
+    try {
+      if (!isFirestoreReady()) {
+        return res.status(503).json({
+          ok: false,
+          error: "Firestore is not connected."
+        });
+      }
+
+      const testDocRef = db
+        .collection(COLLECTIONS.SYSTEM_TESTS)
+        .doc(`test_${req.user.uid}`);
+
+      await testDocRef.set({
+        uid: req.user.uid,
+        status: "verified",
+        location: "asia-south1",
+        testedAt: getServerTimestamp()
+      });
+
+      const readBack = await testDocRef.get();
+      if (!readBack.exists || readBack.data()?.uid !== req.user.uid) {
+        return res.status(500).json({
+          ok: false,
+          error: "Firestore read-back verification failed."
+        });
+      }
+
+      await testDocRef.delete();
+
+      return res.json({
+        ok: true,
+        collection: COLLECTIONS.SYSTEM_TESTS,
+        verifiedUid: req.user.uid,
+        message: "Firestore write, read-back, isolation, and cleanup passed."
+      });
+    } catch (err) {
+      console.error("[AXON-AI] STORAGE SELF-TEST ERROR:", err?.message || err);
+      return res.status(500).json({
+        ok: false,
+        error: "Firestore self-test failed."
+      });
+    }
+  }
+);
 
 // ==================== A. PDF PROCESSING ====================
 
@@ -482,6 +1217,20 @@ app.post(
       const MAX_EXTRACTED_CHARS = 30000;
       const truncated = cleanedText.length > MAX_EXTRACTED_CHARS;
       const finalText = cleanedText.slice(0, MAX_EXTRACTED_CHARS);
+
+      // Save file metadata to Firestore `file_records`
+      saveFileMetadata(req.user.uid, {
+        fileName,
+        fileType: "pdf",
+        mimeType: "application/pdf",
+        sizeBytes: pdfBuffer.length,
+        pageCount: parsed.numPages || 1,
+        sourceFeature: "pdf-extract"
+      }).catch(() => {});
+
+      logAiActivity(req.user.uid, "pdf_extract", { status: "ok" }).catch(
+        () => {}
+      );
 
       return res.json({
         ok: true,
@@ -664,7 +1413,6 @@ async function searchGoogleNewsRss(query, maxResults = 6, timeoutMs = 10000) {
       }
     }
 
-    // Sort newest first when dates exist
     items.sort((a, b) => {
       const ta = a.publishedAt ? Date.parse(a.publishedAt) : 0;
       const tb = b.publishedAt ? Date.parse(b.publishedAt) : 0;
@@ -726,7 +1474,6 @@ async function performLiveWebSearch(
     }
   }
 
-  // Fallback to News RSS if web search returned 0 results
   if (!combined.length && !isNewsQuery) {
     try {
       const fallbackNews = await searchGoogleNewsRss(cleanQuery, limit);
@@ -823,6 +1570,12 @@ app.post("/api/search", optionalAuth, searchLimiter, async (req, res) => {
       if (sumRes.ok && sumRes.reply) {
         summary = sumRes.reply;
       }
+    }
+
+    if (req.user?.uid) {
+      logAiActivity(req.user.uid, "web_search", { status: "ok" }).catch(
+        () => {}
+      );
     }
 
     return res.json({
@@ -933,6 +1686,12 @@ app.post(
           ok: false,
           error: data.message || "AI Horde request failed."
         });
+      }
+
+      if (req.user?.uid) {
+        logAiActivity(req.user.uid, "image_generate", {
+          model: "AI Horde"
+        }).catch(() => {});
       }
 
       return res.json({
@@ -1068,7 +1827,6 @@ app.get(
         });
       }
 
-      // Support both R2 HTTPS URLs and raw base64 fallback from AI Horde
       const imageUrl = /^https?:\/\//i.test(rawImg)
         ? rawImg
         : rawImg.startsWith("data:image/")
@@ -1132,7 +1890,7 @@ function isValidBase64Image(imageData) {
   };
 }
 
-// ==================== CHAT HISTORY ====================
+// ==================== CHAT HISTORY SANITIZER ====================
 
 function sanitizeHistory(rawHistory) {
   if (!Array.isArray(rawHistory)) return [];
@@ -1495,6 +2253,7 @@ app.get("/api/health", healthLimiter, async (req, res) => {
     model: check.model || getActiveChatModel(),
     integrations: {
       firebaseAdmin: admin.apps.length > 0,
+      firestore: isFirestoreReady(),
       supabase: Boolean(
         process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
       ),
@@ -1665,6 +2424,12 @@ app.post(
         const outMime = imagePart.inlineData.mimeType || "image/png";
         const dataUri = `data:${outMime};base64,${imagePart.inlineData.data}`;
 
+        if (req.user?.uid) {
+          logAiActivity(req.user.uid, "photo_studio", {
+            model: imageModel
+          }).catch(() => {});
+        }
+
         return res.json({
           ok: true,
           editedImage: dataUri,
@@ -1756,6 +2521,16 @@ ${userNote}`
         ok: false,
         error: result.error
       });
+    }
+
+    if (req.user?.uid) {
+      saveFileMetadata(req.user.uid, {
+        fileName: "vision_upload",
+        fileType: "image",
+        mimeType: imgCheck.mimeType,
+        sizeBytes: imgCheck.bytes.length,
+        sourceFeature: "vision"
+      }).catch(() => {});
     }
 
     return res.json({
@@ -1911,6 +2686,16 @@ User question: ${prompt || ""}
     });
   }
 
+  if (req.user?.uid && !isLiveCall) {
+    saveFileMetadata(req.user.uid, {
+      fileName: videoName || "video_upload",
+      fileType: "video",
+      mimeType: "video/mp4",
+      sizeBytes: 0,
+      sourceFeature: "video-inspection"
+    }).catch(() => {});
+  }
+
   return res.json({
     ok: true,
     reply: result.reply
@@ -1936,26 +2721,17 @@ app.post(
   }
 );
 
-// ==================== D. SUPABASE LONG-TERM MEMORY SYSTEM ====================
+// ==================== D. PERMANENT LONG-TERM MEMORY (FIRESTORE PRIMARY + SUPABASE FALLBACK) ====================
 
-function getSupabaseConfig() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!url || !key) {
-    throw new Error(
-      "Supabase variables missing. Check server environment settings."
-    );
-  }
-
-  return {
-    url: url.replace(/\/+$/, ""),
-    key
-  };
+function hasSupabaseConfig() {
+  return Boolean(
+    process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
+  );
 }
 
 async function supabaseRequest(endpoint, options = {}, timeoutMs = 12000) {
-  const { url, key } = getSupabaseConfig();
+  const url = process.env.SUPABASE_URL.replace(/\/+$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -1984,12 +2760,6 @@ async function supabaseRequest(endpoint, options = {}, timeoutMs = 12000) {
     }
 
     if (!response.ok) {
-      console.error(
-        "[AXON-AI] SUPABASE ERROR:",
-        response.status,
-        data?.message || response.statusText
-      );
-
       throw new Error(data?.message || "Supabase request failed.");
     }
 
@@ -2001,15 +2771,76 @@ async function supabaseRequest(endpoint, options = {}, timeoutMs = 12000) {
 
 async function fetchUserMemories(firebaseUid, limit = 50) {
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 150);
-  const params = new URLSearchParams({
-    select: "id,memory,category,created_at,updated_at",
-    firebase_uid: `eq.${firebaseUid}`,
-    order: "created_at.desc",
-    limit: String(safeLimit)
-  });
 
-  const rows = await supabaseRequest(params.toString());
-  return Array.isArray(rows) ? rows : [];
+  // Primary: Cloud Firestore (`ai_memory` collection, strictly isolated by `uid`)
+  if (isFirestoreReady()) {
+    const snap = await db
+      .collection(COLLECTIONS.AI_MEMORY)
+      .where("uid", "==", firebaseUid)
+      .orderBy("createdAtMs", "desc")
+      .limit(safeLimit)
+      .get();
+
+    return snap.docs.map((doc) => {
+      const d = doc.data() || {};
+      return {
+        id: doc.id,
+        memory: d.memory || "",
+        category: d.category || "general",
+        created_at: timestampToIso(d.createdAt),
+        updated_at: timestampToIso(d.updatedAt)
+      };
+    });
+  }
+
+  // Fallback: Supabase if configured and Firestore unavailable
+  if (hasSupabaseConfig()) {
+    const params = new URLSearchParams({
+      select: "id,memory,category,created_at,updated_at",
+      firebase_uid: `eq.${firebaseUid}`,
+      order: "created_at.desc",
+      limit: String(safeLimit)
+    });
+    const rows = await supabaseRequest(params.toString());
+    return Array.isArray(rows) ? rows : [];
+  }
+
+  return [];
+}
+
+async function createUserMemory(firebaseUid, memory, category = "general") {
+  if (isFirestoreReady()) {
+    const nowMs = Date.now();
+    const docRef = await db.collection(COLLECTIONS.AI_MEMORY).add({
+      uid: firebaseUid,
+      memory,
+      category,
+      createdAt: getServerTimestamp(),
+      updatedAt: getServerTimestamp(),
+      createdAtMs: nowMs
+    });
+
+    return {
+      id: docRef.id,
+      memory,
+      category,
+      created_at: new Date(nowMs).toISOString(),
+      updated_at: new Date(nowMs).toISOString()
+    };
+  }
+
+  if (hasSupabaseConfig()) {
+    const saved = await supabaseRequest("", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify([
+        { firebase_uid: firebaseUid, memory, category }
+      ])
+    });
+    return Array.isArray(saved) ? saved[0] : saved;
+  }
+
+  throw new Error("No persistent memory backend available.");
 }
 
 // Extracts durable user facts/preferences silently in background when user is signed in
@@ -2024,6 +2855,7 @@ async function autoExtractAndSaveMemory(
 
     const trimmed = userMessage.trim();
     if (trimmed.length < 12 || trimmed.length > 3000) return;
+    if (containsSensitiveSecret(trimmed)) return;
 
     const hasMemoryCue =
       /\b(remember|yaad rakh|mera naam|my name|i am|main .* hoon|mujhe .* pasand|i prefer|i live|my project|mera project|my goal|stack|use karte|don't like|mat karna)\b/i.test(
@@ -2031,6 +2863,8 @@ async function autoExtractAndSaveMemory(
       );
 
     if (!hasMemoryCue) return;
+
+    if (existingMemories.length >= 150) return;
 
     const existingList = existingMemories
       .slice(0, 25)
@@ -2043,7 +2877,7 @@ async function autoExtractAndSaveMemory(
         {
           role: "system",
           content:
-            'Extract at most ONE concise, durable user fact or preference from the message if present. Reply ONLY with valid JSON: {"save":true,"category":"preference|profile|project|general","fact":"..."} or {"save":false}. Never duplicate existing memories. Never store passwords, tokens, or sensitive IDs.'
+            'Extract at most ONE concise, durable user fact or preference from the message if present. Reply ONLY with valid JSON: {"save":true,"category":"preference|profile|project|general","fact":"..."} or {"save":false}. Never duplicate existing memories. Never store passwords, OTPs, tokens, financial data, or sensitive IDs.'
         },
         {
           role: "user",
@@ -2062,7 +2896,7 @@ async function autoExtractAndSaveMemory(
     if (!parsed?.save || typeof parsed.fact !== "string") return;
 
     const cleanFact = parsed.fact.trim().slice(0, 500);
-    if (!cleanFact) return;
+    if (!cleanFact || containsSensitiveSecret(cleanFact)) return;
 
     const alreadyExists = existingMemories.some(
       (m) =>
@@ -2081,17 +2915,7 @@ async function autoExtractAndSaveMemory(
       ? parsed.category
       : "general";
 
-    await supabaseRequest("", {
-      method: "POST",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify([
-        {
-          firebase_uid: firebaseUid,
-          memory: cleanFact,
-          category
-        }
-      ])
-    });
+    await createUserMemory(firebaseUid, cleanFact, category);
   } catch (err) {
     console.warn("[AXON-AI] AUTO MEMORY SKIPPED:", err?.message || err);
   }
@@ -2099,7 +2923,7 @@ async function autoExtractAndSaveMemory(
 
 // GET USER MEMORIES
 
-app.get("/api/memories", requireAuth, async (req, res) => {
+app.get("/api/memories", requireAuth, storageLimiter, async (req, res) => {
   try {
     const requestedLimit = Number(req.query?.limit) || 100;
     const memories = await fetchUserMemories(req.user.uid, requestedLimit);
@@ -2121,7 +2945,7 @@ app.get("/api/memories", requireAuth, async (req, res) => {
 
 // SAVE USER MEMORY
 
-app.post("/api/memories", requireAuth, async (req, res) => {
+app.post("/api/memories", requireAuth, storageLimiter, async (req, res) => {
   try {
     const memory =
       typeof req.body?.memory === "string" ? req.body.memory.trim() : "";
@@ -2145,6 +2969,13 @@ app.post("/api/memories", requireAuth, async (req, res) => {
       });
     }
 
+    if (containsSensitiveSecret(memory)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Sensitive credentials or government IDs cannot be saved in AI memory."
+      });
+    }
+
     const existing = await fetchUserMemories(req.user.uid, 150);
     if (existing.length >= 150) {
       return res.status(400).json({
@@ -2165,23 +2996,11 @@ app.post("/api/memories", requireAuth, async (req, res) => {
       });
     }
 
-    const saved = await supabaseRequest("", {
-      method: "POST",
-      headers: {
-        Prefer: "return=representation"
-      },
-      body: JSON.stringify([
-        {
-          firebase_uid: req.user.uid,
-          memory,
-          category
-        }
-      ])
-    });
+    const saved = await createUserMemory(req.user.uid, memory, category);
 
     return res.status(201).json({
       ok: true,
-      memory: Array.isArray(saved) ? saved[0] : saved
+      memory: saved
     });
   } catch (err) {
     console.error("[AXON-AI] MEMORY SAVE ERROR:", err?.message || err);
@@ -2193,51 +3012,150 @@ app.post("/api/memories", requireAuth, async (req, res) => {
   }
 });
 
-// DELETE SINGLE USER MEMORY
+// UPDATE SINGLE USER MEMORY
 
-app.delete("/api/memories/:id", requireAuth, async (req, res) => {
+app.put("/api/memories/:id", requireAuth, storageLimiter, async (req, res) => {
   try {
-    const id = req.params.id;
+    const id = sanitizeDocId(req.params.id, "");
+    const memory =
+      typeof req.body?.memory === "string" ? req.body.memory.trim() : "";
+    const category =
+      typeof req.body?.category === "string"
+        ? req.body.category.trim().slice(0, 40)
+        : undefined;
 
-    const uuidPattern =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-    if (!uuidPattern.test(id)) {
+    if (!id) {
+      return res.status(400).json({ ok: false, error: "Invalid memory ID." });
+    }
+    if (!memory || memory.length > 2000) {
       return res.status(400).json({
         ok: false,
-        error: "Invalid memory ID."
+        error: "Valid memory text (1-2000 chars) is required."
+      });
+    }
+    if (containsSensitiveSecret(memory)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Sensitive credentials cannot be stored in memory."
       });
     }
 
-    const params = new URLSearchParams({
-      id: `eq.${id}`,
-      firebase_uid: `eq.${req.user.uid}`
-    });
+    if (isFirestoreReady()) {
+      const docRef = db.collection(COLLECTIONS.AI_MEMORY).doc(id);
+      const snap = await docRef.get();
 
-    await supabaseRequest(params.toString(), {
-      method: "DELETE",
-      headers: {
-        Prefer: "return=minimal"
+      if (!snap.exists) {
+        return res.status(404).json({ ok: false, error: "Memory not found." });
       }
-    });
+      if (snap.data()?.uid !== req.user.uid) {
+        return res.status(403).json({ ok: false, error: "Access denied." });
+      }
 
-    return res.json({
-      ok: true,
-      message: "Memory deleted."
+      const updates = {
+        memory,
+        updatedAt: getServerTimestamp()
+      };
+      if (category) updates.category = category;
+
+      await docRef.update(updates);
+
+      return res.json({
+        ok: true,
+        memory: {
+          id,
+          memory,
+          category: category || snap.data()?.category || "general",
+          updated_at: new Date().toISOString()
+        }
+      });
+    }
+
+    return res.status(503).json({
+      ok: false,
+      error: "Firestore storage unavailable."
     });
   } catch (err) {
-    console.error("[AXON-AI] MEMORY DELETE ERROR:", err?.message || err);
-
+    console.error("[AXON-AI] MEMORY UPDATE ERROR:", err?.message || err);
     return res.status(500).json({
       ok: false,
-      error: "Memory delete nahi ho paayi."
+      error: "Memory update nahi ho paayi."
     });
   }
 });
 
+// DELETE SINGLE USER MEMORY
+
+app.delete(
+  "/api/memories/:id",
+  requireAuth,
+  storageLimiter,
+  async (req, res) => {
+    try {
+      const id = req.params.id;
+
+      if (!/^[a-zA-Z0-9_-]{4,80}$/.test(id)) {
+        return res.status(400).json({
+          ok: false,
+          error: "Invalid memory ID."
+        });
+      }
+
+      if (isFirestoreReady()) {
+        const docRef = db.collection(COLLECTIONS.AI_MEMORY).doc(id);
+        const snap = await docRef.get();
+
+        if (!snap.exists) {
+          return res.json({ ok: true, message: "Memory already deleted." });
+        }
+        if (snap.data()?.uid !== req.user.uid) {
+          return res.status(403).json({
+            ok: false,
+            error: "Access denied: memory belongs to another user."
+          });
+        }
+
+        await docRef.delete();
+        return res.json({
+          ok: true,
+          message: "Memory deleted."
+        });
+      }
+
+      if (hasSupabaseConfig()) {
+        const params = new URLSearchParams({
+          id: `eq.${id}`,
+          firebase_uid: `eq.${req.user.uid}`
+        });
+
+        await supabaseRequest(params.toString(), {
+          method: "DELETE",
+          headers: { Prefer: "return=minimal" }
+        });
+
+        return res.json({
+          ok: true,
+          message: "Memory deleted."
+        });
+      }
+
+      return res.status(503).json({
+        ok: false,
+        error: "Storage backend unavailable."
+      });
+    } catch (err) {
+      console.error("[AXON-AI] MEMORY DELETE ERROR:", err?.message || err);
+
+      return res.status(500).json({
+        ok: false,
+        error: "Memory delete nahi ho paayi."
+      });
+    }
+  }
+);
+
 // CLEAR ALL MEMORIES FOR AUTHENTICATED USER ONLY (Privacy / Reset)
 
-app.delete("/api/memories", requireAuth, async (req, res) => {
+app.delete("/api/memories", requireAuth, storageLimiter, async (req, res) => {
   try {
     if (req.body?.confirmClearAll !== true) {
       return res.status(400).json({
@@ -2246,20 +3164,44 @@ app.delete("/api/memories", requireAuth, async (req, res) => {
       });
     }
 
-    const params = new URLSearchParams({
-      firebase_uid: `eq.${req.user.uid}`
-    });
+    if (isFirestoreReady()) {
+      const snap = await db
+        .collection(COLLECTIONS.AI_MEMORY)
+        .where("uid", "==", req.user.uid)
+        .limit(200)
+        .get();
 
-    await supabaseRequest(params.toString(), {
-      method: "DELETE",
-      headers: {
-        Prefer: "return=minimal"
+      if (!snap.empty) {
+        const batch = db.batch();
+        snap.docs.forEach((doc) => batch.delete(doc.ref));
+        await batch.commit();
       }
-    });
 
-    return res.json({
-      ok: true,
-      message: "All memories for your account have been deleted."
+      return res.json({
+        ok: true,
+        message: "All memories for your account have been deleted."
+      });
+    }
+
+    if (hasSupabaseConfig()) {
+      const params = new URLSearchParams({
+        firebase_uid: `eq.${req.user.uid}`
+      });
+
+      await supabaseRequest(params.toString(), {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" }
+      });
+
+      return res.json({
+        ok: true,
+        message: "All memories for your account have been deleted."
+      });
+    }
+
+    return res.status(503).json({
+      ok: false,
+      error: "Storage backend unavailable."
     });
   } catch (err) {
     console.error("[AXON-AI] MEMORY CLEAR ALL ERROR:", err?.message || err);
@@ -2394,6 +3336,10 @@ Rules:
       });
     }
 
+    logAiActivity(req.user.uid, "code_assistant", {
+      model: result.model
+    }).catch(() => {});
+
     let structured = null;
     try {
       const match = result.reply.match(/\{[\s\S]*\}/);
@@ -2473,7 +3419,7 @@ app.get("/api/backup/export", requireAuth, backupLimiter, async (req, res) => {
     return res.json({
       ok: true,
       backup: {
-        version: "1.0",
+        version: "1.1",
         service: "AXON-AI",
         exportedAt: new Date().toISOString(),
         ownerUid: req.user.uid,
@@ -2567,19 +3513,32 @@ app.post(
           typeof item.category === "string"
             ? item.category.trim().slice(0, 40) || "general"
             : "general";
-        if (text) {
+        if (text && !containsSensitiveSecret(text)) {
           cleanItems.push({ memory: text, category: cat });
         }
       }
 
       if (mode === "replace") {
-        const delParams = new URLSearchParams({
-          firebase_uid: `eq.${req.user.uid}`
-        });
-        await supabaseRequest(delParams.toString(), {
-          method: "DELETE",
-          headers: { Prefer: "return=minimal" }
-        });
+        if (isFirestoreReady()) {
+          const snap = await db
+            .collection(COLLECTIONS.AI_MEMORY)
+            .where("uid", "==", req.user.uid)
+            .limit(200)
+            .get();
+          if (!snap.empty) {
+            const batch = db.batch();
+            snap.docs.forEach((doc) => batch.delete(doc.ref));
+            await batch.commit();
+          }
+        } else if (hasSupabaseConfig()) {
+          const delParams = new URLSearchParams({
+            firebase_uid: `eq.${req.user.uid}`
+          });
+          await supabaseRequest(delParams.toString(), {
+            method: "DELETE",
+            headers: { Prefer: "return=minimal" }
+          });
+        }
       }
 
       const currentMemories =
@@ -2596,20 +3555,39 @@ app.post(
         const key = item.memory.toLowerCase();
         if (!existingSet.has(key)) {
           existingSet.add(key);
-          toInsert.push({
-            firebase_uid: req.user.uid,
-            memory: item.memory,
-            category: item.category
-          });
+          toInsert.push(item);
         }
       }
 
       if (toInsert.length > 0) {
-        await supabaseRequest("", {
-          method: "POST",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify(toInsert)
-        });
+        if (isFirestoreReady()) {
+          const batch = db.batch();
+          const baseMs = Date.now();
+          toInsert.forEach((item, idx) => {
+            const ref = db.collection(COLLECTIONS.AI_MEMORY).doc();
+            batch.set(ref, {
+              uid: req.user.uid,
+              memory: item.memory,
+              category: item.category,
+              createdAt: getServerTimestamp(),
+              updatedAt: getServerTimestamp(),
+              createdAtMs: baseMs + idx
+            });
+          });
+          await batch.commit();
+        } else if (hasSupabaseConfig()) {
+          await supabaseRequest("", {
+            method: "POST",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify(
+              toInsert.map((item) => ({
+                firebase_uid: req.user.uid,
+                memory: item.memory,
+                category: item.category
+              }))
+            )
+          });
+        }
       }
 
       return res.json({
@@ -2643,6 +3621,9 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     const webSearch = Boolean(body.webSearch);
     const isVideoCall = Boolean(body.isVideoCall || body.videoCall);
     const streamRequested = Boolean(body.stream);
+    const chatId = typeof body.chatId === "string" ? body.chatId : null;
+    const clientMessageId =
+      typeof body.clientMessageId === "string" ? body.clientMessageId : null;
 
     const history = sanitizeHistory(body.history || body.messages);
 
@@ -2678,7 +3659,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       });
     }
 
-    // 1. VIDEO FRAME CONTEXT (uses GROQ_API_KEY_VIDEO_CALL with fallback to GROQ_API_KEY)
+    // 1. VIDEO FRAME CONTEXT
 
     let videoContext = "";
 
@@ -2755,7 +3736,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       }
     }
 
-    // 3. LONG-TERM SUPABASE MEMORY CONTEXT (Authenticated User Isolated)
+    // 3. LONG-TERM FIRESTORE MEMORY CONTEXT (Authenticated User Isolated)
 
     let memoryContext = "";
     let authenticatedUser = null;
@@ -2765,6 +3746,9 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       authenticatedUser = await verifyUser(req);
 
       if (authenticatedUser) {
+        // Throttled profile sync (1 write max per 15 min)
+        ensureUserProfile(authenticatedUser).catch(() => {});
+
         userMemories = await fetchUserMemories(authenticatedUser.uid, 50);
 
         if (userMemories.length > 0) {
@@ -2860,17 +3844,40 @@ If asked what Ms means, reply:
       });
     }
 
-    // Save durable user facts asynchronously in background without delaying response
+    const finalReply =
+      chatResult.reply || "Kuch response nahi aaya. Ek baar phir puchna.";
+
+    let savedChatId = chatId ? sanitizeDocId(chatId, "chat") : null;
+
+    // Persist chat turn + auto-memory + activity in Firestore without crashing chat if DB fails
     if (authenticatedUser) {
+      if (!isVideoCall) {
+        const persisted = await persistChatTurn({
+          uid: authenticatedUser.uid,
+          chatId: savedChatId,
+          userMessage: rawMessage.trim(),
+          assistantReply: finalReply,
+          clientMessageId,
+          sources: searchSources,
+          model: chatResult.model
+        });
+        if (persisted?.chatId) {
+          savedChatId = persisted.chatId;
+        }
+      }
+
       autoExtractAndSaveMemory(
         authenticatedUser.uid,
         rawMessage.trim(),
         userMemories
       ).catch(() => {});
-    }
 
-    const finalReply =
-      chatResult.reply || "Kuch response nahi aaya. Ek baar phir puchna.";
+      logAiActivity(
+        authenticatedUser.uid,
+        isVideoCall ? "video_call_chat" : "chat",
+        { model: chatResult.model }
+      ).catch(() => {});
+    }
 
     // Optional SSE streaming compatibility if frontend sets stream: true
     if (streamRequested) {
@@ -2881,6 +3888,7 @@ If asked what Ms means, reply:
       res.write(
         `data: ${JSON.stringify({
           ok: true,
+          chatId: savedChatId,
           delta: finalReply,
           reply: finalReply,
           sources: searchSources.length > 0 ? searchSources : undefined
@@ -2892,6 +3900,7 @@ If asked what Ms means, reply:
 
     return res.json({
       ok: true,
+      chatId: savedChatId,
       reply: finalReply,
       sources: searchSources.length > 0 ? searchSources : undefined
     });
