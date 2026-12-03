@@ -68,6 +68,12 @@ if (!admin.apps.length) {
 const db = admin.apps.length
   ? admin.firestore()
   : null;
+// AXON-AI Firestore Storage
+if (db) {
+  console.log("[AXON-AI] Firestore storage connected.");
+} else {
+  console.warn("[AXON-AI] Firestore storage unavailable.");
+}
 // ==================== MODEL RESOLUTION HELPERS ====================
 
 function sanitizeModel(val, fallback) {
