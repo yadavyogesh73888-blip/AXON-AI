@@ -65,7 +65,9 @@ if (!admin.apps.length) {
     console.warn("[AXON-AI] Firebase Admin warning:", err.message);
   }
 }
-
+const db = admin.apps.length
+  ? admin.firestore()
+  : null;
 // ==================== MODEL RESOLUTION HELPERS ====================
 
 function sanitizeModel(val, fallback) {
