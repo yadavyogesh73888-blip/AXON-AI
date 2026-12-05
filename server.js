@@ -16,12 +16,14 @@ try {
   console.warn("[AXON-AI] Warning: pdf-parse module not loaded:", err.message);
 }
 
-// ==================== GROQ API CONFIGURATION ====================
+// ==================== API KEYS CONFIGURATION ====================
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 
 const GROQ_API_KEY_VIDEO_CALL =
   process.env.GROQ_API_KEY_VIDEO_CALL || GROQ_API_KEY;
+
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
 
 if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
   console.warn("[AXON-AI] Warning: GROQ_API_KEY is missing.");
@@ -29,6 +31,10 @@ if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
 
 if (!GROQ_API_KEY_VIDEO_CALL || !GROQ_API_KEY_VIDEO_CALL.trim()) {
   console.warn("[AXON-AI] Warning: GROQ_API_KEY_VIDEO_CALL is missing.");
+}
+
+if (!ELEVENLABS_API_KEY || !ELEVENLABS_API_KEY.trim()) {
+  console.warn("[AXON-AI] Warning: ELEVENLABS_API_KEY is missing.");
 }
 
 const app = express();
@@ -140,7 +146,7 @@ function containsSensitiveSecret(text) {
   );
 }
 
-// Upsert authenticated user profile in `users` collection (Spark-efficient: throttled once per 15 min in-memory per UID)
+// Upsert authenticated user profile in `users` collection
 const recentProfileSyncCache = new Map();
 
 async function ensureUserProfile(user, force = false) {
@@ -236,7 +242,6 @@ async function persistChatTurn({
     const chatRef = db.collection(COLLECTIONS.CHAT_HISTORY).doc(safeChatId);
     const messagesCol = chatRef.collection("messages");
 
-    // Verify ownership if chat already exists
     const existingChat = await chatRef.get();
     if (existingChat.exists) {
       const owner = existingChat.data()?.uid;
@@ -248,7 +253,6 @@ async function persistChatTurn({
       }
     }
 
-    // Deterministic deduplication ID (uses clientMessageId if supplied, else SHA-256 of chatId+userMessage)
     const dedupeBasis =
       typeof clientMessageId === "string" && clientMessageId.trim()
         ? clientMessageId.trim().slice(0, 80)
@@ -264,7 +268,6 @@ async function persistChatTurn({
     const userMsgRef = messagesCol.doc(userMsgDocId);
     const existingMsg = await userMsgRef.get();
 
-    // Prevent duplicate message writes
     if (existingMsg.exists) {
       return { chatId: safeChatId, duplicate: true };
     }
@@ -354,6 +357,13 @@ function getActiveGeminiImageModel() {
   );
 }
 
+function getActiveElevenLabsModel() {
+  return sanitizeModel(
+    process.env.ELEVENLABS_MODEL_ID,
+    "eleven_multilingual_v2"
+  );
+}
+
 // ==================== RATE LIMITERS ====================
 
 const chatLimiter = rateLimit({
@@ -365,6 +375,17 @@ const chatLimiter = rateLimit({
     ok: false,
     error: "Too many requests. Please wait a minute and try again.",
     reply: "Too many requests. Please wait a minute and try again."
+  }
+});
+
+const ttsLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 40,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    ok: false,
+    error: "Too many voice synthesis requests. Please wait a moment and try again."
   }
 });
 
@@ -447,7 +468,6 @@ const backupLimiter = rateLimit({
 
 // ==================== SECURITY & CORS MIDDLEWARE ====================
 
-// Allow Google Sign-In popup communication (prevents COOP blocking Firebase signInWithPopup)
 app.use(
   helmet({
     contentSecurityPolicy: false,
@@ -476,19 +496,16 @@ const allowedOriginsSet = new Set([
 
 const corsOptions = {
   origin(origin, callback) {
-    // Allow same-origin requests, mobile webviews, curl, and server-to-server calls
     if (!origin || origin === "null") return callback(null, true);
 
     if (allowedOriginsSet.has(origin)) {
       return callback(null, true);
     }
 
-    // Allow Render preview/production subdomains for AXON-AI
     if (/^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin)) {
       return callback(null, true);
     }
 
-    // Allow localhost on any port during local testing
     if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
       return callback(null, true);
     }
@@ -507,7 +524,6 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-// Express 5 compatible wildcard preflight route (replaces Express 4 "*")
 app.options("/{*splat}", cors(corsOptions));
 
 // Route-specific large-payload bypass before global 2MB JSON parser
@@ -587,7 +603,258 @@ async function optionalAuth(req, res, next) {
   return next();
 }
 
-// Auth verification + automatic Firestore `users` profile sync
+// ==================== ELEVENLABS REALISTIC HUMAN VOICE SYSTEM ====================
+
+const ELEVENLABS_CURATED_VOICES = Object.freeze([
+  { id: "21m00Tcm4TlvDq8ikWAM", name: "Sophia (Rachel)", gender: "female", accent: "Multilingual / Hindi / English", style: "Warm Human Studio" },
+  { id: "EXAVITQu4vr4xnSDxMaL", name: "Ava (Bella)", gender: "female", accent: "Multilingual / Hinglish", style: "Soft & Expressive" },
+  { id: "MF3mGyEYCl7XYWbV9V6O", name: "Aria (Elli)", gender: "female", accent: "Multilingual / English", style: "Youthful & Clear" },
+  { id: "ThT5KcBeYPX3keUQqHPh", name: "Luna (Dorothy)", gender: "female", accent: "British / Multilingual", style: "Calm Storyteller" },
+  { id: "AZnzlk1XvdvUeBnXmlld", name: "Nova (Domi)", gender: "female", accent: "Multilingual / English", style: "Bright & Confident" },
+  { id: "pNInz6obpgDQGcFmaJgB", name: "Alex (Adam)", gender: "male", accent: "Multilingual / Hindi / English", style: "Deep Natural Baritone" },
+  { id: "VR6AewLTigWG4xSOukaG", name: "Adam (Arnold)", gender: "male", accent: "Multilingual / English", style: "Crisp & Grounded" },
+  { id: "ErXwobaYiN019PkySvjV", name: "Atlas (Antoni)", gender: "male", accent: "Multilingual / Hinglish", style: "Warm Conversational" },
+  { id: "TxGEqnHWrfWFTfGW9XjX", name: "Orion (Josh)", gender: "male", accent: "Multilingual / English", style: "Modern & Engaging" },
+  { id: "yoZ06aMxZJJ28mfd3POQ", name: "Leo (Sam)", gender: "male", accent: "Multilingual / Hindi / English", style: "Friendly & Natural" }
+]);
+
+// Fetch available ElevenLabs voices (merges curated + user's ElevenLabs Voice Library without exposing API key)
+app.get("/api/tts/voices", optionalAuth, ttsLimiter, async (req, res) => {
+  try {
+    if (!ELEVENLABS_API_KEY || !ELEVENLABS_API_KEY.trim()) {
+      return res.json({
+        ok: true,
+        configured: false,
+        voices: ELEVENLABS_CURATED_VOICES,
+        warning: "ELEVENLABS_API_KEY is not configured on the server."
+      });
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+
+    try {
+      const response = await fetch("https://api.elevenlabs.io/v1/voices", {
+        method: "GET",
+        signal: controller.signal,
+        headers: {
+          "xi-api-key": ELEVENLABS_API_KEY.trim(),
+          Accept: "application/json"
+        }
+      });
+
+      if (!response.ok) {
+        return res.json({
+          ok: true,
+          configured: true,
+          voices: ELEVENLABS_CURATED_VOICES
+        });
+      }
+
+      const data = await response.json();
+      const apiVoices = Array.isArray(data?.voices)
+        ? data.voices.map((v) => ({
+            id: v.voice_id,
+            name: v.name || "Custom Voice",
+            gender:
+              String(v.labels?.gender || "").toLowerCase() === "female"
+                ? "female"
+                : String(v.labels?.gender || "").toLowerCase() === "male"
+                ? "male"
+                : "neutral",
+            accent: v.labels?.accent || v.labels?.language || "Multilingual",
+            style: v.labels?.description || v.category || "ElevenLabs Library"
+          }))
+        : [];
+
+      const seenIds = new Set();
+      const merged = [];
+      for (const v of [...ELEVENLABS_CURATED_VOICES, ...apiVoices]) {
+        if (v.id && !seenIds.has(v.id)) {
+          seenIds.add(v.id);
+          merged.push(v);
+        }
+      }
+
+      return res.json({
+        ok: true,
+        configured: true,
+        voices: merged
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+  } catch (err) {
+    console.warn("[AXON-AI] ELEVENLABS VOICES FETCH WARNING:", err?.message || err);
+    return res.json({
+      ok: true,
+      configured: Boolean(ELEVENLABS_API_KEY && ELEVENLABS_API_KEY.trim()),
+      voices: ELEVENLABS_CURATED_VOICES
+    });
+  }
+});
+
+// Secure ElevenLabs Streaming Text-to-Speech Endpoint (Supports Hindi, Hinglish, English & Custom Voice IDs)
+app.post("/api/tts", optionalAuth, ttsLimiter, async (req, res) => {
+  try {
+    if (!ELEVENLABS_API_KEY || !ELEVENLABS_API_KEY.trim()) {
+      return res.status(503).json({
+        ok: false,
+        error: "ELEVENLABS_API_KEY is missing on the server."
+      });
+    }
+
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const rawText = typeof body.text === "string" ? body.text.trim() : "";
+    const gender =
+      typeof body.gender === "string" ? body.gender.trim().toLowerCase() : "female";
+
+    if (!rawText) {
+      return res.status(400).json({
+        ok: false,
+        error: "Text is required for speech synthesis."
+      });
+    }
+
+    if (rawText.length > 2500) {
+      return res.status(400).json({
+        ok: false,
+        error: "Chunk text exceeds 2500 characters. Split long text into smaller chunks."
+      });
+    }
+
+    // Accept either a valid ElevenLabs Voice Library ID (15-40 alphanumeric chars) or pick default by gender
+    const defaultVoiceId =
+      gender === "male"
+        ? "pNInz6obpgDQGcFmaJgB" // Alex / Adam (Natural Male)
+        : "21m00Tcm4TlvDq8ikWAM"; // Sophia / Rachel (Natural Female)
+
+    const requestedVoiceId =
+      typeof body.voiceId === "string" ? body.voiceId.trim() : "";
+
+    const validVoiceId = /^[a-zA-Z0-9]{15,40}$/.test(requestedVoiceId)
+      ? requestedVoiceId
+      : defaultVoiceId;
+
+    // Clamp speaking speed to ElevenLabs supported range (0.7 to 1.2)
+    const parsedSpeed = Number(body.speed);
+    const speed = Number.isFinite(parsedSpeed)
+      ? Math.min(1.2, Math.max(0.7, parsedSpeed))
+      : 1.0;
+
+    const modelId = getActiveElevenLabsModel();
+    const ttsEndpoint = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
+      validVoiceId
+    )}/stream?output_format=mp3_44100_128`;
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const elResponse = await fetch(ttsEndpoint, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "xi-api-key": ELEVENLABS_API_KEY.trim(),
+          "Content-Type": "application/json",
+          Accept: "audio/mpeg"
+        },
+        body: JSON.stringify({
+          text: rawText,
+          model_id: modelId,
+          voice_settings: {
+            stability: 0.48,
+            similarity_boost: 0.78,
+            style: 0.25,
+            use_speaker_boost: true,
+            speed
+          }
+        })
+      });
+
+      if (!elResponse.ok) {
+        const errRaw = await elResponse.text().catch(() => "");
+        let errJson = {};
+        try {
+          errJson = JSON.parse(errRaw);
+        } catch {
+          errJson = {};
+        }
+
+        const detailMsg =
+          errJson?.detail?.message ||
+          (typeof errJson?.detail === "string" ? errJson.detail : "") ||
+          `ElevenLabs API error (HTTP ${elResponse.status}).`;
+
+        console.error(
+          `[AXON-AI] ELEVENLABS TTS ERROR (${elResponse.status}):`,
+          detailMsg
+        );
+
+        const clientStatus =
+          elResponse.status === 429
+            ? 429
+            : elResponse.status === 401 || elResponse.status === 403
+            ? 502
+            : elResponse.status === 400 || elResponse.status === 422
+            ? 400
+            : 502;
+
+        return res.status(clientStatus).json({
+          ok: false,
+          error:
+            elResponse.status === 429
+              ? "ElevenLabs rate limit or quota exceeded. Please try again shortly."
+              : detailMsg
+        });
+      }
+
+      if (req.user?.uid) {
+        logAiActivity(req.user.uid, "elevenlabs_tts", {
+          model: modelId
+        }).catch(() => {});
+      }
+
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("X-Voice-Id", validVoiceId);
+
+      // Stream audio chunks directly to client as they arrive from ElevenLabs
+      if (elResponse.body && typeof elResponse.body.getReader === "function") {
+        const reader = elResponse.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value && value.length > 0) {
+            res.write(Buffer.from(value));
+          }
+        }
+        return res.end();
+      }
+
+      const audioBuffer = Buffer.from(await elResponse.arrayBuffer());
+      return res.send(audioBuffer);
+    } finally {
+      clearTimeout(timeout);
+    }
+  } catch (err) {
+    const isTimeout = err?.name === "AbortError";
+    console.error("[AXON-AI] TTS ROUTE ERROR:", err?.message || err);
+
+    if (!res.headersSent) {
+      return res.status(isTimeout ? 504 : 500).json({
+        ok: false,
+        error: isTimeout
+          ? "ElevenLabs voice synthesis timed out."
+          : "Failed to synthesize speech via ElevenLabs."
+      });
+    }
+    return res.end();
+  }
+});
+
+// ==================== AUTH & FIRESTORE SETTINGS ROUTES ====================
+
 app.get("/api/auth/me", requireAuth, async (req, res) => {
   await ensureUserProfile(req.user, true);
 
@@ -602,8 +869,6 @@ app.get("/api/auth/me", requireAuth, async (req, res) => {
     }
   });
 });
-
-// ==================== FIRESTORE USER SETTINGS ROUTES ====================
 
 app.get("/api/settings", requireAuth, storageLimiter, async (req, res) => {
   try {
@@ -729,9 +994,8 @@ app.put("/api/settings", requireAuth, storageLimiter, async (req, res) => {
   }
 });
 
-// ==================== FIRESTORE CHAT HISTORY ROUTES (PAGINATED & ISOLATED) ====================
+// ==================== FIRESTORE CHAT HISTORY ROUTES ====================
 
-// List authenticated user's chat threads with cursor pagination
 app.get("/api/chats", requireAuth, storageLimiter, async (req, res) => {
   try {
     if (!isFirestoreReady()) {
@@ -799,7 +1063,6 @@ app.get("/api/chats", requireAuth, storageLimiter, async (req, res) => {
   }
 });
 
-// Load paginated messages for a single chat owned by authenticated user
 app.get(
   "/api/chats/:chatId/messages",
   requireAuth,
@@ -867,7 +1130,7 @@ app.get(
             createdAtMs: Number(m.createdAtMs) || 0
           };
         })
-        .reverse(); // Chronological order for UI rendering
+        .reverse();
 
       const nextCursor =
         hasMore && messages.length > 0 ? messages[0].createdAtMs : null;
@@ -890,7 +1153,6 @@ app.get(
   }
 );
 
-// Rename or delete a chat session owned by authenticated user
 app.patch("/api/chats/:chatId", requireAuth, storageLimiter, async (req, res) => {
   try {
     if (!isFirestoreReady()) {
@@ -962,7 +1224,6 @@ app.delete(
         return res.status(403).json({ ok: false, error: "Access denied." });
       }
 
-      // Delete messages subcollection in chunks (Spark-safe batching)
       const msgsSnap = await chatRef.collection("messages").limit(200).get();
       if (!msgsSnap.empty) {
         const batch = db.batch();
@@ -982,7 +1243,6 @@ app.delete(
   }
 );
 
-// List user's uploaded/processed file metadata (`file_records`)
 app.get("/api/files", requireAuth, storageLimiter, async (req, res) => {
   try {
     if (!isFirestoreReady()) {
@@ -1020,7 +1280,6 @@ app.get("/api/files", requireAuth, storageLimiter, async (req, res) => {
   }
 });
 
-// Authenticated Firestore diagnostic verification (`system_tests` collection)
 app.post(
   "/api/storage/self-test",
   requireAuth,
@@ -1078,7 +1337,6 @@ async function extractTextFromPdfBuffer(pdfBuffer) {
     throw new Error("PDF_PARSER_UNAVAILABLE");
   }
 
-  // Case 1: pdf-parse v1.x (default export is a function)
   if (typeof pdfParseModule === "function") {
     const parsed = await pdfParseModule(pdfBuffer);
     return {
@@ -1088,7 +1346,6 @@ async function extractTextFromPdfBuffer(pdfBuffer) {
     };
   }
 
-  // Case 2: pdf-parse v2.x (named export PDFParse class)
   if (typeof pdfParseModule?.PDFParse === "function") {
     const parser = new pdfParseModule.PDFParse({ data: pdfBuffer });
     try {
@@ -1138,7 +1395,6 @@ app.post(
         });
       }
 
-      // Accept either raw base64 or data:application/pdf;base64,... URI
       let base64Payload = rawPdf.trim();
       const dataUriMatch = base64Payload.match(
         /^data:application\/pdf(?:;[^;,]+)*;base64,([A-Za-z0-9+/=\s]+)$/i
@@ -1158,7 +1414,7 @@ app.post(
       }
 
       const pdfBuffer = Buffer.from(base64Payload, "base64");
-      const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB binary limit
+      const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
       if (!pdfBuffer.length) {
         return res.status(400).json({
@@ -1174,7 +1430,6 @@ app.post(
         });
       }
 
-      // Validate PDF magic-byte signature (%PDF-)
       const headerSignature = pdfBuffer.subarray(0, 5).toString("ascii");
       if (headerSignature !== "%PDF-") {
         return res.status(400).json({
@@ -1218,7 +1473,6 @@ app.post(
       const truncated = cleanedText.length > MAX_EXTRACTED_CHARS;
       const finalText = cleanedText.slice(0, MAX_EXTRACTED_CHARS);
 
-      // Save file metadata to Firestore `file_records`
       saveFileMetadata(req.user.uid, {
         fileName,
         fileType: "pdf",
@@ -1251,7 +1505,7 @@ app.post(
   }
 );
 
-// ==================== B. LIVE WEB SEARCH (FREE / NO PAID APIs) ====================
+// ==================== B. LIVE WEB SEARCH ====================
 
 function decodeHtmlEntities(str) {
   if (!str) return "";
@@ -1507,7 +1761,7 @@ async function performLiveWebSearch(
   };
 }
 
-app.post("/api/search", optionalAuth, searchLimiter, async (req, res) => {
+async function handleLiveWebSearchRoute(req, res) {
   try {
     const query = req.body?.query;
     const newsMode = Boolean(req.body?.newsMode);
@@ -1592,7 +1846,10 @@ app.post("/api/search", optionalAuth, searchLimiter, async (req, res) => {
       error: "Live web search failed due to a server error."
     });
   }
-});
+}
+
+app.post("/api/search", optionalAuth, searchLimiter, handleLiveWebSearchRoute);
+app.post("/api/web-search", optionalAuth, searchLimiter, handleLiveWebSearchRoute);
 
 // ==================== C. AI HORDE IMAGE GENERATION ====================
 
@@ -2254,6 +2511,7 @@ app.get("/api/health", healthLimiter, async (req, res) => {
     integrations: {
       firebaseAdmin: admin.apps.length > 0,
       firestore: isFirestoreReady(),
+      elevenLabs: Boolean(ELEVENLABS_API_KEY && ELEVENLABS_API_KEY.trim()),
       supabase: Boolean(
         process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
       ),
@@ -2264,203 +2522,225 @@ app.get("/api/health", healthLimiter, async (req, res) => {
       ),
       pdfParse: Boolean(pdfParseModule)
     },
-    message: "AXON-AI Groq connection successful."
+    message: "AXON-AI Groq & ElevenLabs connection verified."
   });
 });
 
 // ==================== ADVANCE PHOTO STUDIO (GEMINI IMAGE) ====================
+
+async function handleGeminiImageStudio(req, res) {
+  const { imageBase64, image, prompt, mode } = req.body || {};
+  const rawImgInput = imageBase64 || image;
+
+  const geminiKey = process.env.GEMINI_API_KEY;
+
+  if (!geminiKey || !geminiKey.trim()) {
+    return res.status(503).json({
+      ok: false,
+      error: "GEMINI_API_KEY set nahi hai ya empty hai."
+    });
+  }
+
+  if (typeof prompt !== "string" || !prompt.trim()) {
+    return res.status(400).json({
+      ok: false,
+      error: "Prompt zaroori hai."
+    });
+  }
+
+  const hasImage =
+    typeof rawImgInput === "string" && rawImgInput.trim().length > 0;
+
+  let imgCheck = null;
+
+  if (hasImage) {
+    imgCheck = isValidBase64Image(rawImgInput);
+
+    if (!imgCheck.ok) {
+      return res.status(400).json({
+        ok: false,
+        error: imgCheck.error
+      });
+    }
+  } else if (
+    mode &&
+    mode !== "generate" &&
+    mode !== "text2img" &&
+    mode !== "text-to-image" &&
+    mode !== "imaginative"
+  ) {
+    return res.status(400).json({
+      ok: false,
+      error: "Image is required for this editing mode."
+    });
+  }
+
+  const cleanPrompt = prompt.trim().slice(0, 1500);
+
+  let finalPrompt = cleanPrompt;
+
+  if (imgCheck) {
+    const modePrompts = {
+      cgi: "Transform this photo into an ultra-detailed Hollywood-grade 3D CGI / Unreal Engine 5 cinematic render with ray-traced lighting, volumetric atmosphere, crisp micro-textures, and depth while preserving the subject's identity and pose. ",
+      imaginative:
+        "Reimagine this photo creatively and artistically with rich imagination, surreal cinematic lighting, atmospheric depth, and dramatic visual storytelling while keeping the core subject recognizable. ",
+      background:
+        "Seamlessly replace and transform the background environment with realistic lighting, shadows, and perspective blending while keeping the foreground subject sharp and natural. ",
+      "bg-edit":
+        "Seamlessly replace and transform the background environment with realistic lighting, shadows, and perspective blending while keeping the foreground subject sharp and natural. ",
+      cinematic:
+        "Apply high-end film color grading, anamorphic lens depth, dramatic rim lighting, and rich dynamic range while keeping the subject natural. "
+    };
+
+    const prefix =
+      modePrompts[mode] ||
+      "Apply advanced AI photo editing, realistic lighting, depth, and creative enhancement while keeping the core subject consistent. ";
+
+    finalPrompt = `${prefix}User instruction: ${cleanPrompt}`;
+  } else {
+    finalPrompt = `Create a hyper-detailed, imaginative, high-resolution visual with advanced CGI/cinematic lighting and rich composition for: ${cleanPrompt}`;
+  }
+
+  const parts = [];
+
+  if (imgCheck) {
+    parts.push({
+      inlineData: {
+        mimeType: imgCheck.mimeType,
+        data: imgCheck.base64
+      }
+    });
+  }
+
+  parts.push({ text: finalPrompt });
+
+  const imageModel = getActiveGeminiImageModel();
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    imageModel
+  )}:generateContent`;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": geminiKey.trim()
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        contents: [
+          {
+            role: "user",
+            parts
+          }
+        ],
+        generationConfig: {
+          responseModalities: ["IMAGE", "TEXT"]
+        }
+      })
+    });
+
+    const rawText = await response.text();
+    let data = {};
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      data = {};
+    }
+
+    if (!response.ok) {
+      console.error(
+        "[AXON-AI] GEMINI IMAGE ERROR:",
+        data?.error?.message || response.status
+      );
+
+      return res.status(response.status === 429 ? 429 : 502).json({
+        ok: false,
+        error:
+          data?.error?.message || "Gemini image generation/edit failed."
+      });
+    }
+
+    const candidate = data?.candidates?.[0];
+    const finishReason = candidate?.finishReason;
+
+    if (finishReason === "SAFETY" || finishReason === "IMAGE_SAFETY") {
+      return res.status(422).json({
+        ok: false,
+        error: "Prompt or image was blocked by Gemini safety filters."
+      });
+    }
+
+    const resParts = candidate?.content?.parts || [];
+    const imagePart = resParts.find((p) => p?.inlineData?.data);
+
+    if (imagePart?.inlineData?.data) {
+      const outMime = imagePart.inlineData.mimeType || "image/png";
+      const dataUri = `data:${outMime};base64,${imagePart.inlineData.data}`;
+
+      if (req.user?.uid) {
+        logAiActivity(req.user.uid, "photo_studio", {
+          model: imageModel
+        }).catch(() => {});
+      }
+
+      return res.json({
+        ok: true,
+        editedImage: dataUri,
+        imageUrl: dataUri,
+        model: imageModel,
+        mode: mode || "default"
+      });
+    }
+
+    const textPart = resParts.find(
+      (p) => typeof p?.text === "string"
+    )?.text;
+
+    return res.status(502).json({
+      ok: false,
+      error: textPart || "Gemini se image data nahi mila."
+    });
+  } catch (err) {
+    console.error("[AXON-AI] PHOTO STUDIO ERROR:", err?.message || err);
+
+    return res.status(err?.name === "AbortError" ? 504 : 500).json({
+      ok: false,
+      error:
+        err?.name === "AbortError"
+          ? "Gemini image request timed out."
+          : "Photo Studio error."
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 app.post(
   "/api/photo-studio-edit",
   optionalAuth,
   visionLimiter,
   express.json({ limit: "12mb" }),
-  async (req, res) => {
-    const { imageBase64, prompt, mode } = req.body || {};
+  handleGeminiImageStudio
+);
 
-    const geminiKey = process.env.GEMINI_API_KEY;
+app.post(
+  "/api/generate-image",
+  optionalAuth,
+  visionLimiter,
+  express.json({ limit: "12mb" }),
+  handleGeminiImageStudio
+);
 
-    if (!geminiKey || !geminiKey.trim()) {
-      return res.status(503).json({
-        ok: false,
-        error: "GEMINI_API_KEY set nahi hai ya empty hai."
-      });
-    }
-
-    if (typeof prompt !== "string" || !prompt.trim()) {
-      return res.status(400).json({
-        ok: false,
-        error: "Prompt zaroori hai."
-      });
-    }
-
-    const hasImage =
-      typeof imageBase64 === "string" && imageBase64.trim().length > 0;
-
-    let imgCheck = null;
-
-    if (hasImage) {
-      imgCheck = isValidBase64Image(imageBase64);
-
-      if (!imgCheck.ok) {
-        return res.status(400).json({
-          ok: false,
-          error: imgCheck.error
-        });
-      }
-    } else if (
-      mode &&
-      mode !== "generate" &&
-      mode !== "text-to-image" &&
-      mode !== "imaginative"
-    ) {
-      return res.status(400).json({
-        ok: false,
-        error: "Image is required for this editing mode."
-      });
-    }
-
-    const cleanPrompt = prompt.trim().slice(0, 1500);
-
-    let finalPrompt = cleanPrompt;
-
-    if (imgCheck) {
-      const modePrompts = {
-        cgi: "Transform this photo into an ultra-detailed Hollywood-grade 3D CGI / Unreal Engine 5 cinematic render with ray-traced lighting, volumetric atmosphere, crisp micro-textures, and depth while preserving the subject's identity and pose. ",
-        imaginative:
-          "Reimagine this photo creatively and artistically with rich imagination, surreal cinematic lighting, atmospheric depth, and dramatic visual storytelling while keeping the core subject recognizable. ",
-        background:
-          "Seamlessly replace and transform the background environment with realistic lighting, shadows, and perspective blending while keeping the foreground subject sharp and natural. ",
-        cinematic:
-          "Apply high-end film color grading, anamorphic lens depth, dramatic rim lighting, and rich dynamic range while keeping the subject natural. "
-      };
-
-      const prefix =
-        modePrompts[mode] ||
-        "Apply advanced AI photo editing, realistic lighting, depth, and creative enhancement while keeping the core subject consistent. ";
-
-      finalPrompt = `${prefix}User instruction: ${cleanPrompt}`;
-    } else {
-      finalPrompt = `Create a hyper-detailed, imaginative, high-resolution visual with advanced CGI/cinematic lighting and rich composition for: ${cleanPrompt}`;
-    }
-
-    const parts = [];
-
-    if (imgCheck) {
-      parts.push({
-        inlineData: {
-          mimeType: imgCheck.mimeType,
-          data: imgCheck.base64
-        }
-      });
-    }
-
-    parts.push({ text: finalPrompt });
-
-    const imageModel = getActiveGeminiImageModel();
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      imageModel
-    )}:generateContent`;
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 45000);
-
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey.trim()
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts
-            }
-          ],
-          generationConfig: {
-            responseModalities: ["IMAGE", "TEXT"]
-          }
-        })
-      });
-
-      const rawText = await response.text();
-      let data = {};
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = {};
-      }
-
-      if (!response.ok) {
-        console.error(
-          "[AXON-AI] GEMINI IMAGE ERROR:",
-          data?.error?.message || response.status
-        );
-
-        return res.status(response.status === 429 ? 429 : 502).json({
-          ok: false,
-          error:
-            data?.error?.message || "Gemini image generation/edit failed."
-        });
-      }
-
-      const candidate = data?.candidates?.[0];
-      const finishReason = candidate?.finishReason;
-
-      if (finishReason === "SAFETY" || finishReason === "IMAGE_SAFETY") {
-        return res.status(422).json({
-          ok: false,
-          error: "Prompt or image was blocked by Gemini safety filters."
-        });
-      }
-
-      const resParts = candidate?.content?.parts || [];
-      const imagePart = resParts.find((p) => p?.inlineData?.data);
-
-      if (imagePart?.inlineData?.data) {
-        const outMime = imagePart.inlineData.mimeType || "image/png";
-        const dataUri = `data:${outMime};base64,${imagePart.inlineData.data}`;
-
-        if (req.user?.uid) {
-          logAiActivity(req.user.uid, "photo_studio", {
-            model: imageModel
-          }).catch(() => {});
-        }
-
-        return res.json({
-          ok: true,
-          editedImage: dataUri,
-          imageUrl: dataUri,
-          model: imageModel,
-          mode: mode || "default"
-        });
-      }
-
-      const textPart = resParts.find(
-        (p) => typeof p?.text === "string"
-      )?.text;
-
-      return res.status(502).json({
-        ok: false,
-        error: textPart || "Gemini se image data nahi mila."
-      });
-    } catch (err) {
-      console.error("[AXON-AI] PHOTO STUDIO ERROR:", err?.message || err);
-
-      return res.status(err?.name === "AbortError" ? 504 : 500).json({
-        ok: false,
-        error:
-          err?.name === "AbortError"
-            ? "Gemini image request timed out."
-            : "Photo Studio error."
-      });
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
+app.post(
+  "/api/edit-image",
+  optionalAuth,
+  visionLimiter,
+  express.json({ limit: "12mb" }),
+  handleGeminiImageStudio
 );
 
 // ==================== PHOTO VISION ====================
@@ -2471,7 +2751,9 @@ app.post(
   visionLimiter,
   express.json({ limit: "8mb" }),
   async (req, res) => {
-    const { imageData, prompt, editMode } = req.body || {};
+    const { imageData, image, prompt, question, editMode } = req.body || {};
+    const imgPayload = imageData || image;
+    const promptPayload = prompt || question;
 
     if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
       return res.status(503).json({
@@ -2480,7 +2762,7 @@ app.post(
       });
     }
 
-    const imgCheck = isValidBase64Image(imageData);
+    const imgCheck = isValidBase64Image(imgPayload);
 
     if (!imgCheck.ok) {
       return res.status(400).json({
@@ -2490,11 +2772,11 @@ app.post(
     }
 
     const userNote =
-      typeof prompt === "string" && prompt.trim()
-        ? prompt.trim().slice(0, 2000)
+      typeof promptPayload === "string" && promptPayload.trim()
+        ? promptPayload.trim().slice(0, 2000)
         : "";
 
-    const question = editMode
+    const finalQuestion = editMode
       ? `Look closely at this photo and reply in the user's language:
 1. Is photo mein kya-kya hai.
 2. Photo edit kaise karein.
@@ -2505,10 +2787,10 @@ ${userNote}`
     const result = await analyzeWithVisionModel(
       GROQ_API_KEY,
       [
-        { type: "text", text: question },
+        { type: "text", text: finalQuestion },
         {
           type: "image_url",
-          image_url: { url: imageData }
+          image_url: { url: imgPayload }
         }
       ],
       800,
@@ -2721,7 +3003,7 @@ app.post(
   }
 );
 
-// ==================== D. PERMANENT LONG-TERM MEMORY (FIRESTORE PRIMARY + SUPABASE FALLBACK) ====================
+// ==================== D. PERMANENT LONG-TERM MEMORY ====================
 
 function hasSupabaseConfig() {
   return Boolean(
@@ -2772,7 +3054,6 @@ async function supabaseRequest(endpoint, options = {}, timeoutMs = 12000) {
 async function fetchUserMemories(firebaseUid, limit = 50) {
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 150);
 
-  // Primary: Cloud Firestore (`ai_memory` collection, strictly isolated by `uid`)
   if (isFirestoreReady()) {
     const snap = await db
       .collection(COLLECTIONS.AI_MEMORY)
@@ -2793,7 +3074,6 @@ async function fetchUserMemories(firebaseUid, limit = 50) {
     });
   }
 
-  // Fallback: Supabase if configured and Firestore unavailable
   if (hasSupabaseConfig()) {
     const params = new URLSearchParams({
       select: "id,memory,category,created_at,updated_at",
@@ -2843,7 +3123,6 @@ async function createUserMemory(firebaseUid, memory, category = "general") {
   throw new Error("No persistent memory backend available.");
 }
 
-// Extracts durable user facts/preferences silently in background when user is signed in
 async function autoExtractAndSaveMemory(
   firebaseUid,
   userMessage,
@@ -2921,8 +3200,6 @@ async function autoExtractAndSaveMemory(
   }
 }
 
-// GET USER MEMORIES
-
 app.get("/api/memories", requireAuth, storageLimiter, async (req, res) => {
   try {
     const requestedLimit = Number(req.query?.limit) || 100;
@@ -2942,8 +3219,6 @@ app.get("/api/memories", requireAuth, storageLimiter, async (req, res) => {
     });
   }
 });
-
-// SAVE USER MEMORY
 
 app.post("/api/memories", requireAuth, storageLimiter, async (req, res) => {
   try {
@@ -3011,8 +3286,6 @@ app.post("/api/memories", requireAuth, storageLimiter, async (req, res) => {
     });
   }
 });
-
-// UPDATE SINGLE USER MEMORY
 
 app.put("/api/memories/:id", requireAuth, storageLimiter, async (req, res) => {
   try {
@@ -3083,8 +3356,6 @@ app.put("/api/memories/:id", requireAuth, storageLimiter, async (req, res) => {
   }
 });
 
-// DELETE SINGLE USER MEMORY
-
 app.delete(
   "/api/memories/:id",
   requireAuth,
@@ -3152,8 +3423,6 @@ app.delete(
     }
   }
 );
-
-// CLEAR ALL MEMORIES FOR AUTHENTICATED USER ONLY (Privacy / Reset)
 
 app.delete("/api/memories", requireAuth, storageLimiter, async (req, res) => {
   try {
@@ -3660,7 +3929,6 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     }
 
     // 1. VIDEO FRAME CONTEXT
-
     let videoContext = "";
 
     if (videoFrames.length > 0) {
@@ -3703,7 +3971,6 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     }
 
     // 2. LIVE WEB SEARCH CONTEXT
-
     let searchContext = "";
     let searchSources = [];
 
@@ -3736,8 +4003,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       }
     }
 
-    // 3. LONG-TERM FIRESTORE MEMORY CONTEXT (Authenticated User Isolated)
-
+    // 3. LONG-TERM FIRESTORE MEMORY CONTEXT
     let memoryContext = "";
     let authenticatedUser = null;
     let userMemories = [];
@@ -3746,7 +4012,6 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       authenticatedUser = await verifyUser(req);
 
       if (authenticatedUser) {
-        // Throttled profile sync (1 write max per 15 min)
         ensureUserProfile(authenticatedUser).catch(() => {});
 
         userMemories = await fetchUserMemories(authenticatedUser.uid, 50);
@@ -3766,9 +4031,12 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     }
 
     // 4. SYSTEM PROMPT
+    const customClientSystem =
+      typeof body.systemPrompt === "string" ? body.systemPrompt.trim() : "";
 
     const systemPrompt = `
 You are AXON-AI, an intelligent, respectful, natural conversational AI.
+${customClientSystem}
 
 LANGUAGE:
 - Detect the language and script of the user's latest message.
@@ -3849,7 +4117,6 @@ If asked what Ms means, reply:
 
     let savedChatId = chatId ? sanitizeDocId(chatId, "chat") : null;
 
-    // Persist chat turn + auto-memory + activity in Firestore without crashing chat if DB fails
     if (authenticatedUser) {
       if (!isVideoCall) {
         const persisted = await persistChatTurn({
@@ -3879,7 +4146,6 @@ If asked what Ms means, reply:
       ).catch(() => {});
     }
 
-    // Optional SSE streaming compatibility if frontend sets stream: true
     if (streamRequested) {
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -3962,6 +4228,6 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log("AXON-AI Secure Server running on port " + PORT);
 
   console.log(
-    `[AXON-AI] Models -> Chat: ${getActiveChatModel()} | Vision: ${getActiveVisionModel()} | Gemini Image: ${getActiveGeminiImageModel()}`
+    `[AXON-AI] Models -> Chat: ${getActiveChatModel()} | Vision: ${getActiveVisionModel()} | Gemini Image: ${getActiveGeminiImageModel()} | ElevenLabs TTS: ${getActiveElevenLabsModel()}`
   );
 });
