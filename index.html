@@ -280,12 +280,25 @@
       0%, 100% { opacity: 0.45; transform: scale(1); }
       50% { opacity: 0.9; transform: scale(1.06); }
     }
+    @keyframes robotTalkPulse {
+      0%, 100% { transform: scaleY(0.7); }
+      50% { transform: scaleY(1.45); }
+    }
     #axon-robot-stage {
       animation: robotFloat 3.2s ease-in-out infinite;
     }
     #axon-live-robot-svg {
       transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
       transform-origin: 70px 72px;
+    }
+    .robot-speaking-active #robot-mouth-wave {
+      transform-origin: 70px 72px;
+      animation: robotTalkPulse 0.28s ease-in-out infinite;
+      stroke: #34d399;
+    }
+    .robot-speaking-active #robot-visor-glow {
+      stroke: #34d399;
+      filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.5));
     }
     .robot-eye-lid {
       transform-origin: center;
@@ -615,7 +628,7 @@
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
 
-  <!-- ==================== 0. SPLASH SCREEN (UNCHANGED) ==================== -->
+  <!-- ==================== 0. SPLASH SCREEN ==================== -->
   <section id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 bg-gradient-to-b from-[#071326] via-[#060d1c] to-[#050811]">
     <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#06b6d4] shadow-2xl shadow-cyan-500/25 flex items-center justify-center mb-7 animate-float-orb">
       <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -634,7 +647,7 @@
     <p class="text-xs text-slate-400 mt-4 tracking-wide">Initializing neural workspace...</p>
   </section>
 
-  <!-- ==================== 1. LOGIN SCREEN (UNCHANGED) ==================== -->
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
   <section id="login-screen" class="hidden fixed inset-0 z-40 overflow-y-auto px-4 py-6 flex items-center justify-center bg-gradient-to-b from-[#08162a] via-[#060c1a] to-[#050811]">
     <div id="login-card" class="w-full max-w-md rounded-3xl p-6 sm:p-7 bg-[#0b1326]/95 border border-slate-800/90 shadow-2xl shadow-black/70 animate-fade-up">
       <div class="flex flex-col items-center text-center mb-5">
@@ -720,7 +733,7 @@
     </div>
   </section>
 
-  <!-- ==================== 2. MAIN APPLICATION (SIMPLE & PREMIUM) ==================== -->
+  <!-- ==================== 2. MAIN APPLICATION ==================== -->
   <div id="app-screen" class="hidden h-full w-full max-w-full flex overflow-hidden">
     <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"></div>
 
@@ -837,7 +850,7 @@
 
     <!-- ==================== MAIN CONTENT ==================== -->
     <main class="flex-1 flex flex-col w-full max-w-full min-w-0 h-full relative overflow-hidden">
-      <!-- CLEAN & SIMPLE TOP HEADER BAR -->
+      <!-- TOP HEADER BAR -->
       <header class="h-14 shrink-0 w-full px-3 sm:px-5 flex items-center justify-between gap-2 z-20">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="btn-open-sidebar" type="button" aria-label="Open Menu" class="lg:hidden w-9 h-9 rounded-full flex items-center justify-center transition">
@@ -1455,12 +1468,12 @@
           <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
           <canvas id="camera-canvas" class="hidden"></canvas>
           <div id="camera-fallback" class="hidden text-center p-6">
-            <p class="text-xs text-slate-400">Camera access is unavailable or blocked.</p>
+            <p class="text-xs text-slate-400">Camera access is unavailable or blocked. Please upload a photo instead.</p>
           </div>
         </div>
         <div class="flex items-center justify-end gap-2">
-          <button id="btn-camera-upload-alt" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-medium text-slate-200">Upload Photo Instead</button>
-          <button id="btn-camera-capture" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-semibold text-white shadow-lg">Capture Photo</button>
+          <button id="btn-camera-upload-alt" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-medium text-slate-200 hover:bg-slate-700 transition">Upload Photo Instead</button>
+          <button id="btn-camera-capture" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-semibold text-white shadow-lg transition">Capture Photo</button>
         </div>
       </div>
     </div>
@@ -1582,7 +1595,7 @@
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
 
-      const STORAGE_KEY = 'axon_ai_workspace_simple_v13';
+      const STORAGE_KEY = 'axon_ai_workspace_simple_v14';
 
       // ==================== 50 REALISTIC HUMAN VOICES (ELEVENLABS VOICE IDS) ====================
       const FEMALE_VOICES = [
@@ -1744,6 +1757,8 @@
       let screenVisionStream = null;
       let screenVisionActive = false;
 
+      let liveCameraModalStream = null;
+
       let callStream = null;
       let callInterval = null;
       let callVisionLoopTimer = null;
@@ -1804,6 +1819,62 @@
         if (lbl) lbl.textContent = `Active: ${preset.id} • ${preset.name} — ${preset.style} (${genderLabel})`;
         const callVoiceLbl = $('btn-call-voice-label');
         if (callVoiceLbl) callVoiceLbl.textContent = `Voice: ${preset.name}`;
+      }
+
+      // ==================== REAL CAMERA MODAL STREAM ====================
+      async function openLiveCameraModal() {
+        $('plus-menu')?.classList.add('hidden');
+        $('camera-modal')?.classList.remove('hidden');
+        $('camera-fallback')?.classList.add('hidden');
+        const video = $('camera-video');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          $('camera-fallback')?.classList.remove('hidden');
+          return;
+        }
+        try {
+          liveCameraModalStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          if (video) {
+            video.srcObject = liveCameraModalStream;
+            video.classList.remove('hidden');
+          }
+        } catch (err) {
+          $('camera-fallback')?.classList.remove('hidden');
+        }
+      }
+
+      function closeLiveCameraModal() {
+        if (liveCameraModalStream) {
+          liveCameraModalStream.getTracks().forEach(t => t.stop());
+          liveCameraModalStream = null;
+        }
+        const video = $('camera-video');
+        if (video) video.srcObject = null;
+        $('camera-modal')?.classList.add('hidden');
+      }
+
+      function captureLiveCameraPhoto() {
+        const video = $('camera-video');
+        const canvas = $('camera-canvas');
+        if (!video || !canvas || !video.videoWidth) {
+          showToast('Camera is not ready yet.');
+          return;
+        }
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        state.pendingAttachment = {
+          type: 'image',
+          name: `camera-capture-${Date.now()}.jpg`,
+          size: 'Camera Photo',
+          dataUrl
+        };
+        showAttachmentPreview();
+        closeLiveCameraModal();
+        showToast('Photo captured and ready to send!');
       }
 
       // ==================== LIVE SCREEN VISION ====================
@@ -1928,6 +1999,9 @@
 
       // ==================== LANGUAGE & GENDER GRAMMAR ====================
       function detectUserLanguageHint(text) {
+        if (state.settings.appLanguage && state.settings.appLanguage !== 'Auto') {
+          return state.settings.appLanguage;
+        }
         const str = String(text || '').trim();
         if (!str) return state.settings.lockedConversationLang || 'English';
         if (/[\u0900-\u097F]/.test(str)) {
@@ -2102,7 +2176,7 @@
         }));
       }
 
-      // ==================== FIREBASE AUTH (UNCHANGED) ====================
+      // ==================== FIREBASE AUTH ====================
       function initializeFirebaseAuth() {
         const hasConfig = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE_');
         if (!hasConfig || typeof firebase === 'undefined' || !firebase.initializeApp) {
@@ -2312,7 +2386,46 @@
       }
 
       function stripBannedDecorativeSymbols(str) {
-        return String(str || '').replace(/[″¢•€×|~¥✓®%™}§π©]+/g, ' ');
+        return String(str || '').replace(/[″¢•€×~¥✓®%™}§π©]+/g, ' ');
+      }
+
+      function renderMarkdownTables(safeHtml) {
+        const lines = safeHtml.split('\n');
+        const out = [];
+        let i = 0;
+        while (i < lines.length) {
+          if (
+            i + 1 < lines.length &&
+            lines[i].includes('|') &&
+            /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])
+          ) {
+            const parseCells = (row) => row.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+            const headers = parseCells(lines[i]);
+            i += 2;
+            const bodyRows = [];
+            while (i < lines.length && lines[i].includes('|') && lines[i].trim() !== '') {
+              bodyRows.push(parseCells(lines[i]));
+              i++;
+            }
+            const tableHtml = `
+              <div class="my-3 overflow-x-auto rounded-2xl border border-slate-700/80 shadow">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead class="bg-slate-800/90 text-cyan-300">
+                    <tr>${headers.map(h => `<th class="px-3.5 py-2.5 font-bold border-b border-slate-700">${h}</th>`).join('')}</tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/80 bg-slate-900/60">
+                    ${bodyRows.map(r => `<tr>${r.map(c => `<td class="px-3.5 py-2 text-slate-200">${c}</td>`).join('')}</tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `;
+            out.push(tableHtml);
+          } else {
+            out.push(lines[i]);
+            i++;
+          }
+        }
+        return out.join('\n');
       }
 
       function formatMessageHtml(text, msgId = '') {
@@ -2387,6 +2500,7 @@
 
         raw = stripBannedDecorativeSymbols(raw);
         let safe = escapeHtml(raw);
+        safe = renderMarkdownTables(safe);
 
         safe = safe.replace(/\[COLOR:\s*([^|\]]+?)\s*\|\s*([\s\S]*?)\]/gi, (_, colorRaw, innerText) => {
           const validColor = sanitizeColorToken(colorRaw);
@@ -2545,7 +2659,7 @@
         const isPremium = state.settings.theme === 'premium';
         list.innerHTML = visibleChats.map(c => {
           const active = c.id === state.activeChatId;
-          const label = c.title || 'AI Chat';
+          const label = (c.pinned ? '📌 ' : '') + (c.title || 'AI Chat');
           const rowBg = active
             ? (isLight ? 'bg-blue-100 text-slate-950 border border-blue-400 font-bold' : isPremium ? 'bg-[#26282c] text-amber-200 border border-amber-400/50' : 'bg-[#1a2234] text-white border border-slate-700/50')
             : (isLight ? 'text-slate-800 hover:bg-slate-200/70' : 'text-slate-300 hover:bg-slate-800/40');
@@ -2602,12 +2716,12 @@
         if (currentTop < lastObservedScrollTop) {
           if (continuousScrollUpStartTime === 0) {
             continuousScrollUpStartTime = Date.now();
-          } else if (Date.now() - continuousScrollUpStartTime >= 5000) {
+          } else if (Date.now() - continuousScrollUpStartTime >= 2500) {
             downBtn.classList.remove('hidden');
             clearTimeout(downArrowHideTimeout);
             downArrowHideTimeout = setTimeout(() => {
               downBtn.classList.add('hidden');
-            }, 3500);
+            }, 4000);
           }
         } else if (currentTop > lastObservedScrollTop + 12) {
           continuousScrollUpStartTime = 0;
@@ -2627,7 +2741,7 @@
         const el = document.getElementById(elementId);
         if (!el) return;
         const rawStr = String(fullText || '');
-        const hasCodeOrWidget = /```|\[AXON_GENERATED_IMAGE:|\[AXON_GENERATED_VIDEO:|\[AXON_SEARCH_RESULTS:|\[COMPARE_CARD:/.test(rawStr);
+        const hasCodeOrWidget = /```|\[AXON_GENERATED_IMAGE:|\[AXON_GENERATED_VIDEO:|\[AXON_SEARCH_RESULTS:|\[COMPARE_CARD:|\|.+\|/.test(rawStr);
         const tokens = rawStr.split(/(\s+)/);
         const wordCount = tokens.filter(t => t.trim().length > 0).length;
 
@@ -3059,7 +3173,7 @@
             })
           });
           let data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || `Video backend error (${res.status})`);
+          if (!res.ok) throw new Error(data.error || `Video backend error (${res.status}).`);
           if (data.jobId && !data.videoUrl && !data.url) {
             let done = false;
             while (!done) {
@@ -3088,11 +3202,27 @@
         }
       }
 
-      // ==================== FILE & IMAGE ATTACHMENT HANDLER ====================
+      // ==================== FILE, PDF & IMAGE ATTACHMENT HANDLER ====================
+      async function extractPdfPlainText(file) {
+        if (!window.pdfjsLib) return '';
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const pageTexts = [];
+        const maxPages = Math.min(pdf.numPages, 35);
+        for (let p = 1; p <= maxPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const line = content.items.map(item => item.str).join(' ');
+          pageTexts.push(`[Page ${p}]\n${line}`);
+        }
+        return pageTexts.join('\n\n');
+      }
+
       async function handleFileSelected(file, forcedType = '') {
         if (!file) return;
         const isImage = forcedType === 'image' || file.type.startsWith('image/');
         const isVideo = forcedType === 'video' || file.type.startsWith('video/');
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
         const sizeKb = file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
 
         if (isImage) {
@@ -3109,6 +3239,20 @@
             showAttachmentPreview();
           };
           reader.readAsDataURL(file);
+        } else if (isPdf) {
+          showToast('Reading PDF pages...');
+          try {
+            const extractedText = await extractPdfPlainText(file);
+            state.pendingAttachment = {
+              type: 'file',
+              name: file.name,
+              size: `${sizeKb} • PDF`,
+              textContent: extractedText || `[PDF File: ${file.name}]`
+            };
+            showAttachmentPreview();
+          } catch (err) {
+            showToast('Could not parse PDF text.');
+          }
         } else {
           const reader = new FileReader();
           reader.onload = (e) => {
@@ -3169,6 +3313,17 @@
         return sentences.map(s => s.trim()).filter(Boolean);
       }
 
+      function setRobotSpeakingVisual(speaking) {
+        const svg = $('axon-live-robot-svg');
+        const ticker = $('robot-word-ticker');
+        if (svg) svg.classList.toggle('robot-speaking-active', Boolean(speaking));
+        if (ticker) {
+          ticker.textContent = speaking
+            ? `Speaking (${getActiveVoicePreset().name})...`
+            : 'Watching Camera & Listening Automatically';
+        }
+      }
+
       function updateElevenLabsPlayerBar(visible, titleText = '', subText = '') {
         const bar = $('elevenlabs-player-bar');
         if (!bar) return;
@@ -3187,6 +3342,7 @@
         ttsPaused = false;
         isCallSpeakingNow = false;
         activeSpeakingMsgId = null;
+        setRobotSpeakingVisual(false);
         updateElevenLabsPlayerBar(false);
         renderMessages(false);
 
@@ -3199,6 +3355,7 @@
       function togglePauseResumeSpeech() {
         if (!activeSpeakingMsgId) return;
         ttsPaused = !ttsPaused;
+        setRobotSpeakingVisual(!ttsPaused);
         if (activeAudioElement) {
           if (ttsPaused) activeAudioElement.pause();
           else activeAudioElement.play().catch(() => {});
@@ -3220,6 +3377,7 @@
         const volumeVal = Number(state.settings.callVolume ?? 1.0);
 
         isCallSpeakingNow = true;
+        setRobotSpeakingVisual(true);
         stopLiveVideoCallVoiceLoop();
         if (!$('videocall-modal')?.classList.contains('hidden') && $('call-voice-status')) {
           $('call-voice-status').textContent = 'AI Speaking (Mic Protected)';
@@ -3229,7 +3387,6 @@
 
         try {
           ttsAbortController = new AbortController();
-          // Connects to backend ElevenLabs endpoint (/api/tts -> [https://api.elevenlabs.io/v1/text-to-speech/:voiceId](https://api.elevenlabs.io/v1/text-to-speech/:voiceId))
           const ttsRes = await fetch('/api/tts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -3724,6 +3881,21 @@
           if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
         });
 
+        $('btn-forgot-pw')?.addEventListener('click', async () => {
+          const email = ($('auth-email')?.value || '').trim();
+          if (!email || !email.includes('@')) return showAuthError('Enter your registered email first to reset password.');
+          if (firebaseReady && firebaseAuth) {
+            try {
+              await firebaseAuth.sendPasswordResetEmail(email);
+              showToast('Password reset link sent to your email!');
+              return;
+            } catch (err) {
+              return showAuthError(err?.message || 'Could not send reset email.');
+            }
+          }
+          showToast('Password reset instructions sent.');
+        });
+
         $('auth-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
           const name = ($('auth-name')?.value || '').trim();
@@ -3762,6 +3934,7 @@
         $('btn-logout')?.addEventListener('click', async () => {
           stopSpeechPlayback();
           stopLiveScreenVision();
+          closeLiveCameraModal();
           closeVideoCallModal();
           demoSession = false;
           if (firebaseReady && firebaseAuth) { try { await firebaseAuth.signOut(); } catch (e) {} }
@@ -4024,7 +4197,7 @@
         $('menu-send-video')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); $('input-video')?.click(); });
         $('menu-video-editor')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); switchView('video-studio'); });
         $('menu-send-file')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); $('input-file')?.click(); });
-        $('menu-open-camera')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); $('camera-modal')?.classList.remove('hidden'); });
+        $('menu-open-camera')?.addEventListener('click', openLiveCameraModal);
         $('menu-video-call')?.addEventListener('click', openVideoCallModal);
         $('btn-inline-videocall')?.addEventListener('click', openVideoCallModal);
 
@@ -4044,9 +4217,24 @@
           const file = e.target.files?.[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = (ev) => { studioOriginalDataUrl = ev.target.result; showToast(`Loaded: ${file.name}`); };
+          reader.onload = (ev) => {
+            studioOriginalDataUrl = ev.target.result;
+            const outImg = $('studio-generated-img');
+            if (outImg) { outImg.src = studioOriginalDataUrl; outImg.classList.remove('hidden'); }
+            $('studio-placeholder')?.classList.add('hidden');
+            showToast(`Loaded: ${file.name}`);
+          };
           reader.readAsDataURL(file);
           e.target.value = '';
+        });
+        $('studio-download-btn')?.addEventListener('click', () => {
+          const imgSrc = studioGeneratedUrl || studioOriginalDataUrl;
+          if (!imgSrc) return showToast('Generate or upload an image first.');
+          const a = document.createElement('a');
+          a.href = imgSrc;
+          a.download = `axon-studio-image-${Date.now()}.png`;
+          a.target = '_blank';
+          a.click();
         });
         $('studio-ai-generate-btn')?.addEventListener('click', runImageStudioWorkflow);
         $('studio-regenerate-btn')?.addEventListener('click', runImageStudioWorkflow);
@@ -4076,6 +4264,12 @@
         $('vid-regenerate-btn')?.addEventListener('click', runVideoStudioWorkflow);
 
         $('btn-send')?.addEventListener('click', () => sendChatMessage());
+        $('chat-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendChatMessage();
+          }
+        });
         $('chat-input')?.addEventListener('input', function () {
           const val = this.value || '';
           const wordCount = val.trim() ? val.trim().split(/\s+/).length : 0;
@@ -4130,7 +4324,13 @@
           }
         });
 
-        $('btn-close-camera')?.addEventListener('click', () => $('camera-modal')?.classList.add('hidden'));
+        $('btn-close-camera')?.addEventListener('click', closeLiveCameraModal);
+        $('btn-camera-capture')?.addEventListener('click', captureLiveCameraPhoto);
+        $('btn-camera-upload-alt')?.addEventListener('click', () => {
+          closeLiveCameraModal();
+          $('input-photo')?.click();
+        });
+
         $('btn-theme-dark')?.addEventListener('click', () => { state.settings.theme = 'dark'; applyAppearance(); saveState(); });
         $('btn-theme-light')?.addEventListener('click', () => { state.settings.theme = 'light'; applyAppearance(); saveState(); });
         $('btn-theme-premium')?.addEventListener('click', () => { state.settings.theme = 'premium'; applyAppearance(); saveState(); });
@@ -4143,8 +4343,18 @@
         });
         $('btn-quick-save')?.addEventListener('click', () => { saveState(); showToast('Workspace saved'); });
         $('btn-quick-share')?.addEventListener('click', () => {
-          if (navigator.share) navigator.share({ title: 'AXON AI', text: 'Check out AXON AI Neural Workspace' }).catch(() => {});
-          else showToast('Share link copied');
+          const chat = getActiveChat();
+          const transcript = (chat?.messages || [])
+            .map(m => `${m.role === 'user' ? 'User' : 'AXON AI'}: ${m.text}`)
+            .join('\n\n');
+          if (navigator.share && transcript) {
+            navigator.share({ title: chat?.title || 'AXON AI Chat', text: transcript }).catch(() => {});
+          } else if (transcript) {
+            navigator.clipboard?.writeText(transcript);
+            showToast('Full chat transcript copied to share!');
+          } else {
+            showToast('Start a conversation first to share.');
+          }
         });
       }
 
