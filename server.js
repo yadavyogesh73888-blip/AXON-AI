@@ -25,6 +25,10 @@ const GROQ_API_KEY_VIDEO_CALL =
 
 const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
 
+const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
+const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
+const CLOUDFLARE_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+
 if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
   console.warn("[AXON-AI] Warning: GROQ_API_KEY is missing.");
 }
@@ -35,6 +39,17 @@ if (!GROQ_API_KEY_VIDEO_CALL || !GROQ_API_KEY_VIDEO_CALL.trim()) {
 
 if (!ELEVENLABS_API_KEY || !ELEVENLABS_API_KEY.trim()) {
   console.warn("[AXON-AI] Warning: ELEVENLABS_API_KEY is missing.");
+}
+
+if (
+  !CLOUDFLARE_ACCOUNT_ID ||
+  !CLOUDFLARE_ACCOUNT_ID.trim() ||
+  !CLOUDFLARE_API_TOKEN ||
+  !CLOUDFLARE_API_TOKEN.trim()
+) {
+  console.warn(
+    "[AXON-AI] Warning: CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN is missing."
+  );
 }
 
 const app = express();
@@ -350,11 +365,8 @@ function getActiveVisionModel() {
   );
 }
 
-function getActiveGeminiImageModel() {
-  return sanitizeModel(
-    process.env.GEMINI_IMAGE_MODEL,
-    "gemini-2.5-flash-image"
-  );
+function getActiveCloudflareImageModel() {
+  return CLOUDFLARE_IMAGE_MODEL;
 }
 
 function getActiveElevenLabsModel() {
@@ -2515,7 +2527,12 @@ app.get("/api/health", healthLimiter, async (req, res) => {
       supabase: Boolean(
         process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
       ),
-      geminiImage: Boolean(process.env.GEMINI_API_KEY),
+      cloudflareImage: Boolean(
+        CLOUDFLARE_ACCOUNT_ID &&
+          CLOUDFLARE_ACCOUNT_ID.trim() &&
+          CLOUDFLARE_API_TOKEN &&
+          CLOUDFLARE_API_TOKEN.trim()
+      ),
       aiHorde: Boolean(process.env.AI_HORDE_API_KEY),
       videoCallKeyConfigured: Boolean(
         GROQ_API_KEY_VIDEO_CALL && GROQ_API_KEY_VIDEO_CALL.trim()
@@ -2526,18 +2543,20 @@ app.get("/api/health", healthLimiter, async (req, res) => {
   });
 });
 
-// ==================== ADVANCE PHOTO STUDIO (GEMINI IMAGE) ====================
+// ==================== CLOUDFLARE WORKERS AI IMAGE GENERATION ====================
 
-async function handleGeminiImageStudio(req, res) {
-  const { imageBase64, image, prompt, mode } = req.body || {};
+async function handleCloudflareImageGeneration(req, res) {
+  const { imageBase64, image, prompt, mode, steps } = req.body || {};
   const rawImgInput = imageBase64 || image;
 
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const accountId = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
+  const apiToken = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
 
-  if (!geminiKey || !geminiKey.trim()) {
+  if (!accountId || !apiToken) {
     return res.status(503).json({
       ok: false,
-      error: "GEMINI_API_KEY set nahi hai ya empty hai."
+      error:
+        "Cloudflare Image Generation is not configured on the server (CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN missing)."
     });
   }
 
@@ -2551,73 +2570,24 @@ async function handleGeminiImageStudio(req, res) {
   const hasImage =
     typeof rawImgInput === "string" && rawImgInput.trim().length > 0;
 
-  let imgCheck = null;
-
   if (hasImage) {
-    imgCheck = isValidBase64Image(rawImgInput);
-
-    if (!imgCheck.ok) {
-      return res.status(400).json({
-        ok: false,
-        error: imgCheck.error
-      });
-    }
-  } else if (
-    mode &&
-    mode !== "generate" &&
-    mode !== "text2img" &&
-    mode !== "text-to-image" &&
-    mode !== "imaginative"
-  ) {
     return res.status(400).json({
       ok: false,
-      error: "Image is required for this editing mode."
+      error:
+        "Cloudflare Flux-1-Schnell supports text-to-image generation only. Please generate an image using a text prompt without uploading a reference image."
     });
   }
 
   const cleanPrompt = prompt.trim().slice(0, 1500);
+  const parsedSteps = Number(steps);
+  const numSteps = Number.isFinite(parsedSteps)
+    ? Math.min(8, Math.max(1, Math.round(parsedSteps)))
+    : 4;
 
-  let finalPrompt = cleanPrompt;
-
-  if (imgCheck) {
-    const modePrompts = {
-      cgi: "Transform this photo into an ultra-detailed Hollywood-grade 3D CGI / Unreal Engine 5 cinematic render with ray-traced lighting, volumetric atmosphere, crisp micro-textures, and depth while preserving the subject's identity and pose. ",
-      imaginative:
-        "Reimagine this photo creatively and artistically with rich imagination, surreal cinematic lighting, atmospheric depth, and dramatic visual storytelling while keeping the core subject recognizable. ",
-      background:
-        "Seamlessly replace and transform the background environment with realistic lighting, shadows, and perspective blending while keeping the foreground subject sharp and natural. ",
-      "bg-edit":
-        "Seamlessly replace and transform the background environment with realistic lighting, shadows, and perspective blending while keeping the foreground subject sharp and natural. ",
-      cinematic:
-        "Apply high-end film color grading, anamorphic lens depth, dramatic rim lighting, and rich dynamic range while keeping the subject natural. "
-    };
-
-    const prefix =
-      modePrompts[mode] ||
-      "Apply advanced AI photo editing, realistic lighting, depth, and creative enhancement while keeping the core subject consistent. ";
-
-    finalPrompt = `${prefix}User instruction: ${cleanPrompt}`;
-  } else {
-    finalPrompt = `Create a hyper-detailed, imaginative, high-resolution visual with advanced CGI/cinematic lighting and rich composition for: ${cleanPrompt}`;
-  }
-
-  const parts = [];
-
-  if (imgCheck) {
-    parts.push({
-      inlineData: {
-        mimeType: imgCheck.mimeType,
-        data: imgCheck.base64
-      }
-    });
-  }
-
-  parts.push({ text: finalPrompt });
-
-  const imageModel = getActiveGeminiImageModel();
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    imageModel
-  )}:generateContent`;
+  const imageModel = getActiveCloudflareImageModel();
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(
+    accountId
+  )}/ai/run/${imageModel}`;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
@@ -2627,92 +2597,136 @@ async function handleGeminiImageStudio(req, res) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-goog-api-key": geminiKey.trim()
+        Authorization: `Bearer ${apiToken}`,
+        Accept: "application/json, image/png, image/jpeg"
       },
       signal: controller.signal,
       body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts
-          }
-        ],
-        generationConfig: {
-          responseModalities: ["IMAGE", "TEXT"]
-        }
+        prompt: cleanPrompt,
+        num_steps: numSteps
       })
     });
 
-    const rawText = await response.text();
-    let data = {};
-    try {
-      data = JSON.parse(rawText);
-    } catch {
-      data = {};
-    }
+    const contentType = (
+      response.headers.get("content-type") || ""
+    ).toLowerCase();
 
     if (!response.ok) {
-      console.error(
-        "[AXON-AI] GEMINI IMAGE ERROR:",
-        data?.error?.message || response.status
-      );
-
-      return res.status(response.status === 429 ? 429 : 502).json({
-        ok: false,
-        error:
-          data?.error?.message || "Gemini image generation/edit failed."
-      });
-    }
-
-    const candidate = data?.candidates?.[0];
-    const finishReason = candidate?.finishReason;
-
-    if (finishReason === "SAFETY" || finishReason === "IMAGE_SAFETY") {
-      return res.status(422).json({
-        ok: false,
-        error: "Prompt or image was blocked by Gemini safety filters."
-      });
-    }
-
-    const resParts = candidate?.content?.parts || [];
-    const imagePart = resParts.find((p) => p?.inlineData?.data);
-
-    if (imagePart?.inlineData?.data) {
-      const outMime = imagePart.inlineData.mimeType || "image/png";
-      const dataUri = `data:${outMime};base64,${imagePart.inlineData.data}`;
-
-      if (req.user?.uid) {
-        logAiActivity(req.user.uid, "photo_studio", {
-          model: imageModel
-        }).catch(() => {});
+      const errRaw = await response.text().catch(() => "");
+      let errJson = {};
+      try {
+        errJson = JSON.parse(errRaw);
+      } catch {
+        errJson = {};
       }
 
-      return res.json({
-        ok: true,
-        editedImage: dataUri,
-        imageUrl: dataUri,
-        model: imageModel,
-        mode: mode || "default"
-      });
+      const cfMessage =
+        errJson?.errors?.[0]?.message ||
+        errJson?.messages?.[0]?.message ||
+        errJson?.error ||
+        `Cloudflare Workers AI error (HTTP ${response.status}).`;
+
+      console.error(
+        `[AXON-AI] CLOUDFLARE IMAGE ERROR (${response.status}):`,
+        cfMessage
+      );
+
+      if (response.status === 429) {
+        return res.status(429).json({
+          ok: false,
+          error:
+            "Cloudflare AI daily quota or rate limit reached. Please try again later."
+        });
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        return res.status(502).json({
+          ok: false,
+          error:
+            "Cloudflare AI authentication failed. Check server API credentials."
+        });
+      }
+
+      return res
+        .status(
+          response.status >= 400 && response.status < 500 ? response.status : 502
+        )
+        .json({
+          ok: false,
+          error: cfMessage
+        });
     }
 
-    const textPart = resParts.find(
-      (p) => typeof p?.text === "string"
-    )?.text;
+    let dataUri = "";
 
-    return res.status(502).json({
-      ok: false,
-      error: textPart || "Gemini se image data nahi mila."
+    if (contentType.startsWith("image/")) {
+      const imgBuffer = Buffer.from(await response.arrayBuffer());
+      if (!imgBuffer.length) {
+        return res.status(502).json({
+          ok: false,
+          error: "Cloudflare returned an empty image."
+        });
+      }
+      const mime = contentType.split(";")[0].trim() || "image/png";
+      dataUri = `data:${mime};base64,${imgBuffer.toString("base64")}`;
+    } else {
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = {};
+      }
+
+      if (data?.success === false) {
+        const cfErr =
+          data?.errors?.[0]?.message ||
+          "Cloudflare Workers AI failed to generate the image.";
+        return res.status(502).json({
+          ok: false,
+          error: cfErr
+        });
+      }
+
+      const base64Img =
+        data?.result?.image ||
+        (typeof data?.result === "string" ? data.result : "") ||
+        data?.image;
+
+      if (!base64Img || typeof base64Img !== "string") {
+        return res.status(502).json({
+          ok: false,
+          error: "Cloudflare se image data nahi mila."
+        });
+      }
+
+      dataUri = base64Img.startsWith("data:image/")
+        ? base64Img
+        : `data:image/jpeg;base64,${base64Img}`;
+    }
+
+    if (req.user?.uid) {
+      logAiActivity(req.user.uid, "cloudflare_image", {
+        model: imageModel
+      }).catch(() => {});
+    }
+
+    return res.json({
+      ok: true,
+      editedImage: dataUri,
+      imageUrl: dataUri,
+      model: imageModel,
+      mode: mode || "generate"
     });
   } catch (err) {
-    console.error("[AXON-AI] PHOTO STUDIO ERROR:", err?.message || err);
+    const isTimeout = err?.name === "AbortError";
+    console.error("[AXON-AI] CLOUDFLARE IMAGE EXCEPTION:", err?.message || err);
 
-    return res.status(err?.name === "AbortError" ? 504 : 500).json({
+    return res.status(isTimeout ? 504 : 502).json({
       ok: false,
-      error:
-        err?.name === "AbortError"
-          ? "Gemini image request timed out."
-          : "Photo Studio error."
+      error: isTimeout
+        ? "Cloudflare image generation timed out. Please try again."
+        : "Could not reach Cloudflare Workers AI service."
     });
   } finally {
     clearTimeout(timeout);
@@ -2724,7 +2738,7 @@ app.post(
   optionalAuth,
   visionLimiter,
   express.json({ limit: "12mb" }),
-  handleGeminiImageStudio
+  handleCloudflareImageGeneration
 );
 
 app.post(
@@ -2732,7 +2746,7 @@ app.post(
   optionalAuth,
   visionLimiter,
   express.json({ limit: "12mb" }),
-  handleGeminiImageStudio
+  handleCloudflareImageGeneration
 );
 
 app.post(
@@ -2740,7 +2754,7 @@ app.post(
   optionalAuth,
   visionLimiter,
   express.json({ limit: "12mb" }),
-  handleGeminiImageStudio
+  handleCloudflareImageGeneration
 );
 
 // ==================== PHOTO VISION ====================
@@ -4228,6 +4242,6 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log("AXON-AI Secure Server running on port " + PORT);
 
   console.log(
-    `[AXON-AI] Models -> Chat: ${getActiveChatModel()} | Vision: ${getActiveVisionModel()} | Gemini Image: ${getActiveGeminiImageModel()} | ElevenLabs TTS: ${getActiveElevenLabsModel()}`
+    `[AXON-AI] Models -> Chat: ${getActiveChatModel()} | Vision: ${getActiveVisionModel()} | Cloudflare Image: ${getActiveCloudflareImageModel()} | ElevenLabs TTS: ${getActiveElevenLabsModel()}`
   );
 });
