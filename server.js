@@ -186,29 +186,37 @@ const defaultAllowedOrigins = [
 
 const envAllowedOrigins = (process.env.ALLOWED_ORIGINS || "")
   .split(",")
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, "").toLowerCase())
   .filter(Boolean);
 
 const allowedOriginsSet = new Set([
-  ...defaultAllowedOrigins,
+  ...defaultAllowedOrigins.map((o) => o.toLowerCase()),
   ...envAllowedOrigins
 ]);
 
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow same-origin browser requests / curl / server-to-server where Origin header is omitted
-      if (!origin) return callback(null, true);
-
-      if (allowedOriginsSet.has(origin)) {
+      // Allow same-origin, mobile webviews ("null"), curl, or server requests
+      if (!origin || origin === "null") {
         return callback(null, true);
       }
 
-      // Allow Render preview subdomains for this service if configured
-      if (/^https:\/\/on-ai-[a-z0-9-]+\.onrender\.com$/i.test(origin)) {
+      const normalizedOrigin = origin.trim().replace(/\/+$/, "").toLowerCase();
+
+      if (allowedOriginsSet.has(normalizedOrigin)) {
         return callback(null, true);
       }
 
+      // Allow all Render subdomains (*.onrender.com) and localhost ports
+      if (
+        /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(normalizedOrigin) ||
+        /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalizedOrigin)
+      ) {
+        return callback(null, true);
+      }
+
+      console.warn("[AXON-AI] Blocked CORS origin:", origin);
       return callback(new Error("CORS_NOT_ALLOWED"));
     },
     methods: ["GET", "POST", "DELETE", "OPTIONS"],
