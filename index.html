@@ -8,6 +8,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
@@ -98,6 +99,7 @@
       color: #3b82f6 !important;
       text-decoration: none !important;
       transition: transform 0.15s ease, background 0.15s ease;
+      word-break: break-word;
     }
     .axon-app-link-btn:hover {
       background: rgba(59, 130, 246, 0.24);
@@ -107,6 +109,73 @@
       background: rgba(29, 78, 216, 0.1);
       color: #1d4ed8 !important;
       border-color: rgba(29, 78, 216, 0.32);
+    }
+
+    /* ==================== REAL SEARCH ANIMATION ==================== */
+    @keyframes realSearchRadar {
+      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+    }
+    @keyframes realSearchScanLine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .axon-real-search-badge {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.18), rgba(59, 130, 246, 0.22));
+      border: 1.5px solid #22d3ee;
+      color: #22d3ee;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      animation: realSearchRadar 1.5s infinite;
+    }
+    .axon-real-search-badge::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      animation: realSearchScanLine 1.4s linear infinite;
+    }
+    html.light-theme .axon-real-search-badge {
+      background: linear-gradient(90deg, rgba(29, 78, 216, 0.12), rgba(2, 132, 199, 0.16));
+      border-color: #1d4ed8;
+      color: #1d4ed8;
+    }
+
+    /* ==================== INTEGRATED TRANSPARENT CHAT TOP CONTROLS ==================== */
+    .axon-integrated-icon-btn {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: #e2e8f0;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .axon-integrated-icon-btn:hover {
+      color: #22d3ee;
+      transform: scale(1.06);
+    }
+    html.light-theme .axon-integrated-icon-btn {
+      color: #0f172a !important;
+    }
+    html.light-theme .axon-integrated-icon-btn:hover {
+      color: #1d4ed8 !important;
+    }
+    html.premium-theme .axon-integrated-icon-btn {
+      color: #fef3c7 !important;
+    }
+    html.premium-theme .axon-integrated-icon-btn:hover {
+      color: #fbbf24 !important;
     }
 
     /* ==================== SIMPLE AUTO-EXPANDING TEXT BOX (SAME COLORS) ==================== */
@@ -138,16 +207,25 @@
       background: linear-gradient(180deg, #232529 0%, #191a1d 100%) !important;
     }
     /* Clear visible placeholder across Dark, Light & Premium themes */
+    #chat-input {
+      color: #f8fafc !important;
+    }
     #chat-input::placeholder {
-      color: #94a3b8 !important;
+      color: #cbd5e1 !important;
       opacity: 1 !important;
+    }
+    html.light-theme #chat-input {
+      color: #090d16 !important;
     }
     html.light-theme #chat-input::placeholder {
-      color: #475569 !important;
+      color: #334155 !important;
       opacity: 1 !important;
     }
+    html.premium-theme #chat-input {
+      color: #ffffff !important;
+    }
     html.premium-theme #chat-input::placeholder {
-      color: #d1d5db !important;
+      color: #e5e7eb !important;
       opacity: 1 !important;
     }
 
@@ -209,18 +287,20 @@
       color: #fbbf24 !important;
     }
 
-    /* ==================== HIGH-CONTRAST TEXT & CODE STYLING ==================== */
+    /* ==================== HIGH-CONTRAST TEXT, TABLES & CODE STYLING ==================== */
     .axon-msg-body {
       line-height: 1.78;
       letter-spacing: 0.01em;
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
+      min-width: 0;
+      max-width: 100%;
     }
-    .axon-msg-body,
     .axon-msg-body p,
     .axon-msg-body div,
     .axon-msg-body span,
-    .axon-msg-body code {
+    .axon-msg-body code,
+    .axon-msg-body a {
       overflow-wrap: anywhere;
       word-break: break-word;
       max-width: 100%;
@@ -232,6 +312,24 @@
       max-width: 100%;
       overflow-x: auto;
       white-space: pre;
+      -webkit-overflow-scrolling: touch;
+    }
+    .axon-table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .axon-table-scroll table {
+      min-width: 420px;
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .axon-table-scroll th,
+    .axon-table-scroll td {
+      word-break: normal;
+      overflow-wrap: break-word;
+      vertical-align: top;
     }
 
     html:not(.light-theme):not(.premium-theme) .axon-ai-text-surface {
@@ -397,32 +495,21 @@
     html:not(.light-theme):not(.premium-theme) #view-chat,
     html:not(.light-theme):not(.premium-theme) #view-settings,
     html:not(.light-theme):not(.premium-theme) #view-setting-detail,
-    html:not(.light-theme):not(.premium-theme) #view-code-workspace,
-    html:not(.light-theme):not(.premium-theme) #view-read-aloud,
-    html:not(.light-theme):not(.premium-theme) #view-photo-studio,
-    html:not(.light-theme):not(.premium-theme) #view-video-studio,
     html:not(.light-theme):not(.premium-theme) #chat-messages,
     html:not(.light-theme):not(.premium-theme) main {
       background-color: #0b111e !important;
       background-image: none !important;
       color: #f8fafc !important;
     }
-    html:not(.light-theme):not(.premium-theme) header {
-      background-color: #161d2b !important;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
-    }
     html:not(.light-theme):not(.premium-theme) aside {
       background-color: #0c1322 !important;
       border-right: 1px solid rgba(148, 163, 184, 0.16) !important;
     }
-    html:not(.light-theme):not(.premium-theme) #btn-new-chat,
-    html:not(.light-theme):not(.premium-theme) #btn-new-page {
+    html:not(.light-theme):not(.premium-theme) #btn-new-chat {
       background: #14213d !important;
       border: 1px solid rgba(56, 189, 248, 0.45) !important;
       color: #e0f2fe !important;
     }
-    html:not(.light-theme):not(.premium-theme) #btn-header-voice,
-    html:not(.light-theme):not(.premium-theme) #btn-open-sidebar,
     html:not(.light-theme):not(.premium-theme) #btn-close-sidebar {
       background: #232b3b !important;
       border: 1px solid rgba(148, 163, 184, 0.28) !important;
@@ -457,19 +544,10 @@
     html.premium-theme #view-chat,
     html.premium-theme #view-settings,
     html.premium-theme #view-setting-detail,
-    html.premium-theme #view-code-workspace,
-    html.premium-theme #view-read-aloud,
-    html.premium-theme #view-photo-studio,
-    html.premium-theme #view-video-studio,
     html.premium-theme #chat-messages,
     html.premium-theme main {
       background-color: #16171a !important;
       background-image: none !important;
-      color: #ffffff !important;
-    }
-    html.premium-theme header {
-      background-color: #1d1e22 !important;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.22) !important;
       color: #ffffff !important;
     }
     html.premium-theme aside {
@@ -477,16 +555,12 @@
       border-right: 1px solid rgba(251, 191, 36, 0.18) !important;
       color: #ffffff !important;
     }
-    html.premium-theme #btn-new-chat,
-    html.premium-theme #btn-new-page {
+    html.premium-theme #btn-new-chat {
       background: #27251d !important;
       border: 1px solid rgba(251, 191, 36, 0.55) !important;
       color: #fde68a !important;
     }
-    html.premium-theme #btn-header-voice,
-    html.premium-theme #btn-open-sidebar,
-    html.premium-theme #btn-close-sidebar,
-    html.premium-theme #btn-header-websearch {
+    html.premium-theme #btn-close-sidebar {
       background: #26282e !important;
       border: 1px solid rgba(251, 191, 36, 0.28) !important;
       color: #fef3c7 !important;
@@ -533,21 +607,12 @@
     html.light-theme body,
     html.light-theme #app-screen,
     html.light-theme #view-chat,
-    html.light-theme #view-photo-studio,
-    html.light-theme #view-video-studio,
-    html.light-theme #view-read-aloud,
     html.light-theme #view-settings,
     html.light-theme #view-setting-detail,
-    html.light-theme #view-code-workspace,
     html.light-theme #chat-messages,
     html.light-theme main {
       background-color: #f4f7fb !important;
       background-image: none !important;
-      color: #090d16 !important;
-    }
-    html.light-theme header {
-      background-color: #ffffff !important;
-      border-bottom: 1px solid #cbd5e1 !important;
       color: #090d16 !important;
     }
     html.light-theme aside {
@@ -561,11 +626,7 @@
       border: 1px solid #1e40af !important;
       color: #ffffff !important;
     }
-    html.light-theme #btn-new-page,
-    html.light-theme #btn-header-voice,
-    html.light-theme #btn-open-sidebar,
-    html.light-theme #btn-close-sidebar,
-    html.light-theme #btn-header-websearch {
+    html.light-theme #btn-close-sidebar {
       background-color: #e2e8f0 !important;
       border: 1px solid #64748b !important;
       color: #090d16 !important;
@@ -641,10 +702,7 @@
       font-weight: 700 !important;
     }
     html.light-theme #btn-auth-submit,
-    html.light-theme #btn-camera-capture,
-    html.light-theme #btn-end-call,
-    html.light-theme #studio-ai-generate-btn,
-    html.light-theme #vid-ai-generate-btn {
+    html.light-theme #btn-end-call {
       color: #ffffff !important;
     }
 
@@ -815,11 +873,11 @@
     </div>
   </section>
 
-  <!-- ==================== 2. MAIN APPLICATION ==================== -->
+  <!-- ==================== 2. MAIN APPLICATION (FULL-SCREEN CHAT) ==================== -->
   <div id="app-screen" class="hidden h-full w-full max-w-full flex overflow-hidden">
     <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"></div>
 
-    <!-- SIDEBAR (ONLY SETTINGS & CHATS) -->
+    <!-- SIDEBAR -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#0c1322] border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shrink-0">
       <div class="px-4 py-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -854,7 +912,7 @@
 
       <div id="sidebar-chat-list" class="flex-1 overflow-y-auto px-3.5 py-1 space-y-1.5"></div>
 
-      <!-- Bottom Navigation: ONLY Settings & User Profile -->
+      <!-- Bottom Navigation: Settings & User Profile -->
       <div class="pt-2">
         <div class="px-3.5 pb-2 space-y-1">
           <button id="nav-settings" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/50 transition">
@@ -908,42 +966,41 @@
       </button>
     </div>
 
-    <!-- ==================== MAIN CONTENT ==================== -->
+    <!-- ==================== MAIN CONTENT (FULL-SCREEN CHAT AREA) ==================== -->
     <main class="flex-1 flex flex-col w-full max-w-full min-w-0 h-full relative overflow-hidden">
-      <!-- TOP HEADER BAR -->
-      <header class="h-14 shrink-0 w-full px-3 sm:px-5 flex items-center justify-between gap-2 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button id="btn-open-sidebar" type="button" aria-label="Open Menu" class="lg:hidden w-9 h-9 rounded-full flex items-center justify-center transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-          </button>
 
-          <span class="font-extrabold text-sm sm:text-base tracking-tight text-white">AXON AI</span>
+      <!-- ==================== VIEW 1: FULL-SCREEN CHAT INTERFACE ==================== -->
+      <div id="view-chat" class="flex-1 flex flex-col w-full max-w-full h-full min-h-0 relative">
+        <!-- Integrated Transparent Top Controls Inside Chat UI (No separate bar background) -->
+        <div class="w-full px-3 sm:px-5 pt-2.5 pb-1.5 flex items-center justify-between gap-2 z-20 shrink-0 bg-transparent">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="btn-open-sidebar" type="button" aria-label="Open Menu" class="axon-integrated-icon-btn lg:hidden w-9 h-9 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            </button>
+            <span class="font-extrabold text-sm sm:text-base tracking-tight text-white select-none">AXON AI</span>
+            <span id="screen-vision-live-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] font-bold text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>Screen Vision ON</span>
+            </span>
+          </div>
 
-          <span id="screen-vision-live-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] font-bold text-emerald-300">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span>Screen Vision ON</span>
-          </span>
+          <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <!-- Integrated Search Button (No separate box background) -->
+            <button id="btn-header-websearch" type="button" title="Web Search & Live News" class="axon-integrated-icon-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span class="hidden sm:inline" data-i18n="web_search">Search</span>
+            </button>
+
+            <!-- Integrated New Chat Button (No separate box background) -->
+            <button id="btn-new-page" type="button" title="New Chat" class="axon-integrated-icon-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span data-i18n="new_page">New Chat</span>
+            </button>
+          </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <!-- Web Search Pill Button -->
-          <button id="btn-header-websearch" type="button" title="Web Search & Live News" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-cyan-300 border border-cyan-500/25 transition">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span class="hidden sm:inline" data-i18n="web_search">Web Search</span>
-          </button>
-
-          <!-- + New Page Pill Button -->
-          <button id="btn-new-page" type="button" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="12" y1="12" x2="12" y2="18"/></svg>
-            <span data-i18n="new_page">New Page</span>
-          </button>
-        </div>
-      </header>
-
-      <!-- ==================== VIEW 1: CHAT INTERFACE ==================== -->
-      <div id="view-chat" class="flex-1 flex flex-col w-full max-w-full min-h-0 relative">
         <!-- Live Screen Vision Mini Preview Banner -->
-        <div id="screen-vision-bar" class="hidden w-full bg-emerald-950/70 border-b border-emerald-500/30 px-4 py-2 flex items-center justify-between gap-3">
+        <div id="screen-vision-bar" class="hidden w-full bg-emerald-950/70 border-b border-emerald-500/30 px-4 py-2 flex items-center justify-between gap-3 shrink-0">
           <div class="flex items-center gap-3 min-w-0">
             <video id="screen-vision-video" autoplay playsinline muted class="w-16 h-10 rounded-lg object-cover border border-emerald-400/50 bg-black shrink-0"></video>
             <div class="min-w-0">
@@ -954,12 +1011,12 @@
           <button id="btn-stop-screen-vision" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-xs font-semibold text-white shrink-0">Stop Screen</button>
         </div>
 
-        <!-- Chat Text-to-Speech Player Bar (Vendor label hidden) -->
-        <div id="elevenlabs-player-bar" class="hidden w-full bg-slate-900/95 border-b border-cyan-500/35 px-4 py-2.5 flex items-center justify-between gap-3 z-20 animate-fade-up">
+        <!-- Chat Text-to-Speech Player Bar (Vendor name completely hidden) -->
+        <div id="elevenlabs-player-bar" class="hidden w-full bg-slate-900/95 border-b border-cyan-500/35 px-4 py-2.5 flex items-center justify-between gap-3 z-20 animate-fade-up shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
             <div class="min-w-0">
-              <p id="el-player-voice-title" class="text-xs font-bold text-cyan-300 truncate">AXON Voice • Reading</p>
+              <p id="el-player-voice-title" class="text-xs font-bold text-cyan-300 truncate">AXON Neural Voice • Reading</p>
               <p id="el-player-status-sub" class="text-[11px] text-slate-400 truncate">Part 1/1 • 1.0x Speed</p>
             </div>
           </div>
@@ -977,10 +1034,11 @@
           </svg>
         </button>
 
-        <div id="chat-messages" class="flex-1 overflow-y-auto w-full max-w-full px-3 sm:px-6 py-5 space-y-6"></div>
+        <!-- Scrollable Chat Messages Area with Bottom Clearance so Composer Never Overlaps -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full px-3 sm:px-6 pt-3 pb-28 space-y-6 scroll-smooth"></div>
 
-        <!-- BOTTOM COMPOSER (12,000 CHARACTER LIMIT ENABLED) -->
-        <div class="shrink-0 w-full max-w-full px-3 sm:px-6 pb-3 pt-1">
+        <!-- BOTTOM COMPOSER -->
+        <div class="shrink-0 w-full max-w-full px-3 sm:px-6 pb-3 pt-1.5 z-20">
           <div class="w-full max-w-3xl mx-auto relative">
             <!-- Attachment Preview -->
             <div id="attachment-preview" class="hidden mb-2 p-2.5 rounded-2xl glass-panel flex items-center justify-between gap-3 animate-fade-up">
@@ -1048,7 +1106,7 @@
                 </span>
                 <div>
                   <span class="block font-medium text-xs sm:text-sm" data-i18n="send_files">Send Files</span>
-                  <span class="block text-[10px] text-slate-400">Documents, DOCX, CSV, TXT, Code</span>
+                  <span class="block text-[10px] text-slate-400">Documents, PDF, DOCX, CSV, TXT, Code</span>
                 </div>
               </button>
 
@@ -1067,7 +1125,7 @@
             <input id="input-video" type="file" accept="video/*" class="hidden" />
             <input id="input-file" type="file" accept=".pdf,.txt,.csv,.json,.md,.js,.py,.html,.doc,.docx" class="hidden" />
 
-            <!-- Simple Auto-Expanding Composer (Max 12,000 Characters) -->
+            <!-- Auto-Expanding Composer (Enter = New Line, Send Button = Send) -->
             <div id="axon-pill-composer" class="axon-pill-composer w-full">
               <div class="axon-pill-inner w-full">
                 <button id="btn-plus-menu" type="button" title="Attach Photo, Video, Files, Screen Vision, or Camera" class="axon-orb-btn shrink-0 w-10 h-10 rounded-full flex items-center justify-center">
@@ -1075,8 +1133,8 @@
                 </button>
 
                 <div class="flex-1 min-w-0 px-2 flex flex-col justify-center">
-                  <textarea id="chat-input" rows="1" maxlength="12000" placeholder="Ask AXON AI anything..." class="w-full min-h-[28px] max-h-52 bg-transparent text-sm sm:text-[15.5px] text-white resize-none py-1 focus:outline-none leading-relaxed transition-all duration-150"></textarea>
-                  <div id="char-counter-bar" class="hidden text-[10px] text-cyan-400/90 font-mono text-right pr-1 pb-0.5">0 / 12,000</div>
+                  <textarea id="chat-input" rows="1" maxlength="35000" placeholder="Ask Xon AI anything" class="w-full min-h-[28px] max-h-52 bg-transparent text-sm sm:text-[15.5px] text-white resize-none py-1 focus:outline-none leading-relaxed transition-all duration-150"></textarea>
+                  <div id="char-counter-bar" class="hidden text-[10px] text-cyan-400/90 font-mono text-right pr-1 pb-0.5">0 / 35,000</div>
                 </div>
 
                 <!-- Video Call Icon Orb -->
@@ -1111,77 +1169,78 @@
         </div>
       </div>
 
-      <!-- ==================== VIEW 3: SETTINGS & MEMORY ==================== -->
+      <!-- ==================== VIEW 3: SETTINGS & MEMORY (MATCHING USER SCREENSHOTS) ==================== -->
       <div id="view-settings" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
         <div class="max-w-3xl mx-auto space-y-4 pb-12">
+          <!-- Top Bar matching screenshot 1 -->
           <div class="flex items-center justify-between gap-3">
-            <button id="btn-settings-back" type="button" title="Back to Chat" class="w-10 h-10 rounded-full axon-glass-card axon-neon-btn flex items-center justify-center text-white hover:scale-105 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
-            </button>
-            <h3 class="text-xl font-bold text-white tracking-tight" data-i18n="settings">Settings</h3>
-            <span class="w-10"></span>
+            <div class="flex items-center gap-3">
+              <button id="btn-settings-back" type="button" title="Back to Chat" class="w-9 h-9 rounded-full bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-cyan-400 hover:scale-105 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span class="text-base sm:text-lg font-extrabold tracking-tight text-white">AXON AI</span>
+            </div>
+            <span class="px-3.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs font-semibold text-slate-200" data-i18n="settings">Settings</span>
           </div>
 
-          <!-- 1. ACCOUNT & PROFILE -->
+          <!-- 1. ACCOUNT & PROFILE (Matching Screenshot 1) -->
           <div class="axon-glass-card axon-featured-card rounded-3xl overflow-hidden">
-            <div class="px-4 pt-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
-              1. ACCOUNT &amp; PROFILE
+            <div class="px-4 pt-3.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+              ACCOUNT &amp; PROFILE
             </div>
             <div class="w-full px-4 py-3.5 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <div id="settings-profile-avatar" class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center text-sm font-bold text-white shrink-0 overflow-hidden border border-cyan-300/50">AD</div>
+                <div id="settings-profile-avatar" class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-500 flex items-center justify-center text-sm font-extrabold text-white shrink-0 overflow-hidden">AD</div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span id="settings-profile-name" class="text-sm font-semibold text-white truncate">AXON Demo User</span>
-                    <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-black shrink-0">✓</span>
-                  </div>
+                  <span id="settings-profile-name" class="block text-sm font-bold text-white truncate">AXON Demo User</span>
                   <p id="settings-profile-email" class="text-xs text-slate-300 truncate">demo@axon.ai</p>
                 </div>
               </div>
+              <span class="px-3 py-1 rounded-full bg-slate-900/75 border border-cyan-500/35 text-[11px] font-bold text-cyan-300 shrink-0">Verified</span>
             </div>
           </div>
 
-          <!-- 2. APPEARANCE & THEME -->
-          <div class="axon-glass-card settings-cyan-glow rounded-3xl overflow-hidden">
+          <!-- 2. APPEARANCE & ACCESSIBILITY (Matching Screenshot 1) -->
+          <div class="axon-glass-card rounded-3xl overflow-hidden">
             <div class="px-4 pt-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
-              2. APPEARANCE &amp; ACCESSIBILITY
+              APPEARANCE &amp; ACCESSIBILITY
             </div>
-            <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="px-4 py-3 space-y-2.5">
               <div>
-                <p class="text-sm font-medium text-white">Theme Mode</p>
-                <p class="text-[11px] text-slate-400">Switch between Dark, Light, and Premium themes</p>
+                <p class="text-sm font-bold text-white">Theme Mode</p>
+                <p class="text-[11px] text-slate-400">Switch between Dark, Light and Premium</p>
               </div>
-              <div class="flex items-center gap-1 p-1 rounded-full bg-slate-900/90 border border-slate-700/80">
-                <button id="btn-theme-dark" type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-white transition">Dark</button>
-                <button id="btn-theme-light" type="button" class="px-3 py-1 rounded-full text-xs font-semibold text-slate-400 hover:text-white transition">Light</button>
-                <button id="btn-theme-premium" type="button" class="px-3 py-1 rounded-full text-xs font-semibold text-slate-400 hover:text-white transition">Premium</button>
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-950/90 border border-slate-800">
+                <button id="btn-theme-dark" type="button" class="py-1.5 rounded-full text-xs font-bold bg-cyan-400 text-slate-950 transition">Dark</button>
+                <button id="btn-theme-light" type="button" class="py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition">Light</button>
+                <button id="btn-theme-premium" type="button" class="py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition">Premium</button>
               </div>
             </div>
 
-            <div class="px-4 pb-3 flex items-center justify-between">
+            <div class="px-4 py-3 flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-white">Auto-Scroll Chat</p>
+                <p class="text-sm font-bold text-white">Auto-Scroll Chat</p>
                 <p class="text-[11px] text-slate-400">Follow new messages automatically</p>
               </div>
-              <button id="toggle-autoscroll" type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-cyan-500 transition-colors duration-200 focus:outline-none">
+              <button id="toggle-autoscroll" type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-cyan-400 transition-colors duration-200 focus:outline-none">
                 <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 translate-x-5"></span>
               </button>
             </div>
 
-            <div class="px-4 pb-3 flex items-center justify-between">
+            <div class="px-4 py-3 flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-white">Simple-Language Mode</p>
-                <p class="text-[11px] text-slate-400">Plain words &amp; clear step-by-step explanations</p>
+                <p class="text-sm font-bold text-white">Simple-Language Mode</p>
+                <p class="text-[11px] text-slate-400">Plain words and step-by-step answers</p>
               </div>
               <button id="toggle-simple-lang" type="button" role="switch" aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 focus:outline-none">
                 <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 translate-x-0"></span>
               </button>
             </div>
 
-            <div class="px-4 pb-4 flex items-center justify-between">
+            <div class="px-4 pt-3 pb-4 flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-white">Dyslexia-Friendly Spacing</p>
-                <p class="text-[11px] text-slate-400">Wider letter &amp; line spacing for easier reading</p>
+                <p class="text-sm font-bold text-white">Dyslexia-Friendly Spacing</p>
+                <p class="text-[11px] text-slate-400">Wider letter and line spacing</p>
               </div>
               <button id="toggle-accessible-font" type="button" role="switch" aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 focus:outline-none">
                 <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 translate-x-0"></span>
@@ -1189,78 +1248,116 @@
             </div>
           </div>
 
-          <!-- 3. SETTINGS SECTIONS (Each opens a dedicated sub-screen) -->
-          <div class="axon-glass-card rounded-3xl overflow-hidden">
-            <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2 border-b border-slate-800/80">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">3. WORKSPACE, AI RULES &amp; VOICE SETTINGS</span>
-              <span id="memory-count-badge" class="px-2.5 py-1 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 text-[11px] font-semibold">0 Memories</span>
+          <!-- 3. WORKSPACE, AI RULES & VOICE (Matching Screenshot 2 Cards) -->
+          <div class="pt-1 space-y-3">
+            <div class="px-1 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">WORKSPACE, AI RULES &amp; VOICE</span>
+              <span id="memory-count-badge" class="px-3 py-1 rounded-full bg-slate-900/90 text-slate-200 border border-slate-700 text-[11px] font-semibold">0 Memories</span>
             </div>
 
-            <div class="divide-y divide-slate-800/80">
-              <button type="button" data-setting-screen="language" class="open-setting-screen-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-                <div>
+            <button type="button" data-setting-screen="language" class="open-setting-screen-btn w-full axon-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400/50 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <div class="min-w-0">
                   <span class="block text-sm font-bold text-white" data-i18n="language">Language</span>
-                  <span id="active-global-lang-label" class="block text-[11px] text-blue-400 font-semibold">Active: Auto Detect</span>
+                  <span id="active-global-lang-label" class="block text-xs text-slate-300 truncate">Active: Auto</span>
                 </div>
-                <span class="text-blue-400 text-lg font-bold">›</span>
-              </button>
+              </div>
+              <span class="text-slate-400 text-lg font-bold">›</span>
+            </button>
 
-              <button type="button" data-setting-screen="personalization" class="open-setting-screen-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-                <div>
-                  <span class="block text-sm font-bold text-white">AI Tone, Style &amp; Custom Instructions</span>
-                  <span id="active-tone-style-label" class="block text-[11px] text-cyan-400">Style: Warm, Direct &amp; Balanced</span>
+            <button type="button" data-setting-screen="personalization" class="open-setting-screen-btn w-full axon-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400/50 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="12" y2="17"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <span class="block text-sm font-bold text-white">AI Tone &amp; Custom Instructions</span>
+                  <span id="active-tone-style-label" class="block text-xs text-slate-300 truncate">Style: Warm, Direct &amp; Balanced</span>
                 </div>
-                <span class="text-slate-400 text-lg font-bold">›</span>
-              </button>
+              </div>
+              <span class="text-slate-400 text-lg font-bold">›</span>
+            </button>
 
-              <button type="button" data-setting-screen="voices" class="open-setting-screen-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-                <div>
-                  <span class="block text-sm font-bold text-white">AXON Chat Voices (Natural Human Voices)</span>
-                  <span id="active-voice-changer-label" class="block text-[11px] text-cyan-400">Active: F01 • Lily — Soft, Cute &amp; Sweet (Female)</span>
+            <button type="button" data-setting-screen="voices" class="open-setting-screen-btn w-full axon-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400/50 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <span class="block text-sm font-bold text-white">Neural Chat Voices</span>
+                  <span id="active-voice-changer-label" class="block text-xs text-slate-300 truncate">50 voices • Lily, Soft and Sweet (F01)</span>
                 </div>
-                <span class="text-slate-400 text-lg font-bold">›</span>
-              </button>
+              </div>
+              <span class="text-slate-400 text-lg font-bold">›</span>
+            </button>
 
-              <button type="button" data-setting-screen="memory" class="open-setting-screen-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-                <div>
-                  <span class="block text-sm font-bold text-white">Long-Term Memory &amp; Incognito Mode</span>
-                  <span class="block text-[11px] text-slate-400">View, add, delete saved facts or pause history saving</span>
+            <button type="button" data-setting-screen="memory" class="open-setting-screen-btn w-full axon-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400/50 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <span class="block text-sm font-bold text-white">Long-Term Memory &amp; Incognito</span>
+                  <span class="block text-xs text-slate-300 truncate">View, add, delete facts or pause history</span>
                 </div>
-                <span class="text-slate-400 text-lg font-bold">›</span>
-              </button>
+              </div>
+              <span class="text-slate-400 text-lg font-bold">›</span>
+            </button>
 
-              <button type="button" data-setting-screen="apis" class="open-setting-screen-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-                <div>
-                  <span class="block text-sm font-bold text-white">Dedicated API &amp; Free Web Search Engine</span>
-                  <span class="block text-[11px] text-emerald-400">DuckDuckGo + Wikipedia (Free) • Dedicated Code/Image/Video APIs</span>
+            <button type="button" data-setting-screen="apis" class="open-setting-screen-btn w-full axon-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400/50 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <span class="block text-sm font-bold text-white">API &amp; Free Web Search</span>
+                  <span class="block text-xs text-slate-300 truncate">DuckDuckGo + Wikipedia • Code/Image/Video APIs</span>
                 </div>
-                <span class="text-slate-400 text-lg font-bold">›</span>
-              </button>
+              </div>
+              <span class="text-slate-400 text-lg font-bold">›</span>
+            </button>
 
-              <button type="button" data-setting-screen="helplines" class="open-setting-screen-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-                <div>
-                  <span class="block text-sm font-bold text-white">Emergency &amp; Mental Health Helplines</span>
-                  <span class="block text-[11px] text-emerald-400">24×7 Toll-Free Crisis, Police, Ambulance &amp; Support Numbers</span>
+            <button type="button" data-setting-screen="helplines" class="open-setting-screen-btn w-full axon-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400/50 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <span class="block text-sm font-bold text-white">Emergency &amp; Helplines</span>
+                  <span class="block text-xs text-slate-300 truncate">24×7 crisis, police, ambulance numbers</span>
                 </div>
-                <span class="text-slate-400 text-lg font-bold">›</span>
-              </button>
+              </div>
+              <span class="text-slate-400 text-lg font-bold">›</span>
+            </button>
 
-              <button type="button" data-setting-screen="privacy" class="open-setting-screen-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-                <div>
+            <button type="button" data-setting-screen="privacy" class="open-setting-screen-btn w-full axon-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400/50 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div class="min-w-0">
                   <span class="block text-sm font-bold text-white">Privacy, Security &amp; Data</span>
-                  <span class="block text-[11px] text-slate-400">Account isolation, export transcript &amp; clear workspace</span>
+                  <span class="block text-xs text-slate-300 truncate">Account isolation, export, clear workspace</span>
                 </div>
-                <span class="text-slate-400 text-lg font-bold">›</span>
-              </button>
+              </div>
+              <span class="text-slate-400 text-lg font-bold">›</span>
+            </button>
 
-              <button type="button" data-setting-screen="about" class="open-setting-screen-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-                <div>
+            <button type="button" data-setting-screen="about" class="open-setting-screen-btn w-full axon-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400/50 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </span>
+                <div class="min-w-0">
                   <span class="block text-sm font-bold text-white">About AXON AI</span>
-                  <span class="block text-[11px] text-slate-400">DEVLOPER MRS • Neural Architecture</span>
+                  <span class="block text-xs text-slate-300 truncate">DEVLOPER MRS • Neural Architecture</span>
                 </div>
-                <span class="text-slate-400 text-lg font-bold">›</span>
-              </button>
-            </div>
+              </div>
+              <span class="text-slate-400 text-lg font-bold">›</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1417,48 +1514,113 @@
       if (window.pdfjsLib) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
+      if (window.mermaid) {
+        try {
+          window.mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
+        } catch (e) {}
+      }
 
-      const STORAGE_KEY = 'axon_ai_workspace_simple_v15';
-      const MAX_COMPOSER_CHARS = 12000;
+      const STORAGE_KEY = 'axon_ai_workspace_simple_v16';
+      const MAX_COMPOSER_CHARS = 35000;
+      const MAX_UPLOAD_MB = 25;
 
       // ==================== FULL-APP LANGUAGE DICTIONARY ====================
       const UI_TRANSLATIONS = {
         Auto: {
-          new_chat: 'New Chat', recent: 'RECENT', settings: 'Settings', web_search: 'Web Search',
-          new_page: 'New Page', screen_vision: 'Screen Vision (Live)', send_photo: 'Send Photo',
+          new_chat: 'New Chat', recent: 'RECENT', settings: 'Settings', web_search: 'Search',
+          new_page: 'New Chat', screen_vision: 'Screen Vision (Live)', send_photo: 'Send Photo',
           send_video: 'Send Video', open_camera: 'Open Camera', send_files: 'Send Files',
           deep_think: 'Deep Think Mode', share: 'Share', copy: 'Copy', save: 'Save',
           regenerate: 'Regenerate', language: 'Language', live_call: 'AXON Live Video Call',
-          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask AXON AI anything...'
+          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask Xon AI anything'
         },
         Hindi: {
-          new_chat: 'नयी चैट', recent: 'हाल की चैट', settings: 'सेटिंग्स', web_search: 'वेब सर्च',
-          new_page: 'नया पेज', screen_vision: 'स्क्रीन विज़न (लाइव)', send_photo: 'फ़ोटो भेजें',
+          new_chat: 'नयी चैट', recent: 'हाल की चैट', settings: 'सेटिंग्स', web_search: 'सर्च',
+          new_page: 'नयी चैट', screen_vision: 'स्क्रीन विज़न (लाइव)', send_photo: 'फ़ोटो भेजें',
           send_video: 'वीडियो भेजें', open_camera: 'कैमरा खोलें', send_files: 'फ़ाइलें भेजें',
           deep_think: 'डीप थिंक मोड', share: 'शेयर', copy: 'कॉपी', save: 'सेव',
           regenerate: 'फिर से बनाएं', language: 'भाषा', live_call: 'AXON लाइव वीडियो कॉल',
           back_front_cam: 'आगे / पीछे कैमरा', back_to_chat: 'चैट पर वापस', placeholder: 'AXON AI से कुछ भी पूछें...'
         },
         English: {
-          new_chat: 'New Chat', recent: 'RECENT', settings: 'Settings', web_search: 'Web Search',
-          new_page: 'New Page', screen_vision: 'Screen Vision (Live)', send_photo: 'Send Photo',
+          new_chat: 'New Chat', recent: 'RECENT', settings: 'Settings', web_search: 'Search',
+          new_page: 'New Chat', screen_vision: 'Screen Vision (Live)', send_photo: 'Send Photo',
           send_video: 'Send Video', open_camera: 'Open Camera', send_files: 'Send Files',
           deep_think: 'Deep Think Mode', share: 'Share', copy: 'Copy', save: 'Save',
           regenerate: 'Regenerate', language: 'Language', live_call: 'AXON Live Video Call',
-          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask AXON AI anything...'
+          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask Xon AI anything'
         },
         Hinglish: {
-          new_chat: 'New Chat', recent: 'RECENT CHATS', settings: 'Settings', web_search: 'Web Search',
-          new_page: 'New Page', screen_vision: 'Screen Vision (Live)', send_photo: 'Photo Bhejein',
+          new_chat: 'New Chat', recent: 'RECENT CHATS', settings: 'Settings', web_search: 'Search',
+          new_page: 'New Chat', screen_vision: 'Screen Vision (Live)', send_photo: 'Photo Bhejein',
           send_video: 'Video Bhejein', open_camera: 'Camera Kholein', send_files: 'Files Bhejein',
           deep_think: 'Deep Think Mode', share: 'Share', copy: 'Copy', save: 'Save',
           regenerate: 'Regenerate', language: 'Language', live_call: 'AXON Live Video Call',
-          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask AXON AI anything...'
+          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask Xon AI anything'
         }
       };
 
+      // ==================== COUNTRY & REGION GROUPED LANGUAGES ====================
+      const COUNTRY_LANGUAGE_GROUPS = [
+        {
+          country: 'Auto / डिफ़ॉल्ट',
+          languages: [
+            { code: 'Auto', label: 'Auto Detect (स्वचालित भाषा पहचान)', promptLang: 'Auto', sub: 'यूज़र की भाषा के अनुसार जवाब और कमांड लॉक' }
+          ]
+        },
+        {
+          country: 'India (भारत की प्रमुख भाषाएँ)',
+          languages: [
+            { code: 'Hindi', label: 'हिन्दी (Hindi)', promptLang: 'Hindi (Devanagari script)', sub: 'भारत की प्रमुख भाषा — देवनागरी लिपि' },
+            { code: 'Hinglish', label: 'हिंग्लिश (Hinglish)', promptLang: 'Hinglish (Hindi + English in Roman script)', sub: 'बोलचाल की हिंदी + अंग्रेज़ी' },
+            { code: 'Marathi', label: 'मराठी (Marathi)', promptLang: 'Marathi (Devanagari script)', sub: 'महाराष्ट्र' },
+            { code: 'Bengali', label: 'बांग्ला / बंगाली (Bengali)', promptLang: 'Bengali', sub: 'पश्चिम बंगाल' },
+            { code: 'Tamil', label: 'तमिल (Tamil)', promptLang: 'Tamil', sub: 'तमिलनाडु' },
+            { code: 'Telugu', label: 'तेलुगु (Telugu)', promptLang: 'Telugu', sub: 'आंध्र प्रदेश व तेलंगाना' },
+            { code: 'Gujarati', label: 'गुजराती (Gujarati)', promptLang: 'Gujarati', sub: 'गुजरात' },
+            { code: 'Punjabi', label: 'पंजाबी (Punjabi)', promptLang: 'Punjabi (Gurmukhi script)', sub: 'पंजाब' },
+            { code: 'Kannada', label: 'कन्नड़ (Kannada)', promptLang: 'Kannada', sub: 'कर्नाटक' },
+            { code: 'Malayalam', label: 'मलयालम (Malayalam)', promptLang: 'Malayalam', sub: 'केरल' },
+            { code: 'Urdu', label: 'उर्दू (Urdu)', promptLang: 'Urdu', sub: 'भारत व दक्षिण एशिया' },
+            { code: 'Bhojpuri', label: 'भोजपुरी (Bhojpuri)', promptLang: 'Bhojpuri (Devanagari script)', sub: 'उत्तर प्रदेश व बिहार' }
+          ]
+        },
+        {
+          country: 'America (अमेरिका महाद्वीप)',
+          languages: [
+            { code: 'English (US)', label: 'English (United States)', promptLang: 'English (US)', sub: 'USA & Canada' },
+            { code: 'Spanish (Americas)', label: 'Español (Spanish — Latin America)', promptLang: 'Spanish', sub: 'Mexico, Argentina, Colombia, Peru' },
+            { code: 'Portuguese (Brazil)', label: 'Português (Portuguese — Brazil)', promptLang: 'Portuguese', sub: 'Brazil' },
+            { code: 'French (Canada)', label: 'Français (French — Canada)', promptLang: 'French', sub: 'Québec & Canada' }
+          ]
+        },
+        {
+          country: 'Europe (यूरोप)',
+          languages: [
+            { code: 'English (UK)', label: 'English (United Kingdom)', promptLang: 'English (UK)', sub: 'United Kingdom' },
+            { code: 'German', label: 'Deutsch (German)', promptLang: 'German', sub: 'Germany, Austria, Switzerland' },
+            { code: 'French', label: 'Français (French)', promptLang: 'French', sub: 'France, Belgium' },
+            { code: 'Italian', label: 'Italiano (Italian)', promptLang: 'Italian', sub: 'Italy' },
+            { code: 'Russian', label: 'Русский (Russian)', promptLang: 'Russian', sub: 'Russia & Eastern Europe' },
+            { code: 'Polish', label: 'Polski (Polish)', promptLang: 'Polish', sub: 'Poland' },
+            { code: 'Dutch', label: 'Nederlands (Dutch)', promptLang: 'Dutch', sub: 'Netherlands & Belgium' }
+          ]
+        },
+        {
+          country: 'Middle East & Asia (मध्य पूर्व और एशिया)',
+          languages: [
+            { code: 'Arabic', label: 'العربية (Arabic)', promptLang: 'Arabic', sub: 'Saudi Arabia, UAE, Egypt' },
+            { code: 'Japanese', label: '日本語 (Japanese)', promptLang: 'Japanese', sub: 'Japan' },
+            { code: 'Korean', label: '한국어 (Korean)', promptLang: 'Korean', sub: 'South Korea' },
+            { code: 'Mandarin Chinese', label: '中文 (Mandarin Chinese)', promptLang: 'Mandarin Chinese', sub: 'China, Taiwan, Singapore' },
+            { code: 'Indonesian', label: 'Bahasa Indonesia (Indonesian)', promptLang: 'Indonesian', sub: 'Indonesia' },
+            { code: 'Turkish', label: 'Türkçe (Turkish)', promptLang: 'Turkish', sub: 'Turkey' }
+          ]
+        }
+      ];
+
       function applyGlobalAppLanguage(langKey) {
-        const dict = UI_TRANSLATIONS[langKey] || UI_TRANSLATIONS.Auto;
+        const dict = UI_TRANSLATIONS[langKey] || (langKey && langKey.toLowerCase().includes('hindi') ? UI_TRANSLATIONS.Hindi : UI_TRANSLATIONS.Auto);
         document.querySelectorAll('[data-i18n]').forEach(el => {
           const k = el.getAttribute('data-i18n');
           if (dict[k]) el.textContent = dict[k];
@@ -1475,12 +1637,12 @@ You are an AI assistant named AXON AI, built by DEVLOPER MRS. Your purpose is to
 You are not a human and never pretend to be one.
 IMPORTANT RULES:
 - Never repeat the exact same phrasing across consecutive answers; vary explanations freshly every time.
-- Never expose raw http/https links as plain text; format app links as clean action labels (Open GitHub, Open YouTube, Open Instagram, Open WhatsApp, Render Link).
-- Never mention vendor names for voice engines anywhere in the UI or Live Video Call.
+- Never expose raw http/https links as plain text unless inside markdown; format app links as clean action labels (Open GitHub, Open YouTube, Open Instagram, Open WhatsApp, Render Link).
+- Never mention vendor names like ElevenLabs or Eleven Labs anywhere in responses, UI, or Live Video Call.
 - Do NOT use Meta-llama/llama-4-scout-17b-16e-instruct for image tasks.
 `.trim();
 
-      // ==================== REALISTIC HUMAN VOICES ====================
+      // ==================== 50 REALISTIC HUMAN VOICES (25 FEMALE + 25 MALE) ====================
       const FEMALE_VOICES = [
         { id: 'F01', voiceId: '21m00Tcm4TlvDq8ikWAM', gender: 'female', name: 'Lily', style: 'Soft, Cute and Sweet', lang: 'hi-IN', pitch: 1.12, rate: 0.96 },
         { id: 'F02', voiceId: 'EXAVITQu4vr4xnSDxMaL', gender: 'female', name: 'Sarah', style: 'Warm Natural Studio Voice', lang: 'hi-IN', pitch: 1.04, rate: 0.98 },
@@ -1491,7 +1653,22 @@ IMPORTANT RULES:
         { id: 'F07', voiceId: 'oWAxZDx7w5VEj9dCyTzz', gender: 'female', name: 'Grace', style: 'Bright & Cheerful', lang: 'hi-IN', pitch: 1.14, rate: 1.01 },
         { id: 'F08', voiceId: 'XB0fDUnXU5powFXDhCwa', gender: 'female', name: 'Charlotte', style: 'Elegant & Smooth', lang: 'en-GB', pitch: 1.03, rate: 0.96 },
         { id: 'F09', voiceId: 'Xb7hH8MSUJpSbSDYk0k2', gender: 'female', name: 'Alice', style: 'Friendly & Confident', lang: 'en-GB', pitch: 1.05, rate: 0.99 },
-        { id: 'F10', voiceId: 'XrExE9yKIg1WjnnlVkGX', gender: 'female', name: 'Matilda', style: 'Storyteller Warmth', lang: 'en-US', pitch: 1.01, rate: 0.95 }
+        { id: 'F10', voiceId: 'XrExE9yKIg1WjnnlVkGX', gender: 'female', name: 'Matilda', style: 'Storyteller Warmth', lang: 'en-US', pitch: 1.01, rate: 0.95 },
+        { id: 'F11', voiceId: 'pFZP5JQG7iQjIQuC4Bku', gender: 'female', name: 'Aarohi', style: 'Hindi Soft Companion', lang: 'hi-IN', pitch: 1.11, rate: 0.97 },
+        { id: 'F12', voiceId: 'cgSgspJ2msm6clMCkdW9', gender: 'female', name: 'Jessica', style: 'Expressive & Natural', lang: 'en-US', pitch: 1.07, rate: 0.99 },
+        { id: 'F13', voiceId: 'FGY2WhTYpPnrIDTdsKH5', gender: 'female', name: 'Laura', style: 'Upbeat & Friendly', lang: 'en-US', pitch: 1.10, rate: 1.00 },
+        { id: 'F14', voiceId: 'hpp4J3VqNfWAUOO0d1Us', gender: 'female', name: 'Bella', style: 'Velvet Calm Voice', lang: 'hi-IN', pitch: 1.05, rate: 0.95 },
+        { id: 'F15', voiceId: 'z9fAnlkpzviPz146aGWa', gender: 'female', name: 'Glinda', style: 'Warm Melodic Tone', lang: 'en-US', pitch: 1.09, rate: 0.96 },
+        { id: 'F16', voiceId: 'piTKgcLEGmPE4e6mEKli', gender: 'female', name: 'Nicole', style: 'Whisper-Soft & Gentle', lang: 'en-US', pitch: 1.06, rate: 0.94 },
+        { id: 'F17', voiceId: 'jBpfuIE2acCO8z3wKNLl', gender: 'female', name: 'Gigi', style: 'Bubbly & Youthful', lang: 'hi-IN', pitch: 1.15, rate: 1.02 },
+        { id: 'F18', voiceId: 'LcfcDJNUP1GQjkzn1xUU', gender: 'female', name: 'Emily', style: 'Peaceful & Clear', lang: 'en-US', pitch: 1.04, rate: 0.96 },
+        { id: 'F19', voiceId: 't0jbNlBVZ17f02VDIeMI', gender: 'female', name: 'Kavya', style: 'Hindi Polite & Sweet', lang: 'hi-IN', pitch: 1.10, rate: 0.97 },
+        { id: 'F20', voiceId: 'eVItLK1UvXctxuaRV2Oq', gender: 'female', name: 'Aria', style: 'Modern Studio Voice', lang: 'en-US', pitch: 1.06, rate: 0.98 },
+        { id: 'F21', voiceId: '29vD33N1CtxCmqQRPOHJ', gender: 'female', name: 'Ananya', style: 'Warm Conversational Hindi', lang: 'hi-IN', pitch: 1.08, rate: 0.97 },
+        { id: 'F22', voiceId: '5Q0t7uMcjvnagumLfvZi', gender: 'female', name: 'Serena', style: 'Rich & Soothing', lang: 'en-GB', pitch: 1.02, rate: 0.95 },
+        { id: 'F23', voiceId: 'g5CIjZEefAph4nQFvHAz', gender: 'female', name: 'Meera', style: 'Calm & Helpful', lang: 'hi-IN', pitch: 1.07, rate: 0.96 },
+        { id: 'F24', voiceId: 'oWAxZDx7w5VEj9dCyTzz', gender: 'female', name: 'Chloe', style: 'Bright Assistant', lang: 'en-US', pitch: 1.11, rate: 1.00 },
+        { id: 'F25', voiceId: 'XB0fDUnXU5powFXDhCwa', gender: 'female', name: 'Nandini', style: 'Polite & Graceful', lang: 'hi-IN', pitch: 1.05, rate: 0.96 }
       ];
 
       const MALE_VOICES = [
@@ -1504,14 +1681,27 @@ IMPORTANT RULES:
         { id: 'M07', voiceId: 'N2lVS1w4EtoT3dr4eOWO', gender: 'male', name: 'Callum', style: 'Calm & Thoughtful', lang: 'en-US', pitch: 0.87, rate: 0.95 },
         { id: 'M08', voiceId: 'IKne3meq5aSn9XLyUdCD', gender: 'male', name: 'Charlie', style: 'Casual & Energetic', lang: 'en-US', pitch: 0.95, rate: 1.02 },
         { id: 'M09', voiceId: 'JBFqnCBsd6RMkjVDRZzb', gender: 'male', name: 'George', style: 'Rich & Resonant', lang: 'en-GB', pitch: 0.82, rate: 0.94 },
-        { id: 'M10', voiceId: 'TX3LPaxmHKxFdv7VOQHJ', gender: 'male', name: 'Liam', style: 'Young & Modern', lang: 'en-US', pitch: 0.96, rate: 1.01 }
+        { id: 'M10', voiceId: 'TX3LPaxmHKxFdv7VOQHJ', gender: 'male', name: 'Liam', style: 'Young & Modern', lang: 'en-US', pitch: 0.96, rate: 1.01 },
+        { id: 'M11', voiceId: 'nPczCjzI2devNBz1zQrb', gender: 'male', name: 'Brian', style: 'Deep Narrator & Guide', lang: 'en-US', pitch: 0.84, rate: 0.96 },
+        { id: 'M12', voiceId: 'cjVigY5qzO86Huf0OWal', gender: 'male', name: 'Eric', style: 'Friendly Trustworthy Voice', lang: 'en-US', pitch: 0.91, rate: 0.98 },
+        { id: 'M13', voiceId: 'iP95p4xoKVk53GoZ742B', gender: 'male', name: 'Chris', style: 'Casual & Conversational', lang: 'en-US', pitch: 0.93, rate: 1.00 },
+        { id: 'M14', voiceId: 'bIHbv24MWmeRgasZH58o', gender: 'male', name: 'Will', style: 'Relaxed & Warm', lang: 'hi-IN', pitch: 0.90, rate: 0.97 },
+        { id: 'M15', voiceId: 'pqHfZKP75CvOlQylNhV4', gender: 'male', name: 'Bill', style: 'Mature & Grounded', lang: 'en-US', pitch: 0.83, rate: 0.94 },
+        { id: 'M16', voiceId: 'CwhRBWXzGAHq8TQ4Fs17', gender: 'male', name: 'Roger', style: 'Classy & Confident', lang: 'en-US', pitch: 0.86, rate: 0.97 },
+        { id: 'M17', voiceId: 'SOYHLrjzK2X1ezoPC6cr', gender: 'male', name: 'Harry', style: 'Dynamic & Expressive', lang: 'en-GB', pitch: 0.92, rate: 1.01 },
+        { id: 'M18', voiceId: 'ZQe5CZNOzWyzPSCn5a3c', gender: 'male', name: 'James', style: 'Calm & Authoritative', lang: 'en-US', pitch: 0.85, rate: 0.95 },
+        { id: 'M19', voiceId: 'Zlb1dXrM653N07WRdFW3', gender: 'male', name: 'Joseph', style: 'Clear Studio Mentor', lang: 'en-GB', pitch: 0.89, rate: 0.97 },
+        { id: 'M20', voiceId: 'ODq5zmih8GrVes37Dizd', gender: 'male', name: 'Patrick', style: 'Bold & Energetic', lang: 'en-US', pitch: 0.94, rate: 1.02 },
+        { id: 'M21', voiceId: 'flq6f7yk4E4fJM5XTYuZ', gender: 'male', name: 'Michael', style: 'Steady & Polite', lang: 'en-US', pitch: 0.88, rate: 0.96 },
+        { id: 'M22', voiceId: 'g5CIjZEefAph4nQFvHAz', gender: 'male', name: 'Aarav', style: 'Hindi Warm Companion', lang: 'hi-IN', pitch: 0.92, rate: 0.98 },
+        { id: 'M23', voiceId: 'wViXBPUzp2ZZixB1xQuM', gender: 'male', name: 'Ryan', style: 'Modern Tech Assistant', lang: 'en-US', pitch: 0.93, rate: 1.00 },
+        { id: 'M24', voiceId: 'Yko7PKHZNXotIFUBG7I9', gender: 'male', name: 'Kabir', style: 'Deep Hindi & English Tone', lang: 'hi-IN', pitch: 0.87, rate: 0.96 },
+        { id: 'M25', voiceId: 'GBv7mTt0atIp3Br8iCZE', gender: 'male', name: 'Thomas', style: 'Calm & Friendly', lang: 'en-US', pitch: 0.90, rate: 0.97 }
       ];
 
       const VOICE_CHANGER_PRESETS = [
-        FEMALE_VOICES[0],
-        MALE_VOICES[0],
-        ...FEMALE_VOICES.slice(1),
-        ...MALE_VOICES.slice(1)
+        ...FEMALE_VOICES,
+        ...MALE_VOICES
       ];
 
       const HELPLINE_DIRECTORY = [
@@ -1522,18 +1712,33 @@ IMPORTANT RULES:
         { category: 'Mental Health', title: 'Kiran Mental Health Rehabilitation Helpline', number: '1800-599-0019', note: '24×7 Toll-Free Anxiety, Stress & Depression Support' }
       ];
 
-      const COMMON_INDIAN_FEMALE_NAMES = new Set([
+      const COMMON_FEMALE_NAMES = new Set([
         'priya', 'neha', 'pooja', 'anjali', 'kavita', 'sunita', 'anita', 'rani', 'swati', 'sneha',
         'divya', 'shreya', 'nisha', 'aarti', 'arti', 'kiran', 'rekha', 'meena', 'geeta', 'sita',
         'radha', 'lakshmi', 'laxmi', 'khushi', 'simran', 'muskan', 'komal', 'jyoti', 'sapna', 'pallavi',
         'isha', 'diya', 'ananya', 'aaradhya', 'pari', 'saanvi', 'navya', 'myra', 'kiara', 'avani',
-        'zoya', 'ayesha', 'fatima', 'sana', 'hina', 'farah', 'rubina', 'lily', 'sophia', 'ava', 'aria', 'luna', 'emma'
+        'zoya', 'ayesha', 'fatima', 'sana', 'hina', 'farah', 'rubina', 'lily', 'sophia', 'ava', 'aria', 'luna', 'emma',
+        'sonia', 'preeti', 'priti', 'ritu', 'nidhi', 'sakshi', 'tanvi', 'tanya', 'shruti', 'richa', 'vandana', 'archana', 'mamta', 'seema', 'shilpa', 'deepika', 'alia', 'katrina', 'madhuri', 'rashmi', 'bhavna', 'chhaya', 'damini', 'garima', 'hema', 'indira', 'janvi', 'jahnvi', 'kanchan', 'lata', 'madhu', 'manisha', 'monika', 'namrata', 'payal', 'poonam', 'priyanka', 'rachna', 'roshni', 'sangeeta', 'sarita', 'shweta', 'suman', 'uma', 'varsha', 'vidya'
+      ]);
+
+      const COMMON_MALE_NAMES = new Set([
+        'yogesh', 'rahul', 'rohit', 'amit', 'sumit', 'ankit', 'vijay', 'ajay', 'sanjay', 'rajesh',
+        'rakesh', 'suresh', 'ramesh', 'mahesh', 'dinesh', 'ganesh', 'naresh', 'mukesh', 'lokesh', 'hitesh',
+        'deepak', 'vivek', 'abhishek', 'ashish', 'manish', 'harish', 'girish', 'satish', 'nitish', 'nitesh',
+        'karan', 'arjun', 'varun', 'tarun', 'arun', 'aman', 'raman', 'naman', 'chaman', 'pawan',
+        'vikas', 'akash', 'prakash', 'subhash', 'kailash', 'avinash', 'suraj', 'neeraj', 'pankaj', 'dheeraj',
+        'sachin', 'nitin', 'jatin', 'vipin', 'praveen', 'naveen', 'mohit', 'sohit', 'lalit', 'sumit',
+        'aditya', 'surya', 'aryan', 'ayaan', 'vihaan', 'kabir', 'aarav', 'dev', 'shiv', 'krishna', 'ram', 'shyam', 'mohan', 'sohan', 'rohan', 'gopal', 'vinod', 'pramod', 'manoj', 'anil', 'sunil', 'kapil', 'nikhil', 'akhil', 'sahil', 'salman', 'shahrukh', 'aamir', 'ranbir', 'ranveer', 'varun', 'sidharth', 'siddharth', 'yash', 'harsh', 'utkarsh', 'tushar', 'kunal', 'vishal', 'gaurav', 'saurabh', 'vaibhav', 'pranav', 'shubham', 'shivam', 'satyam', 'sundaram'
       ]);
 
       function inferUserNameGender(fullName) {
-        const first = String(fullName || '').trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '');
-        if (!first || first === 'axon' || first === 'demo' || first === 'user' || first === 'guest') return null;
-        if (COMMON_INDIAN_FEMALE_NAMES.has(first)) return 'female';
+        const cleanRaw = String(fullName || '').trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '');
+        if (!cleanRaw || cleanRaw === 'axon' || cleanRaw === 'demo' || cleanRaw === 'user' || cleanRaw === 'guest') return null;
+        if (COMMON_FEMALE_NAMES.has(cleanRaw)) return 'female';
+        if (COMMON_MALE_NAMES.has(cleanRaw)) return 'male';
+        // Heuristic: names ending with 'i', 'ee', 'ya', 'ita', 'ika' typically feminine; ending with 'a' (like Aditya, Krishna, Arya when male) or consonants checked carefully
+        if (/(i|ee|ita|ika|iya|ini|vati|mati)$/i.test(cleanRaw)) return 'female';
+        if (/(a)$/i.test(cleanRaw) && !/(ya|na|ka|la|ma|ra|sa|ta|va)$/i.test(cleanRaw)) return 'male';
         return 'male';
       }
 
@@ -1568,6 +1773,7 @@ IMPORTANT RULES:
         customInstructions: '',
         appLanguage: 'Auto',
         lockedConversationLang: '',
+        commandLockedLang: '',
         profileName: 'AXON Demo User',
         profileEmail: 'demo@axon.ai',
         profilePhoto: ''
@@ -1623,8 +1829,28 @@ IMPORTANT RULES:
       let activeSpeakingMsgId = null;
       let activeAudioElement = null;
       let ttsAbortController = null;
+      let sharedAudioCtx = null;
 
       const $ = (id) => document.getElementById(id);
+
+      // Unlock browser WebAudio & SpeechSynthesis immediately on user tap (fixes silent Video Call audio)
+      function unlockAudioEngine() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+            if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+            const buffer = sharedAudioCtx.createBuffer(1, 1, 22050);
+            const source = sharedAudioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(sharedAudioCtx.destination);
+            source.start(0);
+          }
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.resume();
+          }
+        } catch (e) {}
+      }
 
       function showToast(msg, duration = 2200) {
         if (!state.settings.notifications) return;
@@ -1651,7 +1877,7 @@ IMPORTANT RULES:
         const preset = getActiveVoicePreset();
         const genderLabel = preset.gender === 'female' ? 'Female' : 'Male';
         const lbl = $('active-voice-changer-label');
-        if (lbl) lbl.textContent = `Active: ${preset.id} • ${preset.name} — ${preset.style} (${genderLabel})`;
+        if (lbl) lbl.textContent = `50 voices • ${preset.name}, ${preset.style} (${preset.id} • ${genderLabel})`;
       }
 
       // ==================== EXPANDED FULL-HEIGHT CAMERA MODAL (ONLY 2 BUTTONS) ====================
@@ -1753,7 +1979,7 @@ IMPORTANT RULES:
         }
 
         const headerBadge = type === 'create-image' ? 'AXON AI • IMAGE ENGINE'
-          : type === 'edit-image' ? 'AXON AI • VFX IMAGE EDITOR'
+          : type === 'edit-image' ? 'AXON AI • PHOTO STUDIO EDITOR'
           : type === 'create-video' ? 'AXON AI • VIDEO ENGINE'
           : 'AXON AI • VIDEO VFX & CGI EDITOR';
 
@@ -1815,8 +2041,46 @@ IMPORTANT RULES:
         if (slot) slot.remove();
       }
 
-      // ==================== LANGUAGE & GENDER GRAMMAR ====================
+      // ==================== LANGUAGE MATCHING & COMMAND LOCK ====================
+      function parseLanguageLockCommand(text) {
+        const str = String(text || '').trim();
+        if (!str) return null;
+        if (/\b(auto language|auto detect|language reset|bhasha reset)\b/i.test(str)) {
+          state.settings.commandLockedLang = '';
+          saveState();
+          return 'Auto';
+        }
+        const patterns = [
+          { rx: /\b(hindi\s*(mein|me|main)?\s*(likho|bolo|baat karo|jawab do|samjhao)|हिंदी\s*(में|मे)?\s*(लिखो|बोलो|बात करो|जवाब दो)|हिन्दी\s*(में|मे)?\s*(लिखो|बोलो))\b/i, lang: 'Hindi (Devanagari script)' },
+          { rx: /\b(english\s*(mein|me|main|in)?\s*(likho|bolo|write|speak|reply)|अंग्रेजी\s*(में|मे)?\s*(लिखो|बोलो))\b/i, lang: 'English' },
+          { rx: /\b(hinglish\s*(mein|me|main)?\s*(likho|bolo|baat karo|reply))\b/i, lang: 'Hinglish (Hindi + English in Roman script)' },
+          { rx: /\b(marathi\s*(mein|me|madhe)?\s*(likho|liha|bola)|मराठीत\s*लिहा)\b/i, lang: 'Marathi (Devanagari script)' },
+          { rx: /\b(bengali|bangla)\s*(mein|me|te)?\s*(likho|lekho|bolo)\b/i, lang: 'Bengali' },
+          { rx: /\b(gujarati)\s*(mein|me|ma)?\s*(likho|lakho|bolo)\b/i, lang: 'Gujarati' },
+          { rx: /\b(punjabi)\s*(mein|me|vich)?\s*(likho|bolo)\b/i, lang: 'Punjabi (Gurmukhi script)' },
+          { rx: /\b(urdu)\s*(mein|me)?\s*(likho|bolo)\b/i, lang: 'Urdu' },
+          { rx: /\b(bhojpuri)\s*(mein|me)?\s*(likho|bola)\b/i, lang: 'Bhojpuri (Devanagari script)' },
+          { rx: /\b(tamil)\s*(mein|me|la)?\s*(likho|ezhuthu|pesu)\b/i, lang: 'Tamil' },
+          { rx: /\b(telugu)\s*(mein|me|lo)?\s*(likho|rayandi)\b/i, lang: 'Telugu' },
+          { rx: /\b(spanish)\s*(mein|me|in)?\s*(likho|write|escribe)\b/i, lang: 'Spanish' },
+          { rx: /\b(french)\s*(mein|me|in)?\s*(likho|write|ecris)\b/i, lang: 'French' },
+          { rx: /\b(arabic)\s*(mein|me|in)?\s*(likho|write)\b/i, lang: 'Arabic' }
+        ];
+        for (const p of patterns) {
+          if (p.rx.test(str)) {
+            state.settings.commandLockedLang = p.lang;
+            saveState();
+            return p.lang;
+          }
+        }
+        return null;
+      }
+
       function detectUserLanguageHint(text) {
+        parseLanguageLockCommand(text);
+        if (state.settings.commandLockedLang) {
+          return state.settings.commandLockedLang;
+        }
         if (state.settings.appLanguage && state.settings.appLanguage !== 'Auto') {
           return state.settings.appLanguage;
         }
@@ -1827,7 +2091,11 @@ IMPORTANT RULES:
           state.settings.lockedConversationLang = 'Hindi (Devanagari script)';
           return 'Hindi (Devanagari script)';
         }
-        if (/\b(kya|hai|hain|kaise|kyun|nahi|nahin|karo|likho|dekho|batao|mera|meri|mujhe|aap|tum|bhai|yaar|suno|accha|theek|naam|madad|sak[ti|ta]|ban[ao|ana])\b/i.test(ownLines)) {
+        if (/\b(hi|hello|hey)\b/i.test(ownLines) && ownLines.split(/\s+/).length <= 3) {
+          state.settings.lockedConversationLang = 'Hinglish (Hindi + English in Roman script)';
+          return 'Hinglish (Hindi + English in Roman script)';
+        }
+        if (/\b(kya|hai|hain|kaise|kyun|nahi|nahin|karo|likho|dekho|batao|mera|meri|mujhe|aap|tum|bhai|yaar|suno|accha|theek|naam|madad|sakti|sakta|banao|banana|kholkar|isme)\b/i.test(ownLines)) {
           state.settings.lockedConversationLang = 'Hinglish (Hindi + English in Roman script)';
           return 'Hinglish (Hindi + English in Roman script)';
         }
@@ -1846,22 +2114,31 @@ IMPORTANT RULES:
           out = out
             .replace(/\bकर सकता हूँ\b/g, 'कर सकती हूँ')
             .replace(/\bकर सकता हो\b/g, 'कर सकती हो')
+            .replace(/\bकर दूँगा\b/g, 'कर दूँगी')
+            .replace(/\bकर दूंगा\b/g, 'कर दूंगी')
+            .replace(/\bसमझ गया हूँ\b/g, 'समझ गई हूँ')
+            .replace(/\bसमझ गया\b/g, 'समझ गई')
+            .replace(/\bपता चल गया\b/g, 'पता चल गया है')
             .replace(/\bसुन रहा हूँ\b/g, 'सुन रही हूँ')
             .replace(/\bkar sakta hoon\b/gi, 'kar sakti hoon')
             .replace(/\bkar sakta ho\b/gi, 'kar sakti ho')
-            .replace(/\bmadad kar sakta ho\b/gi, 'madad kar sakti ho')
-            .replace(/\bsun raha hoon\b/gi, 'sun rahi hoon')
-            .replace(/\bsun raha ho\b/gi, 'sun rahi ho');
+            .replace(/\bkar dunga\b/gi, 'kar dungi')
+            .replace(/\bsamajh gaya\b/gi, 'samajh gayi')
+            .replace(/\bsun raha hoon\b/gi, 'sun rahi hoon');
         } else {
           out = out
             .replace(/\bकर सकती हूँ\b/g, 'कर सकता हूँ')
             .replace(/\bकर सकती हो\b/g, 'कर सकता हो')
+            .replace(/\bकर दूँगी\b/g, 'कर दूँगा')
+            .replace(/\bकर दूंगी\b/g, 'कर दूंगा')
+            .replace(/\bसमझ गई हूँ\b/g, 'समझ गया हूँ')
+            .replace(/\bसमझ गई\b/g, 'समझ गया')
             .replace(/\bसुन रही हूँ\b/g, 'सुन रहा हूँ')
             .replace(/\bkar sakti hoon\b/gi, 'kar sakta hoon')
             .replace(/\bkar sakti ho\b/gi, 'kar sakta ho')
-            .replace(/\bmadad kar sakti ho\b/gi, 'madad kar sakta ho')
-            .replace(/\bsun rahi hoon\b/gi, 'sun raha hoon')
-            .replace(/\bsun rahi ho\b/gi, 'sun raha ho');
+            .replace(/\bkar dungi\b/gi, 'kar dunga')
+            .replace(/\bsamajh gayi\b/gi, 'samajh gaya')
+            .replace(/\bsun rahi hoon\b/gi, 'sun raha hoon');
         }
         return out;
       }
@@ -1872,22 +2149,30 @@ IMPORTANT RULES:
         const userName = state.user?.name || state.settings.profileName || '';
         const effectiveGender = getEffectiveGrammarGender();
         const genderInstruction = effectiveGender === 'female'
-          ? `The logged-in user's ID name "${userName}" is feminine. Use feminine Hindi/Hinglish verbs ("i" ending): "Me kya madad kar sakti hoo", "Me sun rahi ho".`
-          : `The logged-in user's ID name "${userName}" is masculine. Use masculine Hindi/Hinglish verbs ("a" ending): "Me kya madad kar sakta ho", "Me sun raha ho".`;
+          ? `The logged-in user's ID name "${userName}" is feminine. Always speak in feminine Hindi/Hinglish verbs ("ई" / "i" ending): "मैं कर दूँगी", "मुझे पता चल गया", "मैं समझ गई हूँ", "मैं क्या मदद कर सकती हूँ".`
+          : `The logged-in user's ID name "${userName}" is masculine. Always speak in masculine Hindi/Hinglish verbs ("आ" / "a" ending): "मैं कर दूँगा", "मुझे समझ आ गया है", "मैं क्या मदद कर सकता हूँ".`;
 
         const oneWordRule = isSingleWordRequested(userText)
           ? 'CRITICAL: The user requested ONLY 1 WORD ("sirf 1 word"). Output ONLY ONE SINGLE WORD with zero extra text.'
           : '';
 
-        const comparisonRule = 'When asked for a direct head-to-head comparison (e.g. PUBG vs Free Fire), output ONLY [COMPARE_CARD: Item A | Item B | SpecA1 :: SpecB1 ;; SpecA2 :: SpecB2 | Winner Name] with clean text.';
+        const simpleModeRule = state.settings.simpleLanguageMode
+          ? 'SIMPLE-LANGUAGE MODE IS ON: Explain using very plain, easy-to-read words and clear step-by-step bullet points.'
+          : '';
+
+        const customRule = state.settings.customInstructions
+          ? `User Custom Instructions: ${state.settings.customInstructions}`
+          : '';
 
         return [
           AXON_MASTER_SYSTEM_SPEC,
+          `Current Date: December 8, 2026. Ensure all news, facts, and search summaries reflect current 2026 reality.`,
           `Response Variation Seed #${state.variationCounter}: Provide a fresh, unique angle and never repeat earlier phrasing.`,
           userName ? `Active User Name: "${userName}".` : '',
-          `ACTIVE LANGUAGE & SCRIPT LOCK: Reply 100% in "${detectedLang}" matching the user's script.`,
+          `ACTIVE LANGUAGE & SCRIPT LOCK: Reply 100% in "${detectedLang}" matching the user's exact language/script. Do NOT switch languages unless asked.`,
           genderInstruction,
-          comparisonRule,
+          simpleModeRule,
+          customRule,
           oneWordRule
         ].filter(Boolean).join('\n\n');
       }
@@ -2057,6 +2342,104 @@ IMPORTANT RULES:
         }
       }
 
+      // ==================== DYNAMIC EDUCATIONAL & COMPARISON VISUALS (NO BLANK GREY BOXES) ====================
+      function renderDynamicVisualDiagramHtml(topicKey, title, subtitle) {
+        const k = String(topicKey || '').toLowerCase();
+
+        // 1. Simple Comparison Visual Cards (e.g., Tea vs Coffee, Android vs iOS, Bike vs Car)
+        if (k.startsWith('simple_vs:')) {
+          const parts = title.split(/\s+vs\.?\s+|\s+बनाम\s+/i);
+          const leftItem = (parts[0] || 'Option A').trim();
+          const rightItem = (parts[1] || 'Option B').trim();
+          const isTeaCoffee = /(tea|chai|चाय)/i.test(leftItem + rightItem) && /(coffee|कॉफ़ी|कॉफी)/i.test(leftItem + rightItem);
+          const leftEmoji = isTeaCoffee ? '🍵' : '⚡';
+          const rightEmoji = isTeaCoffee ? '☕' : '✨';
+          return `
+            <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-gradient-to-r from-cyan-950/70 via-slate-900/95 to-indigo-950/70 border border-cyan-500/40 shadow-lg">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400 text-center mb-3">Quick Visual Comparison</div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex-1 rounded-2xl p-3.5 bg-slate-900/90 border border-cyan-400/35 text-center">
+                  <div class="text-3xl mb-1.5">${leftEmoji}</div>
+                  <div class="text-sm sm:text-base font-extrabold text-cyan-300">${escapeHtml(leftItem)}</div>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-lg shrink-0">VS</div>
+                <div class="flex-1 rounded-2xl p-3.5 bg-slate-900/90 border border-indigo-400/35 text-center">
+                  <div class="text-3xl mb-1.5">${rightEmoji}</div>
+                  <div class="text-sm sm:text-base font-extrabold text-indigo-300">${escapeHtml(rightItem)}</div>
+                </div>
+              </div>
+              ${subtitle ? `<p class="text-xs text-slate-300 text-center mt-3">${escapeHtml(subtitle)}</p>` : ''}
+            </div>
+          `;
+        }
+
+        // 2. Detailed Educational Labeled SVG Diagrams (Science, Biology, Processes)
+        if (k.includes('skin') || k.includes('melanin') || k.includes('rang') || k.includes('colour') || k.includes('color')) {
+          return `
+            <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-[#0d172a] border border-cyan-500/40 shadow-xl">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 mb-2">Educational Diagram • Skin Pigmentation &amp; Melanin Process</div>
+              <svg viewBox="0 0 600 220" class="w-full h-auto rounded-xl bg-[#070e1c] border border-slate-800">
+                <circle cx="70" cy="48" r="24" fill="#facc15" opacity="0.9"/>
+                <text x="70" y="92" fill="#fde047" font-size="12" font-weight="bold" text-anchor="middle">1. UV Rays (सूर्य किरणें)</text>
+                <path d="M105 55 L185 85" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 4"/>
+                <rect x="190" y="55" width="170" height="75" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                <text x="275" y="86" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">2. Melanocyte Cell</text>
+                <text x="275" y="106" fill="#cbd5e1" font-size="11" text-anchor="middle">(मेलानिन निर्माण केंद्र)</text>
+                <path d="M365 92 L420 92" stroke="#22d3ee" stroke-width="2.5"/>
+                <rect x="425" y="42" width="155" height="48" rx="10" fill="#78350f" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="502" y="64" fill="#fef3c7" font-size="12" font-weight="bold" text-anchor="middle">Eumelanin (गहरा रंग)</text>
+                <text x="502" y="80" fill="#fde68a" font-size="10" text-anchor="middle">High UV Protection</text>
+                <rect x="425" y="105" width="155" height="48" rx="10" fill="#9a3412" stroke="#fb923c" stroke-width="1.8"/>
+                <text x="502" y="127" fill="#ffedd5" font-size="12" font-weight="bold" text-anchor="middle">Pheomelanin (हल्का रंग)</text>
+                <text x="502" y="143" fill="#fed7aa" font-size="10" text-anchor="middle">Genetics + MC1R Gene</text>
+                <text x="300" y="195" fill="#94a3b8" font-size="12" text-anchor="middle">Genetics (DNA) + Melanin Ratio = Natural Skin Tone</text>
+              </svg>
+            </div>
+          `;
+        }
+
+        if (k.includes('photosynthesis') || k.includes('plant')) {
+          return `
+            <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-[#0d172a] border border-emerald-500/40 shadow-xl">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-2">Educational Diagram • Photosynthesis (प्रकाश संश्लेषण)</div>
+              <svg viewBox="0 0 600 210" class="w-full h-auto rounded-xl bg-[#070e1c] border border-slate-800">
+                <circle cx="65" cy="45" r="22" fill="#facc15"/>
+                <text x="65" y="85" fill="#fde047" font-size="12" font-weight="bold" text-anchor="middle">Sunlight (ऊर्जा)</text>
+                <rect x="195" y="55" width="210" height="90" rx="18" fill="#064e3b" stroke="#34d399" stroke-width="2.2"/>
+                <text x="300" y="92" fill="#6ee7b7" font-size="14" font-weight="bold" text-anchor="middle">Chloroplast (क्लोरोफिल)</text>
+                <text x="300" y="114" fill="#d1fae5" font-size="11" text-anchor="middle">6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</text>
+                <text x="95" y="145" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">CO₂ + Water (H₂O)</text>
+                <path d="M150 135 L192 115" stroke="#38bdf8" stroke-width="2"/>
+                <text x="505" y="95" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">Glucose + Oxygen (O₂)</text>
+                <path d="M408 100 L442 100" stroke="#34d399" stroke-width="2"/>
+              </svg>
+            </div>
+          `;
+        }
+
+        // Generic Labeled Concept & Process Diagram (Never blank!)
+        const cleanTitle = title || 'Concept Architecture & Process Flow';
+        return `
+          <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-[#0d172a] border border-cyan-500/40 shadow-xl">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 mb-2">Labeled Visual Diagram • ${escapeHtml(cleanTitle)}</div>
+            <svg viewBox="0 0 600 175" class="w-full h-auto rounded-xl bg-[#070e1c] border border-slate-800">
+              <rect x="24" y="45" width="155" height="72" rx="14" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/>
+              <text x="101" y="76" fill="#22d3ee" font-size="12" font-weight="bold" text-anchor="middle">1. Input / Cause</text>
+              <text x="101" y="96" fill="#cbd5e1" font-size="10.5" text-anchor="middle">मूल कारक व स्रोत</text>
+              <path d="M184 81 L218 81" stroke="#38bdf8" stroke-width="2.5"/>
+              <rect x="222" y="45" width="156" height="72" rx="14" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+              <text x="300" y="76" fill="#93c5fd" font-size="12" font-weight="bold" text-anchor="middle">2. Core Mechanism</text>
+              <text x="300" y="96" fill="#dbeafe" font-size="10.5" text-anchor="middle">मुख्य प्रक्रिया / क्रिया</text>
+              <path d="M382 81 L416 81" stroke="#34d399" stroke-width="2.5"/>
+              <rect x="420" y="45" width="156" height="72" rx="14" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+              <text x="498" y="76" fill="#6ee7b7" font-size="12" font-weight="bold" text-anchor="middle">3. Final Result</text>
+              <text x="498" y="96" fill="#d1fae5" font-size="10.5" text-anchor="middle">स्पष्ट परिणाम / प्रभाव</text>
+              <text x="300" y="148" fill="#94a3b8" font-size="11" text-anchor="middle">${escapeHtml(cleanTitle.slice(0, 62))}</text>
+            </svg>
+          </div>
+        `;
+      }
+
       // ==================== HTML FORMATTER ====================
       function escapeHtml(str) {
         return String(str)
@@ -2080,26 +2463,12 @@ IMPORTANT RULES:
         const val = String(rawColor || '').trim().toLowerCase();
         const isLight = state.settings.theme === 'light';
         const darkPalette = {
-          red: '#f87171',
-          orange: '#fb923c',
-          yellow: '#facc15',
-          green: '#34d399',
-          blue: '#3b82f6',
-          pink: '#f472b6',
-          brown: '#d97706',
-          black: '#94a3b8',
-          white: '#ffffff'
+          red: '#f87171', orange: '#fb923c', yellow: '#facc15', green: '#34d399',
+          blue: '#3b82f6', pink: '#f472b6', brown: '#d97706', black: '#94a3b8', white: '#ffffff'
         };
         const lightPalette = {
-          red: '#dc2626',
-          orange: '#ea580c',
-          yellow: '#ca8a04',
-          green: '#059669',
-          blue: '#1d4ed8',
-          pink: '#db2777',
-          brown: '#92400e',
-          black: '#090d16',
-          white: '#334155'
+          red: '#dc2626', orange: '#ea580c', yellow: '#ca8a04', green: '#059669',
+          blue: '#1d4ed8', pink: '#db2777', brown: '#92400e', black: '#090d16', white: '#334155'
         };
         const map = isLight ? lightPalette : darkPalette;
         if (map[val]) return map[val];
@@ -2111,8 +2480,8 @@ IMPORTANT RULES:
         const pairs = String(rowsStr || '').split(';;').map(s => s.trim()).filter(Boolean);
         return `
           <div class="my-4 w-full max-w-2xl rounded-3xl overflow-hidden bg-[#0f172a] border border-cyan-500/35 shadow-xl">
-            <div class="grid grid-cols-2 bg-gradient-to-r from-cyan-600/25 via-slate-900 to-indigo-600/25 border-b border-slate-700/80 px-5 py-3.5 text-center">
-              <div class="text-base sm:text-lg font-extrabold text-cyan-300 tracking-wide">${escapeHtml(itemA)} <span class="text-xs text-slate-400">Vs.</span></div>
+            <div class="grid grid-cols-2 bg-gradient-to-r from-cyan-600/25 via-slate-900 to-indigo-600/25 border-b border-slate-700/80 px-5 py-3.5 text-center items-center">
+              <div class="text-base sm:text-lg font-extrabold text-cyan-300 tracking-wide">${escapeHtml(itemA)} <span class="px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[11px] font-black ml-1">VS</span></div>
               <div class="text-base sm:text-lg font-extrabold text-indigo-300 tracking-wide border-l border-slate-700/80">${escapeHtml(itemB)}</div>
             </div>
             <div class="divide-y divide-slate-800/80">
@@ -2145,7 +2514,7 @@ IMPORTANT RULES:
             </div>` : '';
         return `
           <div class="my-3.5 w-full max-w-md rounded-2xl overflow-hidden bg-[#121a2d] border border-blue-500/35 shadow-xl">
-            <img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(promptText || 'AXON AI Image')}" class="w-full max-h-96 object-cover bg-slate-950" loading="lazy" />
+            <img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(promptText || 'AXON AI Image')}" class="w-full max-h-96 object-cover bg-slate-950" loading="lazy" onerror="this.onerror=null;this.outerHTML='<div class=\\'p-4 text-xs text-amber-300 bg-slate-900\\'>⚠️ Image could not be loaded from source URL.</div>';" />
             ${footerHtml}
           </div>
         `;
@@ -2176,7 +2545,7 @@ IMPORTANT RULES:
               const imgUrl = sanitizeHttpsUrl(item.image || item.thumbnail || '');
               return `
                 <div class="axon-news-card rounded-2xl p-3.5 flex items-start gap-3.5 shadow-md">
-                  ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${title}" class="w-24 h-24 rounded-xl object-cover border border-slate-700/60 shrink-0 bg-slate-900" loading="lazy" />` : ''}
+                  ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${title}" class="w-24 h-24 rounded-xl object-cover border border-slate-700/60 shrink-0 bg-slate-900" loading="lazy" onerror="this.style.display='none'" />` : ''}
                   <div class="min-w-0 flex-1 space-y-1.5">
                     <h4 class="text-sm sm:text-base font-bold text-blue-400 leading-snug">${idx + 1}. ${title}</h4>
                     ${summary ? `<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${summary}</p>` : ''}
@@ -2226,8 +2595,8 @@ IMPORTANT RULES:
               i++;
             }
             const tableHtml = `
-              <div class="my-3 overflow-x-auto rounded-2xl border border-slate-700/80 shadow">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <div class="my-3 axon-table-scroll rounded-2xl border border-slate-700/80 shadow">
+                <table class="text-left border-collapse text-xs sm:text-sm">
                   <thead class="bg-slate-800/90 text-cyan-300">
                     <tr>${headers.map(h => `<th class="px-3.5 py-2.5 font-bold border-b border-slate-700">${h}</th>`).join('')}</tr>
                   </thead>
@@ -2284,6 +2653,12 @@ IMPORTANT RULES:
         const inlineCodes = [];
         const widgetPlaceholders = [];
 
+        raw = raw.replace(/\[AXON_VISUAL_DIAGRAM:\s*([^|\]]+?)\s*\|\s*([^|\]]*?)\s*(?:\|\s*([^\]]*))?\]/gi, (_, topicKey, titleVal, subVal) => {
+          const wIdx = widgetPlaceholders.length;
+          widgetPlaceholders.push(renderDynamicVisualDiagramHtml(topicKey, titleVal, subVal || ''));
+          return `__AXON_WIDGET_${wIdx}__`;
+        });
+
         raw = raw.replace(/\[AXON_QA_IMAGE:\s*((?:https?:\/\/|data:image\/)[^\s|\]]+)(?:\s*\|\s*([^\]]*))?\]/gi, (_, url, promptVal) => {
           const wIdx = widgetPlaceholders.length;
           widgetPlaceholders.push(renderGeneratedImageCardHtml(url, decodeURIComponent(promptVal || 'Visual Reference'), false));
@@ -2318,10 +2693,30 @@ IMPORTANT RULES:
           return `__AXON_WIDGET_${wIdx}__`;
         });
 
+        // Markdown Images: ![alt](url) -> Safe <img> with clean fallback
+        raw = raw.replace(/!\[([^\]]*)\]\(((?:https?:\/\/|data:image\/)[^\s)]+)\)/g, (_, altText, imgUrl) => {
+          const wIdx = widgetPlaceholders.length;
+          widgetPlaceholders.push(renderGeneratedImageCardHtml(imgUrl, altText || 'Image', false));
+          return `__AXON_WIDGET_${wIdx}__`;
+        });
+
+        // Code blocks (including Mermaid diagram rendering with clean fallback)
         raw = raw.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) => {
           const idx = codeBlocks.length;
           const cleanCode = String(code || '').trim();
           const cleanLang = (lang || 'Code').trim();
+
+          if (cleanLang.toLowerCase() === 'mermaid') {
+            const mId = 'mermaid_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6);
+            codeBlocks.push(`
+              <div class="my-3.5 rounded-2xl p-4 bg-[#0d172a] border border-cyan-500/40 shadow-lg overflow-x-auto">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-2">Interactive Diagram</div>
+                <div id="${mId}" class="mermaid text-slate-200 text-xs font-mono whitespace-pre-wrap">${escapeHtml(cleanCode)}</div>
+              </div>
+            `);
+            return `__AXON_CODE_BLOCK_${idx}__`;
+          }
+
           const lineCount = cleanCode.split('\n').length;
           const wordCount = cleanCode.split(/\s+/).filter(Boolean).length;
           const highlightedLines = highlightCodeWithLineNumbers(cleanCode);
@@ -2386,6 +2781,16 @@ IMPORTANT RULES:
         return safe;
       }
 
+      function renderMermaidDiagramsInDom() {
+        if (!window.mermaid) return;
+        try {
+          const nodes = document.querySelectorAll('#chat-messages .mermaid:not([data-processed="true"])');
+          if (nodes.length) {
+            window.mermaid.run({ nodes }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
       function getActiveChat() {
         return state.chats.find(c => c.id === state.activeChatId) || null;
       }
@@ -2436,6 +2841,17 @@ IMPORTANT RULES:
         state.settings.profileName = cleanName;
         state.settings.profileEmail = cleanEmail;
         if (photo) state.settings.profilePhoto = photo;
+
+        // Auto-select matching Female or Male voice based on logged-in user name
+        const detectedGender = inferUserNameGender(cleanName);
+        if (detectedGender === 'female') {
+          const currentPreset = getActiveVoicePreset();
+          if (currentPreset.gender !== 'female') state.settings.voiceChangerId = 'F01';
+        } else if (detectedGender === 'male') {
+          const currentPreset = getActiveVoicePreset();
+          if (currentPreset.gender !== 'male') state.settings.voiceChangerId = 'M01';
+        }
+
         if (!state.chats.length) createNewChat(false);
         if (!state.activeChatId && state.chats.length) state.activeChatId = state.chats[0].id;
 
@@ -2598,13 +3014,14 @@ IMPORTANT RULES:
         const el = document.getElementById(elementId);
         if (!el) return;
         const rawStr = String(fullText || '');
-        const hasCodeOrWidget = /```|\[AXON_GENERATED_IMAGE:|\[AXON_QA_IMAGE:|\[AXON_GENERATED_VIDEO:|\[AXON_SEARCH_RESULTS:|\[COMPARE_CARD:|\|.+\|/.test(rawStr);
+        const hasCodeOrWidget = /```|\[AXON_GENERATED_IMAGE:|\[AXON_QA_IMAGE:|\[AXON_VISUAL_DIAGRAM:|\[AXON_GENERATED_VIDEO:|\[AXON_SEARCH_RESULTS:|\[COMPARE_CARD:|\|.+\|/.test(rawStr);
         const tokens = rawStr.split(/(\s+)/);
         const wordCount = tokens.filter(t => t.trim().length > 0).length;
 
         if (hasCodeOrWidget || wordCount > 450) {
           el.classList.remove('streaming-caret');
           el.innerHTML = formatMessageHtml(rawStr, msgId);
+          renderMermaidDiagramsInDom();
           if (state.settings.autoScroll) {
             const box = $('chat-messages');
             if (box) box.scrollTop = box.scrollHeight;
@@ -2620,6 +3037,7 @@ IMPORTANT RULES:
           if (idx >= tokens.length) {
             el.innerHTML = formatMessageHtml(rawStr, msgId);
             el.classList.remove('streaming-caret');
+            renderMermaidDiagramsInDom();
             clearInterval(timer);
           } else {
             el.innerHTML = formatMessageHtml(tokens.slice(0, idx).join(''), msgId);
@@ -2631,6 +3049,31 @@ IMPORTANT RULES:
         }, 18);
       }
 
+      function renderLoadingPillHtml() {
+        const statusText = state.liveSideStatus || 'Thinking...';
+        if (statusText.toUpperCase().includes('REAL SEARCH')) {
+          return `
+            <div class="w-full max-w-3xl mx-auto flex items-center gap-2.5 px-1 py-2">
+              <div class="axon-real-search-badge">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+                <span>REAL SEARCH</span>
+                <span class="text-[11px] font-semibold opacity-90">• Fetching live 2026 results...</span>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="w-full max-w-3xl mx-auto flex items-center gap-2.5 px-1 py-2">
+            <div class="axon-activity-pill inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-blue-500/35 text-xs font-semibold text-blue-400 shadow">
+              <span class="typing-dot" style="animation-delay:0s"></span>
+              <span class="typing-dot" style="animation-delay:0.15s"></span>
+              <span class="typing-dot" style="animation-delay:0.3s"></span>
+              <span>${escapeHtml(statusText)}</span>
+            </div>
+          </div>
+        `;
+      }
+
       function renderMessages(animateLastAssistant = false) {
         const container = $('chat-messages');
         if (!container) return;
@@ -2638,37 +3081,28 @@ IMPORTANT RULES:
         const userFirstName = (state.user?.name || '').split(/\s+/)[0] || '';
         const effectiveGender = getEffectiveGrammarGender();
         const greetingLine = effectiveGender === 'female'
-          ? `Hi${userFirstName ? ' ' + escapeHtml(userFirstName) : ''}, Me kya madad kar sakti hoo?`
-          : `Hi${userFirstName ? ' ' + escapeHtml(userFirstName) : ''}, Me kya madad kar sakta ho?`;
+          ? `Hi${userFirstName ? ' ' + escapeHtml(userFirstName) : ''}, मैं क्या मदद कर सकती हूँ?`
+          : `Hi${userFirstName ? ' ' + escapeHtml(userFirstName) : ''}, मैं क्या मदद कर सकता हूँ?`;
 
         if (!chat || !chat.messages.length) {
           container.innerHTML = `
             <div class="h-full flex flex-col items-center justify-center text-center max-w-xl mx-auto py-8 animate-fade-up">
               <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${greetingLine}</h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-2 mb-6">Real Web Search • Image &amp; VFX Video • Live Video Call • Natural Human Voice.</p>
+              <p class="text-xs sm:text-sm text-slate-400 mt-2 mb-6">Real Web Search • Live Link Inspector • Inline Image &amp; Diagrams • Live Video Call.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
                 <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-blue-400/40 text-left transition" data-prompt="Mujhe aaj ki taaja breaking news do">
                   <span class="block text-xs font-semibold text-blue-400">Ajj ki taja News ye hain</span>
-                  <span class="block text-xs text-slate-300 mt-0.5">Free real-time web search</span>
+                  <span class="block text-xs text-slate-300 mt-0.5">Live real-time web search</span>
                 </button>
                 <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-blue-400/40 text-left transition" data-prompt="Body ka rang yani colour kaise banta hai ya kaun decide karta hai?">
                   <span class="block text-xs font-semibold text-blue-400">Visual Science Q&amp;A</span>
-                  <span class="block text-xs text-slate-300 mt-0.5">Explanation + diagram in chat</span>
+                  <span class="block text-xs text-slate-300 mt-0.5">Explanation + labeled diagram in chat</span>
                 </button>
               </div>
             </div>
           `;
           if (state.isGenerating) {
-            container.innerHTML += `
-              <div class="w-full max-w-3xl mx-auto flex items-center gap-2.5 px-1 py-2">
-                <div class="axon-activity-pill inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-blue-500/35 text-xs font-semibold text-blue-400 shadow">
-                  <span class="typing-dot" style="animation-delay:0s"></span>
-                  <span class="typing-dot" style="animation-delay:0.15s"></span>
-                  <span class="typing-dot" style="animation-delay:0.3s"></span>
-                  <span>${escapeHtml(state.liveSideStatus || 'Thinking...')}</span>
-                </div>
-              </div>
-            `;
+            container.innerHTML += renderLoadingPillHtml();
           }
           hideDownArrow();
           return;
@@ -2729,27 +3163,24 @@ IMPORTANT RULES:
         if (animateLastAssistant && chat.messages[lastIndex]?.role === 'assistant') {
           const lastMsg = chat.messages[lastIndex];
           animateTextReveal(`msg-body-${lastMsg.id}`, lastMsg.text, lastMsg.id);
+        } else {
+          renderMermaidDiagramsInDom();
         }
 
         if (state.isGenerating) {
-          container.innerHTML += `
-            <div class="w-full max-w-3xl mx-auto flex items-center gap-2.5 px-1 py-2">
-              <div class="axon-activity-pill inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-blue-500/35 text-xs font-semibold text-blue-400 shadow">
-                <span class="typing-dot" style="animation-delay:0s"></span>
-                <span class="typing-dot" style="animation-delay:0.15s"></span>
-                <span class="typing-dot" style="animation-delay:0.3s"></span>
-                <span>${escapeHtml(state.liveSideStatus || 'Thinking...')}</span>
-              </div>
-            </div>
-          `;
+          container.innerHTML += renderLoadingPillHtml();
         }
-        if (state.settings.autoScroll) container.scrollTop = container.scrollHeight;
+        if (state.settings.autoScroll) {
+          requestAnimationFrame(() => {
+            container.scrollTop = container.scrollHeight;
+          });
+        }
       }
 
       function renderToggles() {
-        setSwitchUI($('toggle-autoscroll'), state.settings.autoScroll, 'bg-cyan-500');
-        setSwitchUI($('toggle-simple-lang'), Boolean(state.settings.simpleLanguageMode), 'bg-cyan-500');
-        setSwitchUI($('toggle-accessible-font'), Boolean(state.settings.accessibleFont), 'bg-cyan-500');
+        setSwitchUI($('toggle-autoscroll'), state.settings.autoScroll, 'bg-cyan-400');
+        setSwitchUI($('toggle-simple-lang'), Boolean(state.settings.simpleLanguageMode), 'bg-cyan-400');
+        setSwitchUI($('toggle-accessible-font'), Boolean(state.settings.accessibleFont), 'bg-cyan-400');
         applyAppearance();
       }
 
@@ -2773,18 +3204,18 @@ IMPORTANT RULES:
 
         if ($('btn-theme-dark')) {
           $('btn-theme-dark').className = isDark
-            ? 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-white transition'
-            : 'px-3 py-1 rounded-full text-xs font-semibold text-slate-400 hover:text-white transition';
+            ? 'py-1.5 rounded-full text-xs font-bold bg-cyan-400 text-slate-950 transition'
+            : 'py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
         }
         if ($('btn-theme-light')) {
           $('btn-theme-light').className = isLight
-            ? 'px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white transition'
-            : 'px-3 py-1 rounded-full text-xs font-semibold text-slate-400 hover:text-white transition';
+            ? 'py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white transition'
+            : 'py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
         }
         if ($('btn-theme-premium')) {
           $('btn-theme-premium').className = isPremium
-            ? 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-slate-950 font-bold shadow transition'
-            : 'px-3 py-1 rounded-full text-xs font-semibold text-slate-400 hover:text-white transition';
+            ? 'py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 shadow transition'
+            : 'py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
         }
         renderSidebarChats();
         renderMessages(false);
@@ -2804,13 +3235,13 @@ IMPORTANT RULES:
         }
         if ($('active-tone-style-label')) {
           const styleNames = {
-            balanced: 'Warm, Direct & Balanced',
-            concise: 'Ultra-Concise (Short Answers)',
-            detailed: 'Detailed & Comprehensive',
-            professional: 'Professional & Formal',
-            casual: 'Casual & Friendly'
+            balanced: 'Style: Warm, Direct & Balanced',
+            concise: 'Style: Ultra-Concise (Short Answers)',
+            detailed: 'Style: Detailed & Comprehensive',
+            professional: 'Style: Professional & Formal',
+            casual: 'Style: Casual & Friendly'
           };
-          $('active-tone-style-label').textContent = `Style: ${styleNames[state.settings.toneStyle] || 'Warm, Direct & Balanced'}`;
+          $('active-tone-style-label').textContent = styleNames[state.settings.toneStyle] || 'Style: Warm, Direct & Balanced';
         }
         renderUserAvatarElement($('settings-profile-avatar'), { initials, photo: state.settings.profilePhoto });
         updateVoiceChangerBadge();
@@ -2823,32 +3254,37 @@ IMPORTANT RULES:
         if (!titleEl || !contentEl) return;
 
         if (sectionKey === 'language') {
-          titleEl.textContent = 'Select App Language';
-          const langOptions = [
-            { val: 'Auto', label: 'Auto Detect (Hindi / Hinglish / English)', sub: 'Automatically mirrors your prompt language' },
-            { val: 'Hindi', label: 'हिन्दी (Hindi)', sub: 'Switch entire app & responses to Hindi' },
-            { val: 'English', label: 'English', sub: 'Switch entire app & responses to English' },
-            { val: 'Hinglish', label: 'Hinglish (Roman Hindi + English)', sub: 'Switch entire app & responses to Hinglish' }
-          ];
+          titleEl.textContent = 'Select Language (Country & Region)';
+          const activeLang = state.settings.appLanguage || 'Auto';
           contentEl.innerHTML = `
-            <p class="text-xs sm:text-sm text-slate-300">Kisi bhi language ko select karte hi poora AXON AI app usi language mein badal jayega:</p>
-            <div class="space-y-2.5">
-              ${langOptions.map(opt => {
-                const isSel = (state.settings.appLanguage || 'Auto') === opt.val;
-                return `
-                  <button type="button" data-pick-app-lang="${opt.val}" class="pick-app-lang-btn w-full p-4 rounded-2xl border text-left transition flex items-center justify-between gap-3 ${isSel ? 'bg-blue-600/20 border-blue-500 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-200 hover:border-blue-500/40'}">
-                    <div>
-                      <span class="block text-sm font-bold">${opt.label}</span>
-                      <span class="block text-xs text-slate-400 mt-0.5">${opt.sub}</span>
-                    </div>
-                    <span class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold text-blue-400 shrink-0">${isSel ? '✓ Active' : 'Select'}</span>
-                  </button>
-                `;
-              }).join('')}
+            <p class="text-xs sm:text-sm text-slate-300">देश और क्षेत्र के हिसाब से अपनी पसंदीदा भाषा चुनें — AI और ऐप उसी भाषा में काम करेंगे:</p>
+            <div class="space-y-6 max-h-[64vh] overflow-y-auto pr-1">
+              ${COUNTRY_LANGUAGE_GROUPS.map(group => `
+                <div class="space-y-2.5">
+                  <div class="px-1 pt-2 pb-1 border-b border-slate-800/90 flex items-center justify-between">
+                    <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-cyan-400">${escapeHtml(group.country)}</h4>
+                    <span class="text-[11px] text-slate-400">${group.languages.length} languages</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${group.languages.map(opt => {
+                      const isSel = activeLang === opt.code;
+                      return `
+                        <button type="button" data-pick-app-lang="${escapeHtml(opt.code)}" class="pick-app-lang-btn p-3.5 rounded-2xl border text-left transition flex items-center justify-between gap-2.5 ${isSel ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-200 hover:border-cyan-500/40'}">
+                          <div class="min-w-0">
+                            <span class="block text-xs sm:text-sm font-bold truncate">${escapeHtml(opt.label)}</span>
+                            <span class="block text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(opt.sub)}</span>
+                          </div>
+                          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-400 shrink-0">${isSel ? '✓ Active' : 'Select'}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
             </div>
             <div class="pt-3 border-t border-slate-800">
-              <label class="block text-xs font-bold text-slate-300 mb-1.5">Voice Speaking Speed: <span id="detail-speed-lbl" class="text-blue-400">${Number(state.settings.ttsSpeed || 1).toFixed(2)}x</span></label>
-              <input id="detail-speed-range" type="range" min="0.7" max="1.4" step="0.05" value="${state.settings.ttsSpeed || 1}" class="w-full accent-blue-500" />
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Voice Speaking Speed: <span id="detail-speed-lbl" class="text-cyan-400">${Number(state.settings.ttsSpeed || 1).toFixed(2)}x</span></label>
+              <input id="detail-speed-range" type="range" min="0.7" max="1.4" step="0.05" value="${state.settings.ttsSpeed || 1}" class="w-full accent-cyan-400" />
             </div>
           `;
         } else if (sectionKey === 'apis') {
@@ -2857,29 +3293,29 @@ IMPORTANT RULES:
             <div class="space-y-2.5 text-xs sm:text-sm">
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-blue-500/35 flex items-center justify-between">
                 <div>
-                  <span class="block font-bold text-blue-400">Free Real Web Search API</span>
-                  <span class="text-xs text-slate-300">DuckDuckGo Instant Answer API + Wikipedia OpenSearch API (100% Free, No Key Needed)</span>
+                  <span class="block font-bold text-blue-400">Real-Time Web Search &amp; Link Inspector</span>
+                  <span class="text-xs text-slate-300">Live 2026 Web Search + Direct GitHub &amp; Website Link Reader</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
                 <div>
                   <span class="block font-bold text-white">Dedicated Code Writing API</span>
-                  <span class="text-xs text-slate-400">Routes code prompts to /api/code (Up to 12,000 characters direct input)</span>
+                  <span class="text-xs text-slate-400">Routes code prompts to /api/code (Up to 35,000 characters direct input)</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
                 <div>
-                  <span class="block font-bold text-white">Dedicated Image, Video &amp; VFX/CGI APIs</span>
-                  <span class="text-xs text-slate-400">Routes to /api/generate-image, /api/generate-video &amp; /api/edit-image</span>
+                  <span class="block font-bold text-white">Image Generation &amp; Photo Studio APIs</span>
+                  <span class="text-xs text-slate-400">Routes with async polling to /api/generate-image &amp; /api/photo-studio-edit</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
                 <div>
-                  <span class="block font-bold text-white">Chat Text-to-Speech</span>
-                  <span class="text-xs text-slate-400">Natural Multilingual Voice Engine (/api/tts)</span>
+                  <span class="block font-bold text-white">Neural Human Voice Engine</span>
+                  <span class="text-xs text-slate-400">50 Studio Voices with Auto Gender Detection (/api/tts &amp; /api/call-voice-tts)</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
               </div>
@@ -2907,19 +3343,19 @@ IMPORTANT RULES:
             </div>
           `;
         } else if (sectionKey === 'voices') {
-          titleEl.textContent = 'AXON Chat Voices';
+          titleEl.textContent = 'Neural Chat Voices (50 Human Voices)';
           contentEl.innerHTML = `
-            <p class="text-xs sm:text-sm text-slate-300">Select any natural human voice for Chat UI text reading:</p>
+            <p class="text-xs sm:text-sm text-slate-300">Select any natural human voice for Chat UI &amp; Live Video Call:</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[65vh] overflow-y-auto pr-1">
               ${VOICE_CHANGER_PRESETS.map((v, i) => {
                 const active = v.id === state.settings.voiceChangerId;
                 return `
-                  <button type="button" data-pick-voice="${v.id}" class="pick-voice-card p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2 ${active ? 'bg-blue-500/20 border-blue-400 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-200 hover:border-blue-500/40'}">
+                  <button type="button" data-pick-voice="${v.id}" class="pick-voice-card p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2 ${active ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-200 hover:border-cyan-500/40'}">
                     <div class="min-w-0">
-                      <span class="block text-xs font-extrabold">${i + 1}. ${escapeHtml(v.name)} <span class="text-[10px] font-semibold text-blue-400">(${v.gender === 'female' ? 'Female' : 'Male'})</span></span>
+                      <span class="block text-xs font-extrabold">${i + 1}. ${escapeHtml(v.name)} <span class="text-[10px] font-semibold text-cyan-400">(${v.gender === 'female' ? 'Female' : 'Male'})</span></span>
                       <span class="block text-[11px] text-slate-400 truncate">${escapeHtml(v.style)}</span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-blue-400 shrink-0">${active ? '✓ Active' : 'Select'}</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-400 shrink-0">${active ? '✓ Active' : 'Select'}</span>
                   </button>
                 `;
               }).join('')}
@@ -2983,9 +3419,9 @@ IMPORTANT RULES:
           contentEl.innerHTML = `
             <div class="space-y-3 text-xs sm:text-sm text-slate-200">
               <p><strong>AXON AI</strong> — Intelligent Neural Workspace developed by <strong>DEVLOPER MRS</strong>.</p>
-              <p>• Free Real Web Search (DuckDuckGo + Wikipedia), Breaking News &amp; Live Maps</p>
-              <p>• Inline Chat Image &amp; Video Creation + VFX/CGI Editing Tools</p>
-              <p>• Hands-Free Live Video Call &amp; Natural Multilingual Chat Speech</p>
+              <p>• Live 2026 Web Search &amp; Direct Website / GitHub Link Inspector</p>
+              <p>• Inline Chat Image Generation, Photo Studio &amp; Educational Diagrams</p>
+              <p>• Hands-Free Live Video Call &amp; 50 Natural Human Voices</p>
             </div>
           `;
         }
@@ -3011,41 +3447,59 @@ IMPORTANT RULES:
 
       async function handleFileSelected(file, forcedType = '') {
         if (!file) return;
+        const sizeMb = file.size / (1024 * 1024);
+        if (sizeMb > MAX_UPLOAD_MB) {
+          showToast(`File size (${sizeMb.toFixed(1)} MB) exceeds the ${MAX_UPLOAD_MB} MB limit.`, 3200);
+          return;
+        }
         const isImage = forcedType === 'image' || file.type.startsWith('image/');
         const isVideo = forcedType === 'video' || file.type.startsWith('video/');
         const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-        const sizeKb = file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+        const sizeKb = file.size > 1024 * 1024 ? `${sizeMb.toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
 
         if (isImage) {
+          const allowedImg = /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name) || file.type.startsWith('image/');
+          if (!allowedImg) {
+            showToast('Unsupported image format. Use PNG, JPG, or WEBP.');
+            return;
+          }
           const reader = new FileReader();
+          reader.onerror = () => showToast('Failed to read selected image.');
           reader.onload = (e) => {
             state.pendingAttachment = { type: 'image', name: file.name, size: sizeKb, dataUrl: e.target.result };
             showAttachmentPreview();
           };
           reader.readAsDataURL(file);
         } else if (isVideo) {
+          const allowedVid = /\.(mp4|webm|mov|mkv)$/i.test(file.name) || file.type.startsWith('video/');
+          if (!allowedVid) {
+            showToast('Unsupported video format. Use MP4, WEBM, or MOV.');
+            return;
+          }
           const reader = new FileReader();
+          reader.onerror = () => showToast('Failed to read selected video.');
           reader.onload = (e) => {
             state.pendingAttachment = { type: 'video', name: file.name, size: sizeKb, dataUrl: e.target.result };
             showAttachmentPreview();
           };
           reader.readAsDataURL(file);
         } else if (isPdf) {
-          showToast('Reading file pages...');
+          showToast('Reading PDF pages...');
           try {
             const extractedText = await extractPdfPlainText(file);
             state.pendingAttachment = {
               type: 'file',
               name: file.name,
-              size: `${sizeKb} • Document`,
-              textContent: extractedText || `[File: ${file.name}]`
+              size: `${sizeKb} • PDF Document`,
+              textContent: extractedText || `[PDF File: ${file.name} — No selectable text found]`
             };
             showAttachmentPreview();
           } catch (err) {
-            showToast('Could not parse file text.');
+            showToast('Could not parse PDF file text.');
           }
         } else {
           const reader = new FileReader();
+          reader.onerror = () => showToast('Failed to read file.');
           reader.onload = (e) => {
             state.pendingAttachment = { type: 'file', name: file.name, size: sizeKb, textContent: String(e.target.result || '') };
             showAttachmentPreview();
@@ -3072,7 +3526,7 @@ IMPORTANT RULES:
         $('attachment-preview')?.classList.add('hidden');
       }
 
-      // ==================== CHAT TTS ENGINE (NO VENDOR LABELS) ====================
+      // ==================== CHAT & CALL HUMAN VOICE ENGINE ====================
       function populateVoicesDropdown() {
         if (!('speechSynthesis' in window)) return;
         availableVoices = window.speechSynthesis.getVoices() || [];
@@ -3128,7 +3582,7 @@ IMPORTANT RULES:
 
         if (!$('videocall-modal')?.classList.contains('hidden')) {
           if ($('call-voice-status')) $('call-voice-status').textContent = 'Two-Way Audio Active';
-          setTimeout(() => startLiveVideoCallVoiceLoop(), 250);
+          setTimeout(() => startLiveVideoCallVoiceLoop(), 300);
         }
       }
 
@@ -3162,7 +3616,7 @@ IMPORTANT RULES:
         stopLiveVideoCallVoiceLoop();
 
         if (!isLiveCallOpen) {
-          updateElevenLabsPlayerBar(true, `AXON Voice • ${preset.name}`, `Part ${ttsQueueIndex + 1}/${ttsQueue.length}`);
+          updateElevenLabsPlayerBar(true, `AXON Neural Voice • ${preset.name}`, `Part ${ttsQueueIndex + 1}/${ttsQueue.length}`);
         } else if ($('call-voice-status')) {
           $('call-voice-status').textContent = 'AI Speaking...';
         }
@@ -3196,6 +3650,7 @@ IMPORTANT RULES:
             }
             if (audioUrl) {
               const audio = new Audio(audioUrl);
+              audio.playsInline = true;
               audio.playbackRate = speedVal;
               audio.volume = volumeVal;
               activeAudioElement = audio;
@@ -3225,6 +3680,7 @@ IMPORTANT RULES:
       }
 
       function speakText(text, langOverride = '', msgId = '') {
+        unlockAudioEngine();
         const clean = stripEmojisForSpeech(String(text || '').replace(/\[[^\]]*\]/g, ' ').replace(/```[\s\S]*?```/g, ' ').replace(/[*_`#>-]/g, ' '));
         if (!clean) return;
         if (msgId && activeSpeakingMsgId === msgId) { togglePauseResumeSpeech(); return; }
@@ -3261,7 +3717,11 @@ IMPORTANT RULES:
           await fetch('/api/vision', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ image: frameDataUrl, question: 'Observe live camera scene in 1 short sentence. Do not identify real people by name.' })
+            body: JSON.stringify({
+              image: frameDataUrl,
+              imageUrl: frameDataUrl,
+              question: 'Observe live camera scene in 1 short sentence. Do not identify real people by name.'
+            })
           });
         } catch (e) {} finally { callVisionInFlight = false; }
       }
@@ -3300,11 +3760,11 @@ IMPORTANT RULES:
                 })
               });
               const data = await res.json().catch(() => ({}));
-              const replyText = enforceHindiGenderGrammar(data.reply || 'Ji, main aapki baat sun raha hoon.');
+              const replyText = enforceHindiGenderGrammar(data.reply || (getEffectiveGrammarGender() === 'female' ? 'जी, मैं आपकी बात सुन रही हूँ।' : 'जी, मैं आपकी बात सुन रहा हूँ।'));
               if ($('call-caption')) $('call-caption').textContent = replyText;
               speakText(replyText);
             } catch (e) {
-              const fallbackReply = `Maine suna: ${userPrompt}. Bataiye aage kya karna hai?`;
+              const fallbackReply = `मैंने सुना: ${userPrompt}. बताइए आगे क्या करना है?`;
               if ($('call-caption')) $('call-caption').textContent = fallbackReply;
               speakText(fallbackReply);
             } finally {
@@ -3345,12 +3805,17 @@ IMPORTANT RULES:
       }
 
       async function openVideoCallModal() {
+        unlockAudioEngine();
         $('plus-menu')?.classList.add('hidden');
         $('videocall-modal')?.classList.remove('hidden');
         callSeconds = 0;
         updateVoiceChangerBadge();
         await startCallCameraStream();
-        startLiveVideoCallVoiceLoop();
+        const welcomeGreeting = getEffectiveGrammarGender() === 'female'
+          ? 'नमस्ते, मैं आपकी लाइव कॉल पर हूँ, बताइए मैं क्या मदद कर सकती हूँ?'
+          : 'नमस्ते, मैं आपकी लाइव कॉल पर हूँ, बताइए मैं क्या मदद कर सकता हूँ?';
+        if ($('call-caption')) $('call-caption').textContent = welcomeGreeting;
+        speakText(welcomeGreeting);
         clearInterval(callInterval);
         callInterval = setInterval(() => {
           callSeconds++;
@@ -3369,7 +3834,59 @@ IMPORTANT RULES:
         $('videocall-modal')?.classList.add('hidden');
       }
 
-      // ==================== FREE WEB SEARCH API (DUCKDUCKGO + WIKIPEDIA) ====================
+      // ==================== LIVE WEB & APP LINK INSPECTOR ====================
+      async function fetchAndInspectLiveUrl(rawUrl) {
+        const cleanUrl = sanitizeHttpsUrl(rawUrl);
+        if (!cleanUrl) return null;
+        try {
+          const parsed = new URL(cleanUrl);
+          // Special handling for GitHub URLs (repos or files)
+          if (parsed.hostname.includes('github.com')) {
+            const parts = parsed.pathname.split('/').filter(Boolean);
+            if (parts.length >= 2) {
+              const owner = parts[0];
+              const repo = parts[1];
+              if (parts.length === 2) {
+                const [repoRes, readmeRes] = await Promise.allSettled([
+                  fetch(`[https://api.github.com/repos/$](https://api.github.com/repos/$){owner}/${repo}`).then(r => r.ok ? r.json() : null),
+                  fetch(`[https://raw.githubusercontent.com/$](https://raw.githubusercontent.com/$){owner}/${repo}/main/README.md`).then(r => r.ok ? r.text() : '')
+                ]);
+                const repoInfo = repoRes.status === 'fulfilled' ? repoInfoVal(repoRes.value) : '';
+                const readmeText = readmeRes.status === 'fulfilled' ? String(readmeRes.value || '').slice(0, 4500) : '';
+                if (repoInfo || readmeText) {
+                  return `Source URL: ${cleanUrl}\n${repoInfo}\n\nREADME / Overview:\n${readmeText}`;
+                }
+              } else if (parts[2] === 'blob' && parts.length >= 5) {
+                const branch = parts[3];
+                const filePath = parts.slice(4).join('/');
+                const rawFileUrl = `[https://raw.githubusercontent.com/$](https://raw.githubusercontent.com/$){owner}/${repo}/${branch}/${filePath}`;
+                const fileRes = await fetch(rawFileUrl);
+                if (fileRes.ok) {
+                  const fileText = await fileRes.text();
+                  return `GitHub File URL: ${cleanUrl}\nTotal Length: ${fileText.length} characters\n\nFile Content Preview:\n${fileText.slice(0, 6500)}`;
+                }
+              }
+            }
+          }
+
+          // General Website / Render App / Public Web Page Reader via Jina Reader
+          const readerRes = await fetch(`[https://r.jina.ai/$](https://r.jina.ai/$){cleanUrl}`);
+          if (readerRes.ok) {
+            const pageMarkdown = await readerRes.text();
+            if (pageMarkdown && pageMarkdown.trim().length > 40) {
+              return `Live Fetched Web Page (${cleanUrl}):\n\n${pageMarkdown.slice(0, 6500)}`;
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function repoInfoVal(data) {
+        if (!data || !data.full_name) return '';
+        return `Repository: ${data.full_name}\nDescription: ${data.description || 'No description'}\nLanguage: ${data.language || 'Multiple'}\nStars: ${data.stargazers_count || 0} | Forks: ${data.forks_count || 0}\nLast Updated: ${data.updated_at || ''}`;
+      }
+
+      // ==================== LIVE WEB SEARCH ENGINE (404-SAFE + FRESH 2026) ====================
       async function executeFreeWebSearch(query) {
         const results = [];
         try {
@@ -3417,6 +3934,60 @@ IMPORTANT RULES:
         } catch (e) {}
 
         return results;
+      }
+
+      // ==================== ASYNCHRONOUS IMAGE / STUDIO POLLING HELPER ====================
+      async function postWithFallbackAndPoll(endpoints, payload, signal, procType, procTitle) {
+        let lastErr = 'Backend service unavailable.';
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal,
+              body: JSON.stringify(payload)
+            });
+            if (res.status === 404) continue;
+            let data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              lastErr = data.error || `Request failed (${res.status})`;
+              continue;
+            }
+            const jobId = data.jobId || data.requestId || data.id;
+            if (jobId && !data.imageUrl && !data.url && !data.image) {
+              let attempts = 0;
+              while (attempts < 35) {
+                attempts++;
+                await new Promise(r => setTimeout(r, 1500));
+                const pct = Math.min(92, 25 + attempts * 3);
+                showInChatMediaLoadingCard(procType, procTitle, 'Rendering high-resolution output...', pct);
+                const pollEndpoints = [
+                  `/api/image-status/${encodeURIComponent(jobId)}`,
+                  `/api/status/${encodeURIComponent(jobId)}`
+                ];
+                for (const pEp of pollEndpoints) {
+                  const pRes = await fetch(pEp, { signal }).catch(() => null);
+                  if (pRes && pRes.ok) {
+                    const pData = await pRes.json().catch(() => ({}));
+                    if (pData.status === 'failed' || pData.error) {
+                      throw new Error(pData.error || 'Generation failed on server.');
+                    }
+                    const readyUrl = pData.imageUrl || pData.url || pData.image || (Array.isArray(pData.output) ? pData.output[0] : '');
+                    if (readyUrl) return readyUrl;
+                    break;
+                  }
+                }
+              }
+              throw new Error('Image generation timed out while polling.');
+            }
+            const directUrl = data.imageUrl || data.url || data.image || (Array.isArray(data.output) ? data.output[0] : '');
+            if (directUrl) return directUrl;
+          } catch (err) {
+            if (err?.name === 'AbortError') throw err;
+            lastErr = err?.message || lastErr;
+          }
+        }
+        throw new Error(lastErr);
       }
 
       // ==================== SEND & EXECUTION ENGINE ====================
@@ -3491,8 +4062,10 @@ IMPORTANT RULES:
           state.liveSideStatus = 'Creating your image...';
         } else if (/\b(generate video|create video|video banao|vfx|cgi|video edit)\b/i.test(text)) {
           state.liveSideStatus = 'Creating your video...';
-        } else if (/\b(web search|latest news|breaking news|taaja news|taja news|taza khabar|news)\b/i.test(text)) {
-          state.liveSideStatus = 'Search the web...';
+        } else if (/\b(web search|latest news|breaking news|taaja news|taja news|taza khabar|news|2026)\b/i.test(text)) {
+          state.liveSideStatus = 'REAL SEARCH';
+        } else if (/https?:\/\/[^\s]+/i.test(text)) {
+          state.liveSideStatus = 'REAL SEARCH • Inspecting Live Link...';
         } else if (/\b(code|github|script|html|python|javascript)\b/i.test(text)) {
           state.liveSideStatus = 'Code write...';
         } else {
@@ -3549,7 +4122,52 @@ IMPORTANT RULES:
         const lower = (userText || '').toLowerCase().trim();
         const sysPrompt = buildSystemBehaviorPrompt(userText);
 
-        // Large code block pasted by user (up to 12,000 characters) -> parse cleanly & answer
+        // 0. Check if user gave a direct language lock command alone (e.g. "हिंदी लिखो")
+        const explicitCmdLang = parseLanguageLockCommand(userText);
+        if (explicitCmdLang && userText.split(/\s+/).length <= 5) {
+          const isFem = getEffectiveGrammarGender() === 'female';
+          if (explicitCmdLang.includes('Hindi')) {
+            return {
+              text: isFem
+                ? 'ठीक है, अब से जब तक आप भाषा बदलने के लिए नहीं कहेंगे, मैं लगातार **हिन्दी** में ही लिखूँगी। बताइए मैं आपकी क्या मदद कर सकती हूँ?'
+                : 'ठीक है, अब से जब तक आप भाषा बदलने के लिए नहीं कहेंगे, मैं लगातार **हिन्दी** में ही लिखूँगा। बताइए मैं आपकी क्या मदद कर सकता हूँ?',
+              sideStatus: 'Language Locked: हिन्दी'
+            };
+          }
+          return {
+            text: `Language locked to **${explicitCmdLang}** until you ask to switch.`,
+            sideStatus: `Language Locked: ${explicitCmdLang}`
+          };
+        }
+
+        // 1. Live Web & App Link Inspector (if user pasted any URL and asks to inspect/open/check it)
+        const urlMatch = userText.match(/https?:\/\/[^\s<>"')]+/i);
+        if (urlMatch && !attachment) {
+          const targetUrl = urlMatch[0];
+          const fetchedContent = await fetchAndInspectLiveUrl(targetUrl);
+          if (fetchedContent) {
+            const inspectRes = await fetch('/api/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal,
+              body: JSON.stringify({
+                message: `The user shared this link (${targetUrl}) and asked: "${userText}".\n\nAnalyze the fetched live content below and explain clearly in the user's language what this app/website/repository contains, its key features, and details:\n\n${fetchedContent}`,
+                systemPrompt: sysPrompt,
+                deepThink: state.deepThink,
+                language: detectUserLanguageHint(userText),
+                userScope: getUserScopeKey(),
+                memories: recalledMemories,
+                history: buildManagedContextHistory(chat, 10)
+              })
+            });
+            const inspectData = await inspectRes.json().catch(() => ({}));
+            if (inspectRes.ok && inspectData.reply) {
+              return { text: inspectData.reply, sideStatus: 'Live Link Inspected' };
+            }
+          }
+        }
+
+        // 2. Large code block pasted by user -> parse cleanly & answer
         if (userText.length > 700 && (lower.includes('<!doctype') || lower.includes('<html') || lower.includes('function') || lower.includes('const ') || lower.includes('import '))) {
           const linesCount = userText.split('\n').length;
           const charCount = userText.length;
@@ -3573,75 +4191,43 @@ IMPORTANT RULES:
           };
         }
 
-        // Clean App Link Buttons (no raw http text)
-        if (/^(open\s+|link|render|github|youtube|instagram|whatsapp)/i.test(lower)) {
-          const appUrls = {
-            render: '[https://dashboard.render.com](https://dashboard.render.com)',
-            github: '[https://github.com](https://github.com)',
-            youtube: '[https://www.youtube.com](https://www.youtube.com)',
-            instagram: '[https://www.instagram.com](https://www.instagram.com)',
-            whatsapp: '[https://web.whatsapp.com](https://web.whatsapp.com)',
-            google: '[https://www.google.com](https://www.google.com)',
-            gmail: '[https://mail.google.com](https://mail.google.com)',
-            maps: '[https://maps.google.com](https://maps.google.com)'
-          };
-          const matchedKey = Object.keys(appUrls).find(k => lower.includes(k));
-          if (matchedKey) {
-            if (/^open\s+/i.test(lower)) window.open(appUrls[matchedKey], '_blank', 'noopener,noreferrer');
-            const headerNote = matchedKey === 'github' ? 'Opening Your GitHub repository\n\n' : '';
-            return { text: `${headerNote}${appUrls[matchedKey]}`, sideStatus: 'App Link Ready' };
-          }
-          if (lower.includes('link')) {
-            return {
-              text: `All App Links:\n\n${appUrls.render} ${appUrls.github} ${appUrls.youtube} ${appUrls.instagram} ${appUrls.whatsapp}`,
-              sideStatus: 'App Links'
-            };
-          }
-        }
-
-        // VFX / CGI Image Edit
-        if (attachment?.type === 'image' && !attachment.isScreenVision && /\b(edit|vfx|cgi|background|bg|change|badlo|realistic|enhance|banao|karo|remove|add|replace)\b/i.test(lower)) {
-          showInChatMediaLoadingCard('edit-image', 'Creating your image...', 'VFX & CGI Image Pipeline', 26);
-          const editRes = await fetch('/api/edit-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        // 3. Photo Studio / Image Editing (with async polling & dual endpoint support)
+        if (attachment?.type === 'image' && !attachment.isScreenVision && /\b(edit|vfx|cgi|background|bg|change|badlo|realistic|enhance|banao|karo|remove|add|replace|studio)\b/i.test(lower)) {
+          showInChatMediaLoadingCard('edit-image', 'Creating your image...', 'Photo Studio Editing Pipeline', 24);
+          const outUrl = await postWithFallbackAndPoll(
+            ['/api/photo-studio-edit', '/api/edit-image'],
+            { image: attachment.dataUrl, imageUrl: attachment.dataUrl, prompt: userText, mode: 'vfx-cgi-edit' },
             signal,
-            body: JSON.stringify({ image: attachment.dataUrl, prompt: userText, mode: 'vfx-cgi-edit' })
-          });
-          const editData = await editRes.json().catch(() => ({}));
-          if (!editRes.ok) throw new Error(editData.error || `Image editing failed (${editRes.status}).`);
-          const outUrl = editData.imageUrl || editData.url || editData.image || '';
-          if (!outUrl) throw new Error('No edited image was returned by the server.');
+            'edit-image',
+            'Creating your image...'
+          );
           showInChatMediaLoadingCard('edit-image', 'Image bangyi', 'Completed', 100);
           return { text: `**Image bangyi**\n\n[AXON_GENERATED_IMAGE: ${outUrl} | ${encodeURIComponent(userText)}]`, sideStatus: 'Image bangyi' };
         }
 
-        // User explicitly requests creating an image -> Download/Regenerate buttons shown
+        // 4. Image Generation (with async polling & dual endpoint support)
         const isImageGenRequest = !attachment && /\b(generate image|create image|draw|image bana|photo bana|picture bana|tasveer bana|picture of)\b/i.test(lower);
         if (isImageGenRequest) {
           const cleanPrompt = userText.replace(/^(mujhe|ek|please|pls|generate image|create image|draw|image banao|photo banao)\s*:?\s*/gi, '').trim() || userText;
-          showInChatMediaLoadingCard('create-image', 'Creating your image...', 'AXON Real Image Engine', 24);
-          const imgRes = await fetch('/api/generate-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          showInChatMediaLoadingCard('create-image', 'Creating your image...', 'AXON Real Image Engine', 22);
+          const url = await postWithFallbackAndPoll(
+            ['/api/generate-image', '/api/image-generate'],
+            { prompt: cleanPrompt },
             signal,
-            body: JSON.stringify({ prompt: cleanPrompt })
-          });
-          const imgData = await imgRes.json().catch(() => ({}));
-          if (!imgRes.ok) throw new Error(imgData.error || `Image generation failed (${imgRes.status}).`);
-          const url = imgData.imageUrl || imgData.url || imgData.image || '';
-          if (!url) throw new Error('No image URL was returned by the backend.');
+            'create-image',
+            'Creating your image...'
+          );
           showInChatMediaLoadingCard('create-image', 'Image bangyi', 'Completed', 100);
           return { text: `**Image bangyi**\n\n[AXON_GENERATED_IMAGE: ${url} | ${encodeURIComponent(cleanPrompt)}]`, sideStatus: 'Image bangyi' };
         }
 
-        // Video Generation or VFX/CGI Video Edit
-        const isVideoEditRequest = attachment?.type === 'video' && /\b(vfx|edit|cgi|effect|filter|badlo|trim)\b/i.test(lower);
+        // 5. Video Generation / Editing (honest error if backend endpoint is unavailable)
+        const isVideoEditRequest = attachment?.type === 'video' && /\b(vfx|edit|cgi|effect|filter|badlo|trim|analyze|dekho)\b/i.test(lower);
         const isVideoGenRequest = !attachment && /\b(video do|video banao|generate video|create video)\b/i.test(lower);
         if (isVideoEditRequest || isVideoGenRequest) {
           const procType = isVideoEditRequest ? 'edit-video' : 'create-video';
-          const procTitle = isVideoEditRequest ? 'Creating your Video (VFX / CGI)...' : 'Creating your Video...';
-          showInChatMediaLoadingCard(procType, procTitle, 'AXON Real Video & VFX Engine', 22);
+          const procTitle = isVideoEditRequest ? 'Processing your Video...' : 'Creating your Video...';
+          showInChatMediaLoadingCard(procType, procTitle, 'Checking Video Backend Pipeline', 22);
           const endpoint = isVideoEditRequest ? '/api/edit-video' : '/api/generate-video';
           const res = await fetch(endpoint, {
             method: 'POST',
@@ -3649,79 +4235,99 @@ IMPORTANT RULES:
             signal,
             body: JSON.stringify({ video: isVideoEditRequest ? attachment.dataUrl : undefined, prompt: userText, vfx: true })
           });
+          if (res.status === 404) {
+            throw new Error(`Video ${isVideoEditRequest ? 'editing/analysis' : 'generation'} endpoint (${endpoint}) is not configured on server.js yet.`);
+          }
           let vData = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(vData.error || `Video generation failed (${res.status}).`);
+          if (!res.ok) throw new Error(vData.error || `Video service returned status ${res.status}.`);
           if (vData.jobId && !vData.videoUrl && !vData.url) {
             let done = false;
-            while (!done) {
-              await new Promise(r => setTimeout(r, 1400));
+            let tries = 0;
+            while (!done && tries < 30) {
+              tries++;
+              await new Promise(r => setTimeout(r, 1500));
               const pollRes = await fetch(`/api/video-status/${encodeURIComponent(vData.jobId)}`, { signal });
               const pollData = await pollRes.json().catch(() => ({}));
               if (!pollRes.ok) throw new Error(pollData.error || 'Video status check failed.');
-              showInChatMediaLoadingCard(procType, procTitle, 'Rendering VFX/CGI frames...', pollData.progress || 70);
+              showInChatMediaLoadingCard(procType, procTitle, 'Rendering video frames...', pollData.progress || 70);
               if (pollData.status === 'failed') throw new Error(pollData.error || 'Video job failed on server.');
               if (pollData.videoUrl || pollData.url) { vData = pollData; done = true; }
             }
           }
           const vUrl = vData.videoUrl || vData.url || '';
-          if (!vUrl) throw new Error('No real video was returned by the server.');
+          if (!vUrl) throw new Error('Video generation API did not return a playable video URL.');
           showInChatMediaLoadingCard(procType, 'Video bangayi', 'Completed', 100);
           return { text: `**Video bangayi**\n\n[AXON_GENERATED_VIDEO: ${vUrl} | ${encodeURIComponent(userText)}]`, sideStatus: 'Video bangayi' };
         }
 
-        // Free Web Search (DuckDuckGo + Wikipedia)
-        const isWebSearchRequest = !attachment && /\b(web search|search:|latest news|breaking news|aaj ki news|taaja news|taja news|taza khabar|live news|weather today|price today|score today)\b/i.test(lower);
+        // 6. Web Search (404-safe with REAL SEARCH animation + 2026 freshness)
+        const isWebSearchRequest = !attachment && /\b(web search|search:|latest news|breaking news|aaj ki news|taaja news|taja news|taza khabar|live news|weather today|price today|score today|current|2026)\b/i.test(lower);
         if (isWebSearchRequest) {
-          const searchQuery = userText.replace(/^(web search|search web|search|mujhe|aaj ki|taaja|taja)\s*:?\s*/gi, '').trim() || 'Breaking news';
-          const freeResults = await executeFreeWebSearch(searchQuery);
-          if (freeResults.length) {
+          const searchQuery = userText.replace(/^(web search|search web|search|mujhe|aaj ki|taaja|taja)\s*:?\s*/gi, '').trim() || 'Latest breaking news December 2026';
+          const freshQuery = `${searchQuery} 2026`;
+          let backendItems = [];
+          let backendSummary = '';
+
+          try {
+            const sRes = await fetch('/api/web-search', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal,
+              body: JSON.stringify({ query: freshQuery, freshness: 'day', year: 2026, language: detectUserLanguageHint(userText) })
+            });
+            if (sRes.ok) {
+              const sData = await sRes.json().catch(() => ({}));
+              backendItems = Array.isArray(sData.results) ? sData.results : [];
+              backendSummary = sData.summary || sData.reply || '';
+            }
+          } catch (e) {}
+
+          const freeResults = backendItems.length ? backendItems : await executeFreeWebSearch(searchQuery);
+          if (freeResults.length || backendSummary) {
+            const payloadStr = freeResults.length ? `\n\n[AXON_SEARCH_RESULTS: ${JSON.stringify(freeResults.slice(0, 6))}]` : '';
             return {
-              text: `**Ajj ki taja News ye hain**\n\n[AXON_SEARCH_RESULTS: ${JSON.stringify(freeResults.slice(0, 5))}]`,
-              sideStatus: 'Search the web'
+              text: `**Ajj ki taja News ye hain**\n\n${backendSummary}${payloadStr}`.trim(),
+              sideStatus: 'REAL SEARCH Completed'
             };
           }
-          const sRes = await fetch('/api/web-search', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal,
-            body: JSON.stringify({ query: searchQuery, language: detectUserLanguageHint(userText) })
-          });
-          const sData = await sRes.json().catch(() => ({}));
-          if (!sRes.ok) throw new Error(sData.error || `Web search failed (${sRes.status}).`);
-          const items = Array.isArray(sData.results) ? sData.results : [];
-          const summaryText = sData.summary || sData.reply || 'Ajj ki taja News ye hain:';
-          const payloadStr = items.length ? `\n\n[AXON_SEARCH_RESULTS: ${JSON.stringify(items.slice(0, 6))}]` : '';
-          return { text: `**Ajj ki taja News ye hain**\n\n${summaryText}${payloadStr}`, sideStatus: 'Search the web' };
         }
 
-        // Dedicated Code Writing API Route
+        // 7. Dedicated Code Writing API Route (with automatic fallback to /api/chat if /api/code is 404)
         const isCodeRequest = !attachment && /\b(code|program|script|html|css|javascript|python|java|c\+\+|react|node|api|github)\b/i.test(lower);
         if (isCodeRequest) {
-          const codeRes = await fetch('/api/code', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal,
-            body: JSON.stringify({
-              message: userText,
-              systemPrompt: sysPrompt,
-              history: buildManagedContextHistory(chat, 12)
-            })
-          });
-          if (codeRes.ok) {
-            const cData = await codeRes.json().catch(() => ({}));
-            if (cData.reply) {
-              return { text: `**Code write**\n\n${cData.reply}`, sideStatus: 'GitHub code write' };
+          try {
+            const codeRes = await fetch('/api/code', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal,
+              body: JSON.stringify({
+                message: userText,
+                systemPrompt: sysPrompt,
+                history: buildManagedContextHistory(chat, 12)
+              })
+            });
+            if (codeRes.ok) {
+              const cData = await codeRes.json().catch(() => ({}));
+              if (cData.reply) {
+                return { text: `**Code write**\n\n${cData.reply}`, sideStatus: 'GitHub code write' };
+              }
             }
-          }
+          } catch (e) {}
         }
 
+        // 8. Image Analysis (/api/vision — sends image, imageUrl, and base64 to prevent "Image is required")
         if (attachment?.type === 'image' && attachment.dataUrl) {
+          const pureBase64 = attachment.dataUrl.includes(',') ? attachment.dataUrl.split(',')[1] : attachment.dataUrl;
           const vRes = await fetch('/api/vision', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal,
             body: JSON.stringify({
               image: attachment.dataUrl,
+              imageUrl: attachment.dataUrl,
+              base64: pureBase64,
+              mimeType: 'image/jpeg',
+              prompt: userText || 'Describe what is visible in this image in detail.',
               excludeModel: 'Meta-llama/llama-4-scout-17b-16e-instruct',
               question: `${sysPrompt}\n\nLook carefully at the image, read any visible text, and answer clearly without identifying private individuals from their faces.\n\nUser request: ${userText || 'Describe what is visible in this image.'}`
             })
@@ -3731,6 +4337,7 @@ IMPORTANT RULES:
           return { text: vData.reply || 'Image analyzed.', sideStatus: 'Vision Analyzed' };
         }
 
+        // 9. Standard Chat + Dynamic Visual Diagrams / Comparison Cards
         const managedHistory = buildManagedContextHistory(chat, 16);
         let promptPayload = userText;
         let docSideStatus = '';
@@ -3739,12 +4346,22 @@ IMPORTANT RULES:
           docSideStatus = 'File Processed';
         }
 
+        const isSimpleComparison = /\b(vs\.?|versus|बनाम|difference between|antar|farq)\b/i.test(lower);
+        const isScienceOrBioTopic = /\b(rang|colour|color|body|skin|melanin|photosynthesis|heart|brain|eye|solar|cell|atom|plant|earth|digestion|respiration|dna)\b/i.test(lower);
+
+        let visualFormatHint = '';
+        if (isSimpleComparison && !isScienceOrBioTopic) {
+          visualFormatHint = '\n\nFORMAT INSTRUCTION: Include a clean Markdown comparison table (`| Feature | Item A | Item B |`) directly below your brief explanation.';
+        } else if (isScienceOrBioTopic) {
+          visualFormatHint = '\n\nFORMAT INSTRUCTION: Provide a clear step-by-step explanation followed by a structured comparison/summary Markdown table.';
+        }
+
         const response = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal,
           body: JSON.stringify({
-            message: promptPayload,
+            message: promptPayload + visualFormatHint,
             systemPrompt: sysPrompt,
             deepThink: state.deepThink,
             language: detectUserLanguageHint(userText),
@@ -3758,14 +4375,28 @@ IMPORTANT RULES:
         if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
         let finalText = data.reply || 'No response received.';
 
-        // Educational visual question -> attach visual reference WITHOUT Download/Regenerate buttons
-        const isVisualConceptQuestion = /\b(kaise|kya|kyu|how|what|why|colour|color|rang|body|structure|diagram|work|kam karta)\b/i.test(lower) && /\b(rang|colour|color|body|skin|melanin|heart|brain|eye|solar|cell|atom|plant|earth)\b/i.test(lower);
-        if (isVisualConceptQuestion && !finalText.includes('[AXON_QA_IMAGE:')) {
-          const refImgUrl = `[https://image.pollinations.ai/prompt/$](https://image.pollinations.ai/prompt/$){encodeURIComponent('clear educational diagram explaining ' + userText)}?width=720&height=420&nologo=true`;
-          finalText += `\n\n[AXON_QA_IMAGE: ${refImgUrl} | ${encodeURIComponent(userText)}]`;
+        // Attach crisp inline visual card/diagram (never blank grey boxes!)
+        if (isSimpleComparison && !isScienceOrBioTopic && !finalText.includes('[AXON_VISUAL_DIAGRAM:')) {
+          const vsTitle = userText.replace(/[?!.]/g, '').trim().slice(0, 60);
+          finalText = `[AXON_VISUAL_DIAGRAM: simple_vs:${vsTitle} | ${vsTitle} | Side-by-side comparison overview]\n\n` + finalText;
+        } else if (isScienceOrBioTopic && !finalText.includes('[AXON_VISUAL_DIAGRAM:')) {
+          const topicTag = lower.includes('photosynthesis') ? 'photosynthesis' : (lower.includes('skin') || lower.includes('melanin') || lower.includes('rang') || lower.includes('colour') || lower.includes('color') ? 'skin_melanin' : 'science_process');
+          const cleanTopicTitle = userText.replace(/[?!.]/g, '').trim().slice(0, 65);
+          finalText = `[AXON_VISUAL_DIAGRAM: ${topicTag} | ${cleanTopicTitle} | Labeled Educational Diagram]\n\n` + finalText;
         }
 
         return { text: finalText, sideStatus: docSideStatus };
+      }
+
+      // ==================== COMPOSER AUTO-RESIZE HELPER ====================
+      function autoResizeComposer() {
+        const el = $('chat-input');
+        if (!el) return;
+        el.style.height = 'auto';
+        const nextH = Math.min(el.scrollHeight, 208);
+        el.style.height = nextH + 'px';
+        const pillWrap = $('axon-pill-composer');
+        if (pillWrap) pillWrap.classList.toggle('multiline-mode', nextH > 40 || (el.value || '').includes('\n'));
       }
 
       // ==================== EVENT LISTENERS ====================
@@ -3876,10 +4507,11 @@ IMPORTANT RULES:
           if (langBtn) {
             const chosenLang = langBtn.dataset.pickAppLang || 'Auto';
             state.settings.appLanguage = chosenLang;
+            state.settings.commandLockedLang = chosenLang === 'Auto' ? '' : chosenLang;
             saveState();
             applyGlobalAppLanguage(chosenLang);
             openDedicatedSettingScreen('language');
-            showToast(`App Language switched to ${chosenLang}`);
+            showToast(`Language switched to ${chosenLang}`);
             return;
           }
 
@@ -4081,19 +4713,12 @@ IMPORTANT RULES:
         $('input-file')?.addEventListener('change', (e) => { handleFileSelected(e.target.files?.[0], 'file'); e.target.value = ''; });
         $('btn-remove-attachment')?.addEventListener('click', clearPendingAttachment);
 
+        // Message is sent ONLY via Send Button; Enter key ALWAYS inserts a newline and expands box upward
         $('btn-send')?.addEventListener('click', () => sendChatMessage());
         $('chat-input')?.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && e.ctrlKey) {
-            e.preventDefault();
-            sendChatMessage();
-          } else if (e.key === 'Enter') {
-            setTimeout(() => {
-              const el = $('chat-input');
-              if (el) {
-                el.style.height = 'auto';
-                el.style.height = Math.min(el.scrollHeight, 208) + 'px';
-              }
-            }, 0);
+          if (e.key === 'Enter') {
+            e.stopPropagation();
+            requestAnimationFrame(autoResizeComposer);
           }
         });
         $('chat-input')?.addEventListener('input', function () {
@@ -4113,24 +4738,20 @@ IMPORTANT RULES:
             $('axon-pill-composer')?.classList.remove('multiline-mode');
             if (counterEl) counterEl.classList.add('hidden');
             showAttachmentPreview();
-            showToast(`Text exceeded 12,000 characters — converted automatically into ${fileName}`);
+            showToast(`Text exceeded 35,000 characters — converted automatically into ${fileName}`);
             return;
           }
 
           if (counterEl) {
             if (val.length > 0) {
               counterEl.classList.remove('hidden');
-              counterEl.textContent = `${val.length.toLocaleString()} / 12,000`;
+              counterEl.textContent = `${val.length.toLocaleString()} / 35,000`;
             } else {
               counterEl.classList.add('hidden');
             }
           }
 
-          this.style.height = 'auto';
-          const nextH = Math.min(this.scrollHeight, 208);
-          this.style.height = nextH + 'px';
-          const pillWrap = $('axon-pill-composer');
-          if (pillWrap) pillWrap.classList.toggle('multiline-mode', nextH > 40 || val.includes('\n'));
+          autoResizeComposer();
         });
 
         // Live Video Call 3 Buttons
@@ -4141,6 +4762,7 @@ IMPORTANT RULES:
           showToast(callFacingMode === 'user' ? 'Front Camera' : 'Back Camera');
         });
         $('btn-call-voices')?.addEventListener('click', () => {
+          unlockAudioEngine();
           const currentIdx = VOICE_CHANGER_PRESETS.findIndex(v => v.id === state.settings.voiceChangerId);
           const nextPreset = VOICE_CHANGER_PRESETS[(currentIdx + 1) % VOICE_CHANGER_PRESETS.length];
           state.settings.voiceChangerId = nextPreset.id;
