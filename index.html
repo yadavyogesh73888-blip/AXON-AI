@@ -44,7 +44,7 @@
       font-size: 16.5px;
     }
 
-    /* ==================== CHANGE 1: IMPORTANT TEXT & APP LINKS (BLUE) ==================== */
+    /* ==================== IMPORTANT TEXT & APP LINKS (BLUE) ==================== */
     .axon-important {
       color: #3b82f6 !important;
       font-weight: 700;
@@ -109,7 +109,7 @@
       border-color: rgba(29, 78, 216, 0.32);
     }
 
-    /* ==================== CHANGE 4: SIMPLE AUTO-EXPANDING TEXT BOX (SAME COLORS) ==================== */
+    /* ==================== SIMPLE AUTO-EXPANDING TEXT BOX (SAME COLORS) ==================== */
     .axon-pill-composer {
       position: relative;
       border-radius: 1.25rem;
@@ -137,6 +137,20 @@
     html.premium-theme .axon-pill-inner {
       background: linear-gradient(180deg, #232529 0%, #191a1d 100%) !important;
     }
+    /* Clear visible placeholder across Dark, Light & Premium themes */
+    #chat-input::placeholder {
+      color: #94a3b8 !important;
+      opacity: 1 !important;
+    }
+    html.light-theme #chat-input::placeholder {
+      color: #475569 !important;
+      opacity: 1 !important;
+    }
+    html.premium-theme #chat-input::placeholder {
+      color: #d1d5db !important;
+      opacity: 1 !important;
+    }
+
     .axon-orb-btn {
       background: radial-gradient(circle at 32% 28%, rgba(148, 185, 215, 0.34), rgba(28, 43, 68, 0.92));
       border: 1.5px solid rgba(125, 211, 252, 0.65);
@@ -805,7 +819,7 @@
   <div id="app-screen" class="hidden h-full w-full max-w-full flex overflow-hidden">
     <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"></div>
 
-    <!-- SIDEBAR (CHANGE 6: Workspace, Human Voice Studio, AI Image Studio, AI Video Studio HATA DIYE — SIRF SETTINGS) -->
+    <!-- SIDEBAR (ONLY SETTINGS & CHATS) -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#0c1322] border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shrink-0">
       <div class="px-4 py-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -840,7 +854,7 @@
 
       <div id="sidebar-chat-list" class="flex-1 overflow-y-auto px-3.5 py-1 space-y-1.5"></div>
 
-      <!-- Bottom Navigation: ONLY Settings & User Profile (Change 6) -->
+      <!-- Bottom Navigation: ONLY Settings & User Profile -->
       <div class="pt-2">
         <div class="px-3.5 pb-2 space-y-1">
           <button id="nav-settings" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/50 transition">
@@ -940,12 +954,12 @@
           <button id="btn-stop-screen-vision" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-xs font-semibold text-white shrink-0">Stop Screen</button>
         </div>
 
-        <!-- ElevenLabs Chat Text-to-Speech Player Bar -->
+        <!-- Chat Text-to-Speech Player Bar (Vendor label hidden) -->
         <div id="elevenlabs-player-bar" class="hidden w-full bg-slate-900/95 border-b border-cyan-500/35 px-4 py-2.5 flex items-center justify-between gap-3 z-20 animate-fade-up">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
             <div class="min-w-0">
-              <p id="el-player-voice-title" class="text-xs font-bold text-cyan-300 truncate">ElevenLabs Voice • Reading</p>
+              <p id="el-player-voice-title" class="text-xs font-bold text-cyan-300 truncate">AXON Voice • Reading</p>
               <p id="el-player-status-sub" class="text-[11px] text-slate-400 truncate">Part 1/1 • 1.0x Speed</p>
             </div>
           </div>
@@ -965,7 +979,7 @@
 
         <div id="chat-messages" class="flex-1 overflow-y-auto w-full max-w-full px-3 sm:px-6 py-5 space-y-6"></div>
 
-        <!-- BOTTOM COMPOSER (CHANGE 4: Simple Textbox, Enter/Shift+Enter moves line up smoothly) -->
+        <!-- BOTTOM COMPOSER (12,000 CHARACTER LIMIT ENABLED) -->
         <div class="shrink-0 w-full max-w-full px-3 sm:px-6 pb-3 pt-1">
           <div class="w-full max-w-3xl mx-auto relative">
             <!-- Attachment Preview -->
@@ -986,7 +1000,7 @@
               </button>
             </div>
 
-            <!-- CHANGE 13: Cleaned Plus Menu (Removed Human Voice Studio, AI Live Video Call, AI Video Studio/VFX, AI Image Studio; Renamed PDF to Send Files) -->
+            <!-- Plus Menu -->
             <div id="plus-menu" class="hidden absolute bottom-20 left-1 z-30 w-64 glass-panel rounded-2xl p-2 shadow-2xl animate-fade-up max-h-96 overflow-y-auto">
               <button id="menu-screen-vision" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/60 transition text-left border border-emerald-500/30 bg-emerald-500/10 mb-1">
                 <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
@@ -1053,15 +1067,16 @@
             <input id="input-video" type="file" accept="video/*" class="hidden" />
             <input id="input-file" type="file" accept=".pdf,.txt,.csv,.json,.md,.js,.py,.html,.doc,.docx" class="hidden" />
 
-            <!-- Simple Auto-Expanding Composer (Change 4) -->
+            <!-- Simple Auto-Expanding Composer (Max 12,000 Characters) -->
             <div id="axon-pill-composer" class="axon-pill-composer w-full">
               <div class="axon-pill-inner w-full">
                 <button id="btn-plus-menu" type="button" title="Attach Photo, Video, Files, Screen Vision, or Camera" class="axon-orb-btn shrink-0 w-10 h-10 rounded-full flex items-center justify-center">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
 
-                <div class="flex-1 min-w-0 px-2 flex items-center">
-                  <textarea id="chat-input" rows="1" placeholder="AXON AI से कुछ भी पूछें..." class="w-full min-h-[28px] max-h-52 bg-transparent text-sm sm:text-[15.5px] text-white placeholder-slate-300/80 resize-none py-1 focus:outline-none leading-relaxed transition-all duration-150"></textarea>
+                <div class="flex-1 min-w-0 px-2 flex flex-col justify-center">
+                  <textarea id="chat-input" rows="1" maxlength="12000" placeholder="Ask AXON AI anything..." class="w-full min-h-[28px] max-h-52 bg-transparent text-sm sm:text-[15.5px] text-white resize-none py-1 focus:outline-none leading-relaxed transition-all duration-150"></textarea>
+                  <div id="char-counter-bar" class="hidden text-[10px] text-cyan-400/90 font-mono text-right pr-1 pb-0.5">0 / 12,000</div>
                 </div>
 
                 <!-- Video Call Icon Orb -->
@@ -1096,7 +1111,7 @@
         </div>
       </div>
 
-      <!-- ==================== VIEW 3: SETTINGS & MEMORY (CHANGE 7) ==================== -->
+      <!-- ==================== VIEW 3: SETTINGS & MEMORY ==================== -->
       <div id="view-settings" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
         <div class="max-w-3xl mx-auto space-y-4 pb-12">
           <div class="flex items-center justify-between gap-3">
@@ -1200,7 +1215,7 @@
 
               <button type="button" data-setting-screen="voices" class="open-setting-screen-btn w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
                 <div>
-                  <span class="block text-sm font-bold text-white">ElevenLabs Chat Voices (50 Voices)</span>
+                  <span class="block text-sm font-bold text-white">AXON Chat Voices (Natural Human Voices)</span>
                   <span id="active-voice-changer-label" class="block text-[11px] text-cyan-400">Active: F01 • Lily — Soft, Cute &amp; Sweet (Female)</span>
                 </div>
                 <span class="text-slate-400 text-lg font-bold">›</span>
@@ -1250,7 +1265,7 @@
         </div>
       </div>
 
-      <!-- ==================== DEDICATED FULL SUB-SCREEN FOR SETTINGS (CHANGE 7 & 10) ==================== -->
+      <!-- ==================== DEDICATED FULL SUB-SCREEN FOR SETTINGS ==================== -->
       <div id="view-setting-detail" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
         <div class="max-w-3xl mx-auto space-y-4 pb-12">
           <div class="flex items-center justify-between gap-3">
@@ -1265,7 +1280,7 @@
     </main>
   </div>
 
-  <!-- ==================== CHANGE 14: EXPANDED FULL-HEIGHT CAMERA MODAL (ONLY 2 BUTTONS: 1. BACK/FRONT, 2. BACK TO CHAT) ==================== -->
+  <!-- ==================== EXPANDED FULL-HEIGHT CAMERA MODAL (ONLY 2 BUTTONS) ==================== -->
   <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-[#050914] flex flex-col justify-between">
     <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-[#0b111e]">
       <h3 class="text-sm sm:text-base font-bold text-blue-400">AXON Vision Camera</h3>
@@ -1293,7 +1308,7 @@
     </div>
   </div>
 
-  <!-- ==================== CHANGE 9 & 12 & 14: LIVE VIDEO CALL MODAL (ONLY 3 BUTTONS + AUDIO FIX + NO VENDOR NAME) ==================== -->
+  <!-- ==================== LIVE VIDEO CALL MODAL (ONLY 3 BUTTONS + TWO-WAY AUDIO FIX) ==================== -->
   <div id="videocall-modal" class="hidden fixed inset-0 z-50 bg-[#0b111e] flex flex-col items-center justify-between p-4 sm:p-6 animate-fade-up">
     <div class="w-full max-w-4xl flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-3">
@@ -1360,7 +1375,7 @@
       </p>
     </div>
 
-    <!-- CHANGE 9: ONLY 3 BUTTONS (1. Camera Back/Front, 2. Call End in Center Bottom, 3. Voice Change) -->
+    <!-- ONLY 3 BUTTONS (1. Camera Back/Front, 2. Call End in Center Bottom, 3. Voice Change) -->
     <div class="flex items-center justify-center gap-5 sm:gap-7 pb-1">
       <button id="btn-call-flip" type="button" title="Camera Back/Front" class="w-14 h-14 rounded-full bg-[#1c2538] hover:bg-slate-700 text-cyan-300 border-2 border-cyan-400/45 transition flex flex-col items-center justify-center shadow-lg">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7h-3l-2-2H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13a3 3 0 0 1 5.12-2.12L15 12"/><polyline points="15 9 15 12 12 12"/></svg>
@@ -1404,8 +1419,9 @@
       }
 
       const STORAGE_KEY = 'axon_ai_workspace_simple_v15';
+      const MAX_COMPOSER_CHARS = 12000;
 
-      // ==================== CHANGE 10: FULL-APP LANGUAGE DICTIONARY ====================
+      // ==================== FULL-APP LANGUAGE DICTIONARY ====================
       const UI_TRANSLATIONS = {
         Auto: {
           new_chat: 'New Chat', recent: 'RECENT', settings: 'Settings', web_search: 'Web Search',
@@ -1413,7 +1429,7 @@
           send_video: 'Send Video', open_camera: 'Open Camera', send_files: 'Send Files',
           deep_think: 'Deep Think Mode', share: 'Share', copy: 'Copy', save: 'Save',
           regenerate: 'Regenerate', language: 'Language', live_call: 'AXON Live Video Call',
-          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'AXON AI से कुछ भी पूछें...'
+          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask AXON AI anything...'
         },
         Hindi: {
           new_chat: 'नयी चैट', recent: 'हाल की चैट', settings: 'सेटिंग्स', web_search: 'वेब सर्च',
@@ -1437,7 +1453,7 @@
           send_video: 'Video Bhejein', open_camera: 'Camera Kholein', send_files: 'Files Bhejein',
           deep_think: 'Deep Think Mode', share: 'Share', copy: 'Copy', save: 'Save',
           regenerate: 'Regenerate', language: 'Language', live_call: 'AXON Live Video Call',
-          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'AXON AI se kuch bhi poochein...'
+          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask AXON AI anything...'
         }
       };
 
@@ -1458,13 +1474,13 @@
 You are an AI assistant named AXON AI, built by DEVLOPER MRS. Your purpose is to help people think, learn, create, decide and get work done. You are useful, honest, careful and respectful.
 You are not a human and never pretend to be one.
 IMPORTANT RULES:
-- Never repeat the exact same phrasing across consecutive answers; vary explanations freshly every time (Change 2).
+- Never repeat the exact same phrasing across consecutive answers; vary explanations freshly every time.
 - Never expose raw http/https links as plain text; format app links as clean action labels (Open GitHub, Open YouTube, Open Instagram, Open WhatsApp, Render Link).
-- Never mention vendor names for voice engines inside Live Video Call.
+- Never mention vendor names for voice engines anywhere in the UI or Live Video Call.
 - Do NOT use Meta-llama/llama-4-scout-17b-16e-instruct for image tasks.
 `.trim();
 
-      // ==================== 50 REALISTIC HUMAN VOICES (ELEVENLABS VOICE IDS) ====================
+      // ==================== REALISTIC HUMAN VOICES ====================
       const FEMALE_VOICES = [
         { id: 'F01', voiceId: '21m00Tcm4TlvDq8ikWAM', gender: 'female', name: 'Lily', style: 'Soft, Cute and Sweet', lang: 'hi-IN', pitch: 1.12, rate: 0.96 },
         { id: 'F02', voiceId: 'EXAVITQu4vr4xnSDxMaL', gender: 'female', name: 'Sarah', style: 'Warm Natural Studio Voice', lang: 'hi-IN', pitch: 1.04, rate: 0.98 },
@@ -1638,7 +1654,7 @@ IMPORTANT RULES:
         if (lbl) lbl.textContent = `Active: ${preset.id} • ${preset.name} — ${preset.style} (${genderLabel})`;
       }
 
-      // ==================== CHANGE 14: EXPANDED FULL-HEIGHT CAMERA MODAL (ONLY 2 BUTTONS) ====================
+      // ==================== EXPANDED FULL-HEIGHT CAMERA MODAL (ONLY 2 BUTTONS) ====================
       async function openLiveCameraModal() {
         $('plus-menu')?.classList.add('hidden');
         $('camera-modal')?.classList.remove('hidden');
@@ -2041,7 +2057,7 @@ IMPORTANT RULES:
         }
       }
 
-      // ==================== HTML FORMATTER (WITH CHANGE 1 BLUE TEXT & CLEAN APP LINKS + CHANGE 11 NO-DOWNLOAD FOR Q&A) ====================
+      // ==================== HTML FORMATTER ====================
       function escapeHtml(str) {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -2115,7 +2131,6 @@ IMPORTANT RULES:
         `;
       }
 
-      // Change 5 & 11: User-generated image shows Download & Regenerate; Q&A reference image hides Download/Regenerate!
       function renderGeneratedImageCardHtml(rawUrl, promptText = '', showActionButtons = true) {
         const safeUrl = sanitizeHttpsUrl(rawUrl) || (String(rawUrl || '').startsWith('data:image/') ? rawUrl : '');
         if (!safeUrl) return '';
@@ -2231,7 +2246,6 @@ IMPORTANT RULES:
         return out.join('\n');
       }
 
-      // Change 1: Convert raw http/https URLs into clean blue app buttons (never raw http links!)
       function convertUrlToFriendlyAppButton(rawUrl) {
         const clean = sanitizeHttpsUrl(rawUrl.replace(/[.,!?)]+$/, ''));
         if (!clean) return rawUrl;
@@ -2248,7 +2262,6 @@ IMPORTANT RULES:
         return `<a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="axon-app-link-btn">${label} ↗</a>`;
       }
 
-      // Change 1: Highlight important phrases in Blue automatically
       function highlightImportantPhrasesBlue(htmlStr) {
         const phrases = [
           'Ajj ki taja News ye hain', 'Aaj ki taaza news ye hain', 'App ise aise bhi likh sakte hai',
@@ -2271,7 +2284,6 @@ IMPORTANT RULES:
         const inlineCodes = [];
         const widgetPlaceholders = [];
 
-        // Change 11: Reference image for Q&A without download/regenerate buttons
         raw = raw.replace(/\[AXON_QA_IMAGE:\s*((?:https?:\/\/|data:image\/)[^\s|\]]+)(?:\s*\|\s*([^\]]*))?\]/gi, (_, url, promptVal) => {
           const wIdx = widgetPlaceholders.length;
           widgetPlaceholders.push(renderGeneratedImageCardHtml(url, decodeURIComponent(promptVal || 'Visual Reference'), false));
@@ -2357,7 +2369,6 @@ IMPORTANT RULES:
         safe = safe.replace(/^[\-\*]\s+(.+)$/gm, '<div class="flex items-start gap-2 my-1.5"><span class="text-emerald-400 font-bold mt-0.5">•</span><span class="flex-1">$1</span></div>');
         safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold">$1</strong>');
 
-        // Change 1: Convert markdown links & raw http URLs into clean blue app buttons (no raw http text)
         safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
           const clean = sanitizeHttpsUrl(url);
           if (!clean) return label;
@@ -2634,7 +2645,7 @@ IMPORTANT RULES:
           container.innerHTML = `
             <div class="h-full flex flex-col items-center justify-center text-center max-w-xl mx-auto py-8 animate-fade-up">
               <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${greetingLine}</h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-2 mb-6">Real Web Search • Image &amp; VFX Video • Live Video Call • ElevenLabs Chat Voice.</p>
+              <p class="text-xs sm:text-sm text-slate-400 mt-2 mb-6">Real Web Search • Image &amp; VFX Video • Live Video Call • Natural Human Voice.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
                 <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-blue-400/40 text-left transition" data-prompt="Mujhe aaj ki taaja breaking news do">
                   <span class="block text-xs font-semibold text-blue-400">Ajj ki taja News ye hain</span>
@@ -2805,7 +2816,7 @@ IMPORTANT RULES:
         updateVoiceChangerBadge();
       }
 
-      // ==================== CHANGE 7 & 10: DEDICATED SETTINGS SUB-SCREENS ====================
+      // ==================== DEDICATED SETTINGS SUB-SCREENS ====================
       function openDedicatedSettingScreen(sectionKey) {
         const titleEl = $('setting-detail-page-title');
         const contentEl = $('setting-detail-page-content');
@@ -2854,7 +2865,7 @@ IMPORTANT RULES:
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
                 <div>
                   <span class="block font-bold text-white">Dedicated Code Writing API</span>
-                  <span class="text-xs text-slate-400">Routes code prompts to /api/code</span>
+                  <span class="text-xs text-slate-400">Routes code prompts to /api/code (Up to 12,000 characters direct input)</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
               </div>
@@ -2868,7 +2879,7 @@ IMPORTANT RULES:
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
                 <div>
                   <span class="block font-bold text-white">Chat Text-to-Speech</span>
-                  <span class="text-xs text-slate-400">ElevenLabs Multilingual v2 (/api/tts)</span>
+                  <span class="text-xs text-slate-400">Natural Multilingual Voice Engine (/api/tts)</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
               </div>
@@ -2896,9 +2907,9 @@ IMPORTANT RULES:
             </div>
           `;
         } else if (sectionKey === 'voices') {
-          titleEl.textContent = 'ElevenLabs Chat Voices';
+          titleEl.textContent = 'AXON Chat Voices';
           contentEl.innerHTML = `
-            <p class="text-xs sm:text-sm text-slate-300">Select any ElevenLabs human voice for Chat UI text reading:</p>
+            <p class="text-xs sm:text-sm text-slate-300">Select any natural human voice for Chat UI text reading:</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[65vh] overflow-y-auto pr-1">
               ${VOICE_CHANGER_PRESETS.map((v, i) => {
                 const active = v.id === state.settings.voiceChangerId;
@@ -2974,7 +2985,7 @@ IMPORTANT RULES:
               <p><strong>AXON AI</strong> — Intelligent Neural Workspace developed by <strong>DEVLOPER MRS</strong>.</p>
               <p>• Free Real Web Search (DuckDuckGo + Wikipedia), Breaking News &amp; Live Maps</p>
               <p>• Inline Chat Image &amp; Video Creation + VFX/CGI Editing Tools</p>
-              <p>• Hands-Free Live Video Call &amp; ElevenLabs Chat Speech</p>
+              <p>• Hands-Free Live Video Call &amp; Natural Multilingual Chat Speech</p>
             </div>
           `;
         }
@@ -3061,7 +3072,7 @@ IMPORTANT RULES:
         $('attachment-preview')?.classList.add('hidden');
       }
 
-      // ==================== ELEVENLABS CHAT TTS ENGINE (CHANGE 12) ====================
+      // ==================== CHAT TTS ENGINE (NO VENDOR LABELS) ====================
       function populateVoicesDropdown() {
         if (!('speechSynthesis' in window)) return;
         availableVoices = window.speechSynthesis.getVoices() || [];
@@ -3151,14 +3162,13 @@ IMPORTANT RULES:
         stopLiveVideoCallVoiceLoop();
 
         if (!isLiveCallOpen) {
-          updateElevenLabsPlayerBar(true, `ElevenLabs Voice • ${preset.name}`, `Part ${ttsQueueIndex + 1}/${ttsQueue.length}`);
+          updateElevenLabsPlayerBar(true, `AXON Voice • ${preset.name}`, `Part ${ttsQueueIndex + 1}/${ttsQueue.length}`);
         } else if ($('call-voice-status')) {
           $('call-voice-status').textContent = 'AI Speaking...';
         }
 
         try {
           ttsAbortController = new AbortController();
-          // Change 12: Live Video Call uses hidden call endpoint; Chat UI uses ElevenLabs /api/tts
           const ttsEndpoint = isLiveCallOpen ? '/api/call-voice-tts' : '/api/tts';
           const ttsRes = await fetch(ttsEndpoint, {
             method: 'POST',
@@ -3229,7 +3239,7 @@ IMPORTANT RULES:
         playNextSpeechChunk();
       }
 
-      // ==================== CHANGE 9 & 12 & 14: LIVE VIDEO CALL (3 BUTTONS + TWO-WAY AUDIO FIX + NO VENDOR NAME) ====================
+      // ==================== LIVE VIDEO CALL (3 BUTTONS + TWO-WAY AUDIO FIX) ====================
       function captureCurrentCallFrameDataUrl() {
         const video = $('call-pip-video');
         const canvas = $('call-vision-canvas');
@@ -3359,7 +3369,7 @@ IMPORTANT RULES:
         $('videocall-modal')?.classList.add('hidden');
       }
 
-      // ==================== CHANGE 8: FREE WEB SEARCH API (DUCKDUCKGO + WIKIPEDIA) ====================
+      // ==================== FREE WEB SEARCH API (DUCKDUCKGO + WIKIPEDIA) ====================
       async function executeFreeWebSearch(query) {
         const results = [];
         try {
@@ -3471,6 +3481,7 @@ IMPORTANT RULES:
           input.value = '';
           input.style.height = 'auto';
           $('axon-pill-composer')?.classList.remove('multiline-mode');
+          $('char-counter-bar')?.classList.add('hidden');
         }
         clearPendingAttachment();
         state.isGenerating = true;
@@ -3538,12 +3549,12 @@ IMPORTANT RULES:
         const lower = (userText || '').toLowerCase().trim();
         const sysPrompt = buildSystemBehaviorPrompt(userText);
 
-        // Change 15: Very large code block pasted by user -> parse cleanly & answer
+        // Large code block pasted by user (up to 12,000 characters) -> parse cleanly & answer
         if (userText.length > 700 && (lower.includes('<!doctype') || lower.includes('<html') || lower.includes('function') || lower.includes('const ') || lower.includes('import '))) {
           const linesCount = userText.split('\n').length;
-          const wordsCount = userText.split(/\s+/).filter(Boolean).length;
+          const charCount = userText.length;
           return {
-            text: `**Code write** — Aapka poora code (${linesCount} lines, ${wordsCount} words) read aur analyze kar liya gaya hai.\n\n**Progress Bar:** 100% Parsed & Verified\n\nApp ise aise bhi likh sakte hai — bataiye is code mein aapko kaunsa specific feature update ya fix chahiye?`,
+            text: `**Code write** — Aapka poora code (${linesCount} lines, ${charCount.toLocaleString()} characters) read aur analyze kar liya gaya hai.\n\n**Progress Bar:** 100% Parsed & Verified\n\nApp ise aise bhi likh sakte hai — bataiye is code mein aapko kaunsa specific feature update ya fix chahiye?`,
             sideStatus: `Code Parsed (${linesCount} lines)`
           };
         }
@@ -3562,7 +3573,7 @@ IMPORTANT RULES:
           };
         }
 
-        // Change 1: Clean App Link Buttons (no raw http text)
+        // Clean App Link Buttons (no raw http text)
         if (/^(open\s+|link|render|github|youtube|instagram|whatsapp)/i.test(lower)) {
           const appUrls = {
             render: '[https://dashboard.render.com](https://dashboard.render.com)',
@@ -3588,7 +3599,7 @@ IMPORTANT RULES:
           }
         }
 
-        // Change 3 & 5 & 13: VFX / CGI Image Edit -> Dedicated Edit API + Result in Chat UI
+        // VFX / CGI Image Edit
         if (attachment?.type === 'image' && !attachment.isScreenVision && /\b(edit|vfx|cgi|background|bg|change|badlo|realistic|enhance|banao|karo|remove|add|replace)\b/i.test(lower)) {
           showInChatMediaLoadingCard('edit-image', 'Creating your image...', 'VFX & CGI Image Pipeline', 26);
           const editRes = await fetch('/api/edit-image', {
@@ -3605,7 +3616,7 @@ IMPORTANT RULES:
           return { text: `**Image bangyi**\n\n[AXON_GENERATED_IMAGE: ${outUrl} | ${encodeURIComponent(userText)}]`, sideStatus: 'Image bangyi' };
         }
 
-        // Change 5 & 11 & 13: User explicitly requests creating an image -> Dedicated Image API + Download/Regenerate buttons
+        // User explicitly requests creating an image -> Download/Regenerate buttons shown
         const isImageGenRequest = !attachment && /\b(generate image|create image|draw|image bana|photo bana|picture bana|tasveer bana|picture of)\b/i.test(lower);
         if (isImageGenRequest) {
           const cleanPrompt = userText.replace(/^(mujhe|ek|please|pls|generate image|create image|draw|image banao|photo banao)\s*:?\s*/gi, '').trim() || userText;
@@ -3624,7 +3635,7 @@ IMPORTANT RULES:
           return { text: `**Image bangyi**\n\n[AXON_GENERATED_IMAGE: ${url} | ${encodeURIComponent(cleanPrompt)}]`, sideStatus: 'Image bangyi' };
         }
 
-        // Change 3 & 5 & 13: Video Generation or VFX/CGI Video Edit -> Dedicated Video API + Result in Chat UI
+        // Video Generation or VFX/CGI Video Edit
         const isVideoEditRequest = attachment?.type === 'video' && /\b(vfx|edit|cgi|effect|filter|badlo|trim)\b/i.test(lower);
         const isVideoGenRequest = !attachment && /\b(video do|video banao|generate video|create video)\b/i.test(lower);
         if (isVideoEditRequest || isVideoGenRequest) {
@@ -3658,7 +3669,7 @@ IMPORTANT RULES:
           return { text: `**Video bangayi**\n\n[AXON_GENERATED_VIDEO: ${vUrl} | ${encodeURIComponent(userText)}]`, sideStatus: 'Video bangayi' };
         }
 
-        // Change 8: Free Web Search (DuckDuckGo + Wikipedia)
+        // Free Web Search (DuckDuckGo + Wikipedia)
         const isWebSearchRequest = !attachment && /\b(web search|search:|latest news|breaking news|aaj ki news|taaja news|taja news|taza khabar|live news|weather today|price today|score today)\b/i.test(lower);
         if (isWebSearchRequest) {
           const searchQuery = userText.replace(/^(web search|search web|search|mujhe|aaj ki|taaja|taja)\s*:?\s*/gi, '').trim() || 'Breaking news';
@@ -3683,7 +3694,7 @@ IMPORTANT RULES:
           return { text: `**Ajj ki taja News ye hain**\n\n${summaryText}${payloadStr}`, sideStatus: 'Search the web' };
         }
 
-        // Change 13: Dedicated Code Writing API Route
+        // Dedicated Code Writing API Route
         const isCodeRequest = !attachment && /\b(code|program|script|html|css|javascript|python|java|c\+\+|react|node|api|github)\b/i.test(lower);
         if (isCodeRequest) {
           const codeRes = await fetch('/api/code', {
@@ -3747,7 +3758,7 @@ IMPORTANT RULES:
         if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
         let finalText = data.reply || 'No response received.';
 
-        // Change 11: When user asks an educational visual question (e.g. "Body ka rang kaise banta hai"), attach visual reference WITHOUT Download/Regenerate buttons!
+        // Educational visual question -> attach visual reference WITHOUT Download/Regenerate buttons
         const isVisualConceptQuestion = /\b(kaise|kya|kyu|how|what|why|colour|color|rang|body|structure|diagram|work|kam karta)\b/i.test(lower) && /\b(rang|colour|color|body|skin|melanin|heart|brain|eye|solar|cell|atom|plant|earth)\b/i.test(lower);
         if (isVisualConceptQuestion && !finalText.includes('[AXON_QA_IMAGE:')) {
           const refImgUrl = `[https://image.pollinations.ai/prompt/$](https://image.pollinations.ai/prompt/$){encodeURIComponent('clear educational diagram explaining ' + userText)}?width=720&height=420&nologo=true`;
@@ -3832,7 +3843,7 @@ IMPORTANT RULES:
         $('chat-messages')?.addEventListener('scroll', handleChatUserScroll, { passive: true });
         $('btn-fast-scroll-down')?.addEventListener('click', fastScrollChatToBottom);
 
-        // ElevenLabs Player Controls
+        // Voice Player Controls
         $('btn-el-pause-resume')?.addEventListener('click', togglePauseResumeSpeech);
         $('btn-el-stop')?.addEventListener('click', stopSpeechPlayback);
 
@@ -3861,7 +3872,6 @@ IMPORTANT RULES:
         });
 
         $('setting-detail-page-content')?.addEventListener('click', (e) => {
-          // Change 10: Instant Full-App Language Switch
           const langBtn = e.target.closest('.pick-app-lang-btn');
           if (langBtn) {
             const chosenLang = langBtn.dataset.pickAppLang || 'Auto';
@@ -4073,10 +4083,10 @@ IMPORTANT RULES:
 
         $('btn-send')?.addEventListener('click', () => sendChatMessage());
         $('chat-input')?.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && !e.shiftKey) {
+          if (e.key === 'Enter' && e.ctrlKey) {
             e.preventDefault();
             sendChatMessage();
-          } else if (e.key === 'Enter' && e.shiftKey) {
+          } else if (e.key === 'Enter') {
             setTimeout(() => {
               const el = $('chat-input');
               if (el) {
@@ -4087,23 +4097,33 @@ IMPORTANT RULES:
           }
         });
         $('chat-input')?.addEventListener('input', function () {
-          const val = this.value || '';
-          const wordCount = val.trim() ? val.trim().split(/\s+/).length : 0;
+          let val = this.value || '';
+          const counterEl = $('char-counter-bar');
 
-          if (wordCount >= 10000) {
+          if (val.length > MAX_COMPOSER_CHARS) {
             const fileName = `axon-large-document-${Date.now()}.txt`;
             state.pendingAttachment = {
               type: 'file',
               name: fileName,
-              size: `${wordCount.toLocaleString()} words`,
+              size: `${val.length.toLocaleString()} characters`,
               textContent: val
             };
             this.value = '';
             this.style.height = 'auto';
             $('axon-pill-composer')?.classList.remove('multiline-mode');
+            if (counterEl) counterEl.classList.add('hidden');
             showAttachmentPreview();
-            showToast(`Large 10,000+ word text converted automatically into ${fileName}`);
+            showToast(`Text exceeded 12,000 characters — converted automatically into ${fileName}`);
             return;
+          }
+
+          if (counterEl) {
+            if (val.length > 0) {
+              counterEl.classList.remove('hidden');
+              counterEl.textContent = `${val.length.toLocaleString()} / 12,000`;
+            } else {
+              counterEl.classList.add('hidden');
+            }
           }
 
           this.style.height = 'auto';
@@ -4113,7 +4133,7 @@ IMPORTANT RULES:
           if (pillWrap) pillWrap.classList.toggle('multiline-mode', nextH > 40 || val.includes('\n'));
         });
 
-        // Change 9: Live Video Call 3 Buttons (1. Camera Back/Front, 2. Voice Change, 3. Call End)
+        // Live Video Call 3 Buttons
         $('btn-end-call')?.addEventListener('click', closeVideoCallModal);
         $('btn-call-flip')?.addEventListener('click', async () => {
           callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
@@ -4129,7 +4149,7 @@ IMPORTANT RULES:
           showToast(`Voice: ${nextPreset.name}`);
         });
 
-        // Change 14: Camera Screen 2 Buttons (1. Back/Front, 2. Back to Chat)
+        // Camera Screen 2 Buttons
         $('btn-camera-flip-main')?.addEventListener('click', () => {
           liveCameraFacingMode = liveCameraFacingMode === 'user' ? 'environment' : 'user';
           openLiveCameraModal();
