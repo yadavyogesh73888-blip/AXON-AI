@@ -178,7 +178,7 @@
       color: #fbbf24 !important;
     }
 
-    /* ==================== SIMPLE AUTO-EXPANDING TEXT BOX (SAME COLORS) ==================== */
+    /* ==================== SIMPLE AUTO-EXPANDING TEXT BOX ==================== */
     .axon-pill-composer {
       position: relative;
       border-radius: 1.25rem;
@@ -206,7 +206,6 @@
     html.premium-theme .axon-pill-inner {
       background: linear-gradient(180deg, #232529 0%, #191a1d 100%) !important;
     }
-    /* Clear visible placeholder across Dark, Light & Premium themes */
     #chat-input {
       color: #f8fafc !important;
     }
@@ -263,7 +262,7 @@
       color: #090d16 !important;
     }
 
-    /* ==================== SINGLE SMART DOWN ARROW (↓) ==================== */
+    /* ==================== SINGLE SMART DOWN ARROW ==================== */
     .axon-scroll-fab {
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -533,10 +532,6 @@
       background: #151d2e !important;
       border: 1px solid rgba(148, 163, 184, 0.22) !important;
     }
-    html:not(.light-theme):not(.premium-theme) .settings-cyan-glow {
-      border: 1.5px solid #22d3ee !important;
-      box-shadow: 0 0 22px rgba(34, 211, 238, 0.22) !important;
-    }
 
     /* PREMIUM THEME SURFACES */
     html.premium-theme body,
@@ -584,10 +579,6 @@
     html.premium-theme .axon-featured-card {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.16)) !important;
       border: 1px solid rgba(251, 191, 36, 0.45) !important;
-    }
-    html.premium-theme .settings-cyan-glow {
-      border: 1.5px solid #fbbf24 !important;
-      box-shadow: 0 0 22px rgba(251, 191, 36, 0.18) !important;
     }
     html.premium-theme .axon-code-card {
       background: #121316 !important;
@@ -695,6 +686,7 @@
     }
     html.light-theme .btn-copy-msg,
     html.light-theme .btn-speak-msg,
+    html.light-theme .btn-retry-msg,
     html.light-theme .starter-prompt {
       background-color: #e2e8f0 !important;
       color: #090d16 !important;
@@ -768,7 +760,7 @@
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
 
-  <!-- ==================== 0. SPLASH SCREEN (UNTOUCHED) ==================== -->
+  <!-- ==================== 0. SPLASH SCREEN ==================== -->
   <section id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 bg-gradient-to-b from-[#071326] via-[#060d1c] to-[#050811]">
     <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#06b6d4] shadow-2xl shadow-cyan-500/25 flex items-center justify-center mb-7 animate-float-orb">
       <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -787,7 +779,7 @@
     <p class="text-xs text-slate-400 mt-4 tracking-wide">Initializing neural workspace...</p>
   </section>
 
-  <!-- ==================== 1. LOGIN SCREEN (UNTOUCHED) ==================== -->
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
   <section id="login-screen" class="hidden fixed inset-0 z-40 overflow-y-auto px-4 py-6 flex items-center justify-center bg-gradient-to-b from-[#08162a] via-[#060c1a] to-[#050811]">
     <div id="login-card" class="w-full max-w-md rounded-3xl p-6 sm:p-7 bg-[#0b1326]/95 border border-slate-800/90 shadow-2xl shadow-black/70 animate-fade-up">
       <div class="flex flex-col items-center text-center mb-5">
@@ -873,7 +865,7 @@
     </div>
   </section>
 
-  <!-- ==================== 2. MAIN APPLICATION (FULL-SCREEN CHAT) ==================== -->
+  <!-- ==================== 2. MAIN APPLICATION ==================== -->
   <div id="app-screen" class="hidden h-full w-full max-w-full flex overflow-hidden">
     <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"></div>
 
@@ -902,6 +894,16 @@
         <button id="btn-new-chat" type="button" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           <span data-i18n="new_chat">New Chat</span>
+        </button>
+      </div>
+
+      <!-- Quick Studio & Utility Launchers -->
+      <div class="px-3.5 pb-2.5 grid grid-cols-2 gap-1.5">
+        <button id="btn-sidebar-studio" type="button" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-[11px] font-bold text-cyan-300 transition">
+          <span>🎨</span><span>CGI / Studio</span>
+        </button>
+        <button id="btn-sidebar-calc" type="button" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/30 text-[11px] font-bold text-indigo-300 transition">
+          <span>🧮</span><span>Calculator</span>
         </button>
       </div>
 
@@ -971,7 +973,7 @@
 
       <!-- ==================== VIEW 1: FULL-SCREEN CHAT INTERFACE ==================== -->
       <div id="view-chat" class="flex-1 flex flex-col w-full max-w-full h-full min-h-0 relative">
-        <!-- Integrated Transparent Top Controls Inside Chat UI (No separate bar background) -->
+        <!-- Integrated Transparent Top Controls Inside Chat UI -->
         <div class="w-full px-3 sm:px-5 pt-2.5 pb-1.5 flex items-center justify-between gap-2 z-20 shrink-0 bg-transparent">
           <div class="flex items-center gap-2 min-w-0">
             <button id="btn-open-sidebar" type="button" aria-label="Open Menu" class="axon-integrated-icon-btn lg:hidden w-9 h-9 rounded-full flex items-center justify-center">
@@ -984,15 +986,27 @@
             </span>
           </div>
 
-          <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <!-- Integrated Search Button (No separate box background) -->
-            <button id="btn-header-websearch" type="button" title="Web Search & Live News" class="axon-integrated-icon-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold">
+          <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <!-- Mini Calculator Button -->
+            <button id="btn-header-calc" type="button" title="Mini Calculator" class="axon-integrated-icon-btn flex items-center gap-1 px-2 py-1.5 rounded-full text-xs font-bold">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
+              <span class="hidden md:inline">Calc</span>
+            </button>
+
+            <!-- Photo & CGI/VFX Studio Button -->
+            <button id="btn-header-studio" type="button" title="Photo & CGI/VFX Studio" class="axon-integrated-icon-btn flex items-center gap-1 px-2 py-1.5 rounded-full text-xs font-bold">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+              <span class="hidden sm:inline">Studio</span>
+            </button>
+
+            <!-- Integrated Search Button -->
+            <button id="btn-header-websearch" type="button" title="Web Search & Live News" class="axon-integrated-icon-btn flex items-center gap-1 px-2 py-1.5 rounded-full text-xs font-bold">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <span class="hidden sm:inline" data-i18n="web_search">Search</span>
             </button>
 
-            <!-- Integrated New Chat Button (No separate box background) -->
-            <button id="btn-new-page" type="button" title="New Chat" class="axon-integrated-icon-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold">
+            <!-- Integrated New Chat Button -->
+            <button id="btn-new-page" type="button" title="New Chat" class="axon-integrated-icon-btn flex items-center gap-1 px-2 py-1.5 rounded-full text-xs font-bold">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
               <span data-i18n="new_page">New Chat</span>
             </button>
@@ -1011,7 +1025,7 @@
           <button id="btn-stop-screen-vision" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-xs font-semibold text-white shrink-0">Stop Screen</button>
         </div>
 
-        <!-- Chat Text-to-Speech Player Bar (Vendor name completely hidden) -->
+        <!-- Chat Text-to-Speech Player Bar -->
         <div id="elevenlabs-player-bar" class="hidden w-full bg-slate-900/95 border-b border-cyan-500/35 px-4 py-2.5 flex items-center justify-between gap-3 z-20 animate-fade-up shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
@@ -1026,7 +1040,7 @@
           </div>
         </div>
 
-        <!-- SINGLE SCROLL DOWN ARROW (↓) -->
+        <!-- SINGLE SCROLL DOWN ARROW -->
         <button id="btn-fast-scroll-down" type="button" title="Scroll to Bottom" class="hidden axon-scroll-fab fixed left-1/2 -translate-x-1/2 bottom-28 z-30 w-10 h-10 rounded-full flex items-center justify-center shadow-xl animate-fade-up">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
             <line x1="12" y1="5" x2="12" y2="19" />
@@ -1034,7 +1048,7 @@
           </svg>
         </button>
 
-        <!-- Scrollable Chat Messages Area with Bottom Clearance so Composer Never Overlaps -->
+        <!-- Scrollable Chat Messages Area -->
         <div id="chat-messages" class="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full px-3 sm:px-6 pt-3 pb-28 space-y-6 scroll-smooth"></div>
 
         <!-- BOTTOM COMPOSER -->
@@ -1059,7 +1073,7 @@
             </div>
 
             <!-- Plus Menu -->
-            <div id="plus-menu" class="hidden absolute bottom-20 left-1 z-30 w-64 glass-panel rounded-2xl p-2 shadow-2xl animate-fade-up max-h-96 overflow-y-auto">
+            <div id="plus-menu" class="hidden absolute bottom-20 left-1 z-30 w-68 glass-panel rounded-2xl p-2 shadow-2xl animate-fade-up max-h-[70vh] overflow-y-auto">
               <button id="menu-screen-vision" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/60 transition text-left border border-emerald-500/30 bg-emerald-500/10 mb-1">
                 <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
@@ -1067,6 +1081,16 @@
                 <div>
                   <span class="block font-bold text-xs sm:text-sm text-emerald-300" data-i18n="screen_vision">Screen Vision (Live)</span>
                   <span class="block text-[10px] text-slate-300">AI sees your live phone/PC screen</span>
+                </div>
+              </button>
+
+              <button id="menu-photo-studio" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/60 transition text-left">
+                <span class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                </span>
+                <div>
+                  <span class="block font-medium text-xs sm:text-sm">Photo, CGI &amp; VFX Studio</span>
+                  <span class="block text-[10px] text-slate-400">Image editing, VFX &amp; Video Studio</span>
                 </div>
               </button>
 
@@ -1086,7 +1110,7 @@
                 </span>
                 <div>
                   <span class="block font-medium text-xs sm:text-sm" data-i18n="send_video">Send Video</span>
-                  <span class="block text-[10px] text-slate-400">VFX / CGI &amp; video analysis</span>
+                  <span class="block text-[10px] text-slate-400">Video analysis &amp; VFX/CGI tools</span>
                 </div>
               </button>
 
@@ -1110,6 +1134,16 @@
                 </div>
               </button>
 
+              <button id="menu-mini-calc" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/60 transition text-left">
+                <span class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+                </span>
+                <div>
+                  <span class="block font-medium text-xs sm:text-sm">Mini Calculator</span>
+                  <span class="block text-[10px] text-slate-400">Scientific &amp; instant math tool</span>
+                </div>
+              </button>
+
               <button id="menu-deep-think" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/60 transition text-left">
                 <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
@@ -1125,10 +1159,10 @@
             <input id="input-video" type="file" accept="video/*" class="hidden" />
             <input id="input-file" type="file" accept=".pdf,.txt,.csv,.json,.md,.js,.py,.html,.doc,.docx" class="hidden" />
 
-            <!-- Auto-Expanding Composer (Enter = New Line, Send Button = Send) -->
+            <!-- Auto-Expanding Composer -->
             <div id="axon-pill-composer" class="axon-pill-composer w-full">
               <div class="axon-pill-inner w-full">
-                <button id="btn-plus-menu" type="button" title="Attach Photo, Video, Files, Screen Vision, or Camera" class="axon-orb-btn shrink-0 w-10 h-10 rounded-full flex items-center justify-center">
+                <button id="btn-plus-menu" type="button" title="Attach Photo, Video, Files, Studio, Calculator, Screen Vision" class="axon-orb-btn shrink-0 w-10 h-10 rounded-full flex items-center justify-center">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
 
@@ -1136,6 +1170,16 @@
                   <textarea id="chat-input" rows="1" maxlength="35000" placeholder="Ask Xon AI anything" class="w-full min-h-[28px] max-h-52 bg-transparent text-sm sm:text-[15.5px] text-white resize-none py-1 focus:outline-none leading-relaxed transition-all duration-150"></textarea>
                   <div id="char-counter-bar" class="hidden text-[10px] text-cyan-400/90 font-mono text-right pr-1 pb-0.5">0 / 35,000</div>
                 </div>
+
+                <!-- Voice Dictation Mic Button -->
+                <button id="btn-voice-mic" type="button" title="Voice Input (Speech-to-Text)" class="axon-orb-btn relative shrink-0 w-10 h-10 rounded-full flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                </button>
 
                 <!-- Video Call Icon Orb -->
                 <button id="btn-inline-videocall" type="button" title="Start AI Live Video Call" class="axon-orb-btn relative shrink-0 w-10 h-10 rounded-full flex items-center justify-center">
@@ -1169,10 +1213,9 @@
         </div>
       </div>
 
-      <!-- ==================== VIEW 3: SETTINGS & MEMORY (MATCHING USER SCREENSHOTS) ==================== -->
+      <!-- ==================== VIEW 3: SETTINGS & MEMORY ==================== -->
       <div id="view-settings" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
         <div class="max-w-3xl mx-auto space-y-4 pb-12">
-          <!-- Top Bar matching screenshot 1 -->
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <button id="btn-settings-back" type="button" title="Back to Chat" class="w-9 h-9 rounded-full bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-cyan-400 hover:scale-105 transition">
@@ -1183,7 +1226,7 @@
             <span class="px-3.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs font-semibold text-slate-200" data-i18n="settings">Settings</span>
           </div>
 
-          <!-- 1. ACCOUNT & PROFILE (Matching Screenshot 1) -->
+          <!-- 1. ACCOUNT & PROFILE -->
           <div class="axon-glass-card axon-featured-card rounded-3xl overflow-hidden">
             <div class="px-4 pt-3.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
               ACCOUNT &amp; PROFILE
@@ -1200,7 +1243,7 @@
             </div>
           </div>
 
-          <!-- 2. APPEARANCE & ACCESSIBILITY (Matching Screenshot 1) -->
+          <!-- 2. APPEARANCE & ACCESSIBILITY -->
           <div class="axon-glass-card rounded-3xl overflow-hidden">
             <div class="px-4 pt-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
               APPEARANCE &amp; ACCESSIBILITY
@@ -1248,7 +1291,7 @@
             </div>
           </div>
 
-          <!-- 3. WORKSPACE, AI RULES & VOICE (Matching Screenshot 2 Cards) -->
+          <!-- 3. WORKSPACE, AI RULES & VOICE -->
           <div class="pt-1 space-y-3">
             <div class="px-1 flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">WORKSPACE, AI RULES &amp; VOICE</span>
@@ -1287,7 +1330,7 @@
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
                 </span>
                 <div class="min-w-0">
-                  <span class="block text-sm font-bold text-white">Neural Chat Voices</span>
+                  <span class="block text-sm font-bold text-white">Neural Chat Voices (ElevenLabs + Studio)</span>
                   <span id="active-voice-changer-label" class="block text-xs text-slate-300 truncate">50 voices • Lily, Soft and Sweet (F01)</span>
                 </div>
               </div>
@@ -1313,8 +1356,8 @@
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </span>
                 <div class="min-w-0">
-                  <span class="block text-sm font-bold text-white">API &amp; Free Web Search</span>
-                  <span class="block text-xs text-slate-300 truncate">DuckDuckGo + Wikipedia • Code/Image/Video APIs</span>
+                  <span class="block text-sm font-bold text-white">API &amp; Backend Endpoints Status</span>
+                  <span class="block text-xs text-slate-300 truncate">Gemini Image (/api/image-generate), Photo Studio, Search, Voice</span>
                 </div>
               </div>
               <span class="text-slate-400 text-lg font-bold">›</span>
@@ -1377,7 +1420,131 @@
     </main>
   </div>
 
-  <!-- ==================== EXPANDED FULL-HEIGHT CAMERA MODAL (ONLY 2 BUTTONS) ==================== -->
+  <!-- ==================== PHOTO, CGI, VFX & VIDEO STUDIO MODAL ==================== -->
+  <div id="studio-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-2xl rounded-3xl bg-[#0d1527] border border-cyan-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-up">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-[#091020]">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm">✦</span>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">AXON Creative &amp; VFX Studio</h3>
+            <p class="text-[11px] text-cyan-400">Gemini Image Gen • Photo Studio (imageBase64) • Video &amp; CGI/VFX</p>
+          </div>
+        </div>
+        <button id="btn-close-studio" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Studio Mode Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 p-3 bg-[#0a1120] border-b border-slate-800">
+        <button type="button" data-studio-tab="image-gen" class="studio-tab-btn py-2 px-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition">Gemini Image</button>
+        <button type="button" data-studio-tab="photo-edit" class="studio-tab-btn py-2 px-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white transition">Photo Studio</button>
+        <button type="button" data-studio-tab="video-vfx" class="studio-tab-btn py-2 px-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white transition">Video &amp; CGI/VFX</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- Tab 1: Synchronous Gemini Image Generation -->
+        <div id="studio-panel-image-gen" class="space-y-3">
+          <label class="block text-xs font-bold text-slate-300">Describe the image to generate via <code class="text-cyan-400">/api/image-generate</code></label>
+          <textarea id="studio-imggen-prompt" rows="3" placeholder="e.g. Futuristic cyberpunk Mumbai skyline at night, neon reflections on wet roads, 8k photorealistic..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"></textarea>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-vfx-chip="Photorealistic 8K cinematic lighting" class="vfx-preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300 border border-cyan-500/25">+ 8K Photorealistic</button>
+            <button type="button" data-vfx-chip="Unreal Engine 5 CGI volumetric fog" class="vfx-preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-indigo-300 border border-indigo-500/25">+ UE5 CGI</button>
+            <button type="button" data-vfx-chip="Studio portrait rim light bokeh" class="vfx-preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300 border border-emerald-500/25">+ Studio Portrait</button>
+          </div>
+          <button id="btn-run-studio-imggen" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:opacity-95 text-xs sm:text-sm font-bold text-white shadow-lg">Generate Image Now</button>
+        </div>
+
+        <!-- Tab 2: Photo Studio & Image Editing (Sends imageBase64) -->
+        <div id="studio-panel-photo-edit" class="hidden space-y-3">
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/90 border border-dashed border-cyan-500/40">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white">Upload Base Image for Photo Studio</p>
+              <p id="studio-photo-filename" class="text-[11px] text-slate-400 truncate">No image chosen yet (sends imageBase64 payload)</p>
+            </div>
+            <label class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-300 cursor-pointer shrink-0">
+              Choose Image
+              <input id="studio-photo-file" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <img id="studio-photo-preview" src="" alt="Studio Preview" class="hidden max-h-48 rounded-xl border border-slate-700 mx-auto object-contain bg-black" />
+          <label class="block text-xs font-bold text-slate-300">Photo Edit / VFX / Background Instruction</label>
+          <textarea id="studio-photo-prompt" rows="2" placeholder="e.g. Change background to snow mountains, add golden sunset rim light..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"></textarea>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-photo-preset="Remove background and place in a luxury modern studio" class="photo-preset-chip px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] text-cyan-300 border border-slate-700">Studio Background</button>
+            <button type="button" data-photo-preset="Apply cinematic Hollywood color grading and sharp HDR detail" class="photo-preset-chip px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] text-indigo-300 border border-slate-700">Cinema Color Grade</button>
+            <button type="button" data-photo-preset="Add dramatic neon cyberpunk CGI glow and rain reflections" class="photo-preset-chip px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] text-purple-300 border border-slate-700">Cyberpunk CGI VFX</button>
+          </div>
+          <button id="btn-run-studio-photoedit" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:opacity-95 text-xs sm:text-sm font-bold text-white shadow-lg">Apply Photo Studio Edit</button>
+        </div>
+
+        <!-- Tab 3: Video Generation, Video Analysis & CGI/VFX -->
+        <div id="studio-panel-video-vfx" class="hidden space-y-3">
+          <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/35 text-[11px] text-amber-200 leading-relaxed">
+            <strong>Backend Status Notice:</strong> Video Analysis extracts a frame and uses your active <code class="text-cyan-300">/api/vision</code> endpoint. Video Generation (<code class="text-cyan-300">/api/generate-video</code>) and Video VFX Editing (<code class="text-cyan-300">/api/edit-video</code>) require video provider routes in <code class="text-cyan-300">server.js</code> (no fake placeholder videos are generated).
+          </div>
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white">Optional Video Clip (for Analysis / VFX)</p>
+              <p id="studio-video-filename" class="text-[11px] text-slate-400 truncate">No video selected</p>
+            </div>
+            <label class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold text-indigo-300 cursor-pointer shrink-0">
+              Select Video
+              <input id="studio-video-file" type="file" accept="video/*" class="hidden" />
+            </label>
+          </div>
+          <textarea id="studio-video-prompt" rows="2" placeholder="Describe video scene to generate, VFX effect to apply, or question to analyze uploaded video..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="btn-run-video-analyze" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-xs font-bold text-cyan-300">Analyze Video Frame</button>
+            <button id="btn-run-video-gen" type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-bold text-white">Generate / VFX Video</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MINI SCIENTIFIC CALCULATOR MODAL ==================== -->
+  <div id="calculator-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-[#0d1527] border border-cyan-500/40 shadow-2xl overflow-hidden animate-fade-up">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-[#091020]">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">AXON Mini Calculator</span>
+        <button id="btn-close-calc" type="button" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-right">
+          <div id="calc-history" class="text-[11px] text-slate-400 font-mono h-4 truncate"></div>
+          <input id="calc-display" type="text" readonly value="0" class="w-full bg-transparent text-right text-2xl font-extrabold font-mono text-white focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-sm font-bold">
+          <button type="button" data-calc="C" class="calc-btn py-2.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30">C</button>
+          <button type="button" data-calc="DEL" class="calc-btn py-2.5 rounded-xl bg-slate-800 text-amber-300">⌫</button>
+          <button type="button" data-calc="%" class="calc-btn py-2.5 rounded-xl bg-slate-800 text-cyan-300">%</button>
+          <button type="button" data-calc="/" class="calc-btn py-2.5 rounded-xl bg-indigo-600/30 text-indigo-300">÷</button>
+
+          <button type="button" data-calc="7" class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">7</button>
+          <button type="button" data-calc="8" class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">8</button>
+          <button type="button" data-calc="9" class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">9</button>
+          <button type="button" data-calc="*" class="calc-btn py-2.5 rounded-xl bg-indigo-600/30 text-indigo-300">×</button>
+
+          <button type="button" data-calc="4" class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">4</button>
+          <button type="button" data-calc="5" class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">5</button>
+          <button type="button" data-calc="6" class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">6</button>
+          <button type="button" data-calc="-" class="calc-btn py-2.5 rounded-xl bg-indigo-600/30 text-indigo-300">−</button>
+
+          <button type="button" data-calc="1" class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">1</button>
+          <button type="button" data-calc="2" class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">2</button>
+          <button type="button" data-calc="3" class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">3</button>
+          <button type="button" data-calc="+" class="calc-btn py-2.5 rounded-xl bg-indigo-600/30 text-indigo-300">+</button>
+
+          <button type="button" data-calc="0" class="calc-btn col-span-2 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">0</button>
+          <button type="button" data-calc="." class="calc-btn py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">.</button>
+          <button type="button" data-calc="=" class="calc-btn py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white">=</button>
+        </div>
+        <button id="btn-calc-send-chat" type="button" class="w-full py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-cyan-500/30 text-xs font-bold text-cyan-300">Insert Result into Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXPANDED FULL-HEIGHT CAMERA MODAL ==================== -->
   <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-[#050914] flex flex-col justify-between">
     <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-[#0b111e]">
       <h3 class="text-sm sm:text-base font-bold text-blue-400">AXON Vision Camera</h3>
@@ -1392,20 +1559,24 @@
       </div>
     </div>
 
-    <div class="px-5 py-4 bg-[#0b111e] border-t border-slate-800 flex items-center justify-center gap-4">
-      <button id="btn-camera-flip-main" type="button" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-cyan-300 border border-cyan-500/40 transition flex items-center gap-2">
+    <div class="px-5 py-4 bg-[#0b111e] border-t border-slate-800 flex items-center justify-center gap-3">
+      <button id="btn-camera-flip-main" type="button" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-cyan-300 border border-cyan-500/40 transition flex items-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>
         <span data-i18n="back_front_cam">Back / Front</span>
       </button>
 
-      <button id="btn-close-camera" type="button" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-bold text-white shadow-lg transition flex items-center gap-2">
+      <button id="btn-camera-capture" type="button" class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs sm:text-sm font-bold text-white shadow-lg transition">
+        Capture Photo
+      </button>
+
+      <button id="btn-close-camera" type="button" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-white border border-slate-700 transition flex items-center gap-2">
         <span>←</span>
         <span data-i18n="back_to_chat">Back</span>
       </button>
     </div>
   </div>
 
-  <!-- ==================== LIVE VIDEO CALL MODAL (ONLY 3 BUTTONS + TWO-WAY AUDIO FIX) ==================== -->
+  <!-- ==================== LIVE VIDEO CALL MODAL ==================== -->
   <div id="videocall-modal" class="hidden fixed inset-0 z-50 bg-[#0b111e] flex flex-col items-center justify-between p-4 sm:p-6 animate-fade-up">
     <div class="w-full max-w-4xl flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-3">
@@ -1472,7 +1643,7 @@
       </p>
     </div>
 
-    <!-- ONLY 3 BUTTONS (1. Camera Back/Front, 2. Call End in Center Bottom, 3. Voice Change) -->
+    <!-- 3 CALL BUTTONS -->
     <div class="flex items-center justify-center gap-5 sm:gap-7 pb-1">
       <button id="btn-call-flip" type="button" title="Camera Back/Front" class="w-14 h-14 rounded-full bg-[#1c2538] hover:bg-slate-700 text-cyan-300 border-2 border-cyan-400/45 transition flex flex-col items-center justify-center shadow-lg">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7h-3l-2-2H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13a3 3 0 0 1 5.12-2.12L15 12"/><polyline points="15 9 15 12 12 12"/></svg>
@@ -1520,7 +1691,7 @@
         } catch (e) {}
       }
 
-      const STORAGE_KEY = 'axon_ai_workspace_simple_v16';
+      const STORAGE_KEY = 'axon_ai_workspace_simple_v17';
       const MAX_COMPOSER_CHARS = 35000;
       const MAX_UPLOAD_MB = 25;
 
@@ -1638,7 +1809,6 @@ You are not a human and never pretend to be one.
 IMPORTANT RULES:
 - Never repeat the exact same phrasing across consecutive answers; vary explanations freshly every time.
 - Never expose raw http/https links as plain text unless inside markdown; format app links as clean action labels (Open GitHub, Open YouTube, Open Instagram, Open WhatsApp, Render Link).
-- Never mention vendor names like ElevenLabs or Eleven Labs anywhere in responses, UI, or Live Video Call.
 - Do NOT use Meta-llama/llama-4-scout-17b-16e-instruct for image tasks.
 `.trim();
 
@@ -1699,10 +1869,7 @@ IMPORTANT RULES:
         { id: 'M25', voiceId: 'GBv7mTt0atIp3Br8iCZE', gender: 'male', name: 'Thomas', style: 'Calm & Friendly', lang: 'en-US', pitch: 0.90, rate: 0.97 }
       ];
 
-      const VOICE_CHANGER_PRESETS = [
-        ...FEMALE_VOICES,
-        ...MALE_VOICES
-      ];
+      const VOICE_CHANGER_PRESETS = [...FEMALE_VOICES, ...MALE_VOICES];
 
       const HELPLINE_DIRECTORY = [
         { category: 'Emergency (India)', title: 'National Emergency Number (Police / Fire / Ambulance)', number: '112', note: '24×7 All-in-One Emergency Helpline' },
@@ -1727,8 +1894,8 @@ IMPORTANT RULES:
         'deepak', 'vivek', 'abhishek', 'ashish', 'manish', 'harish', 'girish', 'satish', 'nitish', 'nitesh',
         'karan', 'arjun', 'varun', 'tarun', 'arun', 'aman', 'raman', 'naman', 'chaman', 'pawan',
         'vikas', 'akash', 'prakash', 'subhash', 'kailash', 'avinash', 'suraj', 'neeraj', 'pankaj', 'dheeraj',
-        'sachin', 'nitin', 'jatin', 'vipin', 'praveen', 'naveen', 'mohit', 'sohit', 'lalit', 'sumit',
-        'aditya', 'surya', 'aryan', 'ayaan', 'vihaan', 'kabir', 'aarav', 'dev', 'shiv', 'krishna', 'ram', 'shyam', 'mohan', 'sohan', 'rohan', 'gopal', 'vinod', 'pramod', 'manoj', 'anil', 'sunil', 'kapil', 'nikhil', 'akhil', 'sahil', 'salman', 'shahrukh', 'aamir', 'ranbir', 'ranveer', 'varun', 'sidharth', 'siddharth', 'yash', 'harsh', 'utkarsh', 'tushar', 'kunal', 'vishal', 'gaurav', 'saurabh', 'vaibhav', 'pranav', 'shubham', 'shivam', 'satyam', 'sundaram'
+        'sachin', 'nitin', 'jatin', 'vipin', 'praveen', 'naveen', 'mohit', 'sohit', 'lalit',
+        'aditya', 'surya', 'aryan', 'ayaan', 'vihaan', 'kabir', 'aarav', 'dev', 'shiv', 'krishna', 'ram', 'shyam', 'mohan', 'sohan', 'rohan', 'gopal', 'vinod', 'pramod', 'manoj', 'anil', 'sunil', 'kapil', 'nikhil', 'akhil', 'sahil', 'salman', 'shahrukh', 'aamir', 'ranbir', 'ranveer', 'sidharth', 'siddharth', 'yash', 'harsh', 'utkarsh', 'tushar', 'kunal', 'vishal', 'gaurav', 'saurabh', 'vaibhav', 'pranav', 'shubham', 'shivam', 'satyam', 'sundaram'
       ]);
 
       function inferUserNameGender(fullName) {
@@ -1736,7 +1903,6 @@ IMPORTANT RULES:
         if (!cleanRaw || cleanRaw === 'axon' || cleanRaw === 'demo' || cleanRaw === 'user' || cleanRaw === 'guest') return null;
         if (COMMON_FEMALE_NAMES.has(cleanRaw)) return 'female';
         if (COMMON_MALE_NAMES.has(cleanRaw)) return 'male';
-        // Heuristic: names ending with 'i', 'ee', 'ya', 'ita', 'ika' typically feminine; ending with 'a' (like Aditya, Krishna, Arya when male) or consonants checked carefully
         if (/(i|ee|ita|ika|iya|ini|vati|mati)$/i.test(cleanRaw)) return 'female';
         if (/(a)$/i.test(cleanRaw) && !/(ya|na|ka|la|ma|ra|sa|ta|va)$/i.test(cleanRaw)) return 'male';
         return 'male';
@@ -1821,6 +1987,13 @@ IMPORTANT RULES:
       let callChatInFlight = false;
       let isCallSpeakingNow = false;
 
+      let dictationRecognition = null;
+      let isDictating = false;
+
+      let studioPhotoDataUrl = '';
+      let studioVideoFile = null;
+      let calcExpr = '0';
+
       let availableVoices = [];
       let lockedVoiceObj = null;
       let ttsQueue = [];
@@ -1833,7 +2006,6 @@ IMPORTANT RULES:
 
       const $ = (id) => document.getElementById(id);
 
-      // Unlock browser WebAudio & SpeechSynthesis immediately on user tap (fixes silent Video Call audio)
       function unlockAudioEngine() {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1852,7 +2024,7 @@ IMPORTANT RULES:
         } catch (e) {}
       }
 
-      function showToast(msg, duration = 2200) {
+      function showToast(msg, duration = 2400) {
         if (!state.settings.notifications) return;
         const toast = $('toast');
         if (!toast) return;
@@ -1880,7 +2052,157 @@ IMPORTANT RULES:
         if (lbl) lbl.textContent = `50 voices • ${preset.name}, ${preset.style} (${preset.id} • ${genderLabel})`;
       }
 
-      // ==================== EXPANDED FULL-HEIGHT CAMERA MODAL (ONLY 2 BUTTONS) ====================
+      // ==================== MINI SCIENTIFIC CALCULATOR ====================
+      function openCalculatorModal() {
+        $('plus-menu')?.classList.add('hidden');
+        $('calculator-modal')?.classList.remove('hidden');
+      }
+
+      function closeCalculatorModal() {
+        $('calculator-modal')?.classList.add('hidden');
+      }
+
+      function handleCalcButton(token) {
+        const disp = $('calc-display');
+        const hist = $('calc-history');
+        if (!disp) return;
+        if (token === 'C') {
+          calcExpr = '0';
+          if (hist) hist.textContent = '';
+          disp.value = '0';
+          return;
+        }
+        if (token === 'DEL') {
+          calcExpr = calcExpr.length > 1 ? calcExpr.slice(0, -1) : '0';
+          disp.value = calcExpr;
+          return;
+        }
+        if (token === '=') {
+          try {
+            const sanitized = calcExpr.replace(/[^0-9+\-*/.%() ]/g, '');
+            if (!sanitized) return;
+            const result = Function(`"use strict"; return (${sanitized})`)();
+            if (!Number.isFinite(result)) throw new Error('Invalid');
+            if (hist) hist.textContent = `${calcExpr} =`;
+            calcExpr = String(Number(result.toFixed(8)));
+            disp.value = calcExpr;
+          } catch (e) {
+            disp.value = 'Error';
+            calcExpr = '0';
+          }
+          return;
+        }
+        if (calcExpr === '0' && /[0-9]/.test(token)) {
+          calcExpr = token;
+        } else {
+          calcExpr += token;
+        }
+        disp.value = calcExpr;
+      }
+
+      // ==================== PHOTO, CGI, VFX & VIDEO STUDIO MODAL ====================
+      function openStudioModal(defaultTab = 'image-gen') {
+        $('plus-menu')?.classList.add('hidden');
+        $('studio-modal')?.classList.remove('hidden');
+        switchStudioTab(defaultTab);
+      }
+
+      function closeStudioModal() {
+        $('studio-modal')?.classList.add('hidden');
+      }
+
+      function switchStudioTab(tabKey) {
+        document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+          const active = btn.dataset.studioTab === tabKey;
+          btn.className = active
+            ? 'studio-tab-btn py-2 px-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition'
+            : 'studio-tab-btn py-2 px-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white transition';
+        });
+        $('studio-panel-image-gen')?.classList.toggle('hidden', tabKey !== 'image-gen');
+        $('studio-panel-photo-edit')?.classList.toggle('hidden', tabKey !== 'photo-edit');
+        $('studio-panel-video-vfx')?.classList.toggle('hidden', tabKey !== 'video-vfx');
+      }
+
+      async function extractFrameFromVideoFile(videoFile) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(videoFile);
+          const video = document.createElement('video');
+          video.preload = 'metadata';
+          video.muted = true;
+          video.playsInline = true;
+          video.src = url;
+          video.onloadeddata = () => {
+            video.currentTime = Math.min(1, (video.duration || 1) / 2);
+          };
+          video.onseeked = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              const scale = Math.min(1, 768 / Math.max(video.videoWidth || 640, video.videoHeight || 480));
+              canvas.width = Math.max(240, Math.round((video.videoWidth || 640) * scale));
+              canvas.height = Math.max(160, Math.round((video.videoHeight || 480) * scale));
+              canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+              const frameUrl = canvas.toDataURL('image/jpeg', 0.82);
+              URL.revokeObjectURL(url);
+              resolve(frameUrl);
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          video.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Could not decode video frame in browser.'));
+          };
+        });
+      }
+
+      // ==================== VOICE DICTATION (SPEECH-TO-TEXT) ====================
+      function toggleVoiceDictation() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          showToast('Voice dictation is not supported on this browser.');
+          return;
+        }
+        const micBtn = $('btn-voice-mic');
+        if (isDictating && dictationRecognition) {
+          try { dictationRecognition.stop(); } catch (e) {}
+          isDictating = false;
+          micBtn?.classList.remove('btn-stop-blink');
+          return;
+        }
+        dictationRecognition = new SpeechRec();
+        dictationRecognition.continuous = false;
+        dictationRecognition.interimResults = true;
+        dictationRecognition.lang = getActiveVoicePreset().lang || 'hi-IN';
+
+        dictationRecognition.onstart = () => {
+          isDictating = true;
+          micBtn?.classList.add('btn-stop-blink');
+          showToast('Listening... Speak now');
+        };
+        dictationRecognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          const inp = $('chat-input');
+          if (inp && transcript) {
+            inp.value = transcript;
+            autoResizeComposer();
+          }
+        };
+        dictationRecognition.onerror = () => {
+          isDictating = false;
+          micBtn?.classList.remove('btn-stop-blink');
+        };
+        dictationRecognition.onend = () => {
+          isDictating = false;
+          micBtn?.classList.remove('btn-stop-blink');
+        };
+        try { dictationRecognition.start(); } catch (e) {}
+      }
+
+      // ==================== EXPANDED FULL-HEIGHT CAMERA MODAL ====================
       async function openLiveCameraModal() {
         $('plus-menu')?.classList.add('hidden');
         $('camera-modal')?.classList.remove('hidden');
@@ -1909,6 +2231,28 @@ IMPORTANT RULES:
         } catch (err) {
           $('camera-fallback')?.classList.remove('hidden');
         }
+      }
+
+      function captureFromLiveCameraModal() {
+        const video = $('camera-video');
+        const canvas = $('camera-canvas');
+        if (!video || !canvas || !video.videoWidth) {
+          showToast('Camera feed not ready yet.');
+          return;
+        }
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        state.pendingAttachment = {
+          type: 'image',
+          name: `camera-capture-${Date.now()}.jpg`,
+          size: 'Camera Photo',
+          dataUrl
+        };
+        closeLiveCameraModal();
+        showAttachmentPreview();
+        showToast('Photo captured! Type a prompt or tap Send.');
       }
 
       function closeLiveCameraModal() {
@@ -1978,7 +2322,7 @@ IMPORTANT RULES:
           `;
         }
 
-        const headerBadge = type === 'create-image' ? 'AXON AI • IMAGE ENGINE'
+        const headerBadge = type === 'create-image' ? 'AXON AI • GEMINI IMAGE ENGINE'
           : type === 'edit-image' ? 'AXON AI • PHOTO STUDIO EDITOR'
           : type === 'create-video' ? 'AXON AI • VIDEO ENGINE'
           : 'AXON AI • VIDEO VFX & CGI EDITOR';
@@ -2007,7 +2351,7 @@ IMPORTANT RULES:
                   <div class="min-w-0">
                     <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">${headerBadge}</div>
                     <div class="text-base font-bold text-blue-400 truncate">${escapeHtml(title)}</div>
-                    <div class="text-xs text-slate-400 truncate">${escapeHtml(subtitle || 'Please wait...')}</div>
+                    <div class="text-xs text-slate-400 truncate">${escapeHtml(subtitle || 'Generating synchronously via Gemini...')}</div>
                   </div>
                 </div>
                 <div class="px-4 py-1.5 rounded-full border text-sm sm:text-base font-extrabold font-mono shrink-0 ${pctBadgeColor}">
@@ -2022,7 +2366,7 @@ IMPORTANT RULES:
         `;
       }
 
-      function showInChatMediaLoadingCard(type, title, subtitle, initialPct = 15) {
+      function showInChatMediaLoadingCard(type, title, subtitle, initialPct = 35) {
         const container = $('chat-messages');
         if (!container) return;
         let slot = document.getElementById('in-chat-media-loader-slot');
@@ -2118,7 +2462,6 @@ IMPORTANT RULES:
             .replace(/\bकर दूंगा\b/g, 'कर दूंगी')
             .replace(/\bसमझ गया हूँ\b/g, 'समझ गई हूँ')
             .replace(/\bसमझ गया\b/g, 'समझ गई')
-            .replace(/\bपता चल गया\b/g, 'पता चल गया है')
             .replace(/\bसुन रहा हूँ\b/g, 'सुन रही हूँ')
             .replace(/\bkar sakta hoon\b/gi, 'kar sakti hoon')
             .replace(/\bkar sakta ho\b/gi, 'kar sakti ho')
@@ -2166,7 +2509,7 @@ IMPORTANT RULES:
 
         return [
           AXON_MASTER_SYSTEM_SPEC,
-          `Current Date: December 8, 2026. Ensure all news, facts, and search summaries reflect current 2026 reality.`,
+          `Current Date: December 8, 2026. Ensure all news, facts, weather, and search summaries reflect current 2026 reality.`,
           `Response Variation Seed #${state.variationCounter}: Provide a fresh, unique angle and never repeat earlier phrasing.`,
           userName ? `Active User Name: "${userName}".` : '',
           `ACTIVE LANGUAGE & SCRIPT LOCK: Reply 100% in "${detectedLang}" matching the user's exact language/script. Do NOT switch languages unless asked.`,
@@ -2342,11 +2685,10 @@ IMPORTANT RULES:
         }
       }
 
-      // ==================== DYNAMIC EDUCATIONAL & COMPARISON VISUALS (NO BLANK GREY BOXES) ====================
+      // ==================== DYNAMIC EDUCATIONAL & COMPARISON VISUALS ====================
       function renderDynamicVisualDiagramHtml(topicKey, title, subtitle) {
         const k = String(topicKey || '').toLowerCase();
 
-        // 1. Simple Comparison Visual Cards (e.g., Tea vs Coffee, Android vs iOS, Bike vs Car)
         if (k.startsWith('simple_vs:')) {
           const parts = title.split(/\s+vs\.?\s+|\s+बनाम\s+/i);
           const leftItem = (parts[0] || 'Option A').trim();
@@ -2373,7 +2715,6 @@ IMPORTANT RULES:
           `;
         }
 
-        // 2. Detailed Educational Labeled SVG Diagrams (Science, Biology, Processes)
         if (k.includes('skin') || k.includes('melanin') || k.includes('rang') || k.includes('colour') || k.includes('color')) {
           return `
             <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-[#0d172a] border border-cyan-500/40 shadow-xl">
@@ -2417,7 +2758,6 @@ IMPORTANT RULES:
           `;
         }
 
-        // Generic Labeled Concept & Process Diagram (Never blank!)
         const cleanTitle = title || 'Concept Architecture & Process Flow';
         return `
           <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-[#0d172a] border border-cyan-500/40 shadow-xl">
@@ -2693,14 +3033,12 @@ IMPORTANT RULES:
           return `__AXON_WIDGET_${wIdx}__`;
         });
 
-        // Markdown Images: ![alt](url) -> Safe <img> with clean fallback
         raw = raw.replace(/!\[([^\]]*)\]\(((?:https?:\/\/|data:image\/)[^\s)]+)\)/g, (_, altText, imgUrl) => {
           const wIdx = widgetPlaceholders.length;
           widgetPlaceholders.push(renderGeneratedImageCardHtml(imgUrl, altText || 'Image', false));
           return `__AXON_WIDGET_${wIdx}__`;
         });
 
-        // Code blocks (including Mermaid diagram rendering with clean fallback)
         raw = raw.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) => {
           const idx = codeBlocks.length;
           const cleanCode = String(code || '').trim();
@@ -2842,7 +3180,6 @@ IMPORTANT RULES:
         state.settings.profileEmail = cleanEmail;
         if (photo) state.settings.profilePhoto = photo;
 
-        // Auto-select matching Female or Male voice based on logged-in user name
         const detectedGender = inferUserNameGender(cleanName);
         if (detectedGender === 'female') {
           const currentPreset = getActiveVoicePreset();
@@ -3088,15 +3425,15 @@ IMPORTANT RULES:
           container.innerHTML = `
             <div class="h-full flex flex-col items-center justify-center text-center max-w-xl mx-auto py-8 animate-fade-up">
               <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${greetingLine}</h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-2 mb-6">Real Web Search • Live Link Inspector • Inline Image &amp; Diagrams • Live Video Call.</p>
+              <p class="text-xs sm:text-sm text-slate-400 mt-2 mb-6">Gemini Image Gen • Photo Studio • Live Web Search • Weather &amp; Maps • Live Video Call.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
                 <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-blue-400/40 text-left transition" data-prompt="Mujhe aaj ki taaja breaking news do">
                   <span class="block text-xs font-semibold text-blue-400">Ajj ki taja News ye hain</span>
                   <span class="block text-xs text-slate-300 mt-0.5">Live real-time web search</span>
                 </button>
-                <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-blue-400/40 text-left transition" data-prompt="Body ka rang yani colour kaise banta hai ya kaun decide karta hai?">
-                  <span class="block text-xs font-semibold text-blue-400">Visual Science Q&amp;A</span>
-                  <span class="block text-xs text-slate-300 mt-0.5">Explanation + labeled diagram in chat</span>
+                <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-blue-400/40 text-left transition" data-prompt="Generate image: A futuristic neon neural city in space, 8k photorealistic">
+                  <span class="block text-xs font-semibold text-blue-400">Gemini Image Studio</span>
+                  <span class="block text-xs text-slate-300 mt-0.5">Generate high-res AI images</span>
                 </button>
               </div>
             </div>
@@ -3137,6 +3474,9 @@ IMPORTANT RULES:
             const isSpeakingThis = activeSpeakingMsgId === m.id;
             const speakLabel = isSpeakingThis ? (ttsPaused ? 'Resume' : 'Pause') : 'Speak';
             const sideBadgeText = m.sideStatus || '';
+            const retryBtnHtml = m.isError
+              ? `<button type="button" class="btn-retry-msg inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-xs font-semibold text-rose-200 border border-rose-400/40 transition" data-msg-id="${m.id}"><span>↻ Retry</span></button>`
+              : '';
 
             return `
               <div class="w-full max-w-3xl mx-auto flex flex-col items-start animate-fade-up">
@@ -3153,6 +3493,7 @@ IMPORTANT RULES:
                       <span>${speakLabel}</span>
                     </button>
                     ${isSpeakingThis ? `<button type="button" class="btn-stop-speak px-2.5 py-1.5 rounded-lg bg-rose-600/25 text-xs font-medium text-rose-300 border border-rose-500/40" data-msg-id="${m.id}">Stop</button>` : ''}
+                    ${retryBtnHtml}
                   </div>
                 </div>
               </div>
@@ -3288,36 +3629,36 @@ IMPORTANT RULES:
             </div>
           `;
         } else if (sectionKey === 'apis') {
-          titleEl.textContent = 'Dedicated API & Free Search Engine';
+          titleEl.textContent = 'Backend Endpoints & Integration Status';
           contentEl.innerHTML = `
             <div class="space-y-2.5 text-xs sm:text-sm">
-              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-blue-500/35 flex items-center justify-between">
+              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/35 flex items-center justify-between gap-2">
                 <div>
-                  <span class="block font-bold text-blue-400">Real-Time Web Search &amp; Link Inspector</span>
-                  <span class="text-xs text-slate-300">Live 2026 Web Search + Direct GitHub &amp; Website Link Reader</span>
+                  <span class="block font-bold text-emerald-300">Gemini Image Generation (/api/image-generate)</span>
+                  <span class="text-xs text-slate-300">Synchronous Gemini image response (no legacy polling needed)</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0">Connected</span>
               </div>
-              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/35 flex items-center justify-between gap-2">
                 <div>
-                  <span class="block font-bold text-white">Dedicated Code Writing API</span>
-                  <span class="text-xs text-slate-400">Routes code prompts to /api/code (Up to 35,000 characters direct input)</span>
+                  <span class="block font-bold text-emerald-300">Photo Studio &amp; Image Editing (/api/photo-studio-edit)</span>
+                  <span class="text-xs text-slate-300">Sends exact <code class="text-cyan-300">imageBase64</code> + <code class="text-cyan-300">prompt</code> payload</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0">Connected</span>
               </div>
-              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/35 flex items-center justify-between gap-2">
                 <div>
-                  <span class="block font-bold text-white">Image Generation &amp; Photo Studio APIs</span>
-                  <span class="text-xs text-slate-400">Routes with async polling to /api/generate-image &amp; /api/photo-studio-edit</span>
+                  <span class="block font-bold text-emerald-300">AI Chat, Vision &amp; ElevenLabs Voice</span>
+                  <span class="text-xs text-slate-300">/api/chat, /api/vision, /api/tts &amp; /api/call-voice-tts</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0">Connected</span>
               </div>
-              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/35 flex items-center justify-between gap-2">
                 <div>
-                  <span class="block font-bold text-white">Neural Human Voice Engine</span>
-                  <span class="text-xs text-slate-400">50 Studio Voices with Auto Gender Detection (/api/tts &amp; /api/call-voice-tts)</span>
+                  <span class="block font-bold text-amber-300">Video Generation &amp; VFX (/api/generate-video, /api/edit-video)</span>
+                  <span class="text-xs text-slate-300">Requires video provider route in server.js (honest error shown if absent)</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs">Active</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs shrink-0">Backend Pending</span>
               </div>
             </div>
           `;
@@ -3343,9 +3684,9 @@ IMPORTANT RULES:
             </div>
           `;
         } else if (sectionKey === 'voices') {
-          titleEl.textContent = 'Neural Chat Voices (50 Human Voices)';
+          titleEl.textContent = 'Neural Chat Voices (50 ElevenLabs & Studio Voices)';
           contentEl.innerHTML = `
-            <p class="text-xs sm:text-sm text-slate-300">Select any natural human voice for Chat UI &amp; Live Video Call:</p>
+            <p class="text-xs sm:text-sm text-slate-300">Select any natural human voice for Chat TTS &amp; Live Video Call:</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[65vh] overflow-y-auto pr-1">
               ${VOICE_CHANGER_PRESETS.map((v, i) => {
                 const active = v.id === state.settings.voiceChangerId;
@@ -3419,8 +3760,8 @@ IMPORTANT RULES:
           contentEl.innerHTML = `
             <div class="space-y-3 text-xs sm:text-sm text-slate-200">
               <p><strong>AXON AI</strong> — Intelligent Neural Workspace developed by <strong>DEVLOPER MRS</strong>.</p>
-              <p>• Live 2026 Web Search &amp; Direct Website / GitHub Link Inspector</p>
-              <p>• Inline Chat Image Generation, Photo Studio &amp; Educational Diagrams</p>
+              <p>• Synchronous Gemini Image Generation &amp; Photo Studio Editing</p>
+              <p>• Live 2026 Web Search, Weather, Maps &amp; Direct Website / GitHub Link Inspector</p>
               <p>• Hands-Free Live Video Call &amp; 50 Natural Human Voices</p>
             </div>
           `;
@@ -3479,7 +3820,7 @@ IMPORTANT RULES:
           const reader = new FileReader();
           reader.onerror = () => showToast('Failed to read selected video.');
           reader.onload = (e) => {
-            state.pendingAttachment = { type: 'video', name: file.name, size: sizeKb, dataUrl: e.target.result };
+            state.pendingAttachment = { type: 'video', name: file.name, size: sizeKb, dataUrl: e.target.result, rawFile: file };
             showAttachmentPreview();
           };
           reader.readAsDataURL(file);
@@ -3695,7 +4036,7 @@ IMPORTANT RULES:
         playNextSpeechChunk();
       }
 
-      // ==================== LIVE VIDEO CALL (3 BUTTONS + TWO-WAY AUDIO FIX) ====================
+      // ==================== LIVE VIDEO CALL ====================
       function captureCurrentCallFrameDataUrl() {
         const video = $('call-pip-video');
         const canvas = $('call-vision-canvas');
@@ -3840,7 +4181,6 @@ IMPORTANT RULES:
         if (!cleanUrl) return null;
         try {
           const parsed = new URL(cleanUrl);
-          // Special handling for GitHub URLs (repos or files)
           if (parsed.hostname.includes('github.com')) {
             const parts = parsed.pathname.split('/').filter(Boolean);
             if (parts.length >= 2) {
@@ -3869,7 +4209,6 @@ IMPORTANT RULES:
             }
           }
 
-          // General Website / Render App / Public Web Page Reader via Jina Reader
           const readerRes = await fetch(`[https://r.jina.ai/$](https://r.jina.ai/$){cleanUrl}`);
           if (readerRes.ok) {
             const pageMarkdown = await readerRes.text();
@@ -3886,7 +4225,7 @@ IMPORTANT RULES:
         return `Repository: ${data.full_name}\nDescription: ${data.description || 'No description'}\nLanguage: ${data.language || 'Multiple'}\nStars: ${data.stargazers_count || 0} | Forks: ${data.forks_count || 0}\nLast Updated: ${data.updated_at || ''}`;
       }
 
-      // ==================== LIVE WEB SEARCH ENGINE (404-SAFE + FRESH 2026) ====================
+      // ==================== LIVE WEB SEARCH & WEATHER ENGINE ====================
       async function executeFreeWebSearch(query) {
         const results = [];
         try {
@@ -3936,58 +4275,71 @@ IMPORTANT RULES:
         return results;
       }
 
-      // ==================== ASYNCHRONOUS IMAGE / STUDIO POLLING HELPER ====================
-      async function postWithFallbackAndPoll(endpoints, payload, signal, procType, procTitle) {
-        let lastErr = 'Backend service unavailable.';
-        for (const ep of endpoints) {
-          try {
-            const res = await fetch(ep, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              signal,
-              body: JSON.stringify(payload)
-            });
-            if (res.status === 404) continue;
-            let data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-              lastErr = data.error || `Request failed (${res.status})`;
-              continue;
-            }
-            const jobId = data.jobId || data.requestId || data.id;
-            if (jobId && !data.imageUrl && !data.url && !data.image) {
-              let attempts = 0;
-              while (attempts < 35) {
-                attempts++;
-                await new Promise(r => setTimeout(r, 1500));
-                const pct = Math.min(92, 25 + attempts * 3);
-                showInChatMediaLoadingCard(procType, procTitle, 'Rendering high-resolution output...', pct);
-                const pollEndpoints = [
-                  `/api/image-status/${encodeURIComponent(jobId)}`,
-                  `/api/status/${encodeURIComponent(jobId)}`
-                ];
-                for (const pEp of pollEndpoints) {
-                  const pRes = await fetch(pEp, { signal }).catch(() => null);
-                  if (pRes && pRes.ok) {
-                    const pData = await pRes.json().catch(() => ({}));
-                    if (pData.status === 'failed' || pData.error) {
-                      throw new Error(pData.error || 'Generation failed on server.');
-                    }
-                    const readyUrl = pData.imageUrl || pData.url || pData.image || (Array.isArray(pData.output) ? pData.output[0] : '');
-                    if (readyUrl) return readyUrl;
-                    break;
-                  }
-                }
-              }
-              throw new Error('Image generation timed out while polling.');
-            }
-            const directUrl = data.imageUrl || data.url || data.image || (Array.isArray(data.output) ? data.output[0] : '');
-            if (directUrl) return directUrl;
-          } catch (err) {
-            if (err?.name === 'AbortError') throw err;
-            lastErr = err?.message || lastErr;
-          }
+      async function fetchLiveWeatherForCity(cityQuery) {
+        const cleanCity = String(cityQuery || 'New Delhi').trim();
+        try {
+          const geoRes = await fetch(`[https://geocoding-api.open-meteo.com/v1/search?name=$](https://geocoding-api.open-meteo.com/v1/search?name=$){encodeURIComponent(cleanCity)}&count=1&language=en&format=json`);
+          const geoData = await geoRes.json();
+          const place = geoData?.results?.[0];
+          if (!place) return null;
+          const wRes = await fetch(`[https://api.open-meteo.com/v1/forecast?latitude=$](https://api.open-meteo.com/v1/forecast?latitude=$){place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=auto`);
+          const wData = await wRes.json();
+          const cur = wData?.current;
+          if (!cur) return null;
+          return {
+            city: `${place.name}${place.admin1 ? ', ' + place.admin1 : ''}${place.country ? ', ' + place.country : ''}`,
+            temp: cur.temperature_2m,
+            feelsLike: cur.apparent_temperature,
+            humidity: cur.relative_humidity_2m,
+            wind: cur.wind_speed_10m
+          };
+        } catch (e) {
+          return null;
         }
-        throw new Error(lastErr);
+      }
+
+      // ==================== SYNCHRONOUS GEMINI IMAGE GENERATION & PHOTO STUDIO ====================
+      async function requestSynchronousGeminiImage(promptText, signal) {
+        const res = await fetch('/api/image-generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal,
+          body: JSON.stringify({ prompt: promptText })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || data.message || `Image generation failed (${res.status})`);
+        }
+        const imageUrl = data.imageUrl || data.url || (data.imageBase64 ? (data.imageBase64.startsWith('data:') ? data.imageBase64 : `data:image/png;base64,${data.imageBase64}`) : (data.image || ''));
+        if (!imageUrl) {
+          throw new Error('Server did not return an image URL or imageBase64 from /api/image-generate.');
+        }
+        return imageUrl;
+      }
+
+      async function requestPhotoStudioEdit(dataUrl, promptText, signal) {
+        const res = await fetch('/api/photo-studio-edit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal,
+          body: JSON.stringify({
+            imageBase64: dataUrl,
+            prompt: promptText,
+            mode: 'photo-studio-edit'
+          })
+        });
+        if (res.status === 404) {
+          throw new Error('Photo Studio endpoint (/api/photo-studio-edit) is not configured in server.js yet.');
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || data.message || `Photo Studio edit failed (${res.status})`);
+        }
+        const outUrl = data.imageUrl || data.url || (data.imageBase64 ? (data.imageBase64.startsWith('data:') ? data.imageBase64 : `data:image/png;base64,${data.imageBase64}`) : (data.image || ''));
+        if (!outUrl) {
+          throw new Error('Photo Studio API did not return a processed image.');
+        }
+        return outUrl;
       }
 
       // ==================== SEND & EXECUTION ENGINE ====================
@@ -4016,14 +4368,14 @@ IMPORTANT RULES:
         renderMessages(false);
       }
 
-      async function sendChatMessage(overrideText = '') {
+      async function sendChatMessage(overrideText = '', overrideAttachment = null) {
         if (state.isGenerating) {
           stopActiveGeneration();
           return;
         }
         const input = $('chat-input');
         const text = (overrideText || input.value || '').trim();
-        let attachment = state.pendingAttachment ? { ...state.pendingAttachment } : null;
+        let attachment = overrideAttachment ? { ...overrideAttachment } : (state.pendingAttachment ? { ...state.pendingAttachment } : null);
 
         if (!attachment && screenVisionActive) {
           const liveScreenFrame = captureLiveScreenFrameDataUrl();
@@ -4041,7 +4393,7 @@ IMPORTANT RULES:
           id: 'm_' + Date.now() + '_u',
           role: 'user',
           text,
-          attachment: attachment?.isScreenVision ? null : attachment,
+          attachment: attachment?.isScreenVision ? null : (attachment ? { type: attachment.type, name: attachment.name, size: attachment.size, dataUrl: attachment.dataUrl } : null),
           createdAt: new Date().toISOString()
         };
         chat.messages.push(userMsg);
@@ -4061,7 +4413,7 @@ IMPORTANT RULES:
         if (/\b(generate image|create image|draw|photo banao|image banao|picture banao|tasveer)\b/i.test(text)) {
           state.liveSideStatus = 'Creating your image...';
         } else if (/\b(generate video|create video|video banao|vfx|cgi|video edit)\b/i.test(text)) {
-          state.liveSideStatus = 'Creating your video...';
+          state.liveSideStatus = 'Checking Video / VFX Engine...';
         } else if (/\b(web search|latest news|breaking news|taaja news|taja news|taza khabar|news|2026)\b/i.test(text)) {
           state.liveSideStatus = 'REAL SEARCH';
         } else if (/https?:\/\/[^\s]+/i.test(text)) {
@@ -4105,6 +4457,8 @@ IMPORTANT RULES:
               id: 'm_' + Date.now() + '_err',
               role: 'assistant',
               text: `[COLOR: Red | ⚠️ Error: ${err?.message || 'Unable to complete request. Please check your connection or backend service.'}]`,
+              isError: true,
+              retryPrompt: text,
               createdAt: new Date().toISOString()
             });
           }
@@ -4122,7 +4476,7 @@ IMPORTANT RULES:
         const lower = (userText || '').toLowerCase().trim();
         const sysPrompt = buildSystemBehaviorPrompt(userText);
 
-        // 0. Check if user gave a direct language lock command alone (e.g. "हिंदी लिखो")
+        // 0. Language lock command
         const explicitCmdLang = parseLanguageLockCommand(userText);
         if (explicitCmdLang && userText.split(/\s+/).length <= 5) {
           const isFem = getEffectiveGrammarGender() === 'female';
@@ -4140,7 +4494,7 @@ IMPORTANT RULES:
           };
         }
 
-        // 1. Live Web & App Link Inspector (if user pasted any URL and asks to inspect/open/check it)
+        // 1. Live Web & App Link Inspector
         const urlMatch = userText.match(/https?:\/\/[^\s<>"')]+/i);
         if (urlMatch && !attachment) {
           const targetUrl = urlMatch[0];
@@ -4167,21 +4521,25 @@ IMPORTANT RULES:
           }
         }
 
-        // 2. Large code block pasted by user -> parse cleanly & answer
-        if (userText.length > 700 && (lower.includes('<!doctype') || lower.includes('<html') || lower.includes('function') || lower.includes('const ') || lower.includes('import '))) {
-          const linesCount = userText.split('\n').length;
-          const charCount = userText.length;
-          return {
-            text: `**Code write** — Aapka poora code (${linesCount} lines, ${charCount.toLocaleString()} characters) read aur analyze kar liya gaya hai.\n\n**Progress Bar:** 100% Parsed & Verified\n\nApp ise aise bhi likh sakte hai — bataiye is code mein aapko kaunsa specific feature update ya fix chahiye?`,
-            sideStatus: `Code Parsed (${linesCount} lines)`
-          };
-        }
-
+        // 2. Helplines
         if (/\b(helpline|emergency number|mental health|suicide|depression help|police number|ambulance number|112|14416)\b/i.test(lower)) {
           const lines = HELPLINE_DIRECTORY.map(h => `• **${h.title}:** [COLOR: Green | ${h.number}] — ${h.note}`).join('\n');
           return { text: `### 24×7 Emergency & Mental Health Helplines\n${lines}`, sideStatus: 'Verified Helplines' };
         }
 
+        // 3. Weather Query (Live Open-Meteo API)
+        if (!attachment && /\b(weather|mausam|temperature|tapman|forecast)\b/i.test(lower)) {
+          const cityPart = userText.replace(/\b(weather|mausam|temperature|tapman|forecast|today|aaj|ka|ki|in|of|batao|kya hai)\b/gi, '').trim() || 'New Delhi';
+          const weather = await fetchLiveWeatherForCity(cityPart);
+          if (weather) {
+            return {
+              text: `### Live Weather — ${weather.city}\n• **Temperature:** ${weather.temp}°C (Feels like ${weather.feelsLike}°C)\n• **Humidity:** ${weather.humidity}%\n• **Wind Speed:** ${weather.wind} km/h`,
+              sideStatus: 'Live Weather'
+            };
+          }
+        }
+
+        // 4. Google Maps
         if (/\b(google map|maps|location|direction|rasta|navigation|kaha hai|near me)\b/i.test(lower)) {
           const placeQuery = encodeURIComponent(userText.replace(/\b(open|google map|maps|show|dikhao|ka rasta)\b/gi, '').trim() || 'India');
           const mapUrl = `[https://www.google.com/maps/search/?api=1&query=$](https://www.google.com/maps/search/?api=1&query=$){placeQuery}`;
@@ -4191,43 +4549,55 @@ IMPORTANT RULES:
           };
         }
 
-        // 3. Photo Studio / Image Editing (with async polling & dual endpoint support)
+        // 5. Photo Studio / Image Editing (Synchronous with imageBase64 payload)
         if (attachment?.type === 'image' && !attachment.isScreenVision && /\b(edit|vfx|cgi|background|bg|change|badlo|realistic|enhance|banao|karo|remove|add|replace|studio)\b/i.test(lower)) {
-          showInChatMediaLoadingCard('edit-image', 'Creating your image...', 'Photo Studio Editing Pipeline', 24);
-          const outUrl = await postWithFallbackAndPoll(
-            ['/api/photo-studio-edit', '/api/edit-image'],
-            { image: attachment.dataUrl, imageUrl: attachment.dataUrl, prompt: userText, mode: 'vfx-cgi-edit' },
-            signal,
-            'edit-image',
-            'Creating your image...'
-          );
+          showInChatMediaLoadingCard('edit-image', 'Creating your image...', 'Photo Studio Editing (/api/photo-studio-edit)', 45);
+          const outUrl = await requestPhotoStudioEdit(attachment.dataUrl, userText, signal);
           showInChatMediaLoadingCard('edit-image', 'Image bangyi', 'Completed', 100);
           return { text: `**Image bangyi**\n\n[AXON_GENERATED_IMAGE: ${outUrl} | ${encodeURIComponent(userText)}]`, sideStatus: 'Image bangyi' };
         }
 
-        // 4. Image Generation (with async polling & dual endpoint support)
+        // 6. Gemini Image Generation (Synchronous /api/image-generate — NO polling)
         const isImageGenRequest = !attachment && /\b(generate image|create image|draw|image bana|photo bana|picture bana|tasveer bana|picture of)\b/i.test(lower);
         if (isImageGenRequest) {
           const cleanPrompt = userText.replace(/^(mujhe|ek|please|pls|generate image|create image|draw|image banao|photo banao)\s*:?\s*/gi, '').trim() || userText;
-          showInChatMediaLoadingCard('create-image', 'Creating your image...', 'AXON Real Image Engine', 22);
-          const url = await postWithFallbackAndPoll(
-            ['/api/generate-image', '/api/image-generate'],
-            { prompt: cleanPrompt },
-            signal,
-            'create-image',
-            'Creating your image...'
-          );
+          showInChatMediaLoadingCard('create-image', 'Creating your image...', 'Gemini Image Engine (/api/image-generate)', 55);
+          const url = await requestSynchronousGeminiImage(cleanPrompt, signal);
           showInChatMediaLoadingCard('create-image', 'Image bangyi', 'Completed', 100);
           return { text: `**Image bangyi**\n\n[AXON_GENERATED_IMAGE: ${url} | ${encodeURIComponent(cleanPrompt)}]`, sideStatus: 'Image bangyi' };
         }
 
-        // 5. Video Generation / Editing (honest error if backend endpoint is unavailable)
-        const isVideoEditRequest = attachment?.type === 'video' && /\b(vfx|edit|cgi|effect|filter|badlo|trim|analyze|dekho)\b/i.test(lower);
+        // 7. Video Upload Analysis (Extracts frame and analyzes via /api/vision)
+        if (attachment?.type === 'video') {
+          const isVideoAnalyze = !/\b(generate video|create video)\b/i.test(lower);
+          if (isVideoAnalyze && attachment.rawFile) {
+            showInChatMediaLoadingCard('edit-video', 'Analyzing Video Frame...', 'Extracting key frame for AI Vision', 45);
+            const frameDataUrl = await extractFrameFromVideoFile(attachment.rawFile);
+            const pureBase64 = frameDataUrl.includes(',') ? frameDataUrl.split(',')[1] : frameDataUrl;
+            const vRes = await fetch('/api/vision', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal,
+              body: JSON.stringify({
+                image: frameDataUrl,
+                imageUrl: frameDataUrl,
+                base64: pureBase64,
+                mimeType: 'image/jpeg',
+                prompt: userText || 'Analyze this video frame and suggest CGI/VFX improvements.',
+                question: `${sysPrompt}\n\nAnalyze this video frame thoroughly and answer the user's request:\n${userText || 'Describe this video scene and suggest CGI/VFX enhancements.'}`
+              })
+            });
+            const vData = await vRes.json().catch(() => ({}));
+            if (!vRes.ok) throw new Error(vData.error || `Video frame analysis failed (${vRes.status}).`);
+            showInChatMediaLoadingCard('edit-video', 'Video Frame Analyzed', 'Completed', 100);
+            return { text: vData.reply || 'Video frame analyzed.', sideStatus: 'Video Analyzed' };
+          }
+        }
+
+        // 8. Video Generation / Video Editing (Honest error when backend endpoint is not yet implemented)
+        const isVideoEditRequest = attachment?.type === 'video' && /\b(vfx|edit|cgi|effect|filter|badlo|trim)\b/i.test(lower);
         const isVideoGenRequest = !attachment && /\b(video do|video banao|generate video|create video)\b/i.test(lower);
         if (isVideoEditRequest || isVideoGenRequest) {
-          const procType = isVideoEditRequest ? 'edit-video' : 'create-video';
-          const procTitle = isVideoEditRequest ? 'Processing your Video...' : 'Creating your Video...';
-          showInChatMediaLoadingCard(procType, procTitle, 'Checking Video Backend Pipeline', 22);
           const endpoint = isVideoEditRequest ? '/api/edit-video' : '/api/generate-video';
           const res = await fetch(endpoint, {
             method: 'POST',
@@ -4236,32 +4606,17 @@ IMPORTANT RULES:
             body: JSON.stringify({ video: isVideoEditRequest ? attachment.dataUrl : undefined, prompt: userText, vfx: true })
           });
           if (res.status === 404) {
-            throw new Error(`Video ${isVideoEditRequest ? 'editing/analysis' : 'generation'} endpoint (${endpoint}) is not configured on server.js yet.`);
+            throw new Error(`Backend endpoint "${endpoint}" is not added to server.js yet. Please add a video generation/editing route in server.js to enable video rendering.`);
           }
-          let vData = await res.json().catch(() => ({}));
+          const vData = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(vData.error || `Video service returned status ${res.status}.`);
-          if (vData.jobId && !vData.videoUrl && !vData.url) {
-            let done = false;
-            let tries = 0;
-            while (!done && tries < 30) {
-              tries++;
-              await new Promise(r => setTimeout(r, 1500));
-              const pollRes = await fetch(`/api/video-status/${encodeURIComponent(vData.jobId)}`, { signal });
-              const pollData = await pollRes.json().catch(() => ({}));
-              if (!pollRes.ok) throw new Error(pollData.error || 'Video status check failed.');
-              showInChatMediaLoadingCard(procType, procTitle, 'Rendering video frames...', pollData.progress || 70);
-              if (pollData.status === 'failed') throw new Error(pollData.error || 'Video job failed on server.');
-              if (pollData.videoUrl || pollData.url) { vData = pollData; done = true; }
-            }
-          }
           const vUrl = vData.videoUrl || vData.url || '';
-          if (!vUrl) throw new Error('Video generation API did not return a playable video URL.');
-          showInChatMediaLoadingCard(procType, 'Video bangayi', 'Completed', 100);
+          if (!vUrl) throw new Error(`Backend endpoint "${endpoint}" did not return a playable videoUrl.`);
           return { text: `**Video bangayi**\n\n[AXON_GENERATED_VIDEO: ${vUrl} | ${encodeURIComponent(userText)}]`, sideStatus: 'Video bangayi' };
         }
 
-        // 6. Web Search (404-safe with REAL SEARCH animation + 2026 freshness)
-        const isWebSearchRequest = !attachment && /\b(web search|search:|latest news|breaking news|aaj ki news|taaja news|taja news|taza khabar|live news|weather today|price today|score today|current|2026)\b/i.test(lower);
+        // 9. Web Search
+        const isWebSearchRequest = !attachment && /\b(web search|search:|latest news|breaking news|aaj ki news|taaja news|taja news|taza khabar|live news|price today|score today|current|2026)\b/i.test(lower);
         if (isWebSearchRequest) {
           const searchQuery = userText.replace(/^(web search|search web|search|mujhe|aaj ki|taaja|taja)\s*:?\s*/gi, '').trim() || 'Latest breaking news December 2026';
           const freshQuery = `${searchQuery} 2026`;
@@ -4292,7 +4647,7 @@ IMPORTANT RULES:
           }
         }
 
-        // 7. Dedicated Code Writing API Route (with automatic fallback to /api/chat if /api/code is 404)
+        // 10. Dedicated Code Writing API Route (with fallback to /api/chat)
         const isCodeRequest = !attachment && /\b(code|program|script|html|css|javascript|python|java|c\+\+|react|node|api|github)\b/i.test(lower);
         if (isCodeRequest) {
           try {
@@ -4315,7 +4670,7 @@ IMPORTANT RULES:
           } catch (e) {}
         }
 
-        // 8. Image Analysis (/api/vision — sends image, imageUrl, and base64 to prevent "Image is required")
+        // 11. Image Analysis (/api/vision)
         if (attachment?.type === 'image' && attachment.dataUrl) {
           const pureBase64 = attachment.dataUrl.includes(',') ? attachment.dataUrl.split(',')[1] : attachment.dataUrl;
           const vRes = await fetch('/api/vision', {
@@ -4337,7 +4692,7 @@ IMPORTANT RULES:
           return { text: vData.reply || 'Image analyzed.', sideStatus: 'Vision Analyzed' };
         }
 
-        // 9. Standard Chat + Dynamic Visual Diagrams / Comparison Cards
+        // 12. Standard AI Chat (/api/chat)
         const managedHistory = buildManagedContextHistory(chat, 16);
         let promptPayload = userText;
         let docSideStatus = '';
@@ -4375,7 +4730,6 @@ IMPORTANT RULES:
         if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
         let finalText = data.reply || 'No response received.';
 
-        // Attach crisp inline visual card/diagram (never blank grey boxes!)
         if (isSimpleComparison && !isScienceOrBioTopic && !finalText.includes('[AXON_VISUAL_DIAGRAM:')) {
           const vsTitle = userText.replace(/[?!.]/g, '').trim().slice(0, 60);
           finalText = `[AXON_VISUAL_DIAGRAM: simple_vs:${vsTitle} | ${vsTitle} | Side-by-side comparison overview]\n\n` + finalText;
@@ -4474,13 +4828,129 @@ IMPORTANT RULES:
         $('chat-messages')?.addEventListener('scroll', handleChatUserScroll, { passive: true });
         $('btn-fast-scroll-down')?.addEventListener('click', fastScrollChatToBottom);
 
-        // Voice Player Controls
+        // Voice Player & Dictation Controls
         $('btn-el-pause-resume')?.addEventListener('click', togglePauseResumeSpeech);
         $('btn-el-stop')?.addEventListener('click', stopSpeechPlayback);
+        $('btn-voice-mic')?.addEventListener('click', toggleVoiceDictation);
 
         // Screen Vision Events
         $('menu-screen-vision')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); startLiveScreenVision(); });
         $('btn-stop-screen-vision')?.addEventListener('click', stopLiveScreenVision);
+
+        // Studio & Calculator Launchers
+        $('btn-header-studio')?.addEventListener('click', () => openStudioModal('image-gen'));
+        $('btn-sidebar-studio')?.addEventListener('click', () => { closeSidebarMobile(); openStudioModal('image-gen'); });
+        $('menu-photo-studio')?.addEventListener('click', () => openStudioModal('photo-edit'));
+        $('btn-close-studio')?.addEventListener('click', closeStudioModal);
+
+        $('btn-header-calc')?.addEventListener('click', openCalculatorModal);
+        $('btn-sidebar-calc')?.addEventListener('click', () => { closeSidebarMobile(); openCalculatorModal(); });
+        $('menu-mini-calc')?.addEventListener('click', openCalculatorModal);
+        $('btn-close-calc')?.addEventListener('click', closeCalculatorModal);
+
+        document.querySelectorAll('.calc-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleCalcButton(btn.dataset.calc));
+        });
+        $('btn-calc-send-chat')?.addEventListener('click', () => {
+          const val = $('calc-display')?.value || '0';
+          const inp = $('chat-input');
+          if (inp) {
+            inp.value = (inp.value ? inp.value + ' ' : '') + val;
+            autoResizeComposer();
+          }
+          closeCalculatorModal();
+        });
+
+        // Studio Modal Tabs & Actions
+        document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchStudioTab(btn.dataset.studioTab));
+        });
+        document.querySelectorAll('.vfx-preset-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const box = $('studio-imggen-prompt');
+            if (box) box.value = (box.value ? box.value.trim() + ', ' : '') + chip.dataset.vfxChip;
+          });
+        });
+        document.querySelectorAll('.photo-preset-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const box = $('studio-photo-prompt');
+            if (box) box.value = chip.dataset.photoPreset;
+          });
+        });
+
+        $('studio-photo-file')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            studioPhotoDataUrl = ev.target.result;
+            if ($('studio-photo-filename')) $('studio-photo-filename').textContent = file.name;
+            const prev = $('studio-photo-preview');
+            if (prev) { prev.src = studioPhotoDataUrl; prev.classList.remove('hidden'); }
+          };
+          reader.readAsDataURL(file);
+        });
+
+        $('studio-video-file')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          studioVideoFile = file;
+          if ($('studio-video-filename')) $('studio-video-filename').textContent = file.name;
+        });
+
+        $('btn-run-studio-imggen')?.addEventListener('click', () => {
+          const prompt = ($('studio-imggen-prompt')?.value || '').trim();
+          if (!prompt) return showToast('Enter an image prompt first.');
+          closeStudioModal();
+          switchView('chat');
+          sendChatMessage(`Generate image: ${prompt}`);
+        });
+
+        $('btn-run-studio-photoedit')?.addEventListener('click', () => {
+          const prompt = ($('studio-photo-prompt')?.value || '').trim();
+          if (!studioPhotoDataUrl) return showToast('Please upload an image in Photo Studio first.');
+          if (!prompt) return showToast('Enter an editing instruction first.');
+          closeStudioModal();
+          switchView('chat');
+          sendChatMessage(`Photo Studio Edit: ${prompt}`, {
+            type: 'image',
+            name: $('studio-photo-filename')?.textContent || 'studio-photo.png',
+            size: 'Photo Studio Input',
+            dataUrl: studioPhotoDataUrl
+          });
+        });
+
+        $('btn-run-video-analyze')?.addEventListener('click', () => {
+          const prompt = ($('studio-video-prompt')?.value || '').trim() || 'Analyze this video scene and suggest CGI/VFX improvements.';
+          if (!studioVideoFile) return showToast('Please select a video file first.');
+          closeStudioModal();
+          switchView('chat');
+          sendChatMessage(prompt, {
+            type: 'video',
+            name: studioVideoFile.name,
+            size: `${Math.max(1, Math.round(studioVideoFile.size / 1024))} KB`,
+            dataUrl: URL.createObjectURL(studioVideoFile),
+            rawFile: studioVideoFile
+          });
+        });
+
+        $('btn-run-video-gen')?.addEventListener('click', () => {
+          const prompt = ($('studio-video-prompt')?.value || '').trim();
+          if (!prompt) return showToast('Enter a video or VFX prompt first.');
+          closeStudioModal();
+          switchView('chat');
+          if (studioVideoFile) {
+            sendChatMessage(`Edit video with VFX: ${prompt}`, {
+              type: 'video',
+              name: studioVideoFile.name,
+              size: `${Math.max(1, Math.round(studioVideoFile.size / 1024))} KB`,
+              dataUrl: URL.createObjectURL(studioVideoFile),
+              rawFile: studioVideoFile
+            });
+          } else {
+            sendChatMessage(`Generate video: ${prompt}`);
+          }
+        });
 
         $('btn-open-sidebar')?.addEventListener('click', openSidebarMobile);
         $('btn-close-sidebar')?.addEventListener('click', closeSidebarMobile);
@@ -4642,6 +5112,18 @@ IMPORTANT RULES:
             return;
           }
 
+          const retryBtn = e.target.closest('.btn-retry-msg');
+          if (retryBtn) {
+            const chat = getActiveChat();
+            const errIdx = chat?.messages.findIndex(m => m.id === retryBtn.dataset.msgId) ?? -1;
+            if (errIdx >= 0) {
+              const promptToRetry = chat.messages[errIdx].retryPrompt || '';
+              chat.messages.splice(errIdx, 1);
+              if (promptToRetry) sendChatMessage(promptToRetry);
+            }
+            return;
+          }
+
           const copyBtn = e.target.closest('.btn-copy-msg');
           if (copyBtn) {
             const chat = getActiveChat();
@@ -4713,7 +5195,6 @@ IMPORTANT RULES:
         $('input-file')?.addEventListener('change', (e) => { handleFileSelected(e.target.files?.[0], 'file'); e.target.value = ''; });
         $('btn-remove-attachment')?.addEventListener('click', clearPendingAttachment);
 
-        // Message is sent ONLY via Send Button; Enter key ALWAYS inserts a newline and expands box upward
         $('btn-send')?.addEventListener('click', () => sendChatMessage());
         $('chat-input')?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
@@ -4771,11 +5252,12 @@ IMPORTANT RULES:
           showToast(`Voice: ${nextPreset.name}`);
         });
 
-        // Camera Screen 2 Buttons
+        // Camera Screen Buttons
         $('btn-camera-flip-main')?.addEventListener('click', () => {
           liveCameraFacingMode = liveCameraFacingMode === 'user' ? 'environment' : 'user';
           openLiveCameraModal();
         });
+        $('btn-camera-capture')?.addEventListener('click', captureFromLiveCameraModal);
         $('btn-close-camera')?.addEventListener('click', closeLiveCameraModal);
 
         $('btn-theme-dark')?.addEventListener('click', () => { state.settings.theme = 'dark'; applyAppearance(); saveState(); });
