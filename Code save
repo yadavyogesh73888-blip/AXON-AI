@@ -9,6 +9,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
@@ -178,54 +181,65 @@
       color: #fbbf24 !important;
     }
 
-    /* ==================== SIMPLE AUTO-EXPANDING TEXT BOX ==================== */
+    /* ==================== MULTI-THEME HIGH-CONTRAST TEXT BOX ==================== */
     .axon-pill-composer {
       position: relative;
       border-radius: 1.25rem;
-      padding: 1.5px;
-      background: linear-gradient(90deg, rgba(34, 211, 238, 0.45) 0%, rgba(59, 130, 246, 0.45) 52%, rgba(147, 51, 234, 0.45) 100%);
-      box-shadow: none;
-      transition: border-radius 0.18s ease;
+      padding: 2px;
+      background: linear-gradient(90deg, #22d3ee 0%, #3b82f6 52%, #6366f1 100%);
+      box-shadow: 0 6px 24px rgba(34, 211, 238, 0.16);
+      transition: border-radius 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
     .axon-pill-composer.multiline-mode {
       border-radius: 1.35rem;
     }
     .axon-pill-inner {
-      background: linear-gradient(90deg, rgba(16, 36, 56, 0.96) 0%, rgba(16, 26, 48, 0.97) 50%, rgba(25, 24, 58, 0.96) 100%);
+      background: linear-gradient(90deg, #0d1d33 0%, #0f192e 50%, #161838 100%);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border-radius: inherit;
-      padding: 0.42rem 0.5rem;
+      padding: 0.45rem 0.55rem;
       display: flex;
       align-items: flex-end;
       gap: 0.55rem;
     }
+    html.light-theme .axon-pill-composer {
+      background: linear-gradient(90deg, #1d4ed8 0%, #0284c7 52%, #4f46e5 100%) !important;
+      box-shadow: 0 6px 20px rgba(29, 78, 216, 0.18) !important;
+    }
     html.light-theme .axon-pill-inner {
       background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
     }
+    html.premium-theme .axon-pill-composer {
+      background: linear-gradient(90deg, #f59e0b 0%, #10b981 52%, #fbbf24 100%) !important;
+      box-shadow: 0 6px 22px rgba(245, 158, 11, 0.22) !important;
+    }
     html.premium-theme .axon-pill-inner {
-      background: linear-gradient(180deg, #232529 0%, #191a1d 100%) !important;
+      background: linear-gradient(180deg, #23252a 0%, #17181c 100%) !important;
     }
     #chat-input {
-      color: #f8fafc !important;
+      color: #ffffff !important;
+      font-weight: 500;
     }
     #chat-input::placeholder {
-      color: #cbd5e1 !important;
-      opacity: 1 !important;
+      color: #bae6fd !important;
+      opacity: 0.92 !important;
     }
     html.light-theme #chat-input {
       color: #090d16 !important;
+      font-weight: 600 !important;
     }
     html.light-theme #chat-input::placeholder {
-      color: #334155 !important;
-      opacity: 1 !important;
+      color: #1e3a8a !important;
+      opacity: 0.85 !important;
     }
     html.premium-theme #chat-input {
-      color: #ffffff !important;
+      color: #fef3c7 !important;
+      font-weight: 500 !important;
     }
     html.premium-theme #chat-input::placeholder {
-      color: #e5e7eb !important;
-      opacity: 1 !important;
+      color: #fde68a !important;
+      opacity: 0.88 !important;
     }
 
     .axon-orb-btn {
@@ -329,6 +343,14 @@
       word-break: normal;
       overflow-wrap: break-word;
       vertical-align: top;
+    }
+
+    /* User Message Bubbles Enhanced */
+    .user-chat-bubble {
+      background: linear-gradient(135deg, #13254c 0%, #172042 55%, #1e1b4b 100%) !important;
+      border: 1px solid rgba(34, 211, 238, 0.42) !important;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
     }
 
     html:not(.light-theme):not(.premium-theme) .axon-ai-text-surface {
@@ -488,6 +510,42 @@
       animation: haloPulse 2.4s ease-in-out infinite;
     }
 
+    /* ==================== 100 UI COMPONENTS LIBRARY STYLING ==================== */
+    .axon-carousel-track {
+      display: flex;
+      gap: 0.85rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 0.5rem;
+      -webkit-overflow-scrolling: touch;
+    }
+    .axon-carousel-slide {
+      flex: 0 0 82%;
+      scroll-snap-align: start;
+    }
+    @media (min-width: 640px) {
+      .axon-carousel-slide { flex: 0 0 46%; }
+    }
+    .axon-skeleton-shimmer {
+      background: linear-gradient(90deg, rgba(30, 41, 59, 0.7) 25%, rgba(56, 189, 248, 0.18) 50%, rgba(30, 41, 59, 0.7) 75%);
+      background-size: 200% 100%;
+      animation: shimmerSweep 1.35s linear infinite;
+    }
+    .axon-dotted-link {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 4px;
+      color: #38bdf8;
+    }
+    .axon-media-clickable {
+      cursor: zoom-in;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .axon-media-clickable:hover {
+      transform: scale(1.015);
+      box-shadow: 0 12px 30px rgba(34, 211, 238, 0.25);
+    }
+
     /* DARK THEME SURFACES */
     html:not(.light-theme):not(.premium-theme) body,
     html:not(.light-theme):not(.premium-theme) #app-screen,
@@ -513,11 +571,6 @@
       background: #232b3b !important;
       border: 1px solid rgba(148, 163, 184, 0.28) !important;
       color: #f8fafc !important;
-    }
-    html:not(.light-theme):not(.premium-theme) .user-chat-bubble {
-      background: #142244 !important;
-      border: 1px solid rgba(56, 189, 248, 0.32) !important;
-      color: #ffffff !important;
     }
     html:not(.light-theme):not(.premium-theme) .axon-code-card {
       background: #0d131f !important;
@@ -624,7 +677,7 @@
       font-weight: 700 !important;
     }
     html.light-theme .user-chat-bubble {
-      background-color: #1d4ed8 !important;
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
       border: 1px solid #1e3a8a !important;
       color: #ffffff !important;
     }
@@ -720,7 +773,7 @@
 
     @keyframes floatOrb {
       0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-6px) scale(1.03); }
+      50% { transform: translateY(-12px) scale(1.04); }
     }
     @keyframes waveBar {
       0%, 100% { height: 8px; }
@@ -735,7 +788,7 @@
       50% { width: 72%; }
       100% { width: 100%; }
     }
-    .animate-float-orb { animation: floatOrb 3.5s ease-in-out infinite; }
+    .animate-float-orb { animation: floatOrb 2.4s ease-in-out infinite; }
     .animate-fade-up { animation: fadeSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .splash-progress-fill { animation: splashLoadBar 1.5s ease-in-out forwards; }
     .glass-panel {
@@ -760,9 +813,9 @@
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
 
-  <!-- ==================== 0. SPLASH SCREEN ==================== -->
+  <!-- ==================== 0. SPLASH SCREEN (WITH UP-DOWN FLOATING ICON) ==================== -->
   <section id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 bg-gradient-to-b from-[#071326] via-[#060d1c] to-[#050811]">
-    <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#06b6d4] shadow-2xl shadow-cyan-500/25 flex items-center justify-center mb-7 animate-float-orb">
+    <div id="splash-floating-icon" class="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#06b6d4] shadow-2xl shadow-cyan-500/35 flex items-center justify-center mb-7 animate-float-orb">
       <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="12 3 3 8 12 13 21 8 12 3"/>
         <polyline points="3 12.5 12 17.5 21 12.5"/>
@@ -783,7 +836,7 @@
   <section id="login-screen" class="hidden fixed inset-0 z-40 overflow-y-auto px-4 py-6 flex items-center justify-center bg-gradient-to-b from-[#08162a] via-[#060c1a] to-[#050811]">
     <div id="login-card" class="w-full max-w-md rounded-3xl p-6 sm:p-7 bg-[#0b1326]/95 border border-slate-800/90 shadow-2xl shadow-black/70 animate-fade-up">
       <div class="flex flex-col items-center text-center mb-5">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#06b6d4] shadow-lg shadow-cyan-500/25 flex items-center justify-center mb-4">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#06b6d4] shadow-lg shadow-cyan-500/25 flex items-center justify-center mb-4 animate-float-orb">
           <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 3 3 8 12 13 21 8 12 3"/>
             <polyline points="3 12.5 12 17.5 21 12.5"/>
@@ -869,7 +922,7 @@
   <div id="app-screen" class="hidden h-full w-full max-w-full flex overflow-hidden">
     <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"></div>
 
-    <!-- SIDEBAR -->
+    <!-- SIDEBAR (Navigation Drawer / Side Menu) -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#0c1322] border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shrink-0">
       <div class="px-4 py-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -890,6 +943,14 @@
         </button>
       </div>
 
+      <!-- Sidebar Search Bar -->
+      <div class="px-3.5 pb-2.5">
+        <div class="relative">
+          <input id="sidebar-chat-search" type="text" placeholder="Search chats..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+      </div>
+
       <div class="px-3.5 pb-3">
         <button id="btn-new-chat" type="button" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
@@ -897,19 +958,22 @@
         </button>
       </div>
 
-      <!-- Quick Studio & Utility Launchers -->
-      <div class="px-3.5 pb-2.5 grid grid-cols-2 gap-1.5">
-        <button id="btn-sidebar-studio" type="button" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-[11px] font-bold text-cyan-300 transition">
-          <span>🎨</span><span>CGI / Studio</span>
+      <!-- Quick Studio, Calculator & UI Showcase Launchers -->
+      <div class="px-3.5 pb-2.5 grid grid-cols-3 gap-1.5">
+        <button id="btn-sidebar-studio" type="button" class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-[11px] font-bold text-cyan-300 transition">
+          <span>🎨</span><span>Studio</span>
         </button>
-        <button id="btn-sidebar-calc" type="button" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/30 text-[11px] font-bold text-indigo-300 transition">
-          <span>🧮</span><span>Calculator</span>
+        <button id="btn-sidebar-calc" type="button" class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/30 text-[11px] font-bold text-indigo-300 transition">
+          <span>🧮</span><span>Calc</span>
+        </button>
+        <button id="btn-sidebar-uikit" type="button" class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/30 text-[11px] font-bold text-emerald-300 transition">
+          <span>🧩</span><span>100 UI</span>
         </button>
       </div>
 
       <div class="px-4 pt-1 pb-2 flex items-center justify-between">
         <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400" data-i18n="recent">RECENT</span>
-        <span id="sidebar-memory-pill" class="text-[10px] font-semibold text-cyan-400">0 Memories</span>
+        <span id="sidebar-memory-pill" class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-[10px] font-semibold text-cyan-400">0 Memories</span>
       </div>
 
       <div id="sidebar-chat-list" class="flex-1 overflow-y-auto px-3.5 py-1 space-y-1.5"></div>
@@ -938,7 +1002,7 @@
       </div>
     </aside>
 
-    <!-- ==================== CHAT CONTEXT POPUP MENU ==================== -->
+    <!-- ==================== CHAT CONTEXT POPUP MENU (Popover) ==================== -->
     <div id="chat-context-menu" class="hidden fixed z-50 w-64 glass-panel rounded-2xl p-2 shadow-2xl border border-cyan-500/30 animate-fade-up">
       <button type="button" data-chat-action="pin" class="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-800/70 text-left transition">
         <svg class="w-4 h-4 text-cyan-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
@@ -973,13 +1037,17 @@
 
       <!-- ==================== VIEW 1: FULL-SCREEN CHAT INTERFACE ==================== -->
       <div id="view-chat" class="flex-1 flex flex-col w-full max-w-full h-full min-h-0 relative">
-        <!-- Integrated Transparent Top Controls Inside Chat UI -->
-        <div class="w-full px-3 sm:px-5 pt-2.5 pb-1.5 flex items-center justify-between gap-2 z-20 shrink-0 bg-transparent">
+        <!-- Header Bar / App Bar / Top Bar -->
+        <header class="w-full px-3 sm:px-5 pt-2.5 pb-1.5 flex items-center justify-between gap-2 z-20 shrink-0 bg-transparent">
           <div class="flex items-center gap-2 min-w-0">
+            <!-- Hamburger Menu -->
             <button id="btn-open-sidebar" type="button" aria-label="Open Menu" class="axon-integrated-icon-btn lg:hidden w-9 h-9 rounded-full flex items-center justify-center">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
             </button>
             <span class="font-extrabold text-sm sm:text-base tracking-tight text-white select-none">AXON AI</span>
+            <span id="gender-persona-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-bold text-cyan-300">
+              <span>Female Voice</span>
+            </span>
             <span id="screen-vision-live-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] font-bold text-emerald-300">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
               <span>Screen Vision ON</span>
@@ -1011,7 +1079,7 @@
               <span data-i18n="new_page">New Chat</span>
             </button>
           </div>
-        </div>
+        </header>
 
         <!-- Live Screen Vision Mini Preview Banner -->
         <div id="screen-vision-bar" class="hidden w-full bg-emerald-950/70 border-b border-emerald-500/30 px-4 py-2 flex items-center justify-between gap-3 shrink-0">
@@ -1025,13 +1093,13 @@
           <button id="btn-stop-screen-vision" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-xs font-semibold text-white shrink-0">Stop Screen</button>
         </div>
 
-        <!-- Chat Text-to-Speech Player Bar -->
+        <!-- ElevenLabs Text-to-Speech Player Bar (Loading + Error + Speak/Pause/Resume/Stop) -->
         <div id="elevenlabs-player-bar" class="hidden w-full bg-slate-900/95 border-b border-cyan-500/35 px-4 py-2.5 flex items-center justify-between gap-3 z-20 animate-fade-up shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
+            <span id="el-player-pulse" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
             <div class="min-w-0">
-              <p id="el-player-voice-title" class="text-xs font-bold text-cyan-300 truncate">AXON Neural Voice • Reading</p>
-              <p id="el-player-status-sub" class="text-[11px] text-slate-400 truncate">Part 1/1 • 1.0x Speed</p>
+              <p id="el-player-voice-title" class="text-xs font-bold text-cyan-300 truncate">ElevenLabs Neural Voice • Loading...</p>
+              <p id="el-player-status-sub" class="text-[11px] text-slate-400 truncate">Connecting to backend TTS...</p>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -1040,7 +1108,7 @@
           </div>
         </div>
 
-        <!-- SINGLE SCROLL DOWN ARROW -->
+        <!-- SINGLE SCROLL DOWN ARROW (Scroll-to-bottom button) -->
         <button id="btn-fast-scroll-down" type="button" title="Scroll to Bottom" class="hidden axon-scroll-fab fixed left-1/2 -translate-x-1/2 bottom-28 z-30 w-10 h-10 rounded-full flex items-center justify-center shadow-xl animate-fade-up">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
             <line x1="12" y1="5" x2="12" y2="19" />
@@ -1051,7 +1119,7 @@
         <!-- Scrollable Chat Messages Area -->
         <div id="chat-messages" class="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full px-3 sm:px-6 pt-3 pb-28 space-y-6 scroll-smooth"></div>
 
-        <!-- BOTTOM COMPOSER -->
+        <!-- BOTTOM COMPOSER (Input bar / Message composer) -->
         <div class="shrink-0 w-full max-w-full px-3 sm:px-6 pb-3 pt-1.5 z-20">
           <div class="w-full max-w-3xl mx-auto relative">
             <!-- Attachment Preview -->
@@ -1072,8 +1140,8 @@
               </button>
             </div>
 
-            <!-- Plus Menu -->
-            <div id="plus-menu" class="hidden absolute bottom-20 left-1 z-30 w-68 glass-panel rounded-2xl p-2 shadow-2xl animate-fade-up max-h-[70vh] overflow-y-auto">
+            <!-- Plus Menu (Bottom sheet / Popover) -->
+            <div id="plus-menu" class="hidden absolute bottom-20 left-1 z-30 w-72 glass-panel rounded-2xl p-2 shadow-2xl animate-fade-up max-h-[70vh] overflow-y-auto">
               <button id="menu-screen-vision" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/60 transition text-left border border-emerald-500/30 bg-emerald-500/10 mb-1">
                 <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
@@ -1144,6 +1212,14 @@
                 </div>
               </button>
 
+              <button id="menu-ui-showcase" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/60 transition text-left">
+                <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-300 flex items-center justify-center shrink-0">🧩</span>
+                <div>
+                  <span class="block font-medium text-xs sm:text-sm">All 100 UI Components</span>
+                  <span class="block text-[10px] text-slate-400">Interactive Neural UI Gallery</span>
+                </div>
+              </button>
+
               <button id="menu-deep-think" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/60 transition text-left">
                 <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
@@ -1159,7 +1235,7 @@
             <input id="input-video" type="file" accept="video/*" class="hidden" />
             <input id="input-file" type="file" accept=".pdf,.txt,.csv,.json,.md,.js,.py,.html,.doc,.docx" class="hidden" />
 
-            <!-- Auto-Expanding Composer -->
+            <!-- Auto-Expanding Composer (Exact Placeholder: Ask Axon ai) -->
             <div id="axon-pill-composer" class="axon-pill-composer w-full">
               <div class="axon-pill-inner w-full">
                 <button id="btn-plus-menu" type="button" title="Attach Photo, Video, Files, Studio, Calculator, Screen Vision" class="axon-orb-btn shrink-0 w-10 h-10 rounded-full flex items-center justify-center">
@@ -1167,8 +1243,8 @@
                 </button>
 
                 <div class="flex-1 min-w-0 px-2 flex flex-col justify-center">
-                  <textarea id="chat-input" rows="1" maxlength="35000" placeholder="Ask Xon AI anything" class="w-full min-h-[28px] max-h-52 bg-transparent text-sm sm:text-[15.5px] text-white resize-none py-1 focus:outline-none leading-relaxed transition-all duration-150"></textarea>
-                  <div id="char-counter-bar" class="hidden text-[10px] text-cyan-400/90 font-mono text-right pr-1 pb-0.5">0 / 35,000</div>
+                  <textarea id="chat-input" rows="1" maxlength="35000" placeholder="Ask Axon ai" class="w-full min-h-[28px] max-h-52 bg-transparent text-sm sm:text-[15.5px] text-white resize-none py-1 focus:outline-none leading-relaxed transition-all duration-150"></textarea>
+                  <div id="char-counter-bar" class="hidden text-[10px] text-cyan-400/90 font-mono text-right pr-1 pb-0.5">0 words • 0 / 35,000 chars</div>
                 </div>
 
                 <!-- Voice Dictation Mic Button -->
@@ -1357,7 +1433,7 @@
                 </span>
                 <div class="min-w-0">
                   <span class="block text-sm font-bold text-white">API &amp; Backend Endpoints Status</span>
-                  <span class="block text-xs text-slate-300 truncate">Gemini Image (/api/image-generate), Photo Studio, Search, Voice</span>
+                  <span class="block text-xs text-slate-300 truncate">Gemini Image (/api/image-generate), ElevenLabs TTS, WebRTC</span>
                 </div>
               </div>
               <span class="text-slate-400 text-lg font-bold">›</span>
@@ -1420,6 +1496,261 @@
     </main>
   </div>
 
+  <!-- ==================== FULLSCREEN MEDIA LIGHTBOX MODAL (Images & Videos) ==================== -->
+  <div id="fullscreen-media-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-lg flex flex-col justify-between p-3 sm:p-5 animate-fade-up">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">AXON FULLSCREEN MEDIA VIEWER</span>
+        <p id="fullscreen-media-caption" class="text-xs sm:text-sm font-bold text-white truncate">Media Preview</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="fullscreen-media-download" href="#" download="axon-media" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-300">Download</a>
+        <button id="btn-close-fullscreen-media" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+    </div>
+    <div class="flex-1 flex items-center justify-center overflow-hidden my-3">
+      <img id="fullscreen-media-img" src="" alt="Fullscreen Image" class="hidden max-w-full max-h-full object-contain rounded-2xl shadow-2xl" />
+      <video id="fullscreen-media-video" src="" controls autoplay playsinline class="hidden max-w-full max-h-full rounded-2xl shadow-2xl bg-black"></video>
+    </div>
+    <div class="text-center text-[11px] text-slate-400">Tap ✕ or outside media to close full-screen mode</div>
+  </div>
+
+  <!-- ==================== ALL 100 UI COMPONENTS INTERACTIVE SHOWCASE MODAL ==================== -->
+  <div id="ui-components-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
+    <div class="w-full max-w-4xl rounded-3xl bg-[#0b1324] border border-cyan-500/40 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-fade-up">
+      <!-- 66. Header bar / App bar / Top bar -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-[#080f1d] flex items-center justify-between gap-3">
+        <div>
+          <!-- 98. Breadcrumb -->
+          <nav class="text-[10px] text-cyan-400 font-semibold flex items-center gap-1.5">
+            <span>AXON AI</span><span>/</span><span>Neural Design System</span><span>/</span><span class="text-indigo-300">100 Components</span>
+          </nav>
+          <!-- 14. Title / Heading -->
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Complete 100 UI Components Library</h3>
+        </div>
+        <!-- 65. Icon button -->
+        <button id="btn-close-uikit" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 72. Tab bar / Tabs -->
+      <div class="flex items-center gap-1.5 px-4 py-2.5 bg-[#091122] border-b border-slate-800 overflow-x-auto shrink-0">
+        <button type="button" data-ui-filter="all" class="ui-tab-pill px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shrink-0">All 100 Components</button>
+        <button type="button" data-ui-filter="cards" class="ui-tab-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 shrink-0">Cards &amp; Carousel (1-30)</button>
+        <button type="button" data-ui-filter="data" class="ui-tab-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 shrink-0">Data, Math &amp; Chat (31-65)</button>
+        <button type="button" data-ui-filter="controls" class="ui-tab-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 shrink-0">Nav, Inputs &amp; Feedback (66-100)</button>
+      </div>
+
+      <div id="ui-components-body" class="p-4 sm:p-6 overflow-y-auto space-y-6 text-slate-100">
+        <!-- 70. Status bar & 21. Alert Card / Notice Banner -->
+        <div class="ui-sec-cards space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-cyan-950/50 border border-cyan-500/30 text-xs">
+            <span class="font-bold text-cyan-300">● Status Bar: Cyan + Indigo Neural Theme Active</span>
+            <!-- 95. Badge counter / Notification badge -->
+            <span class="inline-flex items-center gap-1.5 font-bold text-indigo-300">Components Loaded <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px]">100</span></span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-cyan-500/15 to-indigo-600/15 border border-cyan-400/40 flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">21. Alert Card / Notice Banner</span>
+              <p class="text-xs sm:text-sm text-slate-200 mt-1">All 100 reusable UI components are live, mobile responsive, and automatically rendered in AI answers.</p>
+            </div>
+            <!-- 23. Primary button & 22. Secondary button -->
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="window.__axonShowToast('Primary Action Triggered!')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-bold text-white">Primary</button>
+              <button type="button" onclick="window.__axonShowToast('Secondary Action Triggered!')" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">Secondary</button>
+            </div>
+          </div>
+
+          <!-- 4. Hero Card / Featured Card, 6. Hero image, 7. Source badge / Overlay chip, 8. Category tag / Badge, 9. Headline, 10. Description, 11. Source line, 12. CTA link, 13. Source chip -->
+          <div class="rounded-3xl overflow-hidden bg-[#101a30] border border-indigo-500/40 shadow-xl">
+            <div class="relative h-44 bg-gradient-to-tr from-cyan-900 via-indigo-900 to-slate-900 flex items-end p-4">
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur border border-cyan-400/40 text-[10px] font-bold text-cyan-300">7. Source Badge • AXON Neural</span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-indigo-600 text-[10px] font-bold text-white">8. Featured Category</span>
+              <div>
+                <h4 class="text-lg sm:text-xl font-extrabold text-white">4. Hero Card &amp; 9. Featured Headline</h4>
+                <p class="text-xs text-cyan-200">6. Hero Visual Surface with Overlay Badges</p>
+              </div>
+            </div>
+            <div class="p-4 space-y-2.5">
+              <p class="text-xs sm:text-sm text-slate-300">10. Description: High-contrast Cyan + Indigo card layout with spacing, margin, padding, and clear visual hierarchy.</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-[11px] text-slate-400">11. Source line: AXON Research • Dec 2026</span>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-semibold text-cyan-300">13. Citation Pill [1]</span>
+                  <a href="#top" onclick="event.preventDefault();window.__axonShowToast('CTA Link Clicked!')" class="text-xs font-bold text-cyan-400 hover:underline">12. Explore CTA →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. News Card, 2. Thumbnail Card / Rich Link Preview, 3. List Card / Compact Card, 5. Card UI -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+              <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">1. News Card</span>
+              <h5 class="text-sm font-bold text-white">Quantum AI Breakthrough</h5>
+              <p class="text-xs text-slate-400">15. Body text &amp; 16. Subtitle helper text inside clean card spacing.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center font-black text-white shrink-0">AI</div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold text-indigo-400">2. Thumbnail Preview</span>
+                <h5 class="text-xs font-bold text-white truncate">Rich Link Card</h5>
+                <p class="text-[11px] text-slate-400 truncate">axon.ai/neural-docs</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold text-emerald-400">3. Compact List Card</span>
+                <h5 class="text-xs font-bold text-white">Quick Summary Item</h5>
+              </div>
+              <span class="text-cyan-400 font-bold">›</span>
+            </div>
+          </div>
+
+          <!-- 25. Image Carousel, 26. Horizontal Scroll Gallery, 27. Slides, 28. Peek effect, 29. Swipe, 30. Pagination dots -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-cyan-400">25–30. Swipeable Carousel &amp; Horizontal Gallery (Peek Effect)</span>
+              <div class="flex gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+              </div>
+            </div>
+            <div class="axon-carousel-track">
+              <div class="axon-carousel-slide p-4 rounded-2xl bg-gradient-to-br from-cyan-950 to-slate-900 border border-cyan-500/35">
+                <span class="text-[10px] font-bold text-cyan-400">Slide 1 • Swipeable</span>
+                <h5 class="text-sm font-bold text-white mt-1">Neural Vision Engine</h5>
+                <p class="text-xs text-slate-300 mt-1">Swipe horizontally to inspect next slide with partial peek effect.</p>
+              </div>
+              <div class="axon-carousel-slide p-4 rounded-2xl bg-gradient-to-br from-indigo-950 to-slate-900 border border-indigo-500/35">
+                <span class="text-[10px] font-bold text-indigo-400">Slide 2 • Peek Visible</span>
+                <h5 class="text-sm font-bold text-white mt-1">ElevenLabs Voice Studio</h5>
+                <p class="text-xs text-slate-300 mt-1">50 natural male &amp; female voices with pause/resume controls.</p>
+              </div>
+              <div class="axon-carousel-slide p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-cyan-950 border border-cyan-500/35">
+                <span class="text-[10px] font-bold text-emerald-400">Slide 3 • WebRTC Call</span>
+                <h5 class="text-sm font-bold text-white mt-1">Live Audio + Camera</h5>
+                <p class="text-xs text-slate-300 mt-1">Real-time two-way audio and hands-free camera assistant.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 31-65: Lists, Progress Tracker, Metrics, Math/KaTeX, Accordion, Code, Tables -->
+        <div class="ui-sec-data space-y-4">
+          <!-- 32-39. Progress Bar Card, Progress Bar, Track, Fill, Status Pill, Big Number Metric, Legend, Footnote -->
+          <div class="p-4 rounded-2xl bg-slate-900/90 border border-indigo-500/35 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-indigo-400">32–39. Progress Tracker &amp; Key Metric</span>
+                <div class="text-2xl font-black text-white mt-0.5">98.7% <span class="text-xs font-semibold text-cyan-400">Neural Accuracy</span></div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-emerald-300">36. Active Pill</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full w-[86%] rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>38. Legend: Cyan = Speed • Indigo = Precision</span>
+              <span>39. Footnote: Live Telemetry</span>
+            </div>
+          </div>
+
+          <!-- 42-47. Math Equation Rendering, LaTeX/KaTeX, Display Equation, Inline Math, Superscript -->
+          <div class="p-4 rounded-2xl bg-slate-900/90 border border-cyan-500/35 space-y-2">
+            <span class="text-[10px] font-bold uppercase text-cyan-400">42–47. KaTeX / LaTeX Math Rendering</span>
+            <p class="text-xs text-slate-300">45. Inline math: $E = mc^2$ and superscript $x^{2n+1}$.</p>
+            <div class="p-3 rounded-xl bg-slate-950 text-center text-cyan-300 text-sm">
+              $$\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}$$
+            </div>
+          </div>
+
+          <!-- 51. Collapsible section / Accordion & 52. Reasoning dropdown & 92. FAQ list -->
+          <details class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5" open>
+            <summary class="text-xs sm:text-sm font-bold text-cyan-300 cursor-pointer">51 &amp; 52. Reasoning Dropdown &amp; Collapsible Accordion</summary>
+            <p class="text-xs text-slate-300 mt-2">Expandable reasoning trace and FAQ disclosure panel for step-by-step explanations.</p>
+          </details>
+
+          <!-- 24. Comparison Table & 91. Table -->
+          <div class="axon-table-scroll rounded-2xl border border-slate-800">
+            <table class="text-xs text-left">
+              <thead class="bg-slate-800 text-cyan-300">
+                <tr><th class="p-2.5">Component</th><th class="p-2.5">Category</th><th class="p-2.5">Status</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 bg-slate-900/70">
+                <tr><td class="p-2.5 font-semibold">24 &amp; 91. Responsive Table</td><td class="p-2.5">Structured Data</td><td class="p-2.5 text-emerald-400">Active</td></tr>
+                <tr><td class="p-2.5 font-semibold">60 &amp; 61. Inline &amp; Block Code</td><td class="p-2.5">Developer UI</td><td class="p-2.5 text-emerald-400">Active</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 66-100: Form Controls, Stepper, Slider, Skeleton, Spinner, Timeline, Pagination, Rating Stars -->
+        <div class="ui-sec-controls space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- 73-80. Toggle, Checkbox, Radio, Dropdown, Text input, Floating label, Slider, Stepper -->
+            <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+              <span class="text-[10px] font-bold uppercase text-indigo-400">73–80. Interactive Form &amp; Stepper Controls</span>
+              <div class="relative">
+                <input type="text" value="Neural Parameter" class="w-full px-3 pt-4 pb-1.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-xs text-white" />
+                <span class="absolute left-3 top-1 text-[9px] font-bold text-cyan-400">100. Floating Overlay Label</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" checked class="accent-cyan-400" /> 74. Checkbox</label>
+                <label class="inline-flex items-center gap-1.5"><input type="radio" name="ui_demo_r" checked class="accent-indigo-400" /> 75. Radio</label>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400">79. Range Slider</label>
+                <input type="range" min="0" max="100" value="72" class="w-full accent-cyan-400" />
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs">80. Stepper</span>
+                <div class="inline-flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-xl px-2 py-1">
+                  <button type="button" onclick="const el=document.getElementById('ui-stepper-val');el.textContent=Math.max(1,Number(el.textContent)-1)" class="px-2 font-bold text-cyan-400">−</button>
+                  <span id="ui-stepper-val" class="text-xs font-bold">3</span>
+                  <button type="button" onclick="const el=document.getElementById('ui-stepper-val');el.textContent=Number(el.textContent)+1" class="px-2 font-bold text-cyan-400">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 85-99. Toast, Skeleton, Spinner, Avatar, Chips, Divider, Rating Stars, Timeline, Pagination -->
+            <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+              <span class="text-[10px] font-bold uppercase text-cyan-400">85–99. Loaders, Timeline &amp; Rating</span>
+              <div class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin" title="87. Circular Spinner"></div>
+                <div class="flex-1 h-4 rounded-lg axon-skeleton-shimmer" title="86. Skeleton Shimmer"></div>
+                <!-- 96. Rating stars -->
+                <span class="text-amber-400 text-xs font-bold">★★★★★</span>
+              </div>
+              <!-- 97. Timeline -->
+              <div class="border-l-2 border-cyan-500/50 pl-3 space-y-1.5 text-xs">
+                <div><span class="font-bold text-cyan-300">Step 1:</span> Input &amp; File Auto-Processor</div>
+                <div><span class="font-bold text-indigo-300">Step 2:</span> Neural Inference &amp; Voice Output</div>
+              </div>
+              <!-- 99. Pagination & 85. Toast trigger -->
+              <div class="flex items-center justify-between pt-1">
+                <div class="inline-flex gap-1 text-xs">
+                  <span class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold">1</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">2</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">3</span>
+                </div>
+                <button type="button" onclick="window.__axonShowToast('85. Snackbar Toast Notification!')" class="px-3 py-1 rounded-lg bg-indigo-600 text-xs font-bold text-white">Trigger Toast</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 69. Bottom navigation bar -->
+      <div class="px-4 py-2.5 border-t border-slate-800 bg-[#080f1d] flex items-center justify-around text-xs font-bold text-slate-300">
+        <span class="text-cyan-400">● Cards (1–30)</span>
+        <span class="text-indigo-400">● Math &amp; Data (31–65)</span>
+        <span class="text-emerald-400">● Controls &amp; Nav (66–100)</span>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== PHOTO, CGI, VFX & VIDEO STUDIO MODAL ==================== -->
   <div id="studio-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-2xl rounded-3xl bg-[#0d1527] border border-cyan-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-up">
@@ -1428,7 +1759,7 @@
           <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm">✦</span>
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-white">AXON Creative &amp; VFX Studio</h3>
-            <p class="text-[11px] text-cyan-400">Gemini Image Gen • Photo Studio (imageBase64) • Video &amp; CGI/VFX</p>
+            <p class="text-[11px] text-cyan-400">High-Quality Image Gen • Photo Studio (imageBase64) • Video &amp; CGI/VFX</p>
           </div>
         </div>
         <button id="btn-close-studio" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
@@ -1444,7 +1775,7 @@
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
         <!-- Tab 1: Synchronous Gemini Image Generation -->
         <div id="studio-panel-image-gen" class="space-y-3">
-          <label class="block text-xs font-bold text-slate-300">Describe the image to generate via <code class="text-cyan-400">/api/image-generate</code></label>
+          <label class="block text-xs font-bold text-slate-300">Describe the high-quality image to generate via <code class="text-cyan-400">/api/image-generate</code></label>
           <textarea id="studio-imggen-prompt" rows="3" placeholder="e.g. Futuristic cyberpunk Mumbai skyline at night, neon reflections on wet roads, 8k photorealistic..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"></textarea>
           <div class="flex flex-wrap gap-1.5">
             <button type="button" data-vfx-chip="Photorealistic 8K cinematic lighting" class="vfx-preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300 border border-cyan-500/25">+ 8K Photorealistic</button>
@@ -1480,7 +1811,7 @@
         <!-- Tab 3: Video Generation, Video Analysis & CGI/VFX -->
         <div id="studio-panel-video-vfx" class="hidden space-y-3">
           <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/35 text-[11px] text-amber-200 leading-relaxed">
-            <strong>Backend Status Notice:</strong> Video Analysis extracts a frame and uses your active <code class="text-cyan-300">/api/vision</code> endpoint. Video Generation (<code class="text-cyan-300">/api/generate-video</code>) and Video VFX Editing (<code class="text-cyan-300">/api/edit-video</code>) require video provider routes in <code class="text-cyan-300">server.js</code> (no fake placeholder videos are generated).
+            <strong>Backend Status Notice:</strong> Video Analysis extracts a frame and uses your active <code class="text-cyan-300">/api/vision</code> endpoint. Video Generation (<code class="text-cyan-300">/api/generate-video</code>) and Video VFX Editing (<code class="text-cyan-300">/api/edit-video</code>) connect directly to your backend video routes if configured.
           </div>
           <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
             <div class="min-w-0">
@@ -1492,7 +1823,7 @@
               <input id="studio-video-file" type="file" accept="video/*" class="hidden" />
             </label>
           </div>
-          <textarea id="studio-video-prompt" rows="2" placeholder="Describe video scene to generate, VFX effect to apply, or question to analyze uploaded video..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"></textarea>
+          <textarea id="studio-video-prompt" rows="2" placeholder="Describe high-quality video scene to generate, VFX effect to apply, or question to analyze uploaded video..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"></textarea>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button id="btn-run-video-analyze" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-xs font-bold text-cyan-300">Analyze Video Frame</button>
             <button id="btn-run-video-gen" type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-bold text-white">Generate / VFX Video</button>
@@ -1576,8 +1907,9 @@
     </div>
   </div>
 
-  <!-- ==================== LIVE VIDEO CALL MODAL ==================== -->
+  <!-- ==================== LIVE VIDEO CALL MODAL (WITH MIC MUTE, REMOTE AUDIO & TRACK HEALTH) ==================== -->
   <div id="videocall-modal" class="hidden fixed inset-0 z-50 bg-[#0b111e] flex flex-col items-center justify-between p-4 sm:p-6 animate-fade-up">
+    <audio id="call-remote-audio" autoplay playsinline class="hidden"></audio>
     <div class="w-full max-w-4xl flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-3">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -1586,8 +1918,9 @@
           <p id="call-timer" class="text-xs text-cyan-400 font-mono">00:00 • Hands-Free Vision &amp; Voice</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
         <span id="call-camera-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-white border border-slate-700">Front Camera</span>
+        <span id="call-audio-track-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">Mic Checking...</span>
         <span id="call-voice-status" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Two-Way Audio Active</span>
       </div>
     </div>
@@ -1641,10 +1974,15 @@
       <p id="call-caption" class="mt-3 text-xs sm:text-sm text-white text-center max-w-xl font-medium">
         Hands-free mode active — speak naturally or show anything to the camera.
       </p>
+      <p id="call-webrtc-report" class="hidden mt-1.5 text-[11px] text-amber-300 text-center max-w-xl"></p>
     </div>
 
-    <!-- 3 CALL BUTTONS -->
-    <div class="flex items-center justify-center gap-5 sm:gap-7 pb-1">
+    <!-- 4 CALL BUTTONS (Mute/Unmute, Flip Camera, End Call, Voice Switch) -->
+    <div class="flex items-center justify-center gap-4 sm:gap-6 pb-1">
+      <button id="btn-call-mute" type="button" title="Mute / Unmute Microphone" class="w-14 h-14 rounded-full bg-[#1c2538] hover:bg-slate-700 text-emerald-300 border-2 border-emerald-400/45 transition flex flex-col items-center justify-center shadow-lg">
+        <svg id="icon-call-mic" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+
       <button id="btn-call-flip" type="button" title="Camera Back/Front" class="w-14 h-14 rounded-full bg-[#1c2538] hover:bg-slate-700 text-cyan-300 border-2 border-cyan-400/45 transition flex flex-col items-center justify-center shadow-lg">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7h-3l-2-2H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13a3 3 0 0 1 5.12-2.12L15 12"/><polyline points="15 9 15 12 12 12"/></svg>
       </button>
@@ -1676,6 +2014,7 @@
     </div>
   </div>
 
+  <!-- 85. Toast / Snackbar -->
   <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl glass-panel border border-cyan-400/30 text-xs sm:text-sm font-medium text-white shadow-2xl animate-fade-up"></div>
 
   <script>
@@ -1693,6 +2032,7 @@
 
       const STORAGE_KEY = 'axon_ai_workspace_simple_v17';
       const MAX_COMPOSER_CHARS = 35000;
+      const AUTO_FILE_WORD_THRESHOLD = 2000;
       const MAX_UPLOAD_MB = 25;
 
       // ==================== FULL-APP LANGUAGE DICTIONARY ====================
@@ -1703,7 +2043,7 @@
           send_video: 'Send Video', open_camera: 'Open Camera', send_files: 'Send Files',
           deep_think: 'Deep Think Mode', share: 'Share', copy: 'Copy', save: 'Save',
           regenerate: 'Regenerate', language: 'Language', live_call: 'AXON Live Video Call',
-          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask Xon AI anything'
+          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask Axon ai'
         },
         Hindi: {
           new_chat: 'नयी चैट', recent: 'हाल की चैट', settings: 'सेटिंग्स', web_search: 'सर्च',
@@ -1711,7 +2051,7 @@
           send_video: 'वीडियो भेजें', open_camera: 'कैमरा खोलें', send_files: 'फ़ाइलें भेजें',
           deep_think: 'डीप थिंक मोड', share: 'शेयर', copy: 'कॉपी', save: 'सेव',
           regenerate: 'फिर से बनाएं', language: 'भाषा', live_call: 'AXON लाइव वीडियो कॉल',
-          back_front_cam: 'आगे / पीछे कैमरा', back_to_chat: 'चैट पर वापस', placeholder: 'AXON AI से कुछ भी पूछें...'
+          back_front_cam: 'आगे / पीछे कैमरा', back_to_chat: 'चैट पर वापस', placeholder: 'Ask Axon ai'
         },
         English: {
           new_chat: 'New Chat', recent: 'RECENT', settings: 'Settings', web_search: 'Search',
@@ -1719,7 +2059,7 @@
           send_video: 'Send Video', open_camera: 'Open Camera', send_files: 'Send Files',
           deep_think: 'Deep Think Mode', share: 'Share', copy: 'Copy', save: 'Save',
           regenerate: 'Regenerate', language: 'Language', live_call: 'AXON Live Video Call',
-          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask Xon AI anything'
+          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask Axon ai'
         },
         Hinglish: {
           new_chat: 'New Chat', recent: 'RECENT CHATS', settings: 'Settings', web_search: 'Search',
@@ -1727,7 +2067,7 @@
           send_video: 'Video Bhejein', open_camera: 'Camera Kholein', send_files: 'Files Bhejein',
           deep_think: 'Deep Think Mode', share: 'Share', copy: 'Copy', save: 'Save',
           regenerate: 'Regenerate', language: 'Language', live_call: 'AXON Live Video Call',
-          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask Xon AI anything'
+          back_front_cam: 'Back / Front', back_to_chat: 'Back', placeholder: 'Ask Axon ai'
         }
       };
 
@@ -1797,7 +2137,7 @@
           if (dict[k]) el.textContent = dict[k];
         });
         const inp = $('chat-input');
-        if (inp) inp.placeholder = dict.placeholder;
+        if (inp) inp.placeholder = 'Ask Axon ai';
         if ($('active-global-lang-label')) $('active-global-lang-label').textContent = `Active: ${langKey}`;
       }
 
@@ -1885,7 +2225,7 @@ IMPORTANT RULES:
         'radha', 'lakshmi', 'laxmi', 'khushi', 'simran', 'muskan', 'komal', 'jyoti', 'sapna', 'pallavi',
         'isha', 'diya', 'ananya', 'aaradhya', 'pari', 'saanvi', 'navya', 'myra', 'kiara', 'avani',
         'zoya', 'ayesha', 'fatima', 'sana', 'hina', 'farah', 'rubina', 'lily', 'sophia', 'ava', 'aria', 'luna', 'emma',
-        'sonia', 'preeti', 'priti', 'ritu', 'nidhi', 'sakshi', 'tanvi', 'tanya', 'shruti', 'richa', 'vandana', 'archana', 'mamta', 'seema', 'shilpa', 'deepika', 'alia', 'katrina', 'madhuri', 'rashmi', 'bhavna', 'chhaya', 'damini', 'garima', 'hema', 'indira', 'janvi', 'jahnvi', 'kanchan', 'lata', 'madhu', 'manisha', 'monika', 'namrata', 'payal', 'poonam', 'priyanka', 'rachna', 'roshni', 'sangeeta', 'sarita', 'shweta', 'suman', 'uma', 'varsha', 'vidya'
+        'sonia', 'preeti', 'priti', 'ritu', 'nidhi', 'sakshi', 'tanvi', 'tanya', 'shruti', 'richa', 'vandana', 'archana', 'mamta', 'seema', 'shilpa', 'deepika', 'alia', 'katrina', 'madhuri', 'rashmi', 'bhavna', 'chhaya', 'damini', 'garima', 'hema', 'indira', 'janvi', 'jahnvi', 'kanchan', 'lata', 'madhu', 'manisha', 'monika', 'namrata', 'payal', 'poonam', 'priyanka', 'rachna', 'roshni', 'sangeeta', 'sarita', 'shweta', 'suman', 'uma', 'varsha', 'vidya', 'girl', 'lady', 'queen', 'angel', 'princess', 'baby', 'doll', 'cutie', 'miss', 'mrs', 'kumari', 'devi', 'bano', 'begum', 'kaur'
       ]);
 
       const COMMON_MALE_NAMES = new Set([
@@ -1895,16 +2235,27 @@ IMPORTANT RULES:
         'karan', 'arjun', 'varun', 'tarun', 'arun', 'aman', 'raman', 'naman', 'chaman', 'pawan',
         'vikas', 'akash', 'prakash', 'subhash', 'kailash', 'avinash', 'suraj', 'neeraj', 'pankaj', 'dheeraj',
         'sachin', 'nitin', 'jatin', 'vipin', 'praveen', 'naveen', 'mohit', 'sohit', 'lalit',
-        'aditya', 'surya', 'aryan', 'ayaan', 'vihaan', 'kabir', 'aarav', 'dev', 'shiv', 'krishna', 'ram', 'shyam', 'mohan', 'sohan', 'rohan', 'gopal', 'vinod', 'pramod', 'manoj', 'anil', 'sunil', 'kapil', 'nikhil', 'akhil', 'sahil', 'salman', 'shahrukh', 'aamir', 'ranbir', 'ranveer', 'sidharth', 'siddharth', 'yash', 'harsh', 'utkarsh', 'tushar', 'kunal', 'vishal', 'gaurav', 'saurabh', 'vaibhav', 'pranav', 'shubham', 'shivam', 'satyam', 'sundaram'
+        'aditya', 'surya', 'aryan', 'ayaan', 'vihaan', 'kabir', 'aarav', 'dev', 'shiv', 'krishna', 'ram', 'shyam', 'mohan', 'sohan', 'rohan', 'gopal', 'vinod', 'pramod', 'manoj', 'anil', 'sunil', 'kapil', 'nikhil', 'akhil', 'sahil', 'salman', 'shahrukh', 'aamir', 'ranbir', 'ranveer', 'sidharth', 'siddharth', 'yash', 'harsh', 'utkarsh', 'tushar', 'kunal', 'vishal', 'gaurav', 'saurabh', 'vaibhav', 'pranav', 'shubham', 'shivam', 'satyam', 'sundaram', 'boy', 'king', 'prince', 'mr', 'sir', 'bhai', 'kumar', 'singh', 'yadav', 'sharma', 'verma', 'gupta', 'khan', 'ali', 'ahmed'
       ]);
 
       function inferUserNameGender(fullName) {
-        const cleanRaw = String(fullName || '').trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '');
-        if (!cleanRaw || cleanRaw === 'axon' || cleanRaw === 'demo' || cleanRaw === 'user' || cleanRaw === 'guest') return null;
-        if (COMMON_FEMALE_NAMES.has(cleanRaw)) return 'female';
-        if (COMMON_MALE_NAMES.has(cleanRaw)) return 'male';
-        if (/(i|ee|ita|ika|iya|ini|vati|mati)$/i.test(cleanRaw)) return 'female';
-        if (/(a)$/i.test(cleanRaw) && !/(ya|na|ka|la|ma|ra|sa|ta|va)$/i.test(cleanRaw)) return 'male';
+        const rawStr = String(fullName || '').trim().toLowerCase();
+        if (!rawStr) return null;
+        if (/\b(miss|mrs|ms|kumari|devi|girl|princess|queen)\b/.test(rawStr)) return 'female';
+        if (/\b(mr|sir|kumar|king|prince|boy)\b/.test(rawStr)) return 'male';
+
+        const tokens = rawStr.split(/[\s._-]+/).map(t => t.replace(/[^a-z]/g, '')).filter(Boolean);
+        if (!tokens.length) return null;
+        const firstToken = tokens[0];
+        if (firstToken === 'axon' || firstToken === 'demo' || firstToken === 'user' || firstToken === 'guest') return null;
+
+        for (const tok of tokens) {
+          if (COMMON_FEMALE_NAMES.has(tok)) return 'female';
+        }
+        for (const tok of tokens) {
+          if (COMMON_MALE_NAMES.has(tok)) return 'male';
+        }
+        if (/(i|ee|ita|ika|iya|ini|vati|mati|na|sha|ya)$/i.test(firstToken) && !/(krishna|aditya|surya|arya|shiva|rudra)$/i.test(firstToken)) return 'female';
         return 'male';
       }
 
@@ -1958,7 +2309,8 @@ IMPORTANT RULES:
         isGenerating: false,
         liveSideStatus: '',
         contextMenuChatId: null,
-        variationCounter: 0
+        variationCounter: 0,
+        chatSearchFilter: ''
       };
 
       let firebaseAuth = null;
@@ -1977,7 +2329,11 @@ IMPORTANT RULES:
       let liveCameraModalStream = null;
       let liveCameraFacingMode = 'environment';
 
+      // WebRTC & Call Audio State
       let callStream = null;
+      let callMicMuted = false;
+      let callAudioContext = null;
+      let callMicAnalyser = null;
       let callInterval = null;
       let callVisionLoopTimer = null;
       let callSeconds = 0;
@@ -2006,6 +2362,10 @@ IMPORTANT RULES:
 
       const $ = (id) => document.getElementById(id);
 
+      function countWords(text) {
+        return String(text || '').trim().split(/\s+/).filter(Boolean).length;
+      }
+
       function unlockAudioEngine() {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2033,6 +2393,54 @@ IMPORTANT RULES:
         clearTimeout(toast._timer);
         toast._timer = setTimeout(() => toast.classList.add('hidden'), duration);
       }
+      window.__axonShowToast = showToast;
+
+      // ==================== FULLSCREEN MEDIA LIGHTBOX ====================
+      function openFullscreenMedia(src, type = 'image', caption = 'Media Preview') {
+        if (!src) return;
+        const modal = $('fullscreen-media-modal');
+        const imgEl = $('fullscreen-media-img');
+        const vidEl = $('fullscreen-media-video');
+        const capEl = $('fullscreen-media-caption');
+        const dlEl = $('fullscreen-media-download');
+        if (!modal) return;
+
+        if (capEl) capEl.textContent = caption || (type === 'video' ? 'Fullscreen Video' : 'Fullscreen Image');
+        if (dlEl) {
+          dlEl.href = src;
+          dlEl.download = type === 'video' ? `axon-video-${Date.now()}.mp4` : `axon-image-${Date.now()}.png`;
+        }
+
+        if (type === 'video') {
+          imgEl?.classList.add('hidden');
+          if (vidEl) {
+            vidEl.src = src;
+            vidEl.classList.remove('hidden');
+            vidEl.play().catch(() => {});
+          }
+        } else {
+          if (vidEl) {
+            vidEl.pause();
+            vidEl.src = '';
+            vidEl.classList.add('hidden');
+          }
+          if (imgEl) {
+            imgEl.src = src;
+            imgEl.classList.remove('hidden');
+          }
+        }
+        modal.classList.remove('hidden');
+      }
+
+      function closeFullscreenMedia() {
+        const modal = $('fullscreen-media-modal');
+        const vidEl = $('fullscreen-media-video');
+        if (vidEl) {
+          vidEl.pause();
+          vidEl.src = '';
+        }
+        modal?.classList.add('hidden');
+      }
 
       function dismissSplashToLogin() {
         if (splashDismissed) return;
@@ -2050,6 +2458,10 @@ IMPORTANT RULES:
         const genderLabel = preset.gender === 'female' ? 'Female' : 'Male';
         const lbl = $('active-voice-changer-label');
         if (lbl) lbl.textContent = `50 voices • ${preset.name}, ${preset.style} (${preset.id} • ${genderLabel})`;
+        const headerPill = $('gender-persona-pill');
+        if (headerPill) {
+          headerPill.innerHTML = `<span>${genderLabel} Voice (${preset.name})</span>`;
+        }
       }
 
       // ==================== MINI SCIENTIFIC CALCULATOR ====================
@@ -2322,7 +2734,7 @@ IMPORTANT RULES:
           `;
         }
 
-        const headerBadge = type === 'create-image' ? 'AXON AI • GEMINI IMAGE ENGINE'
+        const headerBadge = type === 'create-image' ? 'AXON AI • HIGH-RES IMAGE ENGINE'
           : type === 'edit-image' ? 'AXON AI • PHOTO STUDIO EDITOR'
           : type === 'create-video' ? 'AXON AI • VIDEO ENGINE'
           : 'AXON AI • VIDEO VFX & CGI EDITOR';
@@ -2351,7 +2763,7 @@ IMPORTANT RULES:
                   <div class="min-w-0">
                     <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">${headerBadge}</div>
                     <div class="text-base font-bold text-blue-400 truncate">${escapeHtml(title)}</div>
-                    <div class="text-xs text-slate-400 truncate">${escapeHtml(subtitle || 'Generating synchronously via Gemini...')}</div>
+                    <div class="text-xs text-slate-400 truncate">${escapeHtml(subtitle || 'Rendering high-quality studio output...')}</div>
                   </div>
                 </div>
                 <div class="px-4 py-1.5 rounded-full border text-sm sm:text-base font-extrabold font-mono shrink-0 ${pctBadgeColor}">
@@ -2466,6 +2878,7 @@ IMPORTANT RULES:
             .replace(/\bkar sakta hoon\b/gi, 'kar sakti hoon')
             .replace(/\bkar sakta ho\b/gi, 'kar sakti ho')
             .replace(/\bkar dunga\b/gi, 'kar dungi')
+            .replace(/\bkar doonga\b/gi, 'kar doongi')
             .replace(/\bsamajh gaya\b/gi, 'samajh gayi')
             .replace(/\bsun raha hoon\b/gi, 'sun rahi hoon');
         } else {
@@ -2480,6 +2893,7 @@ IMPORTANT RULES:
             .replace(/\bkar sakti hoon\b/gi, 'kar sakta hoon')
             .replace(/\bkar sakti ho\b/gi, 'kar sakta ho')
             .replace(/\bkar dungi\b/gi, 'kar dunga')
+            .replace(/\bkar doongi\b/gi, 'kar doonga')
             .replace(/\bsamajh gayi\b/gi, 'samajh gaya')
             .replace(/\bsun rahi hoon\b/gi, 'sun raha hoon');
         }
@@ -2492,8 +2906,8 @@ IMPORTANT RULES:
         const userName = state.user?.name || state.settings.profileName || '';
         const effectiveGender = getEffectiveGrammarGender();
         const genderInstruction = effectiveGender === 'female'
-          ? `The logged-in user's ID name "${userName}" is feminine. Always speak in feminine Hindi/Hinglish verbs ("ई" / "i" ending): "मैं कर दूँगी", "मुझे पता चल गया", "मैं समझ गई हूँ", "मैं क्या मदद कर सकती हूँ".`
-          : `The logged-in user's ID name "${userName}" is masculine. Always speak in masculine Hindi/Hinglish verbs ("आ" / "a" ending): "मैं कर दूँगा", "मुझे समझ आ गया है", "मैं क्या मदद कर सकता हूँ".`;
+          ? `IMPORTANT PERSONA RULE: The logged-in user's ID name "${userName}" is a Girl / Female name. Speak in feminine Hindi/Hinglish verbs ("ई" / "i" ending): "Kar dungi", "Kya madad kar sakti hoon", "Main samajh gayi hoon".`
+          : `IMPORTANT PERSONA RULE: The logged-in user's ID name "${userName}" is a Male name. Speak in masculine Hindi/Hinglish verbs ("आ" / "a" ending): "Kar dunga", "Kya madad kar sakta hoon", "Main samajh gaya hoon".`;
 
         const oneWordRule = isSingleWordRequested(userText)
           ? 'CRITICAL: The user requested ONLY 1 WORD ("sirf 1 word"). Output ONLY ONE SINGLE WORD with zero extra text.'
@@ -2509,7 +2923,7 @@ IMPORTANT RULES:
 
         return [
           AXON_MASTER_SYSTEM_SPEC,
-          `Current Date: December 8, 2026. Ensure all news, facts, weather, and search summaries reflect current 2026 reality.`,
+          `Current Date: December 9, 2026. Ensure all news, facts, weather, and search summaries reflect current 2026 reality.`,
           `Response Variation Seed #${state.variationCounter}: Provide a fresh, unique angle and never repeat earlier phrasing.`,
           userName ? `Active User Name: "${userName}".` : '',
           `ACTIVE LANGUAGE & SCRIPT LOCK: Reply 100% in "${detectedLang}" matching the user's exact language/script. Do NOT switch languages unless asked.`,
@@ -2715,49 +3129,6 @@ IMPORTANT RULES:
           `;
         }
 
-        if (k.includes('skin') || k.includes('melanin') || k.includes('rang') || k.includes('colour') || k.includes('color')) {
-          return `
-            <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-[#0d172a] border border-cyan-500/40 shadow-xl">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 mb-2">Educational Diagram • Skin Pigmentation &amp; Melanin Process</div>
-              <svg viewBox="0 0 600 220" class="w-full h-auto rounded-xl bg-[#070e1c] border border-slate-800">
-                <circle cx="70" cy="48" r="24" fill="#facc15" opacity="0.9"/>
-                <text x="70" y="92" fill="#fde047" font-size="12" font-weight="bold" text-anchor="middle">1. UV Rays (सूर्य किरणें)</text>
-                <path d="M105 55 L185 85" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 4"/>
-                <rect x="190" y="55" width="170" height="75" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-                <text x="275" y="86" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">2. Melanocyte Cell</text>
-                <text x="275" y="106" fill="#cbd5e1" font-size="11" text-anchor="middle">(मेलानिन निर्माण केंद्र)</text>
-                <path d="M365 92 L420 92" stroke="#22d3ee" stroke-width="2.5"/>
-                <rect x="425" y="42" width="155" height="48" rx="10" fill="#78350f" stroke="#f59e0b" stroke-width="1.8"/>
-                <text x="502" y="64" fill="#fef3c7" font-size="12" font-weight="bold" text-anchor="middle">Eumelanin (गहरा रंग)</text>
-                <text x="502" y="80" fill="#fde68a" font-size="10" text-anchor="middle">High UV Protection</text>
-                <rect x="425" y="105" width="155" height="48" rx="10" fill="#9a3412" stroke="#fb923c" stroke-width="1.8"/>
-                <text x="502" y="127" fill="#ffedd5" font-size="12" font-weight="bold" text-anchor="middle">Pheomelanin (हल्का रंग)</text>
-                <text x="502" y="143" fill="#fed7aa" font-size="10" text-anchor="middle">Genetics + MC1R Gene</text>
-                <text x="300" y="195" fill="#94a3b8" font-size="12" text-anchor="middle">Genetics (DNA) + Melanin Ratio = Natural Skin Tone</text>
-              </svg>
-            </div>
-          `;
-        }
-
-        if (k.includes('photosynthesis') || k.includes('plant')) {
-          return `
-            <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-[#0d172a] border border-emerald-500/40 shadow-xl">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-2">Educational Diagram • Photosynthesis (प्रकाश संश्लेषण)</div>
-              <svg viewBox="0 0 600 210" class="w-full h-auto rounded-xl bg-[#070e1c] border border-slate-800">
-                <circle cx="65" cy="45" r="22" fill="#facc15"/>
-                <text x="65" y="85" fill="#fde047" font-size="12" font-weight="bold" text-anchor="middle">Sunlight (ऊर्जा)</text>
-                <rect x="195" y="55" width="210" height="90" rx="18" fill="#064e3b" stroke="#34d399" stroke-width="2.2"/>
-                <text x="300" y="92" fill="#6ee7b7" font-size="14" font-weight="bold" text-anchor="middle">Chloroplast (क्लोरोफिल)</text>
-                <text x="300" y="114" fill="#d1fae5" font-size="11" text-anchor="middle">6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</text>
-                <text x="95" y="145" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">CO₂ + Water (H₂O)</text>
-                <path d="M150 135 L192 115" stroke="#38bdf8" stroke-width="2"/>
-                <text x="505" y="95" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">Glucose + Oxygen (O₂)</text>
-                <path d="M408 100 L442 100" stroke="#34d399" stroke-width="2"/>
-              </svg>
-            </div>
-          `;
-        }
-
         const cleanTitle = title || 'Concept Architecture & Process Flow';
         return `
           <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-[#0d172a] border border-cyan-500/40 shadow-xl">
@@ -2854,7 +3225,7 @@ IMPORTANT RULES:
             </div>` : '';
         return `
           <div class="my-3.5 w-full max-w-md rounded-2xl overflow-hidden bg-[#121a2d] border border-blue-500/35 shadow-xl">
-            <img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(promptText || 'AXON AI Image')}" class="w-full max-h-96 object-cover bg-slate-950" loading="lazy" onerror="this.onerror=null;this.outerHTML='<div class=\\'p-4 text-xs text-amber-300 bg-slate-900\\'>⚠️ Image could not be loaded from source URL.</div>';" />
+            <img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(promptText || 'AXON AI Image')}" data-fullscreen-type="image" data-fullscreen-caption="${escapeHtml(promptText || 'AXON AI Image')}" class="axon-clickable-media axon-media-clickable w-full max-h-96 object-cover bg-slate-950" loading="lazy" onerror="this.onerror=null;this.outerHTML='<div class=\\'p-4 text-xs text-amber-300 bg-slate-900\\'>⚠️ Image could not be loaded from source URL.</div>';" />
             ${footerHtml}
           </div>
         `;
@@ -2865,10 +3236,35 @@ IMPORTANT RULES:
         if (!safeUrl) return '';
         return `
           <div class="my-3.5 w-full max-w-lg rounded-2xl overflow-hidden bg-[#121a2d] border border-blue-500/40 shadow-xl">
-            <video src="${escapeHtml(safeUrl)}" controls playsinline class="w-full max-h-80 bg-black"></video>
+            <video src="${escapeHtml(safeUrl)}" controls playsinline data-fullscreen-type="video" data-fullscreen-caption="${escapeHtml(promptText || 'AXON AI Video')}" class="axon-clickable-media axon-media-clickable w-full max-h-80 bg-black"></video>
             <div class="p-3.5 flex items-center justify-between gap-2 border-t border-slate-800/80">
               <span class="text-xs text-blue-400 font-semibold truncate">${escapeHtml(promptText || 'Video ban gayi')}</span>
-              <a href="${escapeHtml(safeUrl)}" download="axon-video-${Date.now()}.mp4" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 border border-blue-400/40 text-xs font-semibold shrink-0">Download MP4</a>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" class="btn-open-video-fullscreen px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/40 text-xs font-semibold" data-video-src="${escapeHtml(safeUrl)}" data-video-cap="${escapeHtml(promptText || 'AXON AI Video')}">Full Screen</button>
+                <a href="${escapeHtml(safeUrl)}" download="axon-video-${Date.now()}.mp4" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 border border-blue-400/40 text-xs font-semibold">Download MP4</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAutoFileCardHtml(rawContent, fileName = 'axon-document.txt', langLabel = 'TEXT / CODE') {
+        const words = countWords(rawContent);
+        const chars = String(rawContent || '').length;
+        const encoded = encodeURIComponent(String(rawContent || ''));
+        return `
+          <div class="my-3.5 w-full max-w-xl rounded-2xl p-4 bg-gradient-to-r from-cyan-950/70 via-slate-900 to-indigo-950/70 border border-cyan-400/45 shadow-xl flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-black text-xs shrink-0">FILE</div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-400">2,000+ Words Auto File Generated (${escapeHtml(langLabel)})</span>
+                <p class="text-sm font-bold text-white truncate">${escapeHtml(fileName)}</p>
+                <p class="text-[11px] text-slate-300">${words.toLocaleString()} words • ${chars.toLocaleString()} characters</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="btn-download-autofile px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-bold text-white shadow" data-file-name="${escapeHtml(fileName)}" data-file-content="${encoded}">Download File</button>
+              <button type="button" class="btn-copy-autofile px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300" data-file-content="${encoded}">Copy All</button>
             </div>
           </div>
         `;
@@ -2885,7 +3281,7 @@ IMPORTANT RULES:
               const imgUrl = sanitizeHttpsUrl(item.image || item.thumbnail || '');
               return `
                 <div class="axon-news-card rounded-2xl p-3.5 flex items-start gap-3.5 shadow-md">
-                  ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${title}" class="w-24 h-24 rounded-xl object-cover border border-slate-700/60 shrink-0 bg-slate-900" loading="lazy" onerror="this.style.display='none'" />` : ''}
+                  ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${title}" data-fullscreen-type="image" data-fullscreen-caption="${title}" class="axon-clickable-media axon-media-clickable w-24 h-24 rounded-xl object-cover border border-slate-700/60 shrink-0 bg-slate-900" loading="lazy" onerror="this.style.display='none'" />` : ''}
                   <div class="min-w-0 flex-1 space-y-1.5">
                     <h4 class="text-sm sm:text-base font-bold text-blue-400 leading-snug">${idx + 1}. ${title}</h4>
                     ${summary ? `<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${summary}</p>` : ''}
@@ -2977,7 +3373,7 @@ IMPORTANT RULES:
           'Aap ise aise bhi likh sakte hain', 'Image bangyi', 'Image ban gayi',
           'Video bangayi', 'Video ban gayi', 'Creating your Video', 'Creating your image',
           'Search the web', 'Thinking', 'GitHub code write', 'Code write',
-          'Opening Your GitHub repository'
+          'Opening Your GitHub repository', 'Kar dungi', 'Kar dunga', 'Kya madad kar sakti hoon', 'Kya madad kar sakta hoon'
         ];
         let out = htmlStr;
         phrases.forEach(p => {
@@ -2992,6 +3388,16 @@ IMPORTANT RULES:
         const codeBlocks = [];
         const inlineCodes = [];
         const widgetPlaceholders = [];
+
+        raw = raw.replace(/\[AXON_AUTO_FILE:\s*([^|\]]+?)\s*\|\s*([^|\]]+?)\s*\|\s*([\s\S]*?)\]/gi, (_, fName, langLbl, encodedBody) => {
+          const wIdx = widgetPlaceholders.length;
+          try {
+            widgetPlaceholders.push(renderAutoFileCardHtml(decodeURIComponent(encodedBody), fName, langLbl));
+          } catch (e) {
+            widgetPlaceholders.push('');
+          }
+          return `__AXON_WIDGET_${wIdx}__`;
+        });
 
         raw = raw.replace(/\[AXON_VISUAL_DIAGRAM:\s*([^|\]]+?)\s*\|\s*([^|\]]*?)\s*(?:\|\s*([^\]]*))?\]/gi, (_, topicKey, titleVal, subVal) => {
           const wIdx = widgetPlaceholders.length;
@@ -3056,7 +3462,7 @@ IMPORTANT RULES:
           }
 
           const lineCount = cleanCode.split('\n').length;
-          const wordCount = cleanCode.split(/\s+/).filter(Boolean).length;
+          const wordCount = countWords(cleanCode);
           const highlightedLines = highlightCodeWithLineNumbers(cleanCode);
 
           codeBlocks.push(`
@@ -3119,14 +3525,29 @@ IMPORTANT RULES:
         return safe;
       }
 
-      function renderMermaidDiagramsInDom() {
-        if (!window.mermaid) return;
-        try {
-          const nodes = document.querySelectorAll('#chat-messages .mermaid:not([data-processed="true"])');
-          if (nodes.length) {
-            window.mermaid.run({ nodes }).catch(() => {});
-          }
-        } catch (e) {}
+      function renderRichMathAndDiagramsInDom() {
+        if (window.mermaid) {
+          try {
+            const nodes = document.querySelectorAll('#chat-messages .mermaid:not([data-processed="true"])');
+            if (nodes.length) window.mermaid.run({ nodes }).catch(() => {});
+          } catch (e) {}
+        }
+        if (window.renderMathInElement) {
+          try {
+            const targets = [document.getElementById('chat-messages'), document.getElementById('ui-components-body')];
+            targets.forEach(t => {
+              if (t) {
+                window.renderMathInElement(t, {
+                  delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                  ],
+                  throwOnError: false
+                });
+              }
+            });
+          } catch (e) {}
+        }
       }
 
       function getActiveChat() {
@@ -3257,12 +3678,13 @@ IMPORTANT RULES:
             : 'Incognito ON';
         }
 
+        const q = (state.chatSearchFilter || '').toLowerCase();
         const visibleChats = state.chats
-          .filter(c => !c.archived)
+          .filter(c => !c.archived && (!q || (c.title || '').toLowerCase().includes(q)))
           .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
         if (!visibleChats.length) {
-          list.innerHTML = `<p class="text-xs text-slate-400 px-3 py-4 text-center">No chats yet</p>`;
+          list.innerHTML = `<p class="text-xs text-slate-400 px-3 py-4 text-center">No chats found</p>`;
           return;
         }
         const isLight = state.settings.theme === 'light';
@@ -3351,14 +3773,14 @@ IMPORTANT RULES:
         const el = document.getElementById(elementId);
         if (!el) return;
         const rawStr = String(fullText || '');
-        const hasCodeOrWidget = /```|\[AXON_GENERATED_IMAGE:|\[AXON_QA_IMAGE:|\[AXON_VISUAL_DIAGRAM:|\[AXON_GENERATED_VIDEO:|\[AXON_SEARCH_RESULTS:|\[COMPARE_CARD:|\|.+\|/.test(rawStr);
+        const hasCodeOrWidget = /```|\[AXON_AUTO_FILE:|\[AXON_GENERATED_IMAGE:|\[AXON_QA_IMAGE:|\[AXON_VISUAL_DIAGRAM:|\[AXON_GENERATED_VIDEO:|\[AXON_SEARCH_RESULTS:|\[COMPARE_CARD:|\|.+\|/.test(rawStr);
         const tokens = rawStr.split(/(\s+)/);
         const wordCount = tokens.filter(t => t.trim().length > 0).length;
 
         if (hasCodeOrWidget || wordCount > 450) {
           el.classList.remove('streaming-caret');
           el.innerHTML = formatMessageHtml(rawStr, msgId);
-          renderMermaidDiagramsInDom();
+          renderRichMathAndDiagramsInDom();
           if (state.settings.autoScroll) {
             const box = $('chat-messages');
             if (box) box.scrollTop = box.scrollHeight;
@@ -3374,7 +3796,7 @@ IMPORTANT RULES:
           if (idx >= tokens.length) {
             el.innerHTML = formatMessageHtml(rawStr, msgId);
             el.classList.remove('streaming-caret');
-            renderMermaidDiagramsInDom();
+            renderRichMathAndDiagramsInDom();
             clearInterval(timer);
           } else {
             el.innerHTML = formatMessageHtml(tokens.slice(0, idx).join(''), msgId);
@@ -3418,22 +3840,22 @@ IMPORTANT RULES:
         const userFirstName = (state.user?.name || '').split(/\s+/)[0] || '';
         const effectiveGender = getEffectiveGrammarGender();
         const greetingLine = effectiveGender === 'female'
-          ? `Hi${userFirstName ? ' ' + escapeHtml(userFirstName) : ''}, मैं क्या मदद कर सकती हूँ?`
-          : `Hi${userFirstName ? ' ' + escapeHtml(userFirstName) : ''}, मैं क्या मदद कर सकता हूँ?`;
+          ? `Hi${userFirstName ? ' ' + escapeHtml(userFirstName) : ''}, Kar dungi — Kya madad kar sakti hoon?`
+          : `Hi${userFirstName ? ' ' + escapeHtml(userFirstName) : ''}, Kar dunga — Kya madad kar sakta hoon?`;
 
         if (!chat || !chat.messages.length) {
           container.innerHTML = `
             <div class="h-full flex flex-col items-center justify-center text-center max-w-xl mx-auto py-8 animate-fade-up">
               <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${greetingLine}</h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-2 mb-6">Gemini Image Gen • Photo Studio • Live Web Search • Weather &amp; Maps • Live Video Call.</p>
+              <p class="text-xs sm:text-sm text-slate-400 mt-2 mb-6">High-Quality Image &amp; Video Studio • ElevenLabs Voice • Live Web Search • 100 UI Components.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
                 <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-blue-400/40 text-left transition" data-prompt="Mujhe aaj ki taaja breaking news do">
                   <span class="block text-xs font-semibold text-blue-400">Ajj ki taja News ye hain</span>
                   <span class="block text-xs text-slate-300 mt-0.5">Live real-time web search</span>
                 </button>
-                <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-blue-400/40 text-left transition" data-prompt="Generate image: A futuristic neon neural city in space, 8k photorealistic">
-                  <span class="block text-xs font-semibold text-blue-400">Gemini Image Studio</span>
-                  <span class="block text-xs text-slate-300 mt-0.5">Generate high-res AI images</span>
+                <button type="button" class="starter-prompt p-3.5 rounded-2xl glass-panel hover:border-blue-400/40 text-left transition" data-prompt="Generate image: Ultra realistic futuristic luxury architecture at golden sunset, 8k photorealistic">
+                  <span class="block text-xs font-semibold text-blue-400">High-Quality Image Studio</span>
+                  <span class="block text-xs text-slate-300 mt-0.5">Generate crisp 8K AI images</span>
                 </button>
               </div>
             </div>
@@ -3451,11 +3873,11 @@ IMPORTANT RULES:
           let attachHtml = '';
           if (m.attachment) {
             if (m.attachment.type === 'image') {
-              attachHtml = `<img src="${m.attachment.dataUrl}" alt="${escapeHtml(m.attachment.name)}" class="mb-2 max-h-60 rounded-xl border border-white/15 object-cover shadow-md" />`;
+              attachHtml = `<img src="${m.attachment.dataUrl}" alt="${escapeHtml(m.attachment.name)}" data-fullscreen-type="image" data-fullscreen-caption="${escapeHtml(m.attachment.name)}" class="axon-clickable-media axon-media-clickable mb-2 max-h-60 rounded-xl border border-white/20 object-cover shadow-md" />`;
             } else if (m.attachment.type === 'video' && m.attachment.dataUrl) {
-              attachHtml = `<video src="${m.attachment.dataUrl}" controls playsinline class="mb-2 max-h-60 w-full rounded-xl border border-slate-700/80 bg-slate-950"></video>`;
+              attachHtml = `<video src="${m.attachment.dataUrl}" controls playsinline data-fullscreen-type="video" data-fullscreen-caption="${escapeHtml(m.attachment.name)}" class="axon-clickable-media axon-media-clickable mb-2 max-h-60 w-full rounded-xl border border-slate-700/80 bg-slate-950"></video>`;
             } else {
-              attachHtml = `<div class="mb-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-200">📄 ${escapeHtml(m.attachment.name)}</div>`;
+              attachHtml = `<div class="mb-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-cyan-400/40 text-xs text-cyan-200 font-semibold">📄 ${escapeHtml(m.attachment.name)} <span class="opacity-75">(${escapeHtml(m.attachment.size || '')})</span></div>`;
             }
           }
 
@@ -3463,7 +3885,7 @@ IMPORTANT RULES:
             const textBlockHtml = m.text ? `<div class="mt-0.5">${formatMessageHtml(m.text, m.id)}</div>` : '';
             return `
               <div class="w-full max-w-3xl mx-auto flex justify-end animate-fade-up">
-                <div class="user-chat-bubble max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-tr-sm px-4 py-3 text-[15px] leading-relaxed axon-msg-body shadow-sm">
+                <div class="user-chat-bubble max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-tr-sm px-4 py-3 text-[15px] leading-relaxed axon-msg-body shadow-md">
                   ${attachHtml}
                   ${textBlockHtml}
                 </div>
@@ -3505,7 +3927,7 @@ IMPORTANT RULES:
           const lastMsg = chat.messages[lastIndex];
           animateTextReveal(`msg-body-${lastMsg.id}`, lastMsg.text, lastMsg.id);
         } else {
-          renderMermaidDiagramsInDom();
+          renderRichMathAndDiagramsInDom();
         }
 
         if (state.isGenerating) {
@@ -3635,30 +4057,30 @@ IMPORTANT RULES:
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/35 flex items-center justify-between gap-2">
                 <div>
                   <span class="block font-bold text-emerald-300">Gemini Image Generation (/api/image-generate)</span>
-                  <span class="text-xs text-slate-300">Synchronous Gemini image response (no legacy polling needed)</span>
+                  <span class="text-xs text-slate-300">High-resolution image synthesis endpoint</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0">Connected</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/35 flex items-center justify-between gap-2">
                 <div>
                   <span class="block font-bold text-emerald-300">Photo Studio &amp; Image Editing (/api/photo-studio-edit)</span>
-                  <span class="text-xs text-slate-300">Sends exact <code class="text-cyan-300">imageBase64</code> + <code class="text-cyan-300">prompt</code> payload</span>
+                  <span class="text-xs text-slate-300">Sends <code class="text-cyan-300">imageBase64</code> + <code class="text-cyan-300">prompt</code> payload</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0">Connected</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/35 flex items-center justify-between gap-2">
                 <div>
-                  <span class="block font-bold text-emerald-300">AI Chat, Vision &amp; ElevenLabs Voice</span>
-                  <span class="text-xs text-slate-300">/api/chat, /api/vision, /api/tts &amp; /api/call-voice-tts</span>
+                  <span class="block font-bold text-emerald-300">ElevenLabs Voice &amp; Live Call TTS (/api/tts, /api/call-voice-tts)</span>
+                  <span class="text-xs text-slate-300">Server-side authenticated ElevenLabs proxy (API key protected)</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0">Connected</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/35 flex items-center justify-between gap-2">
                 <div>
                   <span class="block font-bold text-amber-300">Video Generation &amp; VFX (/api/generate-video, /api/edit-video)</span>
-                  <span class="text-xs text-slate-300">Requires video provider route in server.js (honest error shown if absent)</span>
+                  <span class="text-xs text-slate-300">Connects to backend video routes if enabled on server.js</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs shrink-0">Backend Pending</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs shrink-0">Backend Dependent</span>
               </div>
             </div>
           `;
@@ -3686,7 +4108,7 @@ IMPORTANT RULES:
         } else if (sectionKey === 'voices') {
           titleEl.textContent = 'Neural Chat Voices (50 ElevenLabs & Studio Voices)';
           contentEl.innerHTML = `
-            <p class="text-xs sm:text-sm text-slate-300">Select any natural human voice for Chat TTS &amp; Live Video Call:</p>
+            <p class="text-xs sm:text-sm text-slate-300">Select any natural human voice for ElevenLabs Chat TTS &amp; Live Video Call:</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[65vh] overflow-y-auto pr-1">
               ${VOICE_CHANGER_PRESETS.map((v, i) => {
                 const active = v.id === state.settings.voiceChangerId;
@@ -3760,9 +4182,9 @@ IMPORTANT RULES:
           contentEl.innerHTML = `
             <div class="space-y-3 text-xs sm:text-sm text-slate-200">
               <p><strong>AXON AI</strong> — Intelligent Neural Workspace developed by <strong>DEVLOPER MRS</strong>.</p>
-              <p>• Synchronous Gemini Image Generation &amp; Photo Studio Editing</p>
+              <p>• Synchronous High-Res Image Generation &amp; Photo Studio Editing</p>
               <p>• Live 2026 Web Search, Weather, Maps &amp; Direct Website / GitHub Link Inspector</p>
-              <p>• Hands-Free Live Video Call &amp; 50 Natural Human Voices</p>
+              <p>• Hands-Free Live Video Call, ElevenLabs Voice Controls &amp; 100 UI Components</p>
             </div>
           `;
         }
@@ -3867,7 +4289,7 @@ IMPORTANT RULES:
         $('attachment-preview')?.classList.add('hidden');
       }
 
-      // ==================== CHAT & CALL HUMAN VOICE ENGINE ====================
+      // ==================== ELEVENLABS & NEURAL VOICE ENGINE (WITH LOADING & ERROR STATUS) ====================
       function populateVoicesDropdown() {
         if (!('speechSynthesis' in window)) return;
         availableVoices = window.speechSynthesis.getVoices() || [];
@@ -3899,11 +4321,22 @@ IMPORTANT RULES:
         }
       }
 
-      function updateElevenLabsPlayerBar(visible, titleText = '', subText = '') {
+      function updateElevenLabsPlayerBar(visible, titleText = '', subText = '', isError = false) {
         const bar = $('elevenlabs-player-bar');
         if (!bar) return;
         bar.classList.toggle('hidden', !visible);
-        if (titleText && $('el-player-voice-title')) $('el-player-voice-title').textContent = titleText;
+        const pulse = $('el-player-pulse');
+        if (pulse) {
+          pulse.className = isError
+            ? 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0'
+            : 'w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0';
+        }
+        if (titleText && $('el-player-voice-title')) {
+          $('el-player-voice-title').textContent = titleText;
+          $('el-player-voice-title').className = isError
+            ? 'text-xs font-bold text-rose-300 truncate'
+            : 'text-xs font-bold text-cyan-300 truncate';
+        }
         if (subText && $('el-player-status-sub')) $('el-player-status-sub').textContent = subText;
         if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = ttsPaused ? 'Resume' : 'Pause';
       }
@@ -3931,12 +4364,19 @@ IMPORTANT RULES:
         if (!activeSpeakingMsgId) return;
         ttsPaused = !ttsPaused;
         setRobotSpeakingVisual(!ttsPaused);
+        const preset = getActiveVoicePreset();
         if (activeAudioElement) {
-          if (ttsPaused) activeAudioElement.pause();
-          else activeAudioElement.play().catch(() => {});
+          if (ttsPaused) {
+            activeAudioElement.pause();
+            updateElevenLabsPlayerBar(true, `ElevenLabs Voice • ${preset.name} (Paused)`, `Part ${ttsQueueIndex + 1}/${ttsQueue.length}`);
+          } else {
+            activeAudioElement.play().catch(() => {});
+            updateElevenLabsPlayerBar(true, `ElevenLabs Voice • ${preset.name} (Playing)`, `Part ${ttsQueueIndex + 1}/${ttsQueue.length}`);
+          }
         } else if ('speechSynthesis' in window) {
           if (ttsPaused) window.speechSynthesis.pause();
           else window.speechSynthesis.resume();
+          updateElevenLabsPlayerBar(true, `Browser Voice • ${preset.name} (${ttsPaused ? 'Paused' : 'Playing'})`, `Part ${ttsQueueIndex + 1}/${ttsQueue.length}`);
         }
         renderMessages(false);
       }
@@ -3957,7 +4397,7 @@ IMPORTANT RULES:
         stopLiveVideoCallVoiceLoop();
 
         if (!isLiveCallOpen) {
-          updateElevenLabsPlayerBar(true, `AXON Neural Voice • ${preset.name}`, `Part ${ttsQueueIndex + 1}/${ttsQueue.length}`);
+          updateElevenLabsPlayerBar(true, `ElevenLabs Voice • ${preset.name} (Loading audio...)`, `Fetching Part ${ttsQueueIndex + 1}/${ttsQueue.length} from backend...`, false);
         } else if ($('call-voice-status')) {
           $('call-voice-status').textContent = 'AI Speaking...';
         }
@@ -3979,36 +4419,70 @@ IMPORTANT RULES:
               speed: speedVal
             })
           });
-          if (ttsRes.ok) {
-            const contentType = ttsRes.headers.get('content-type') || '';
-            let audioUrl = '';
-            if (contentType.includes('audio/')) {
-              const blob = await ttsRes.blob();
-              audioUrl = URL.createObjectURL(blob);
-            } else {
-              const json = await ttsRes.json();
-              audioUrl = json.audioUrl || (json.audioBase64 ? `data:audio/mpeg;base64,${json.audioBase64}` : '');
-            }
-            if (audioUrl) {
-              const audio = new Audio(audioUrl);
-              audio.playsInline = true;
-              audio.playbackRate = speedVal;
-              audio.volume = volumeVal;
-              activeAudioElement = audio;
-              audio.onended = () => { activeAudioElement = null; ttsQueueIndex++; if (!ttsPaused) playNextSpeechChunk(); };
-              audio.onerror = () => { activeAudioElement = null; playChunkWithBrowserFallback(chunkText, preset, speedVal, volumeVal); };
-              await audio.play();
-              return;
-            }
+
+          if (!ttsRes.ok) {
+            const errJson = await ttsRes.json().catch(() => ({}));
+            throw new Error(errJson.error || `Backend TTS endpoint (${ttsEndpoint}) returned ${ttsRes.status}`);
           }
+
+          const contentType = ttsRes.headers.get('content-type') || '';
+          let audioUrl = '';
+          if (contentType.includes('audio/')) {
+            const blob = await ttsRes.blob();
+            audioUrl = URL.createObjectURL(blob);
+          } else {
+            const json = await ttsRes.json();
+            if (json.error) throw new Error(json.error);
+            audioUrl = json.audioUrl || (json.audioBase64 ? `data:audio/mpeg;base64,${json.audioBase64}` : '');
+          }
+
+          if (!audioUrl) {
+            throw new Error('Backend TTS returned empty audio stream.');
+          }
+
+          const audio = new Audio(audioUrl);
+          audio.playsInline = true;
+          audio.playbackRate = speedVal;
+          audio.volume = volumeVal;
+          activeAudioElement = audio;
+
+          if (!isLiveCallOpen) {
+            updateElevenLabsPlayerBar(true, `ElevenLabs Voice • ${preset.name} (Playing)`, `Part ${ttsQueueIndex + 1}/${ttsQueue.length} • ${speedVal.toFixed(1)}x`, false);
+          }
+
+          audio.onended = () => {
+            if (audioUrl.startsWith('blob:')) URL.revokeObjectURL(audioUrl);
+            activeAudioElement = null;
+            ttsQueueIndex++;
+            if (!ttsPaused) playNextSpeechChunk();
+          };
+          audio.onerror = () => {
+            activeAudioElement = null;
+            updateElevenLabsPlayerBar(true, 'ElevenLabs Audio Playback Error — Using Fallback', 'Audio stream failed to decode', true);
+            playChunkWithBrowserFallback(chunkText, preset, speedVal, volumeVal);
+          };
+          await audio.play();
+          return;
         } catch (err) {
           if (err?.name === 'AbortError') return;
+          if (!isLiveCallOpen) {
+            updateElevenLabsPlayerBar(
+              true,
+              `ElevenLabs Endpoint Error (${err?.message || 'Unavailable'})`,
+              'Switching to device speech fallback...',
+              true
+            );
+          }
         }
         playChunkWithBrowserFallback(chunkText, preset, speedVal, volumeVal);
       }
 
       function playChunkWithBrowserFallback(chunkText, preset, speedVal, volumeVal) {
-        if (!('speechSynthesis' in window)) { stopSpeechPlayback(); return; }
+        if (!('speechSynthesis' in window)) {
+          showToast('Speech synthesis unavailable on this device.');
+          stopSpeechPlayback();
+          return;
+        }
         const utter = new SpeechSynthesisUtterance(chunkText);
         if (lockedVoiceObj) utter.voice = lockedVoiceObj;
         utter.lang = /[\u0900-\u097F]/.test(chunkText) ? 'hi-IN' : (preset.lang || 'en-US');
@@ -4036,7 +4510,50 @@ IMPORTANT RULES:
         playNextSpeechChunk();
       }
 
-      // ==================== LIVE VIDEO CALL ====================
+      // ==================== LIVE VIDEO CALL & WEBRTC AUDIO FIX ====================
+      function updateCallAudioBadge(text, ok = true) {
+        const b = $('call-audio-track-badge');
+        if (!b) return;
+        b.textContent = text;
+        b.className = ok
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/35'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40';
+      }
+
+      function toggleCallMicrophoneMute() {
+        if (!callStream) {
+          showToast('Microphone track not active.');
+          return;
+        }
+        const audioTracks = callStream.getAudioTracks();
+        if (!audioTracks.length) {
+          showToast('No local audio track found.');
+          return;
+        }
+        callMicMuted = !callMicMuted;
+        audioTracks.forEach(track => {
+          track.enabled = !callMicMuted;
+        });
+        const muteBtn = $('btn-call-mute');
+        if (muteBtn) {
+          muteBtn.className = callMicMuted
+            ? 'w-14 h-14 rounded-full bg-rose-600/30 hover:bg-rose-600/40 text-rose-300 border-2 border-rose-400 transition flex flex-col items-center justify-center shadow-lg'
+            : 'w-14 h-14 rounded-full bg-[#1c2538] hover:bg-slate-700 text-emerald-300 border-2 border-emerald-400/45 transition flex flex-col items-center justify-center shadow-lg';
+        }
+        updateCallAudioBadge(callMicMuted ? 'Mic Muted' : 'Mic Live (Unmuted)', !callMicMuted);
+        showToast(callMicMuted ? 'Microphone Muted' : 'Microphone Unmuted');
+      }
+
+      function attachRemoteAudioStream(remoteStream) {
+        const remoteAudio = $('call-remote-audio');
+        if (!remoteAudio || !remoteStream) return;
+        remoteAudio.srcObject = remoteStream;
+        remoteAudio.muted = false;
+        remoteAudio.volume = Number(state.settings.callVolume ?? 1.0);
+        remoteAudio.play().catch(() => {});
+      }
+      window.__axonAttachRemoteAudioStream = attachRemoteAudioStream;
+
       function captureCurrentCallFrameDataUrl() {
         const video = $('call-pip-video');
         const canvas = $('call-vision-canvas');
@@ -4071,7 +4588,7 @@ IMPORTANT RULES:
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) return;
         stopLiveVideoCallVoiceLoop();
-        if (isCallSpeakingNow || $('videocall-modal')?.classList.contains('hidden')) return;
+        if (isCallSpeakingNow || callMicMuted || $('videocall-modal')?.classList.contains('hidden')) return;
 
         callRecognition = new SpeechRec();
         callRecognition.continuous = true;
@@ -4079,7 +4596,7 @@ IMPORTANT RULES:
         callRecognition.lang = getActiveVoicePreset().lang || 'hi-IN';
 
         callRecognition.onresult = async (event) => {
-          if (isCallSpeakingNow) return;
+          if (isCallSpeakingNow || callMicMuted) return;
           let finalSpeech = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
             if (event.results[i].isFinal) finalSpeech += event.results[i][0].transcript;
@@ -4101,7 +4618,7 @@ IMPORTANT RULES:
                 })
               });
               const data = await res.json().catch(() => ({}));
-              const replyText = enforceHindiGenderGrammar(data.reply || (getEffectiveGrammarGender() === 'female' ? 'जी, मैं आपकी बात सुन रही हूँ।' : 'जी, मैं आपकी बात सुन रहा हूँ।'));
+              const replyText = enforceHindiGenderGrammar(data.reply || (getEffectiveGrammarGender() === 'female' ? 'जी, मैं कर दूँगी। बताइए मैं आपकी क्या मदद कर सकती हूँ?' : 'जी, मैं कर दूँगा। बताइए मैं आपकी क्या मदद कर सकता हूँ?'));
               if ($('call-caption')) $('call-caption').textContent = replyText;
               speakText(replyText);
             } catch (e) {
@@ -4115,7 +4632,7 @@ IMPORTANT RULES:
         };
 
         callRecognition.onend = () => {
-          if (!$('videocall-modal')?.classList.contains('hidden') && !isCallSpeakingNow) {
+          if (!$('videocall-modal')?.classList.contains('hidden') && !isCallSpeakingNow && !callMicMuted) {
             try { callRecognition.start(); } catch (e) {}
           }
         };
@@ -4132,17 +4649,62 @@ IMPORTANT RULES:
 
       async function startCallCameraStream() {
         const pip = $('call-pip-video');
-        if (callStream) { callStream.getTracks().forEach(t => t.stop()); callStream = null; }
+        const reportEl = $('call-webrtc-report');
+        if (callStream) {
+          callStream.getTracks().forEach(t => t.stop());
+          callStream = null;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          updateCallAudioBadge('Media API Unsupported', false);
+          if (reportEl) {
+            reportEl.textContent = 'WebRTC Notice: Browser does not support getUserMedia audio/video capture.';
+            reportEl.classList.remove('hidden');
+          }
+          return;
+        }
         try {
           callStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: callFacingMode, width: { ideal: 640 }, height: { ideal: 480 } },
             audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
           });
-          if (pip) { pip.srcObject = callStream; pip.classList.remove('hidden'); }
+
+          const audioTracks = callStream.getAudioTracks();
+          if (audioTracks.length > 0) {
+            audioTracks.forEach(t => { t.enabled = !callMicMuted; });
+            updateCallAudioBadge(`Mic Active (${audioTracks[0].label || 'Local Track'})`, true);
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) {
+                if (callAudioContext) { try { callAudioContext.close(); } catch (e) {} }
+                callAudioContext = new AudioCtx();
+                const srcNode = callAudioContext.createMediaStreamSource(callStream);
+                callMicAnalyser = callAudioContext.createAnalyser();
+                srcNode.connect(callMicAnalyser);
+              }
+            } catch (e) {}
+          } else {
+            updateCallAudioBadge('No Mic Track Found', false);
+          }
+
+          if (pip) {
+            pip.srcObject = callStream;
+            pip.muted = true;
+            pip.classList.remove('hidden');
+          }
           if ($('call-camera-mode-badge')) $('call-camera-mode-badge').textContent = callFacingMode === 'user' ? 'Front Camera' : 'Back Camera';
+          if (reportEl) {
+            reportEl.textContent = 'Audio Mode: HTTP Turn-Based ElevenLabs TTS + Local Mic Active (No persistent WebRTC peer signaling route in server.js).';
+            reportEl.classList.remove('hidden');
+          }
           clearInterval(callVisionLoopTimer);
           callVisionLoopTimer = setInterval(() => runBackgroundLiveVisionPulse(), 3500);
-        } catch (e) {}
+        } catch (err) {
+          updateCallAudioBadge('Mic Permission Blocked', false);
+          if (reportEl) {
+            reportEl.textContent = `Microphone/Camera Permission Error: ${err?.message || 'Permission denied by browser.'}`;
+            reportEl.classList.remove('hidden');
+          }
+        }
       }
 
       async function openVideoCallModal() {
@@ -4150,11 +4712,12 @@ IMPORTANT RULES:
         $('plus-menu')?.classList.add('hidden');
         $('videocall-modal')?.classList.remove('hidden');
         callSeconds = 0;
+        callMicMuted = false;
         updateVoiceChangerBadge();
         await startCallCameraStream();
         const welcomeGreeting = getEffectiveGrammarGender() === 'female'
-          ? 'नमस्ते, मैं आपकी लाइव कॉल पर हूँ, बताइए मैं क्या मदद कर सकती हूँ?'
-          : 'नमस्ते, मैं आपकी लाइव कॉल पर हूँ, बताइए मैं क्या मदद कर सकता हूँ?';
+          ? 'नमस्ते, मैं कर दूँगी — बताइए लाइव कॉल पर मैं आपकी क्या मदद कर सकती हूँ?'
+          : 'नमस्ते, मैं कर दूँगा — बताइए लाइव कॉल पर मैं आपकी क्या मदद कर सकता हूँ?';
         if ($('call-caption')) $('call-caption').textContent = welcomeGreeting;
         speakText(welcomeGreeting);
         clearInterval(callInterval);
@@ -4171,7 +4734,24 @@ IMPORTANT RULES:
         clearInterval(callVisionLoopTimer);
         stopLiveVideoCallVoiceLoop();
         stopSpeechPlayback();
-        if (callStream) { callStream.getTracks().forEach(t => t.stop()); callStream = null; }
+        if (callStream) {
+          callStream.getTracks().forEach(t => {
+            try { t.stop(); } catch (e) {}
+          });
+          callStream = null;
+        }
+        if (callAudioContext) {
+          try { callAudioContext.close(); } catch (e) {}
+          callAudioContext = null;
+        }
+        const pip = $('call-pip-video');
+        if (pip) pip.srcObject = null;
+        const remoteAudio = $('call-remote-audio');
+        if (remoteAudio) {
+          remoteAudio.pause();
+          remoteAudio.srcObject = null;
+        }
+        callMicMuted = false;
         $('videocall-modal')?.classList.add('hidden');
       }
 
@@ -4300,11 +4880,12 @@ IMPORTANT RULES:
 
       // ==================== SYNCHRONOUS GEMINI IMAGE GENERATION & PHOTO STUDIO ====================
       async function requestSynchronousGeminiImage(promptText, signal) {
+        const enhancedPrompt = `${promptText}, ultra high resolution, studio lighting, crisp sharp details, masterpiece quality`;
         const res = await fetch('/api/image-generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal,
-          body: JSON.stringify({ prompt: promptText })
+          body: JSON.stringify({ prompt: enhancedPrompt })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -4324,7 +4905,7 @@ IMPORTANT RULES:
           signal,
           body: JSON.stringify({
             imageBase64: dataUrl,
-            prompt: promptText,
+            prompt: `${promptText}, high-quality studio finish`,
             mode: 'photo-studio-edit'
           })
         });
@@ -4374,8 +4955,22 @@ IMPORTANT RULES:
           return;
         }
         const input = $('chat-input');
-        const text = (overrideText || input.value || '').trim();
+        let text = (overrideText || input.value || '').trim();
         let attachment = overrideAttachment ? { ...overrideAttachment } : (state.pendingAttachment ? { ...state.pendingAttachment } : null);
+
+        // Auto-convert user message > 2,000 words into a downloadable/attachable file
+        if (text && countWords(text) > AUTO_FILE_WORD_THRESHOLD && !attachment) {
+          const wordTotal = countWords(text);
+          const autoFileName = `user-long-message-${Date.now()}.txt`;
+          attachment = {
+            type: 'file',
+            name: autoFileName,
+            size: `${wordTotal.toLocaleString()} words • Auto File`,
+            textContent: text
+          };
+          text = `Please read and process my attached 2,000+ word document (${autoFileName}).`;
+          showToast(`Message exceeded 2,000 words — automatically converted to ${autoFileName}`);
+        }
 
         if (!attachment && screenVisionActive) {
           const liveScreenFrame = captureLiveScreenFrameDataUrl();
@@ -4410,10 +5005,10 @@ IMPORTANT RULES:
         state.isGenerating = true;
         updateSendButtonState(true);
 
-        if (/\b(generate image|create image|draw|photo banao|image banao|picture banao|tasveer)\b/i.test(text)) {
+        if (/\b(generate image|create image|draw|image banao|photo banao|picture banao|tasveer)\b/i.test(text)) {
           state.liveSideStatus = 'Creating your image...';
         } else if (/\b(generate video|create video|video banao|vfx|cgi|video edit)\b/i.test(text)) {
-          state.liveSideStatus = 'Checking Video / VFX Engine...';
+          state.liveSideStatus = 'Creating your Video...';
         } else if (/\b(web search|latest news|breaking news|taaja news|taja news|taza khabar|news|2026)\b/i.test(text)) {
           state.liveSideStatus = 'REAL SEARCH';
         } else if (/https?:\/\/[^\s]+/i.test(text)) {
@@ -4439,6 +5034,19 @@ IMPORTANT RULES:
           if (isSingleWordRequested(text)) {
             const firstWord = finalReply.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, ' ').trim().split(/\s+/)[0];
             if (firstWord) finalReply = firstWord;
+          }
+
+          // Auto-convert AI response > 2,000 words into downloadable file card
+          const replyWordCount = countWords(finalReply);
+          if (replyWordCount > AUTO_FILE_WORD_THRESHOLD && !finalReply.includes('[AXON_AUTO_FILE:')) {
+            const codeMatch = finalReply.match(/```(\w+)?\n?([\s\S]*?)```/);
+            const extMap = { html: 'html', javascript: 'js', js: 'js', python: 'py', py: 'py', css: 'css', json: 'json', java: 'java', cpp: 'cpp' };
+            const detectedLang = (codeMatch?.[1] || 'txt').toLowerCase();
+            const fileExt = extMap[detectedLang] || 'txt';
+            const rawExportPayload = codeMatch ? codeMatch[2].trim() : finalReply;
+            const autoAiFileName = `axon-generated-${Date.now()}.${fileExt}`;
+            const fileCardToken = `[AXON_AUTO_FILE: ${autoAiFileName} | ${detectedLang.toUpperCase()} | ${encodeURIComponent(rawExportPayload)}]`;
+            finalReply = `${fileCardToken}\n\n${finalReply}`;
           }
 
           chat.messages.push({
@@ -4483,8 +5091,8 @@ IMPORTANT RULES:
           if (explicitCmdLang.includes('Hindi')) {
             return {
               text: isFem
-                ? 'ठीक है, अब से जब तक आप भाषा बदलने के लिए नहीं कहेंगे, मैं लगातार **हिन्दी** में ही लिखूँगी। बताइए मैं आपकी क्या मदद कर सकती हूँ?'
-                : 'ठीक है, अब से जब तक आप भाषा बदलने के लिए नहीं कहेंगे, मैं लगातार **हिन्दी** में ही लिखूँगा। बताइए मैं आपकी क्या मदद कर सकता हूँ?',
+                ? 'ठीक है, मैं कर दूँगी — अब से मैं लगातार **हिन्दी** में ही लिखूँगी। बताइए मैं आपकी क्या मदद कर सकती हूँ?'
+                : 'ठीक है, मैं कर दूँगा — अब से मैं लगातार **हिन्दी** में ही लिखूँगा। बताइए मैं आपकी क्या मदद कर सकता हूँ?',
               sideStatus: 'Language Locked: हिन्दी'
             };
           }
@@ -4557,11 +5165,11 @@ IMPORTANT RULES:
           return { text: `**Image bangyi**\n\n[AXON_GENERATED_IMAGE: ${outUrl} | ${encodeURIComponent(userText)}]`, sideStatus: 'Image bangyi' };
         }
 
-        // 6. Gemini Image Generation (Synchronous /api/image-generate — NO polling)
+        // 6. Gemini Image Generation (Synchronous /api/image-generate)
         const isImageGenRequest = !attachment && /\b(generate image|create image|draw|image bana|photo bana|picture bana|tasveer bana|picture of)\b/i.test(lower);
         if (isImageGenRequest) {
           const cleanPrompt = userText.replace(/^(mujhe|ek|please|pls|generate image|create image|draw|image banao|photo banao)\s*:?\s*/gi, '').trim() || userText;
-          showInChatMediaLoadingCard('create-image', 'Creating your image...', 'Gemini Image Engine (/api/image-generate)', 55);
+          showInChatMediaLoadingCard('create-image', 'Creating your image...', 'High-Resolution Image Engine (/api/image-generate)', 55);
           const url = await requestSynchronousGeminiImage(cleanPrompt, signal);
           showInChatMediaLoadingCard('create-image', 'Image bangyi', 'Completed', 100);
           return { text: `**Image bangyi**\n\n[AXON_GENERATED_IMAGE: ${url} | ${encodeURIComponent(cleanPrompt)}]`, sideStatus: 'Image bangyi' };
@@ -4594,24 +5202,26 @@ IMPORTANT RULES:
           }
         }
 
-        // 8. Video Generation / Video Editing (Honest error when backend endpoint is not yet implemented)
+        // 8. Video Generation / Video Editing
         const isVideoEditRequest = attachment?.type === 'video' && /\b(vfx|edit|cgi|effect|filter|badlo|trim)\b/i.test(lower);
         const isVideoGenRequest = !attachment && /\b(video do|video banao|generate video|create video)\b/i.test(lower);
         if (isVideoEditRequest || isVideoGenRequest) {
           const endpoint = isVideoEditRequest ? '/api/edit-video' : '/api/generate-video';
+          showInChatMediaLoadingCard('create-video', 'Creating your Video...', `Connecting to ${endpoint}`, 40);
           const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal,
-            body: JSON.stringify({ video: isVideoEditRequest ? attachment.dataUrl : undefined, prompt: userText, vfx: true })
+            body: JSON.stringify({ video: isVideoEditRequest ? attachment.dataUrl : undefined, prompt: `${userText}, high quality 4k cinematic`, vfx: true })
           });
           if (res.status === 404) {
-            throw new Error(`Backend endpoint "${endpoint}" is not added to server.js yet. Please add a video generation/editing route in server.js to enable video rendering.`);
+            throw new Error(`Backend endpoint "${endpoint}" is not configured in server.js yet.`);
           }
           const vData = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(vData.error || `Video service returned status ${res.status}.`);
           const vUrl = vData.videoUrl || vData.url || '';
           if (!vUrl) throw new Error(`Backend endpoint "${endpoint}" did not return a playable videoUrl.`);
+          showInChatMediaLoadingCard('create-video', 'Video bangayi', 'Completed', 100);
           return { text: `**Video bangayi**\n\n[AXON_GENERATED_VIDEO: ${vUrl} | ${encodeURIComponent(userText)}]`, sideStatus: 'Video bangayi' };
         }
 
@@ -4828,6 +5438,12 @@ IMPORTANT RULES:
         $('chat-messages')?.addEventListener('scroll', handleChatUserScroll, { passive: true });
         $('btn-fast-scroll-down')?.addEventListener('click', fastScrollChatToBottom);
 
+        // Sidebar chat search bar
+        $('sidebar-chat-search')?.addEventListener('input', (e) => {
+          state.chatSearchFilter = e.target.value || '';
+          renderSidebarChats();
+        });
+
         // Voice Player & Dictation Controls
         $('btn-el-pause-resume')?.addEventListener('click', togglePauseResumeSpeech);
         $('btn-el-stop')?.addEventListener('click', stopSpeechPlayback);
@@ -4837,11 +5453,43 @@ IMPORTANT RULES:
         $('menu-screen-vision')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); startLiveScreenVision(); });
         $('btn-stop-screen-vision')?.addEventListener('click', stopLiveScreenVision);
 
-        // Studio & Calculator Launchers
+        // Studio, Calculator & 100 UI Kit Launchers
         $('btn-header-studio')?.addEventListener('click', () => openStudioModal('image-gen'));
         $('btn-sidebar-studio')?.addEventListener('click', () => { closeSidebarMobile(); openStudioModal('image-gen'); });
         $('menu-photo-studio')?.addEventListener('click', () => openStudioModal('photo-edit'));
         $('btn-close-studio')?.addEventListener('click', closeStudioModal);
+
+        $('btn-sidebar-uikit')?.addEventListener('click', () => {
+          closeSidebarMobile();
+          $('ui-components-modal')?.classList.remove('hidden');
+          renderRichMathAndDiagramsInDom();
+        });
+        $('menu-ui-showcase')?.addEventListener('click', () => {
+          $('plus-menu')?.classList.add('hidden');
+          $('ui-components-modal')?.classList.remove('hidden');
+          renderRichMathAndDiagramsInDom();
+        });
+        $('btn-close-uikit')?.addEventListener('click', () => $('ui-components-modal')?.classList.add('hidden'));
+
+        document.querySelectorAll('.ui-tab-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const filter = btn.dataset.uiFilter;
+            document.querySelectorAll('.ui-tab-pill').forEach(b => {
+              b.className = b === btn
+                ? 'ui-tab-pill px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shrink-0'
+                : 'ui-tab-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 shrink-0';
+            });
+            document.querySelector('.ui-sec-cards')?.classList.toggle('hidden', filter !== 'all' && filter !== 'cards');
+            document.querySelector('.ui-sec-data')?.classList.toggle('hidden', filter !== 'all' && filter !== 'data');
+            document.querySelector('.ui-sec-controls')?.classList.toggle('hidden', filter !== 'all' && filter !== 'controls');
+          });
+        });
+
+        // Fullscreen Media Lightbox close handlers
+        $('btn-close-fullscreen-media')?.addEventListener('click', closeFullscreenMedia);
+        $('fullscreen-media-modal')?.addEventListener('click', (e) => {
+          if (e.target === $('fullscreen-media-modal')) closeFullscreenMedia();
+        });
 
         $('btn-header-calc')?.addEventListener('click', openCalculatorModal);
         $('btn-sidebar-calc')?.addEventListener('click', () => { closeSidebarMobile(); openCalculatorModal(); });
@@ -5102,6 +5750,45 @@ IMPORTANT RULES:
         });
 
         $('chat-messages')?.addEventListener('click', (e) => {
+          // Clickable images & videos -> open in Fullscreen Lightbox
+          const mediaEl = e.target.closest('.axon-clickable-media');
+          if (mediaEl) {
+            e.preventDefault();
+            const mType = mediaEl.dataset.fullscreenType || (mediaEl.tagName === 'VIDEO' ? 'video' : 'image');
+            const mSrc = mediaEl.currentSrc || mediaEl.src;
+            const mCap = mediaEl.dataset.fullscreenCaption || 'Media Preview';
+            openFullscreenMedia(mSrc, mType, mCap);
+            return;
+          }
+
+          const vidFsBtn = e.target.closest('.btn-open-video-fullscreen');
+          if (vidFsBtn) {
+            openFullscreenMedia(vidFsBtn.dataset.videoSrc, 'video', vidFsBtn.dataset.videoCap || 'AXON Video');
+            return;
+          }
+
+          const dlAutoFile = e.target.closest('.btn-download-autofile');
+          if (dlAutoFile) {
+            const content = decodeURIComponent(dlAutoFile.dataset.fileContent || '');
+            const fname = dlAutoFile.dataset.fileName || `axon-file-${Date.now()}.txt`;
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fname;
+            a.click();
+            URL.revokeObjectURL(url);
+            return;
+          }
+
+          const copyAutoFile = e.target.closest('.btn-copy-autofile');
+          if (copyAutoFile) {
+            const content = decodeURIComponent(copyAutoFile.dataset.fileContent || '');
+            navigator.clipboard?.writeText(content);
+            showToast('Full 2,000+ word file copied!');
+            return;
+          }
+
           const starter = e.target.closest('.starter-prompt');
           if (starter) { $('chat-input').value = starter.dataset.prompt; sendChatMessage(); return; }
 
@@ -5205,13 +5892,14 @@ IMPORTANT RULES:
         $('chat-input')?.addEventListener('input', function () {
           let val = this.value || '';
           const counterEl = $('char-counter-bar');
+          const wordCnt = countWords(val);
 
-          if (val.length > MAX_COMPOSER_CHARS) {
-            const fileName = `axon-large-document-${Date.now()}.txt`;
+          if (wordCnt > AUTO_FILE_WORD_THRESHOLD || val.length > MAX_COMPOSER_CHARS) {
+            const fileName = `axon-long-input-${Date.now()}.txt`;
             state.pendingAttachment = {
               type: 'file',
               name: fileName,
-              size: `${val.length.toLocaleString()} characters`,
+              size: `${wordCnt.toLocaleString()} words • ${val.length.toLocaleString()} chars`,
               textContent: val
             };
             this.value = '';
@@ -5219,14 +5907,14 @@ IMPORTANT RULES:
             $('axon-pill-composer')?.classList.remove('multiline-mode');
             if (counterEl) counterEl.classList.add('hidden');
             showAttachmentPreview();
-            showToast(`Text exceeded 35,000 characters — converted automatically into ${fileName}`);
+            showToast(`Text exceeded 2,000 words — converted automatically into ${fileName}`);
             return;
           }
 
           if (counterEl) {
             if (val.length > 0) {
               counterEl.classList.remove('hidden');
-              counterEl.textContent = `${val.length.toLocaleString()} / 35,000`;
+              counterEl.textContent = `${wordCnt.toLocaleString()} words • ${val.length.toLocaleString()} / 35,000 chars`;
             } else {
               counterEl.classList.add('hidden');
             }
@@ -5235,7 +5923,8 @@ IMPORTANT RULES:
           autoResizeComposer();
         });
 
-        // Live Video Call 3 Buttons
+        // Live Video Call 4 Buttons
+        $('btn-call-mute')?.addEventListener('click', toggleCallMicrophoneMute);
         $('btn-end-call')?.addEventListener('click', closeVideoCallModal);
         $('btn-call-flip')?.addEventListener('click', async () => {
           callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
@@ -5253,76 +5942,130 @@ IMPORTANT RULES:
         });
 
         // Camera Screen Buttons
-        $('btn-camera-flip-main')?.addEventListener('click', () => {
-          liveCameraFacingMode = liveCameraFacingMode === 'user' ? 'environment' : 'user';
-          openLiveCameraModal();
+                // Camera Screen Buttons
+        $('btn-camera-flip-main')?.addEventListener('click', async () => {
+          liveCameraFacingMode = liveCameraFacingMode === 'environment' ? 'user' : 'environment';
+          await openLiveCameraModal();
+          showToast(liveCameraFacingMode === 'user' ? 'Front Camera' : 'Back Camera');
         });
         $('btn-camera-capture')?.addEventListener('click', captureFromLiveCameraModal);
         $('btn-close-camera')?.addEventListener('click', closeLiveCameraModal);
 
-        $('btn-theme-dark')?.addEventListener('click', () => { state.settings.theme = 'dark'; applyAppearance(); saveState(); });
-        $('btn-theme-light')?.addEventListener('click', () => { state.settings.theme = 'light'; applyAppearance(); saveState(); });
-        $('btn-theme-premium')?.addEventListener('click', () => { state.settings.theme = 'premium'; applyAppearance(); saveState(); });
-        $('toggle-autoscroll')?.addEventListener('click', () => { state.settings.autoScroll = !state.settings.autoScroll; renderToggles(); saveState(); });
-        $('toggle-simple-lang')?.addEventListener('click', () => {
-          state.settings.simpleLanguageMode = !state.settings.simpleLanguageMode;
-          renderToggles();
-          saveState();
-          showToast(state.settings.simpleLanguageMode ? 'Simple-Language Mode ON' : 'Simple-Language Mode OFF');
-        });
-        $('toggle-accessible-font')?.addEventListener('click', () => {
-          state.settings.accessibleFont = !state.settings.accessibleFont;
-          renderToggles();
-          saveState();
-          showToast(state.settings.accessibleFont ? 'Dyslexia-Friendly Spacing ON' : 'Default Spacing Restored');
+        // Quick Action Bar (Share, Copy, Save, Regenerate)
+        $('btn-quick-share')?.addEventListener('click', async () => {
+          const chat = getActiveChat();
+          const lastAssistant = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
+          if (!lastAssistant) return showToast('Nothing to share yet.');
+          const shareText = lastAssistant.text.replace(/\[[^\]]*\]/g, '').trim();
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: 'AXON AI Response', text: shareText });
+              return;
+            } catch (e) {}
+          }
+          navigator.clipboard?.writeText(shareText);
+          showToast('Response copied for sharing!');
         });
 
         $('btn-quick-copy')?.addEventListener('click', () => {
           const chat = getActiveChat();
-          const lastAi = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
-          if (lastAi) { navigator.clipboard?.writeText(lastAi.text); showToast('Last response copied'); }
+          const lastAssistant = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
+          if (!lastAssistant) return showToast('Nothing to copy yet.');
+          navigator.clipboard?.writeText(lastAssistant.text);
+          showToast('Latest AI response copied!');
         });
-        $('btn-quick-save')?.addEventListener('click', () => { saveState(); showToast('Workspace saved'); });
+
+        $('btn-quick-save')?.addEventListener('click', () => {
+          const chat = getActiveChat();
+          const lastAssistant = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
+          if (!lastAssistant) return showToast('Nothing to save yet.');
+          saveLongTermMemory(lastAssistant.text.slice(0, 240), ['saved-response']);
+          showToast('Saved to Long-Term Memory!');
+        });
+
         $('btn-quick-regen')?.addEventListener('click', () => {
           const chat = getActiveChat();
-          if (!chat || !chat.messages.length || state.isGenerating) return;
-          const lastUser = [...chat.messages].reverse().find(m => m.role === 'user');
-          if (!lastUser) return;
+          if (!chat || !chat.messages.length) return showToast('No prompt to regenerate.');
+          const lastUserMsg = [...chat.messages].reverse().find(m => m.role === 'user');
+          if (!lastUserMsg) return showToast('No previous prompt found.');
           if (chat.messages[chat.messages.length - 1]?.role === 'assistant') {
             chat.messages.pop();
           }
-          sendChatMessage(lastUser.text);
+          sendChatMessage(lastUserMsg.text, lastUserMsg.attachment || null);
         });
-        $('btn-quick-share')?.addEventListener('click', () => {
-          const chat = getActiveChat();
-          const transcript = (chat?.messages || [])
-            .map(m => `${m.role === 'user' ? 'User' : 'AXON AI'}: ${m.text}`)
-            .join('\n\n');
-          if (navigator.share && transcript) {
-            navigator.share({ title: chat?.title || 'AXON AI Chat', text: transcript }).catch(() => {});
-          } else if (transcript) {
-            navigator.clipboard?.writeText(transcript);
-            showToast('Full chat transcript copied to share!');
-          } else {
-            showToast('Start a conversation first to share.');
+
+        // Theme & Settings Switch Toggles
+        $('btn-theme-dark')?.addEventListener('click', () => {
+          state.settings.theme = 'dark';
+          saveState();
+          applyAppearance();
+          showToast('Dark Theme Active');
+        });
+        $('btn-theme-light')?.addEventListener('click', () => {
+          state.settings.theme = 'light';
+          saveState();
+          applyAppearance();
+          showToast('Light Theme Active');
+        });
+        $('btn-theme-premium')?.addEventListener('click', () => {
+          state.settings.theme = 'premium';
+          saveState();
+          applyAppearance();
+          showToast('Premium Theme Active');
+        });
+
+        $('toggle-autoscroll')?.addEventListener('click', () => {
+          state.settings.autoScroll = !state.settings.autoScroll;
+          saveState();
+          renderToggles();
+        });
+        $('toggle-simple-lang')?.addEventListener('click', () => {
+          state.settings.simpleLanguageMode = !state.settings.simpleLanguageMode;
+          saveState();
+          renderToggles();
+          showToast(state.settings.simpleLanguageMode ? 'Simple-Language Mode ON' : 'Simple-Language Mode OFF');
+        });
+        $('toggle-accessible-font')?.addEventListener('click', () => {
+          state.settings.accessibleFont = !state.settings.accessibleFont;
+          saveState();
+          renderToggles();
+          showToast(state.settings.accessibleFont ? 'Dyslexia-Friendly Spacing ON' : 'Default Spacing');
+        });
+
+        // Keyboard ESC handler for Modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeFullscreenMedia();
+            closeCalculatorModal();
+            closeStudioModal();
+            closeLiveCameraModal();
+            $('ui-components-modal')?.classList.add('hidden');
+            $('google-picker-modal')?.classList.add('hidden');
+            $('plus-menu')?.classList.add('hidden');
+            $('chat-context-menu')?.classList.add('hidden');
           }
         });
       }
 
-      function init() {
-        loadStateForCurrentUser();
-        applyAppearance();
-        bindEvents();
+      // ==================== BOOTSTRAP INITIALIZATION ====================
+      function initApp() {
         if ('speechSynthesis' in window) {
-          window.speechSynthesis.onvoiceschanged = populateVoicesDropdown;
           populateVoicesDropdown();
+          window.speechSynthesis.onvoiceschanged = populateVoicesDropdown;
         }
-        initializeFirebaseAuth();
-        setTimeout(() => dismissSplashToLogin(), 1500);
+        bindEvents();
+        applyAppearance();
+        const fbOk = initializeFirebaseAuth();
+        setTimeout(() => {
+          if (!splashDismissed) dismissSplashToLogin();
+        }, fbOk ? 1750 : 1200);
       }
 
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-      else init();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
     })();
   </script>
 </body>
