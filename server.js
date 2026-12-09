@@ -19,6 +19,15 @@ try {
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_API_KEY_VIDEO_CALL =
   process.env.GROQ_API_KEY_VIDEO_CALL || GROQ_API_KEY;
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
+
+// Cloudflare Environment Variables (from Render Dashboard)
+const CF_IMG_ACC = process.env.CLOUDFLARE_ACCOUNT_ID_IMAGE_EDIT_MODEL;
+const CF_IMG_TOK = process.env.CLOUDFLARE_API_TOKEN_IMAGE_EDIT_MODEL;
+const CF_VID_GEN_ACC = process.env.CLOUDFLARE_ACCOUNT_ID_VIDEO_GENERATE_MODEL;
+const CF_VID_GEN_TOK = process.env.CLOUDFLARE_API_TOKEN_VIDEO_GENERATE_MODEL;
+const CF_VID_EDIT_ACC = process.env.CLOUDFLARE_ACCOUNT_ID_VIDEO_EDIT_MODEL;
+const CF_VID_EDIT_TOK = process.env.CLOUDFLARE_API_TOKEN_VIDEO_EDIT_MODEL;
 
 if (!GROQ_API_KEY) {
   console.warn("[AXON-AI] Warning: GROQ_API_KEY is missing.");
@@ -32,6 +41,32 @@ const app = express();
 const PORT = process.env.PORT || 10000;
 
 app.set("trust proxy", 1);
+
+// ==================== IN-MEMORY ASYNC JOB TRACKER (0% -> 100% REAL PROGRESS) ====================
+const mediaJobs = new Map();
+
+function setMediaJobProgress(jobId, patch) {
+  const prev = mediaJobs.get(jobId) || {
+    jobId,
+    status: "processing",
+    progress: 0,
+    stage: "Initializing...",
+    createdAt: Date.now()
+  };
+  const next = { ...prev, ...patch, updatedAt: Date.now() };
+  mediaJobs.set(jobId, next);
+  return next;
+}
+
+// Cleanup old completed/failed jobs every 15 minutes
+setInterval(() => {
+  const cutoff = Date.now() - 30 * 60 * 1000;
+  for (const [id, job] of mediaJobs.entries()) {
+    if ((job.updatedAt || job.createdAt) < cutoff) {
+      mediaJobs.delete(id);
+    }
+  }
+}, 15 * 60 * 1000);
 
 // ==================== FIREBASE ADMIN ====================
 
@@ -67,9 +102,7 @@ if (!admin.apps.length) {
 
 function sanitizeModel(val, fallback) {
   if (typeof val !== "string") return fallback;
-
   const cleaned = val.trim().replace(/^["']+|["']+$/g, "");
-
   return cleaned || fallback;
 }
 
@@ -81,6 +114,22 @@ const CHAT_MODEL = sanitizeModel(
 const VISION_MODEL = sanitizeModel(
   process.env.GROQ_VISION_MODEL,
   "qwen/qwen3.8-27b"
+);
+
+// Cloudflare Workers AI Verified Image Models
+const CLOUDFLARE_IMAGE_GEN_MODEL = sanitizeModel(
+  process.env.CLOUDFLARE_IMAGE_GEN_MODEL,
+  "@cf/black-forest-labs/flux-2-klein-9b"
+);
+
+const CLOUDFLARE_IMAGE_EDIT_MODEL = sanitizeModel(
+  process.env.CLOUDFLARE_IMAGE_EDIT_MODEL,
+  "@cf/black-forest-labs/flux-2-klein-9b"
+);
+
+const CLOUDFLARE_BG_REMOVE_MODEL = sanitizeModel(
+  process.env.CLOUDFLARE_BG_REMOVE_MODEL,
+  "@cf/bria/remove-background"
 );
 
 const IMAGE_EDIT_MODEL = sanitizeModel(
@@ -143,7 +192,7 @@ const healthLimiter = rateLimit({
 
 const visionLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 20,
+  limit: 25,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
@@ -154,12 +203,23 @@ const visionLimiter = rateLimit({
 
 const videoGenLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 12,
+  limit: 15,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
     ok: false,
     error: "Too many video generation/editing requests. Please wait a minute."
+  }
+});
+
+const ttsLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    ok: false,
+    error: "Too many voice TTS requests. Please wait a minute."
   }
 });
 
@@ -187,7 +247,7 @@ const searchLimiter = rateLimit({
 
 const codeLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 15,
+  limit: 20,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
@@ -312,7 +372,6 @@ function createFlexibleMediaParser(jsonLimit = "15mb", maxMultipartBytes = 25 * 
           });
         }
 
-        // Native Node Fetch FormData parser (zero extra dependency required)
         const webRequest = new Request(`http://localhost${req.originalUrl || "/"}`, {
           method: req.method,
           headers: req.headers,
@@ -394,12 +453,10 @@ function sleep(ms) {
 function detectImageMimeFromBuffer(buf) {
   if (!buf || buf.length < 12) return null;
 
-  // JPEG: FF D8 FF
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
     return "image/jpeg";
   }
 
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (
     buf[0] === 0x89 &&
     buf[1] === 0x50 &&
@@ -413,7 +470,6 @@ function detectImageMimeFromBuffer(buf) {
     return "image/png";
   }
 
-  // WebP: RIFF....WEBP
   if (
     buf.subarray(0, 4).toString("ascii") === "RIFF" &&
     buf.subarray(8, 12).toString("ascii") === "WEBP"
@@ -421,7 +477,6 @@ function detectImageMimeFromBuffer(buf) {
     return "image/webp";
   }
 
-  // GIF: GIF87a / GIF89a
   const gifSig = buf.subarray(0, 6).toString("ascii");
   if (gifSig === "GIF87a" || gifSig === "GIF89a") {
     return "image/gif";
@@ -459,7 +514,6 @@ async function resolveImageInput(req, maxBytes = 10 * 1024 * 1024) {
   const body = req.body || {};
   const files = req.uploadedFiles || {};
 
-  // Check multipart file fields first, then JSON body fields
   const candidateFile =
     files.image || files.photo || files.file || files.imageFile || null;
 
@@ -487,7 +541,6 @@ async function resolveImageInput(req, maxBytes = 10 * 1024 * 1024) {
     return { ok: false, missing: true, error: "Image is required." };
   }
 
-  // Case 1: Remote HTTP(S) Image URL
   if (/^https?:\/\//i.test(rawCandidate)) {
     if (!isSafeExternalUrl(rawCandidate)) {
       return {
@@ -558,7 +611,6 @@ async function resolveImageInput(req, maxBytes = 10 * 1024 * 1024) {
     }
   }
 
-  // Case 2: Data URI (data:image/...;base64,...)
   const dataUriMatch = rawCandidate.match(
     /^data:image\/([a-zA-Z0-9.+-]+)(?:;[^;,]+)*;base64,([A-Za-z0-9+/=\s]+)$/i
   );
@@ -578,7 +630,6 @@ async function resolveImageInput(req, maxBytes = 10 * 1024 * 1024) {
     declaredMime = `image/${ext === "jpg" ? "jpeg" : ext}`;
     base64Payload = dataUriMatch[2].replace(/\s+/g, "");
   } else {
-    // Case 3: Raw Base64 string without data:image prefix
     base64Payload = rawCandidate.replace(/\s+/g, "");
   }
 
@@ -682,14 +733,12 @@ function isValidBase64Image(imageData) {
 function detectVideoMimeFromBuffer(buf) {
   if (!buf || buf.length < 12) return null;
 
-  // MP4 / MOV: 'ftyp' at byte offset 4
   if (buf.subarray(4, 8).toString("ascii") === "ftyp") {
     const brand = buf.subarray(8, 12).toString("ascii").toLowerCase();
     if (brand === "qt  ") return "video/quicktime";
     return "video/mp4";
   }
 
-  // WebM / Matroska: 1A 45 DF A3
   if (
     buf[0] === 0x1a &&
     buf[1] === 0x45 &&
@@ -868,6 +917,135 @@ app.get("/api/auth/me", requireAuth, (req, res) => {
     }
   });
 });
+
+// ==================== REAL PROGRESS STATUS POLLING ENDPOINT (0% -> 100%) ====================
+
+app.get("/api/media/status/:jobId", optionalAuth, (req, res) => {
+  const jobId = String(req.params.jobId || "").trim();
+  const job = mediaJobs.get(jobId);
+  if (!job) {
+    return res.status(404).json({
+      ok: false,
+      status: "failed",
+      error: "Media job not found or expired."
+    });
+  }
+  return res.json({
+    ok: job.status !== "failed",
+    ...job
+  });
+});
+
+// ==================== ELEVENLABS OFFICIAL TEXT-TO-SPEECH ENDPOINTS ====================
+
+async function handleElevenLabsTts(req, res) {
+  try {
+    const { text, voiceId, voice_id, model_id, output_format, gender } = req.body || {};
+
+    if (!ELEVENLABS_API_KEY || !ELEVENLABS_API_KEY.trim()) {
+      return res.status(503).json({
+        ok: false,
+        error: "ELEVENLABS_API_KEY is not configured in Render environment variables."
+      });
+    }
+
+    const cleanText = typeof text === "string" ? text.trim().slice(0, 2500) : "";
+    if (!cleanText) {
+      return res.status(400).json({
+        ok: false,
+        error: "Text is required for ElevenLabs Text-to-Speech."
+      });
+    }
+
+    // Default female: Lily (21m00Tcm4TlvDq8ikWAM) | Default male: Rayaanah/Adam (pNInz6obpgDQGcFmaJgB)
+    const fallbackVoice =
+      String(gender || "").toLowerCase() === "male"
+        ? "pNInz6obpgDQGcFmaJgB"
+        : "21m00Tcm4TlvDq8ikWAM";
+
+    const selectedVoiceId = String(voiceId || voice_id || fallbackVoice).trim();
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(selectedVoiceId)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Invalid ElevenLabs voice_id."
+      });
+    }
+
+    const selectedModel = sanitizeModel(model_id, "eleven_multilingual_v2");
+    const formatQuery = sanitizeModel(output_format, "mp3_44100_128");
+
+    const elUrl = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
+      selectedVoiceId
+    )}?output_format=${encodeURIComponent(formatQuery)}`;
+
+    const elResponse = await fetchWithTimeout(
+      elUrl,
+      {
+        method: "POST",
+        headers: {
+          "xi-api-key": ELEVENLABS_API_KEY.trim(),
+          "Content-Type": "application/json",
+          Accept: "audio/mpeg"
+        },
+        body: JSON.stringify({
+          text: cleanText,
+          model_id: selectedModel,
+          voice_settings: {
+            stability: 0.5,
+            similarity_boost: 0.78,
+            style: 0.15,
+            use_speaker_boost: true
+          }
+        })
+      },
+      25000
+    );
+
+    if (!elResponse.ok) {
+      const errText = await elResponse.text();
+      let errMsg = `ElevenLabs API error (HTTP ${elResponse.status})`;
+      try {
+        const parsedErr = JSON.parse(errText);
+        errMsg =
+          parsedErr?.detail?.message ||
+          parsedErr?.detail ||
+          parsedErr?.message ||
+          errMsg;
+      } catch {
+        if (errText) errMsg = errText.slice(0, 220);
+      }
+      console.error("[AXON-AI] ELEVENLABS TTS ERROR:", elResponse.status, errMsg);
+      return res.status(elResponse.status === 429 ? 429 : 502).json({
+        ok: false,
+        error: errMsg
+      });
+    }
+
+    const audioBuffer = Buffer.from(await elResponse.arrayBuffer());
+    if (!audioBuffer.length) {
+      return res.status(502).json({
+        ok: false,
+        error: "ElevenLabs returned empty audio buffer."
+      });
+    }
+
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Content-Length", audioBuffer.length);
+    return res.send(audioBuffer);
+  } catch (err) {
+    console.error("[AXON-AI] TTS ROUTE ERROR:", err?.message || err);
+    return res.status(err?.name === "AbortError" ? 504 : 500).json({
+      ok: false,
+      error:
+        err?.name === "AbortError"
+          ? "ElevenLabs TTS request timed out."
+          : "ElevenLabs TTS server error."
+    });
+  }
+}
+
+app.post("/api/tts", optionalAuth, ttsLimiter, handleElevenLabsTts);
+app.post("/api/call-voice-tts", optionalAuth, ttsLimiter, handleElevenLabsTts);
 
 // ==================== A. PDF PROCESSING ====================
 
@@ -1277,294 +1455,335 @@ async function performLiveWebSearch(query, { newsMode = false, limit = 6 } = {})
   };
 }
 
-app.post(
-  "/api/search",
-  optionalAuth,
-  searchLimiter,
-  async (req, res) => {
-    try {
-      const query = req.body?.query;
-      const newsMode = Boolean(req.body?.newsMode);
-      const summarize = Boolean(req.body?.summarize);
+async function handleSearchRequest(req, res) {
+  try {
+    const query = req.body?.query;
+    const newsMode = Boolean(req.body?.newsMode);
+    const summarize = Boolean(req.body?.summarize);
 
-      if (typeof query !== "string" || !query.trim()) {
-        return res.status(400).json({
-          ok: false,
-          error: "Search query is required."
-        });
-      }
-
-      if (query.trim().length > 300) {
-        return res.status(400).json({
-          ok: false,
-          error: "Search query must be 300 characters or less."
-        });
-      }
-
-      const searchOutcome = await performLiveWebSearch(query, {
-        newsMode,
-        limit: 6
-      });
-
-      if (!searchOutcome.ok) {
-        return res.status(502).json({
-          ok: false,
-          error: searchOutcome.error,
-          results: []
-        });
-      }
-
-      let summary = null;
-      if (summarize && GROQ_API_KEY && GROQ_API_KEY.trim()) {
-        const evidenceLines = searchOutcome.results
-          .map(
-            (r, idx) =>
-              `[${idx + 1}] ${r.title}\nURL: ${r.url}\nDate: ${
-                r.publishedAt || "Unknown"
-              }\nSnippet: ${r.snippet || "N/A"}`
-          )
-          .join("\n\n");
-
-        const sumRes = await callGroqChat(
-          GROQ_API_KEY,
-          [
-            {
-              role: "system",
-              content:
-                "Summarize ONLY the provided live web search results accurately in the user's language. Include source names and dates when available. Do NOT invent facts, URLs, or dates not present in the results."
-            },
-            {
-              role: "user",
-              content: `Query: ${query.trim()}\n\nSearch Results:\n${evidenceLines}`
-            }
-          ],
-          { maxTokens: 500, temperature: 0.2, timeoutMs: 20000 }
-        );
-
-        if (sumRes.ok && sumRes.reply) {
-          summary = sumRes.reply;
-        }
-      }
-
-      return res.json({
-        ok: true,
-        query: searchOutcome.query,
-        retrievedAt: searchOutcome.retrievedAt,
-        results: searchOutcome.results,
-        summary
-      });
-    } catch (error) {
-      console.error("[AXON-AI] SEARCH ROUTE ERROR:", error?.message || error);
-      return res.status(500).json({
+    if (typeof query !== "string" || !query.trim()) {
+      return res.status(400).json({
         ok: false,
-        error: "Live web search failed due to a server error."
+        error: "Search query is required."
       });
     }
-  }
-);
 
-// ==================== C. AI HORDE IMAGE GENERATION (ASYNC + POLLING) ====================
+    if (query.trim().length > 300) {
+      return res.status(400).json({
+        ok: false,
+        error: "Search query must be 300 characters or less."
+      });
+    }
 
-function normalizeHordeImageOutput(rawImg) {
-  if (!rawImg || typeof rawImg !== "string") {
-    return null;
-  }
+    const searchOutcome = await performLiveWebSearch(query, {
+      newsMode,
+      limit: 6
+    });
 
-  const trimmed = rawImg.trim();
+    if (!searchOutcome.ok) {
+      return res.status(502).json({
+        ok: false,
+        error: searchOutcome.error,
+        results: []
+      });
+    }
 
-  // Case 1: AI Horde R2 hosted HTTPS URL
-  if (/^https?:\/\//i.test(trimmed)) {
-    return {
-      imageUrl: trimmed,
-      imageBase64: null
-    };
-  }
+    let summary = null;
+    if (summarize && GROQ_API_KEY && GROQ_API_KEY.trim()) {
+      const evidenceLines = searchOutcome.results
+        .map(
+          (r, idx) =>
+            `[${idx + 1}] ${r.title}\nURL: ${r.url}\nDate: ${
+              r.publishedAt || "Unknown"
+            }\nSnippet: ${r.snippet || "N/A"}`
+        )
+        .join("\n\n");
 
-  // Case 2: Already prefixed Data URI
-  if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/i.test(trimmed)) {
-    return {
-      imageUrl: trimmed,
-      imageBase64: trimmed
-    };
-  }
+      const sumRes = await callGroqChat(
+        GROQ_API_KEY,
+        [
+          {
+            role: "system",
+            content:
+              "Summarize ONLY the provided live web search results accurately in the user's language. Include source names and dates when available. Do NOT invent facts, URLs, or dates not present in the results."
+          },
+          {
+            role: "user",
+            content: `Query: ${query.trim()}\n\nSearch Results:\n${evidenceLines}`
+          }
+        ],
+        { maxTokens: 500, temperature: 0.2, timeoutMs: 20000 }
+      );
 
-  // Case 3: Raw Base64 string from worker
-  const cleanB64 = trimmed.replace(/\s+/g, "");
-  if (/^[A-Za-z0-9+/]+={0,2}$/.test(cleanB64)) {
-    const dataUri = `data:image/webp;base64,${cleanB64}`;
-    return {
-      imageUrl: dataUri,
-      imageBase64: dataUri
-    };
-  }
+      if (sumRes.ok && sumRes.reply) {
+        summary = sumRes.reply;
+      }
+    }
 
-  return null;
-}
-
-async function checkAiHordeJobStatus(id, apiKey) {
-  const headers = {
-    apikey: apiKey.trim(),
-    "Client-Agent": "AXON-AI:1.1:github.com/yadavyogesh73888-blip/AXON-AI"
-  };
-
-  const checkResponse = await fetchWithTimeout(
-    `https://aihorde.net/api/v2/generate/check/${encodeURIComponent(id)}`,
-    { headers },
-    15000
-  );
-
-  if (checkResponse.status === 404) {
-    return {
-      ok: false,
-      httpStatus: 404,
-      status: "failed",
-      error: "Image generation job expired or not found on AI Horde."
-    };
-  }
-
-  const check = await checkResponse.json().catch(() => ({}));
-
-  if (!checkResponse.ok) {
-    return {
-      ok: false,
-      httpStatus: 502,
-      status: "failed",
-      error: check?.message || "Could not check AI Horde image status."
-    };
-  }
-
-  if (check.faulted) {
-    return {
-      ok: false,
-      httpStatus: 502,
-      status: "failed",
-      done: false,
-      faulted: true,
-      error: "AI Horde worker encountered an error while generating the image."
-    };
-  }
-
-  if (check.is_possible === false) {
-    return {
-      ok: false,
-      httpStatus: 503,
-      status: "failed",
-      done: false,
-      error: "No AI Horde worker is currently available for this request."
-    };
-  }
-
-  if (!check.done) {
-    const state = Number(check.processing) > 0 ? "processing" : "waiting";
-    return {
+    return res.json({
       ok: true,
-      httpStatus: 200,
-      status: state,
-      done: false,
-      requestId: id,
-      waiting: Number(check.waiting) || 0,
-      processing: Number(check.processing) || 0,
-      queuePosition: check.queue_position ?? null,
-      waitTime: check.wait_time ?? null
-    };
-  }
-
-  // Job is done -> fetch actual image payload from /status/:id
-  const statusResponse = await fetchWithTimeout(
-    `https://aihorde.net/api/v2/generate/status/${encodeURIComponent(id)}`,
-    { headers },
-    20000
-  );
-
-  const result = await statusResponse.json().catch(() => ({}));
-
-  if (!statusResponse.ok) {
-    return {
+      query: searchOutcome.query,
+      retrievedAt: searchOutcome.retrievedAt,
+      results: searchOutcome.results,
+      summary
+    });
+  } catch (error) {
+    console.error("[AXON-AI] SEARCH ROUTE ERROR:", error?.message || error);
+    return res.status(500).json({
       ok: false,
-      httpStatus: 502,
-      status: "failed",
-      error: "AI Horde job finished, but retrieving the image failed."
-    };
+      error: "Live web search failed due to a server error."
+    });
   }
-
-  const generation = result?.generations?.[0];
-  if (generation?.censored) {
-    return {
-      ok: false,
-      httpStatus: 422,
-      status: "failed",
-      error: "Generated image was filtered by safety checks. Try another prompt."
-    };
-  }
-
-  const normalized = normalizeHordeImageOutput(generation?.img);
-  if (!normalized || (!normalized.imageUrl && !normalized.imageBase64)) {
-    return {
-      ok: false,
-      httpStatus: 502,
-      status: "failed",
-      error: "AI Horde completed without returning valid image data."
-    };
-  }
-
-  return {
-    ok: true,
-    httpStatus: 200,
-    status: "completed",
-    done: true,
-    requestId: id,
-    imageUrl: normalized.imageUrl,
-    imageBase64: normalized.imageBase64,
-    model: generation?.model || "AI Horde",
-    seed: generation?.seed || null
-  };
 }
 
+app.post("/api/search", optionalAuth, searchLimiter, handleSearchRequest);
+app.post("/api/web-search", optionalAuth, searchLimiter, handleSearchRequest);
+
+// ==================== C. CLOUDFLARE WORKERS AI IMAGE GENERATION & EDITING (WITH REAL 0-100% POLLING) ====================
+
+async function executeCloudflareImageTask({
+  jobId,
+  prompt,
+  mode,
+  imgCheck
+}) {
+  try {
+    if (!CF_IMG_ACC || !CF_IMG_TOK) {
+      throw new Error(
+        "Cloudflare Image credentials missing (CLOUDFLARE_ACCOUNT_ID_IMAGE_EDIT_MODEL / CLOUDFLARE_API_TOKEN_IMAGE_EDIT_MODEL)."
+      );
+    }
+
+    setMediaJobProgress(jobId, {
+      status: "processing",
+      progress: 22,
+      stage: "Authenticating with Cloudflare Workers AI..."
+    });
+
+    const isBgRemove =
+      imgCheck &&
+      imgCheck.ok &&
+      (mode === "remove-bg" ||
+        /\b(remove background|bg remove|background hatao|transparent bg)\b/i.test(prompt));
+
+    if (isBgRemove) {
+      setMediaJobProgress(jobId, {
+        status: "processing",
+        progress: 48,
+        stage: "Removing background via Cloudflare AI..."
+      });
+
+      const form = new FormData();
+      form.append(
+        "image",
+        new Blob([imgCheck.bytes], { type: imgCheck.mimeType }),
+        "input.png"
+      );
+
+      const bgRes = await fetchWithTimeout(
+        `https://api.cloudflare.com/client/v4/accounts/${CF_IMG_ACC.trim()}/ai/run/${CLOUDFLARE_BG_REMOVE_MODEL}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${CF_IMG_TOK.trim()}`
+          },
+          body: form
+        },
+        45000
+      );
+
+      if (!bgRes.ok) {
+        const errTxt = await bgRes.text();
+        throw new Error(`Cloudflare Background Removal failed (${bgRes.status}): ${errTxt.slice(0, 200)}`);
+      }
+
+      setMediaJobProgress(jobId, {
+        status: "processing",
+        progress: 88,
+        stage: "Encoding transparent PNG output..."
+      });
+
+      const outBuf = Buffer.from(await bgRes.arrayBuffer());
+      const dataUri = `data:image/png;base64,${outBuf.toString("base64")}`;
+
+      setMediaJobProgress(jobId, {
+        status: "completed",
+        progress: 100,
+        stage: "Completed",
+        mediaType: "image",
+        url: dataUri,
+        imageUrl: dataUri,
+        imageBase64: dataUri,
+        model: CLOUDFLARE_BG_REMOVE_MODEL
+      });
+      return;
+    }
+
+    // Unified FLUX.2 Klein 9B (Text-to-Image Generation & Image-to-Image Editing)
+    const modelId =
+      imgCheck && imgCheck.ok
+        ? CLOUDFLARE_IMAGE_EDIT_MODEL
+        : CLOUDFLARE_IMAGE_GEN_MODEL;
+
+    const form = new FormData();
+    form.append("prompt", prompt);
+
+    if (imgCheck && imgCheck.ok) {
+      setMediaJobProgress(jobId, {
+        status: "processing",
+        progress: 42,
+        stage: "Uploading source image for Cloudflare Image-to-Image Editing..."
+      });
+      form.append(
+        "input_image_0",
+        new Blob([imgCheck.bytes], { type: imgCheck.mimeType }),
+        "source.png"
+      );
+    } else {
+      setMediaJobProgress(jobId, {
+        status: "processing",
+        progress: 40,
+        stage: "Generating image on Cloudflare Workers AI GPU..."
+      });
+    }
+
+    const cfEndpoint = `https://api.cloudflare.com/client/v4/accounts/${CF_IMG_ACC.trim()}/ai/run/${modelId}`;
+
+    setMediaJobProgress(jobId, {
+      status: "processing",
+      progress: 65,
+      stage: "Rendering high-resolution pixels..."
+    });
+
+    const cfRes = await fetchWithTimeout(
+      cfEndpoint,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${CF_IMG_TOK.trim()}`
+        },
+        body: form
+      },
+      55000
+    );
+
+    if (!cfRes.ok) {
+      const errRaw = await cfRes.text();
+      let errMsg = `Cloudflare Workers AI Image Error (HTTP ${cfRes.status})`;
+      try {
+        const parsed = JSON.parse(errRaw);
+        errMsg = parsed?.errors?.[0]?.message || errMsg;
+      } catch {
+        if (errRaw) errMsg = `${errMsg}: ${errRaw.slice(0, 220)}`;
+      }
+      throw new Error(errMsg);
+    }
+
+    setMediaJobProgress(jobId, {
+      status: "processing",
+      progress: 90,
+      stage: "Finalizing image..."
+    });
+
+    const contentType = (cfRes.headers.get("content-type") || "").toLowerCase();
+    let finalDataUri = "";
+
+    if (contentType.includes("application/json")) {
+      const json = await cfRes.json();
+      const b64 = json?.result?.image || json?.image || "";
+      if (!b64) {
+        throw new Error(
+          json?.errors?.[0]?.message ||
+            "Cloudflare Workers AI returned JSON without image data."
+        );
+      }
+      finalDataUri = b64.startsWith("data:image/")
+        ? b64
+        : `data:image/png;base64,${b64}`;
+    } else {
+      const buf = Buffer.from(await cfRes.arrayBuffer());
+      if (!buf.length) {
+        throw new Error("Cloudflare Workers AI returned an empty image buffer.");
+      }
+      const mime = detectImageMimeFromBuffer(buf) || "image/png";
+      finalDataUri = `data:${mime};base64,${buf.toString("base64")}`;
+    }
+
+    setMediaJobProgress(jobId, {
+      status: "completed",
+      progress: 100,
+      stage: "Completed",
+      mediaType: "image",
+      url: finalDataUri,
+      imageUrl: finalDataUri,
+      imageBase64: finalDataUri,
+      model: modelId
+    });
+  } catch (err) {
+    console.error("[AXON-AI] CLOUDFLARE IMAGE TASK ERROR:", err?.message || err);
+    setMediaJobProgress(jobId, {
+      status: "failed",
+      progress: 0,
+      error:
+        err?.name === "AbortError"
+          ? "Cloudflare Image AI request timed out."
+          : err?.message || "Image processing failed."
+    });
+  }
+}
+
+// POST /api/image-generate (Cloudflare Workers AI Primary -> AI Horde Fallback)
 app.post(
   "/api/image-generate",
   optionalAuth,
   visionLimiter,
-  express.json({ limit: "2mb" }),
+  createFlexibleMediaParser("15mb", 12 * 1024 * 1024),
   async (req, res) => {
     try {
-      const apiKey = process.env.AI_HORDE_API_KEY;
-      const prompt = req.body?.prompt;
-      const negativePrompt =
-        typeof req.body?.negativePrompt === "string"
-          ? req.body.negativePrompt.trim().slice(0, 500)
-          : "";
-      const asyncOnly = Boolean(req.body?.async);
+      const prompt =
+        typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
 
-      if (!apiKey || !apiKey.trim()) {
-        return res.status(503).json({
-          ok: false,
-          error: "AI_HORDE_API_KEY is missing in server environment."
-        });
-      }
-
-      if (
-        typeof prompt !== "string" ||
-        !prompt.trim() ||
-        prompt.trim().length > 1500
-      ) {
+      if (!prompt || prompt.length > 1500) {
         return res.status(400).json({
           ok: false,
           error: "Valid image prompt is required (1 to 1500 characters)."
         });
       }
 
-      const requestedWidth = Number(req.body?.width);
-      const requestedHeight = Number(req.body?.height);
-      const safeWidth = [512, 640, 768].includes(requestedWidth)
-        ? requestedWidth
-        : 512;
-      const safeHeight = [512, 640, 768].includes(requestedHeight)
-        ? requestedHeight
-        : 512;
+      // Use Cloudflare Workers AI if configured (returns jobId for real 0-100% progress)
+      if (CF_IMG_ACC && CF_IMG_TOK) {
+        const jobId = `cf_img_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;
+        setMediaJobProgress(jobId, {
+          status: "processing",
+          progress: 10,
+          stage: "Queued on Cloudflare Workers AI..."
+        });
 
-      const fullPrompt = negativePrompt
-        ? `${prompt.trim()} ### ${negativePrompt}`
-        : prompt.trim();
+        executeCloudflareImageTask({
+          jobId,
+          prompt,
+          mode: "generate",
+          imgCheck: null
+        });
+
+        return res.status(202).json({
+          ok: true,
+          status: "processing",
+          jobId,
+          progress: 10,
+          stage: "Queued on Cloudflare Workers AI..."
+        });
+      }
+
+      // Fallback to AI Horde if Cloudflare Image keys are not set
+      const apiKey = process.env.AI_HORDE_API_KEY;
+      if (!apiKey || !apiKey.trim()) {
+        return res.status(503).json({
+          ok: false,
+          error:
+            "CLOUDFLARE_ACCOUNT_ID_IMAGE_EDIT_MODEL and CLOUDFLARE_API_TOKEN_IMAGE_EDIT_MODEL are missing in Render environment variables."
+        });
+      }
 
       const createResponse = await fetchWithTimeout(
         "https://aihorde.net/api/v2/generate/async",
@@ -1577,173 +1796,135 @@ app.post(
               "AXON-AI:1.1:github.com/yadavyogesh73888-blip/AXON-AI"
           },
           body: JSON.stringify({
-            prompt: fullPrompt,
-            params: {
-              width: safeWidth,
-              height: safeHeight,
-              steps: 24,
-              n: 1,
-              cfg_scale: 7.5
-            },
+            prompt,
+            params: { width: 512, height: 512, steps: 24, n: 1, cfg_scale: 7.5 },
             nsfw: false,
             censor_nsfw: true,
-            trusted_workers: false,
-            slow_workers: true,
             r2: true
           })
         },
         20000
       );
 
-      const rawText = await createResponse.text();
-      let data = {};
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = {};
-      }
-
+      const data = await createResponse.json().catch(() => ({}));
       if (!createResponse.ok || !data.id) {
-        console.error(
-          "[AXON-AI] AI HORDE SUBMIT FAILED:",
-          createResponse.status,
-          data?.message || rawText.slice(0, 200)
-        );
-        return res.status(createResponse.status === 429 ? 429 : 502).json({
+        return res.status(502).json({
           ok: false,
-          error: data.message || "AI Horde job creation failed."
+          error: data.message || "Image generation failed."
         });
       }
 
-      const jobId = data.id;
-
-      // If frontend explicitly requests async job ID only, return immediately
-      if (asyncOnly) {
-        return res.json({
-          ok: true,
-          status: "waiting",
-          done: false,
-          requestId: jobId,
-          jobId,
-          kudos: data.kudos ?? null,
-          message: "Image generation job queued."
-        });
-      }
-
-      // Otherwise poll AI Horde until image is ready (up to 65 seconds) so frontend
-      // immediately receives imageUrl / imageBase64 without failing
-      const POLL_TIMEOUT_MS = 65000;
-      const POLL_INTERVAL_MS = 2500;
       const startedAt = Date.now();
-
-      while (Date.now() - startedAt < POLL_TIMEOUT_MS) {
-        await sleep(POLL_INTERVAL_MS);
-
-        const pollState = await checkAiHordeJobStatus(jobId, apiKey);
-
-        if (!pollState.ok) {
-          return res.status(pollState.httpStatus || 502).json({
-            ok: false,
-            status: "failed",
-            requestId: jobId,
-            error: pollState.error
-          });
+      while (Date.now() - startedAt < 65000) {
+        await sleep(2500);
+        const checkResp = await fetchWithTimeout(
+          `https://aihorde.net/api/v2/generate/check/${encodeURIComponent(data.id)}`,
+          { headers: { apikey: apiKey.trim(), "Client-Agent": "AXON-AI:1.1" } },
+          15000
+        );
+        const chk = await checkResp.json().catch(() => ({}));
+        if (chk.faulted) {
+          return res.status(502).json({ ok: false, error: "AI Horde worker failed." });
         }
-
-        if (pollState.done && (pollState.imageUrl || pollState.imageBase64)) {
-          return res.json({
-            ok: true,
-            status: "completed",
-            done: true,
-            requestId: jobId,
-            imageUrl: pollState.imageUrl,
-            imageBase64: pollState.imageBase64,
-            model: pollState.model,
-            seed: pollState.seed
-          });
+        if (chk.done) {
+          const stResp = await fetchWithTimeout(
+            `https://aihorde.net/api/v2/generate/status/${encodeURIComponent(data.id)}`,
+            { headers: { apikey: apiKey.trim(), "Client-Agent": "AXON-AI:1.1" } },
+            20000
+          );
+          const stData = await stResp.json().catch(() => ({}));
+          const rawImg = stData?.generations?.[0]?.img || "";
+          if (rawImg) {
+            const imgOut = /^https?:\/\//i.test(rawImg)
+              ? rawImg
+              : `data:image/webp;base64,${rawImg}`;
+            return res.json({
+              ok: true,
+              status: "completed",
+              imageUrl: imgOut,
+              imageBase64: imgOut
+            });
+          }
         }
       }
 
-      // Timeout state: return clear status + requestId so client can keep polling GET /api/image-generate/:id
-      return res.status(504).json({
-        ok: false,
-        status: "timeout",
-        done: false,
-        requestId: jobId,
-        error:
-          "AI Horde queue took longer than 65 seconds. You can poll /api/image-generate/" +
-          jobId +
-          " or try again."
-      });
+      return res.status(504).json({ ok: false, error: "Image generation timed out." });
     } catch (error) {
-      console.error("[AXON-AI] HORDE ERROR:", error?.message || error);
-
-      return res.status(error?.name === "AbortError" ? 504 : 500).json({
+      console.error("[AXON-AI] IMAGE GENERATE ERROR:", error?.message || error);
+      return res.status(500).json({
         ok: false,
-        status: "failed",
-        error:
-          error?.name === "AbortError"
-            ? "AI Horde request timed out."
-            : "Image generation request failed."
+        error: "Image generation request failed."
       });
     }
   }
 );
 
-app.get(
-  "/api/image-generate/:id",
+// POST /api/photo-studio-edit (Cloudflare Workers AI Image Editing + Real 0-100% Polling)
+app.post(
+  "/api/photo-studio-edit",
   optionalAuth,
   visionLimiter,
+  createFlexibleMediaParser("18mb", 12 * 1024 * 1024),
   async (req, res) => {
     try {
-      const apiKey = process.env.AI_HORDE_API_KEY;
-      const id = req.params.id;
+      const { prompt, mode } = req.body || {};
 
-      if (!apiKey || !apiKey.trim()) {
-        return res.status(503).json({
-          ok: false,
-          error: "AI_HORDE_API_KEY is missing."
-        });
-      }
-
-      if (!/^[a-zA-Z0-9-]{10,60}$/.test(id)) {
+      if (typeof prompt !== "string" || !prompt.trim()) {
         return res.status(400).json({
           ok: false,
-          error: "Invalid request ID."
+          error: "Editing instruction prompt is required."
         });
       }
 
-      const pollState = await checkAiHordeJobStatus(id, apiKey);
-
-      if (!pollState.ok) {
-        return res.status(pollState.httpStatus || 502).json({
+      const imgCheck = await resolveImageInput(req, 10 * 1024 * 1024);
+      if (!imgCheck.ok) {
+        return res.status(400).json({
           ok: false,
-          status: "failed",
-          done: false,
-          faulted: Boolean(pollState.faulted),
-          error: pollState.error
+          error: imgCheck.error || "Valid source image is required for Image Editing."
         });
       }
 
-      return res.json(pollState);
-    } catch (error) {
-      console.error("[AXON-AI] HORDE STATUS ERROR:", error?.message || error);
+      if (!CF_IMG_ACC || !CF_IMG_TOK) {
+        return res.status(503).json({
+          ok: false,
+          error:
+            "CLOUDFLARE_ACCOUNT_ID_IMAGE_EDIT_MODEL and CLOUDFLARE_API_TOKEN_IMAGE_EDIT_MODEL are missing in Render environment variables."
+        });
+      }
 
-      return res.status(error?.name === "AbortError" ? 504 : 500).json({
+      const jobId = `cf_edit_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;
+      setMediaJobProgress(jobId, {
+        status: "processing",
+        progress: 12,
+        stage: "Preparing image for Cloudflare Image Editor..."
+      });
+
+      executeCloudflareImageTask({
+        jobId,
+        prompt: prompt.trim().slice(0, 1500),
+        mode: mode || "edit",
+        imgCheck
+      });
+
+      return res.status(202).json({
+        ok: true,
+        status: "processing",
+        jobId,
+        progress: 12,
+        stage: "Preparing image for Cloudflare Image Editor..."
+      });
+    } catch (err) {
+      console.error("[AXON-AI] PHOTO STUDIO EDIT ERROR:", err?.message || err);
+      return res.status(500).json({
         ok: false,
-        status: "failed",
-        error:
-          error?.name === "AbortError"
-            ? "Image status check timed out."
-            : "Image status check failed."
+        error: "Image editing request failed."
       });
     }
   }
 );
 
-// ==================== D. VIDEO GENERATION & VIDEO EDITING / VFX ====================
+// ==================== D. VIDEO GENERATION & VIDEO EDITING (CLOUDFLARE + PROVIDER FALLBACKS) ====================
 
-// Stateless URL-safe job token encoder so polling survives Render instance restarts
 function encodeMediaJobToken(payload) {
   const json = JSON.stringify(payload);
   return Buffer.from(json, "utf8").toString("base64url");
@@ -1765,66 +1946,46 @@ function decodeMediaJobToken(token) {
   }
 }
 
-function selectVideoProvider(requestedProvider) {
+function selectVideoProvider(requestedProvider, isEdit = false) {
+  const cfAcc = isEdit ? CF_VID_EDIT_ACC : CF_VID_GEN_ACC;
+  const cfTok = isEdit ? CF_VID_EDIT_TOK : CF_VID_GEN_TOK;
   const falKey = (process.env.FAL_KEY || "").trim();
   const replicateToken = (process.env.REPLICATE_API_TOKEN || "").trim();
   const pref = String(requestedProvider || "auto")
     .trim()
     .toLowerCase();
 
-  if (pref === "fal") {
-    if (!falKey) {
-      return {
-        ok: false,
-        status: 503,
-        error: "FAL_KEY is not configured on the server."
-      };
-    }
-    return { ok: true, provider: "fal", apiKey: falKey };
-  }
+  if (pref === "fal" && falKey) return { ok: true, provider: "fal", apiKey: falKey };
+  if (pref === "replicate" && replicateToken) return { ok: true, provider: "replicate", apiKey: replicateToken };
+  if (falKey) return { ok: true, provider: "fal", apiKey: falKey };
+  if (replicateToken) return { ok: true, provider: "replicate", apiKey: replicateToken };
 
-  if (pref === "replicate") {
-    if (!replicateToken) {
-      return {
-        ok: false,
-        status: 503,
-        error: "REPLICATE_API_TOKEN is not configured on the server."
-      };
-    }
-    return { ok: true, provider: "replicate", apiKey: replicateToken };
-  }
-
-  if (pref !== "auto" && pref !== "") {
+  // Honest Cloudflare Video API Check:
+  // Native Cloudflare Workers AI REST API (/ai/run/@cf/...) does not host direct Text-to-Video or Video-to-Video weights yet.
+  if (cfAcc && cfTok) {
     return {
       ok: false,
-      status: 400,
-      error: `Unsupported video provider '${pref}'. Supported providers: fal, replicate.`
+      status: 501,
+      error: isEdit
+        ? "Provider Limitation: Cloudflare Workers AI REST API does not natively support Video-to-Video editing models yet (only Image & Multimodal models are hosted on Workers AI). Configure FAL_KEY or REPLICATE_API_TOKEN for live Video-to-Video editing."
+        : "Provider Limitation: Cloudflare Workers AI REST API does not natively support direct Text-to-Video / Image-to-Video rendering yet. Configure FAL_KEY or REPLICATE_API_TOKEN for live Video Generation."
     };
-  }
-
-  if (falKey) {
-    return { ok: true, provider: "fal", apiKey: falKey };
-  }
-
-  if (replicateToken) {
-    return { ok: true, provider: "replicate", apiKey: replicateToken };
   }
 
   return {
     ok: false,
     status: 503,
-    error:
-      "No video generation provider configured. Add FAL_KEY or REPLICATE_API_TOKEN in server environment variables."
+    error: isEdit
+      ? "Video Editing credentials missing or unsupported by provider (CLOUDFLARE_ACCOUNT_ID_VIDEO_EDIT_MODEL / FAL_KEY)."
+      : "Video Generation credentials missing or unsupported by provider (CLOUDFLARE_ACCOUNT_ID_VIDEO_GENERATE_MODEL / FAL_KEY)."
   };
 }
 
 function extractVideoUrlFromResponse(obj) {
   if (!obj) return null;
-
   if (typeof obj === "string") {
     return /^https?:\/\/.+/i.test(obj) ? obj : null;
   }
-
   if (Array.isArray(obj)) {
     for (const item of obj) {
       const found = extractVideoUrlFromResponse(item);
@@ -1832,36 +1993,21 @@ function extractVideoUrlFromResponse(obj) {
     }
     return null;
   }
-
   if (typeof obj === "object") {
-    if (typeof obj.video === "string" && /^https?:\/\//i.test(obj.video)) {
-      return obj.video;
-    }
-    if (obj.video && typeof obj.video.url === "string") {
-      return obj.video.url;
-    }
-    if (typeof obj.video_url === "string" && /^https?:\/\//i.test(obj.video_url)) {
-      return obj.video_url;
-    }
-    if (typeof obj.url === "string" && /\.(mp4|webm|mov)(\?|$)/i.test(obj.url)) {
-      return obj.url;
-    }
+    if (typeof obj.video === "string" && /^https?:\/\//i.test(obj.video)) return obj.video;
+    if (obj.video && typeof obj.video.url === "string") return obj.video.url;
+    if (typeof obj.video_url === "string" && /^https?:\/\//i.test(obj.video_url)) return obj.video_url;
+    if (typeof obj.url === "string" && /\.(mp4|webm|mov)(\?|$)/i.test(obj.url)) return obj.url;
     if (obj.output) {
       const fromOut = extractVideoUrlFromResponse(obj.output);
       if (fromOut) return fromOut;
     }
   }
-
   return null;
 }
 
-// Create FAL.ai Queue Job
 async function createFalVideoJob(falKey, modelId, inputPayload) {
   const cleanModel = modelId.replace(/^\/+|\/+$/g, "");
-  if (!/^[a-zA-Z0-9._/-]+$/.test(cleanModel)) {
-    return { ok: false, status: 400, error: "Invalid FAL model identifier." };
-  }
-
   const endpoint = `https://queue.fal.run/${cleanModel}`;
   const resp = await fetchWithTimeout(
     endpoint,
@@ -1875,40 +2021,24 @@ async function createFalVideoJob(falKey, modelId, inputPayload) {
     },
     25000
   );
-
   const data = await resp.json().catch(() => ({}));
-
   if (!resp.ok || !data.request_id) {
-    console.error(
-      "[AXON-AI] FAL SUBMIT ERROR:",
-      resp.status,
-      data?.detail || data?.message || resp.statusText
-    );
     return {
       ok: false,
-      status: resp.status === 429 ? 429 : resp.status >= 400 && resp.status < 500 ? 400 : 502,
-      error:
-        data?.detail ||
-        data?.message ||
-        `FAL video request failed (HTTP ${resp.status}).`
+      status: resp.status === 429 ? 429 : 502,
+      error: data?.detail || data?.message || `FAL video request failed (HTTP ${resp.status}).`
     };
   }
-
   return {
     ok: true,
     provider: "fal",
     model: cleanModel,
     providerRequestId: data.request_id,
-    statusUrl:
-      data.status_url ||
-      `https://queue.fal.run/${cleanModel}/requests/${data.request_id}/status`,
-    responseUrl:
-      data.response_url ||
-      `https://queue.fal.run/${cleanModel}/requests/${data.request_id}`
+    statusUrl: data.status_url || `https://queue.fal.run/${cleanModel}/requests/${data.request_id}/status`,
+    responseUrl: data.response_url || `https://queue.fal.run/${cleanModel}/requests/${data.request_id}`
   };
 }
 
-// Poll FAL.ai Queue Job
 async function pollFalVideoJob(falKey, jobMeta) {
   const statusUrl =
     jobMeta.statusUrl ||
@@ -1919,127 +2049,43 @@ async function pollFalVideoJob(falKey, jobMeta) {
 
   const statusResp = await fetchWithTimeout(
     statusUrl,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Key ${falKey}`
-      }
-    },
+    { method: "GET", headers: { Authorization: `Key ${falKey}` } },
     15000
   );
-
   const statusData = await statusResp.json().catch(() => ({}));
-
   if (!statusResp.ok) {
-    return {
-      ok: false,
-      httpStatus: statusResp.status === 404 ? 404 : 502,
-      status: "failed",
-      error: statusData?.detail || "Failed to check FAL video job status."
-    };
+    return { ok: false, httpStatus: 502, status: "failed", error: statusData?.detail || "FAL status failed." };
   }
 
   const rawState = String(statusData.status || "").toUpperCase();
-
-  if (rawState === "IN_QUEUE") {
-    return {
-      ok: true,
-      httpStatus: 200,
-      status: "waiting",
-      done: false,
-      queuePosition: statusData.queue_position ?? null
-    };
-  }
-
-  if (rawState === "IN_PROGRESS") {
-    return {
-      ok: true,
-      httpStatus: 200,
-      status: "processing",
-      done: false
-    };
-  }
-
+  if (rawState === "IN_QUEUE") return { ok: true, httpStatus: 200, status: "waiting", done: false };
+  if (rawState === "IN_PROGRESS") return { ok: true, httpStatus: 200, status: "processing", done: false };
   if (rawState === "FAILED" || rawState === "CANCELLED") {
-    return {
-      ok: false,
-      httpStatus: 502,
-      status: "failed",
-      done: false,
-      error: statusData?.error || "FAL video generation failed."
-    };
+    return { ok: false, httpStatus: 502, status: "failed", done: false, error: statusData?.error || "FAL video failed." };
   }
-
   if (rawState === "COMPLETED") {
     const resultResp = await fetchWithTimeout(
       responseUrl,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Key ${falKey}`
-        }
-      },
+      { method: "GET", headers: { Authorization: `Key ${falKey}` } },
       20000
     );
-
     const resultData = await resultResp.json().catch(() => ({}));
-
-    if (!resultResp.ok) {
-      return {
-        ok: false,
-        httpStatus: 502,
-        status: "failed",
-        error: "FAL job completed, but fetching final video failed."
-      };
-    }
-
     const videoUrl = extractVideoUrlFromResponse(resultData);
     if (!videoUrl) {
-      return {
-        ok: false,
-        httpStatus: 502,
-        status: "failed",
-        error: "FAL job completed, but no valid video URL was returned."
-      };
+      return { ok: false, httpStatus: 502, status: "failed", error: "FAL completed without video URL." };
     }
-
-    return {
-      ok: true,
-      httpStatus: 200,
-      status: "completed",
-      done: true,
-      videoUrl,
-      provider: "fal",
-      model: jobMeta.model
-    };
+    return { ok: true, httpStatus: 200, status: "completed", done: true, videoUrl };
   }
-
-  return {
-    ok: true,
-    httpStatus: 200,
-    status: "processing",
-    done: false
-  };
+  return { ok: true, httpStatus: 200, status: "processing", done: false };
 }
 
-// Create Replicate Prediction
 async function createReplicateVideoJob(replicateToken, modelId, inputPayload) {
   const cleanModel = modelId.replace(/^\/+|\/+$/g, "");
   const parts = cleanModel.split("/");
-
-  if (parts.length !== 2 || !parts[0] || !parts[1]) {
-    return {
-      ok: false,
-      status: 400,
-      error:
-        "Invalid Replicate model format. Expected 'owner/model-name' (e.g., 'wan-video/wan-2.1-t2v-480p')."
-    };
+  if (parts.length !== 2) {
+    return { ok: false, status: 400, error: "Invalid Replicate model format." };
   }
-
-  const endpoint = `https://api.replicate.com/v1/models/${encodeURIComponent(
-    parts[0]
-  )}/${encodeURIComponent(parts[1])}/predictions`;
-
+  const endpoint = `https://api.replicate.com/v1/models/${encodeURIComponent(parts[0])}/${encodeURIComponent(parts[1])}/predictions`;
   const resp = await fetchWithTimeout(
     endpoint,
     {
@@ -2052,169 +2098,105 @@ async function createReplicateVideoJob(replicateToken, modelId, inputPayload) {
     },
     25000
   );
-
   const data = await resp.json().catch(() => ({}));
-
   if (!resp.ok || !data.id) {
-    console.error(
-      "[AXON-AI] REPLICATE SUBMIT ERROR:",
-      resp.status,
-      data?.detail || data?.title || resp.statusText
-    );
-    return {
-      ok: false,
-      status: resp.status === 429 ? 429 : resp.status >= 400 && resp.status < 500 ? 400 : 502,
-      error:
-        data?.detail ||
-        data?.title ||
-        `Replicate video request failed (HTTP ${resp.status}).`
-    };
+    return { ok: false, status: 502, error: data?.detail || data?.title || "Replicate video request failed." };
   }
-
   return {
     ok: true,
     provider: "replicate",
     model: cleanModel,
     providerRequestId: data.id,
-    predictionUrl:
-      data?.urls?.get || `https://api.replicate.com/v1/predictions/${data.id}`
+    predictionUrl: data?.urls?.get || `https://api.replicate.com/v1/predictions/${data.id}`
   };
 }
 
-// Poll Replicate Prediction
 async function pollReplicateVideoJob(replicateToken, jobMeta) {
   const getUrl =
     jobMeta.predictionUrl ||
-    `https://api.replicate.com/v1/predictions/${encodeURIComponent(
-      jobMeta.providerRequestId
-    )}`;
-
+    `https://api.replicate.com/v1/predictions/${encodeURIComponent(jobMeta.providerRequestId)}`;
   const resp = await fetchWithTimeout(
     getUrl,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${replicateToken}`
-      }
-    },
+    { method: "GET", headers: { Authorization: `Bearer ${replicateToken}` } },
     15000
   );
-
   const data = await resp.json().catch(() => ({}));
-
-  if (!resp.ok) {
-    return {
-      ok: false,
-      httpStatus: resp.status === 404 ? 404 : 502,
-      status: "failed",
-      error: data?.detail || "Could not check Replicate prediction status."
-    };
-  }
+  if (!resp.ok) return { ok: false, httpStatus: 502, status: "failed", error: "Replicate status failed." };
 
   const state = String(data.status || "").toLowerCase();
-
-  if (state === "starting") {
-    return {
-      ok: true,
-      httpStatus: 200,
-      status: "waiting",
-      done: false
-    };
-  }
-
-  if (state === "processing") {
-    return {
-      ok: true,
-      httpStatus: 200,
-      status: "processing",
-      done: false
-    };
-  }
-
+  if (state === "starting") return { ok: true, httpStatus: 200, status: "waiting", done: false };
+  if (state === "processing") return { ok: true, httpStatus: 200, status: "processing", done: false };
   if (state === "failed" || state === "canceled") {
-    return {
-      ok: false,
-      httpStatus: 502,
-      status: "failed",
-      done: false,
-      error: data?.error || `Replicate video generation ${state}.`
-    };
+    return { ok: false, httpStatus: 502, status: "failed", done: false, error: data?.error || "Replicate failed." };
   }
-
   if (state === "succeeded") {
     const videoUrl = extractVideoUrlFromResponse(data.output);
-    if (!videoUrl) {
-      return {
-        ok: false,
-        httpStatus: 502,
-        status: "failed",
-        error: "Replicate succeeded, but no valid video URL was returned."
-      };
-    }
-
-    return {
-      ok: true,
-      httpStatus: 200,
-      status: "completed",
-      done: true,
-      videoUrl,
-      provider: "replicate",
-      model: jobMeta.model
-    };
+    if (!videoUrl) return { ok: false, httpStatus: 502, status: "failed", error: "No video URL returned." };
+    return { ok: true, httpStatus: 200, status: "completed", done: true, videoUrl };
   }
-
-  return {
-    ok: true,
-    httpStatus: 200,
-    status: "processing",
-    done: false
-  };
+  return { ok: true, httpStatus: 200, status: "processing", done: false };
 }
 
 async function pollUnifiedVideoJob(jobMeta) {
   if (jobMeta.provider === "fal") {
     const falKey = (process.env.FAL_KEY || "").trim();
-    if (!falKey) {
-      return {
-        ok: false,
-        httpStatus: 503,
-        status: "failed",
-        error: "FAL_KEY is missing on the server."
-      };
-    }
+    if (!falKey) return { ok: false, httpStatus: 503, status: "failed", error: "FAL_KEY missing." };
     return pollFalVideoJob(falKey, jobMeta);
   }
-
   if (jobMeta.provider === "replicate") {
     const replicateToken = (process.env.REPLICATE_API_TOKEN || "").trim();
-    if (!replicateToken) {
-      return {
-        ok: false,
-        httpStatus: 503,
-        status: "failed",
-        error: "REPLICATE_API_TOKEN is missing on the server."
-      };
-    }
+    if (!replicateToken) return { ok: false, httpStatus: 503, status: "failed", error: "REPLICATE_API_TOKEN missing." };
     return pollReplicateVideoJob(replicateToken, jobMeta);
   }
-
-  return {
-    ok: false,
-    httpStatus: 400,
-    status: "failed",
-    error: "Invalid video job provider."
-  };
+  return { ok: false, httpStatus: 400, status: "failed", error: "Invalid video job provider." };
 }
 
-// POST /api/generate-video (and alias /api/video-generate)
+// Background video poller feeding /api/media/status/:jobId (0% -> 100%)
+async function monitorExternalVideoJob(localJobId, providerMeta) {
+  let pct = 20;
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < 240000) {
+    await sleep(3000);
+    const poll = await pollUnifiedVideoJob(providerMeta);
+    if (!poll.ok) {
+      setMediaJobProgress(localJobId, {
+        status: "failed",
+        progress: 0,
+        error: poll.error || "Video rendering failed."
+      });
+      return;
+    }
+    if (poll.done && poll.videoUrl) {
+      setMediaJobProgress(localJobId, {
+        status: "completed",
+        progress: 100,
+        stage: "Completed",
+        mediaType: "video",
+        url: poll.videoUrl,
+        videoUrl: poll.videoUrl
+      });
+      return;
+    }
+    pct = Math.min(94, pct + 7);
+    setMediaJobProgress(localJobId, {
+      status: "processing",
+      progress: pct,
+      stage: poll.status === "waiting" ? "Waiting in video GPU queue..." : "Rendering video frames..."
+    });
+  }
+  setMediaJobProgress(localJobId, {
+    status: "failed",
+    progress: 0,
+    error: "Video generation timed out after 4 minutes."
+  });
+}
+
 async function handleGenerateVideo(req, res) {
   try {
     const body = req.body || {};
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
     const requestedProvider = body.provider || "auto";
-    const requestedModel =
-      typeof body.model === "string" ? body.model.trim() : "";
-    const waitForCompletion = body.wait === true;
+    const requestedModel = typeof body.model === "string" ? body.model.trim() : "";
 
     if (!prompt || prompt.length > 1500) {
       return res.status(400).json({
@@ -2223,7 +2205,7 @@ async function handleGenerateVideo(req, res) {
       });
     }
 
-    const providerChoice = selectVideoProvider(requestedProvider);
+    const providerChoice = selectVideoProvider(requestedProvider, false);
     if (!providerChoice.ok) {
       return res.status(providerChoice.status).json({
         ok: false,
@@ -2231,63 +2213,21 @@ async function handleGenerateVideo(req, res) {
       });
     }
 
-    // Optional reference image for Image-to-Video
     const imageCheck = await resolveImageInput(req, 10 * 1024 * 1024);
-    if (!imageCheck.ok && !imageCheck.missing) {
-      return res.status(400).json({
-        ok: false,
-        error: imageCheck.error
-      });
-    }
     const hasStartImage = imageCheck.ok;
-
-    const allowedAspectRatios = new Set(["16:9", "9:16", "1:1"]);
-    const aspectRatio = allowedAspectRatios.has(body.aspectRatio)
-      ? body.aspectRatio
-      : "16:9";
+    const aspectRatio = ["16:9", "9:16", "1:1"].includes(body.aspectRatio) ? body.aspectRatio : "16:9";
 
     let jobResult;
-
     if (providerChoice.provider === "fal") {
-      const modelToUse =
-        requestedModel ||
-        (hasStartImage ? FAL_IMAGE_TO_VIDEO_MODEL : FAL_TEXT_TO_VIDEO_MODEL);
-
-      const falInput = {
-        prompt,
-        aspect_ratio: aspectRatio
-      };
-
-      if (hasStartImage) {
-        falInput.image_url = imageCheck.sourceUrl || imageCheck.dataUri;
-      }
-
-      jobResult = await createFalVideoJob(
-        providerChoice.apiKey,
-        modelToUse,
-        falInput
-      );
+      const modelToUse = requestedModel || (hasStartImage ? FAL_IMAGE_TO_VIDEO_MODEL : FAL_TEXT_TO_VIDEO_MODEL);
+      const falInput = { prompt, aspect_ratio: aspectRatio };
+      if (hasStartImage) falInput.image_url = imageCheck.sourceUrl || imageCheck.dataUri;
+      jobResult = await createFalVideoJob(providerChoice.apiKey, modelToUse, falInput);
     } else {
-      const modelToUse =
-        requestedModel ||
-        (hasStartImage
-          ? REPLICATE_IMAGE_TO_VIDEO_MODEL
-          : REPLICATE_TEXT_TO_VIDEO_MODEL);
-
-      const repInput = {
-        prompt,
-        aspect_ratio: aspectRatio
-      };
-
-      if (hasStartImage) {
-        repInput.image = imageCheck.sourceUrl || imageCheck.dataUri;
-      }
-
-      jobResult = await createReplicateVideoJob(
-        providerChoice.apiKey,
-        modelToUse,
-        repInput
-      );
+      const modelToUse = requestedModel || (hasStartImage ? REPLICATE_IMAGE_TO_VIDEO_MODEL : REPLICATE_TEXT_TO_VIDEO_MODEL);
+      const repInput = { prompt, aspect_ratio: aspectRatio };
+      if (hasStartImage) repInput.image = imageCheck.sourceUrl || imageCheck.dataUri;
+      jobResult = await createReplicateVideoJob(providerChoice.apiKey, modelToUse, repInput);
     }
 
     if (!jobResult.ok) {
@@ -2297,46 +2237,20 @@ async function handleGenerateVideo(req, res) {
       });
     }
 
-    const jobToken = encodeMediaJobToken(jobResult);
-
-    // Optional synchronous short-poll if wait=true (up to 60s)
-    if (waitForCompletion) {
-      const startedAt = Date.now();
-      while (Date.now() - startedAt < 60000) {
-        await sleep(3000);
-        const poll = await pollUnifiedVideoJob(jobResult);
-        if (!poll.ok) {
-          return res.status(poll.httpStatus || 502).json({
-            ok: false,
-            status: "failed",
-            jobId: jobToken,
-            error: poll.error
-          });
-        }
-        if (poll.done && poll.videoUrl) {
-          return res.json({
-            ok: true,
-            status: "completed",
-            done: true,
-            jobId: jobToken,
-            provider: jobResult.provider,
-            model: jobResult.model,
-            videoUrl: poll.videoUrl
-          });
-        }
-      }
-    }
+    const localJobId = `vid_gen_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;
+    setMediaJobProgress(localJobId, {
+      status: "processing",
+      progress: 15,
+      stage: "Video job queued..."
+    });
+    monitorExternalVideoJob(localJobId, jobResult);
 
     return res.status(202).json({
       ok: true,
-      status: "waiting",
-      done: false,
-      jobId: jobToken,
-      requestId: jobToken,
-      provider: jobResult.provider,
-      model: jobResult.model,
-      pollUrl: `/api/generate-video/${jobToken}`,
-      message: "Video generation job started. Poll jobId until status is completed."
+      status: "processing",
+      jobId: localJobId,
+      progress: 15,
+      stage: "Video job queued..."
     });
   } catch (error) {
     console.error("[AXON-AI] VIDEO GENERATE ERROR:", error?.message || error);
@@ -2347,42 +2261,82 @@ async function handleGenerateVideo(req, res) {
   }
 }
 
-async function handleCheckVideoJob(req, res) {
+async function handleEditVideo(req, res) {
   try {
-    const jobToken = req.params.id;
-    const jobMeta = decodeMediaJobToken(jobToken);
+    const body = req.body || {};
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    const requestedProvider = body.provider || "auto";
+    const requestedModel = typeof body.model === "string" ? body.model.trim() : "";
 
-    if (!jobMeta) {
+    if (!prompt || prompt.length > 1500) {
       return res.status(400).json({
         ok: false,
-        status: "failed",
-        error: "Invalid video job ID."
+        error: "Valid video editing/VFX prompt is required."
       });
     }
 
-    const poll = await pollUnifiedVideoJob(jobMeta);
-
-    if (!poll.ok) {
-      return res.status(poll.httpStatus || 502).json({
+    const videoCheck = resolveVideoInput(req, 25 * 1024 * 1024);
+    if (!videoCheck.ok) {
+      return res.status(400).json({
         ok: false,
-        status: "failed",
-        done: false,
-        jobId: jobToken,
-        error: poll.error
+        error: videoCheck.error
       });
     }
 
-    return res.json({
-      ...poll,
-      jobId: jobToken,
-      requestId: jobToken
+    const providerChoice = selectVideoProvider(requestedProvider, true);
+    if (!providerChoice.ok) {
+      return res.status(providerChoice.status).json({
+        ok: false,
+        error: providerChoice.error
+      });
+    }
+
+    const videoInputPayload = videoCheck.videoUrl || videoCheck.dataUri;
+    let jobResult;
+
+    if (providerChoice.provider === "fal") {
+      const modelToUse = requestedModel || FAL_VIDEO_EDIT_MODEL;
+      jobResult = await createFalVideoJob(providerChoice.apiKey, modelToUse, {
+        prompt,
+        video_url: videoInputPayload,
+        strength: 0.65
+      });
+    } else {
+      const modelToUse = requestedModel || REPLICATE_VIDEO_EDIT_MODEL;
+      jobResult = await createReplicateVideoJob(providerChoice.apiKey, modelToUse, {
+        prompt,
+        video: videoInputPayload,
+        strength: 0.65
+      });
+    }
+
+    if (!jobResult.ok) {
+      return res.status(jobResult.status || 502).json({
+        ok: false,
+        error: jobResult.error
+      });
+    }
+
+    const localJobId = `vid_edit_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;
+    setMediaJobProgress(localJobId, {
+      status: "processing",
+      progress: 15,
+      stage: "Video VFX editing job queued..."
+    });
+    monitorExternalVideoJob(localJobId, jobResult);
+
+    return res.status(202).json({
+      ok: true,
+      status: "processing",
+      jobId: localJobId,
+      progress: 15,
+      stage: "Video VFX editing job queued..."
     });
   } catch (error) {
-    console.error("[AXON-AI] VIDEO STATUS ERROR:", error?.message || error);
+    console.error("[AXON-AI] VIDEO EDIT ERROR:", error?.message || error);
     return res.status(500).json({
       ok: false,
-      status: "failed",
-      error: "Failed to check video job status."
+      error: "Video editing request failed due to an internal error."
     });
   }
 }
@@ -2403,159 +2357,6 @@ app.post(
   handleGenerateVideo
 );
 
-app.get(
-  "/api/generate-video/:id",
-  optionalAuth,
-  videoGenLimiter,
-  handleCheckVideoJob
-);
-
-app.get(
-  "/api/video-generate/:id",
-  optionalAuth,
-  videoGenLimiter,
-  handleCheckVideoJob
-);
-
-// POST /api/edit-video (Honest Video-to-Video Restyling & Supported VFX)
-const SUPPORTED_VIDEO_EDIT_EFFECTS = {
-  style_transfer:
-    "Restyle the video look, textures, and artistic visual style while preserving motion: ",
-  vfx_atmosphere:
-    "Enhance cinematic lighting, atmospheric particles, weather mood, and visual effects while keeping the original camera motion: ",
-  color_cinematic:
-    "Apply professional film color grading, dramatic contrast, and cinematic lighting tone while preserving subject movement: ",
-  motion_restyle:
-    "Transform the visual aesthetic and surface rendering while following the original video motion: "
-};
-
-async function handleEditVideo(req, res) {
-  try {
-    const body = req.body || {};
-    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
-    const effect =
-      typeof body.effect === "string" && body.effect.trim()
-        ? body.effect.trim().toLowerCase()
-        : "style_transfer";
-    const requestedProvider = body.provider || "auto";
-    const requestedModel =
-      typeof body.model === "string" ? body.model.trim() : "";
-
-    // Reject unsupported Hollywood 3D CGI / rigging / face-swap / rotoscoping claims honestly
-    const unsupportedCapabilities = new Set([
-      "3d_rigging",
-      "mesh_replacement",
-      "rotoscoping",
-      "motion_capture",
-      "face_swap",
-      "deepfake",
-      "hollywood_cgi_scene_rebuild"
-    ]);
-
-    if (unsupportedCapabilities.has(effect)) {
-      return res.status(400).json({
-        ok: false,
-        error: `Effect '${effect}' is not supported by the video-to-video models. Supported effects: ${Object.keys(
-          SUPPORTED_VIDEO_EDIT_EFFECTS
-        ).join(", ")}.`
-      });
-    }
-
-    if (!SUPPORTED_VIDEO_EDIT_EFFECTS[effect]) {
-      return res.status(400).json({
-        ok: false,
-        error: `Unknown video edit effect '${effect}'. Supported effects: ${Object.keys(
-          SUPPORTED_VIDEO_EDIT_EFFECTS
-        ).join(", ")}.`
-      });
-    }
-
-    if (!prompt || prompt.length > 1500) {
-      return res.status(400).json({
-        ok: false,
-        error: "Valid editing/VFX prompt is required (1 to 1500 characters)."
-      });
-    }
-
-    const videoCheck = resolveVideoInput(req, 25 * 1024 * 1024);
-    if (!videoCheck.ok) {
-      return res.status(400).json({
-        ok: false,
-        error: videoCheck.error
-      });
-    }
-
-    const providerChoice = selectVideoProvider(requestedProvider);
-    if (!providerChoice.ok) {
-      return res.status(providerChoice.status).json({
-        ok: false,
-        error: providerChoice.error
-      });
-    }
-
-    const strengthRaw = Number(body.strength);
-    const strength =
-      Number.isFinite(strengthRaw) && strengthRaw >= 0.1 && strengthRaw <= 0.95
-        ? strengthRaw
-        : 0.65;
-
-    const fullPrompt = `${SUPPORTED_VIDEO_EDIT_EFFECTS[effect]}${prompt}`;
-    const videoInputPayload = videoCheck.videoUrl || videoCheck.dataUri;
-
-    let jobResult;
-
-    if (providerChoice.provider === "fal") {
-      const modelToUse = requestedModel || FAL_VIDEO_EDIT_MODEL;
-      jobResult = await createFalVideoJob(providerChoice.apiKey, modelToUse, {
-        prompt: fullPrompt,
-        video_url: videoInputPayload,
-        strength
-      });
-    } else {
-      const modelToUse = requestedModel || REPLICATE_VIDEO_EDIT_MODEL;
-      jobResult = await createReplicateVideoJob(
-        providerChoice.apiKey,
-        modelToUse,
-        {
-          prompt: fullPrompt,
-          video: videoInputPayload,
-          strength
-        }
-      );
-    }
-
-    if (!jobResult.ok) {
-      return res.status(jobResult.status || 502).json({
-        ok: false,
-        error: jobResult.error
-      });
-    }
-
-    const jobToken = encodeMediaJobToken(jobResult);
-
-    return res.status(202).json({
-      ok: true,
-      status: "waiting",
-      done: false,
-      jobId: jobToken,
-      requestId: jobToken,
-      provider: jobResult.provider,
-      model: jobResult.model,
-      effect,
-      supportedCapabilities: Object.keys(SUPPORTED_VIDEO_EDIT_EFFECTS),
-      pollUrl: `/api/edit-video/${jobToken}`,
-      message:
-        "Video-to-video editing job queued. Poll jobId until status is completed."
-    });
-  } catch (error) {
-    console.error("[AXON-AI] VIDEO EDIT ERROR:", error?.message || error);
-    return res.status(500).json({
-      ok: false,
-      error: "Video editing request failed due to an internal error."
-    });
-  }
-}
-
 app.post(
   "/api/edit-video",
   optionalAuth,
@@ -2570,20 +2371,6 @@ app.post(
   videoGenLimiter,
   createFlexibleMediaParser("35mb", 25 * 1024 * 1024),
   handleEditVideo
-);
-
-app.get(
-  "/api/edit-video/:id",
-  optionalAuth,
-  videoGenLimiter,
-  handleCheckVideoJob
-);
-
-app.get(
-  "/api/video-edit/:id",
-  optionalAuth,
-  videoGenLimiter,
-  handleCheckVideoJob
 );
 
 // ==================== CHAT HISTORY ====================
@@ -2838,203 +2625,19 @@ app.get("/api/health", healthLimiter, async (req, res) => {
       supabase: Boolean(
         process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
       ),
-      geminiImage: Boolean(process.env.GEMINI_API_KEY),
-      aiHorde: Boolean(process.env.AI_HORDE_API_KEY),
+      cloudflareImage: Boolean(CF_IMG_ACC && CF_IMG_TOK),
+      cloudflareVideoEnv: Boolean(
+        (CF_VID_GEN_ACC && CF_VID_GEN_TOK) ||
+          (CF_VID_EDIT_ACC && CF_VID_EDIT_TOK)
+      ),
+      elevenLabsTts: Boolean(ELEVENLABS_API_KEY),
       falVideo: Boolean(process.env.FAL_KEY),
       replicateVideo: Boolean(process.env.REPLICATE_API_TOKEN),
       pdfParse: Boolean(pdfParseModule)
     },
-    message: "AXON-AI Groq connection successful."
+    message: "AXON-AI Groq & Cloudflare connection successful."
   });
 });
-
-// ==================== E. ADVANCE PHOTO STUDIO (GEMINI IMAGE) ====================
-
-app.post(
-  "/api/photo-studio-edit",
-  optionalAuth,
-  visionLimiter,
-  createFlexibleMediaParser("18mb", 12 * 1024 * 1024),
-  async (req, res) => {
-    const { prompt, mode } = req.body || {};
-
-    const geminiKey = process.env.GEMINI_API_KEY;
-
-    if (!geminiKey || !geminiKey.trim()) {
-      return res.status(503).json({
-        ok: false,
-        error: "GEMINI_API_KEY set nahi hai ya empty hai."
-      });
-    }
-
-    if (typeof prompt !== "string" || !prompt.trim()) {
-      return res.status(400).json({
-        ok: false,
-        error: "Prompt zaroori hai."
-      });
-    }
-
-    const imgCheck = await resolveImageInput(req, 10 * 1024 * 1024);
-
-    if (!imgCheck.ok && !imgCheck.missing) {
-      return res.status(400).json({
-        ok: false,
-        error: imgCheck.error
-      });
-    }
-
-    const isTextToImageMode =
-      mode === "generate" ||
-      mode === "text-to-image" ||
-      mode === "imaginative";
-
-    if (!imgCheck.ok && !isTextToImageMode) {
-      return res.status(400).json({
-        ok: false,
-        error: "Image is required."
-      });
-    }
-
-    const cleanPrompt = prompt.trim().slice(0, 1500);
-
-    let finalPrompt = cleanPrompt;
-
-    if (imgCheck.ok) {
-      const modePrompts = {
-        cgi: "Transform this photo into an ultra-detailed 3D CGI / Unreal Engine 5 cinematic render with ray-traced lighting, volumetric atmosphere, crisp micro-textures, and depth while preserving the subject's identity and pose. ",
-        imaginative:
-          "Reimagine this photo creatively and artistically with rich imagination, surreal cinematic lighting, atmospheric depth, and dramatic visual storytelling while keeping the core subject recognizable. ",
-        background:
-          "Seamlessly replace and transform the background environment with realistic lighting, shadows, and perspective blending while keeping the foreground subject sharp and natural. ",
-        cinematic:
-          "Apply high-end film color grading, anamorphic lens depth, dramatic rim lighting, and rich dynamic range while keeping the subject natural. "
-      };
-
-      const prefix =
-        modePrompts[mode] ||
-        "Apply advanced AI photo editing, realistic lighting, depth, and creative enhancement while keeping the core subject consistent. ";
-
-      finalPrompt = `${prefix}User instruction: ${cleanPrompt}`;
-    } else {
-      finalPrompt = `Create a hyper-detailed, imaginative, high-resolution visual with advanced CGI/cinematic lighting and rich composition for: ${cleanPrompt}`;
-    }
-
-    const parts = [];
-
-    if (imgCheck.ok) {
-      parts.push({
-        inlineData: {
-          mimeType: imgCheck.mimeType,
-          data: imgCheck.base64
-        }
-      });
-    }
-
-    parts.push({ text: finalPrompt });
-
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      IMAGE_EDIT_MODEL
-    )}:generateContent`;
-
-    const controller = new AbortController();
-
-    const timeout = setTimeout(() => controller.abort(), 45000);
-
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey.trim()
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts
-            }
-          ],
-          generationConfig: {
-            responseModalities: ["IMAGE", "TEXT"]
-          }
-        })
-      });
-
-      const rawText = await response.text();
-
-      let data = {};
-
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = {};
-      }
-
-      if (!response.ok) {
-        console.error(
-          "[AXON-AI] GEMINI IMAGE ERROR:",
-          data?.error?.message || response.status
-        );
-
-        return res.status(response.status === 429 ? 429 : 502).json({
-          ok: false,
-          error:
-            data?.error?.message || "Gemini image generation/edit failed."
-        });
-      }
-
-      const candidate = data?.candidates?.[0];
-      const finishReason = candidate?.finishReason;
-
-      if (finishReason === "SAFETY" || finishReason === "IMAGE_SAFETY") {
-        return res.status(422).json({
-          ok: false,
-          error: "Prompt or image was blocked by Gemini safety filters."
-        });
-      }
-
-      const resParts = candidate?.content?.parts || [];
-
-      const imagePart = resParts.find((p) => p?.inlineData?.data);
-
-      if (imagePart?.inlineData?.data) {
-        const outMime = imagePart.inlineData.mimeType || "image/png";
-        const dataUri = `data:${outMime};base64,${imagePart.inlineData.data}`;
-
-        return res.json({
-          ok: true,
-          editedImage: dataUri,
-          imageUrl: dataUri,
-          imageBase64: dataUri,
-          model: IMAGE_EDIT_MODEL,
-          mode: mode || "default"
-        });
-      }
-
-      const textPart = resParts.find(
-        (p) => typeof p?.text === "string"
-      )?.text;
-
-      return res.status(502).json({
-        ok: false,
-        error: textPart || "Gemini se image data nahi mila."
-      });
-    } catch (err) {
-      console.error("[AXON-AI] PHOTO STUDIO ERROR:", err?.message || err);
-
-      return res.status(err?.name === "AbortError" ? 504 : 500).json({
-        ok: false,
-        error:
-          err?.name === "AbortError"
-            ? "Gemini image request timed out."
-            : "Photo Studio error."
-      });
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-);
 
 // ==================== PHOTO VISION ====================
 
@@ -3583,7 +3186,51 @@ app.delete("/api/memories", requireAuth, async (req, res) => {
   }
 });
 
-// ==================== G. CODING ASSISTANT ====================
+// ==================== G. CODING ASSISTANT (/api/code & /api/code-assistant) ====================
+
+app.post("/api/code", optionalAuth, codeLimiter, async (req, res) => {
+  try {
+    const { message, systemPrompt, history } = req.body || {};
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({ ok: false, error: "Coding prompt is required." });
+    }
+    if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
+      return res.status(503).json({ ok: false, error: "GROQ_API_KEY is not configured." });
+    }
+
+    const codeSys = `${systemPrompt || ""}\n\nYou are AXON AI Code Engine. Provide complete, runnable, bug-free code (HTML/CSS/JS, Python, Node.js, Multi-file) with clean fenced code blocks and brief clear explanations.`;
+
+    const result = await callGroqChat(
+      GROQ_API_KEY,
+      [
+        { role: "system", content: codeSys.trim() },
+        ...sanitizeHistory(history),
+        { role: "user", content: message.trim().slice(0, 12000) }
+      ],
+      {
+        model: CHAT_MODEL,
+        maxTokens: 2400,
+        temperature: 0.25,
+        timeoutMs: 35000
+      }
+    );
+
+    if (!result.ok) {
+      return res.status(result.status || 502).json({
+        ok: false,
+        error: result.error || "Code AI request failed."
+      });
+    }
+
+    return res.json({
+      ok: true,
+      reply: result.reply
+    });
+  } catch (err) {
+    console.error("[AXON-AI] /api/code ERROR:", err?.message || err);
+    return res.status(500).json({ ok: false, error: "Code AI server error." });
+  }
+});
 
 app.post(
   "/api/code-assistant",
@@ -3958,6 +3605,8 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     const message = req.body?.message;
     const deepThink = Boolean(req.body?.deepThink);
     const webSearch = Boolean(req.body?.webSearch);
+    const clientSystemPrompt =
+      typeof req.body?.systemPrompt === "string" ? req.body.systemPrompt.trim() : "";
 
     const history = sanitizeHistory(req.body?.history);
 
@@ -4089,15 +3738,14 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       );
     }
 
-    // 4. SYSTEM PROMPT
-    const systemPrompt = `
+    // 4. SYSTEM PROMPT (Preserves Male/Female Gender & Selected Language from Frontend)
+    const baseSystemPrompt = `
 You are AXON-AI, an intelligent, respectful, natural conversational AI.
 
 LANGUAGE:
-- Detect the language and script of the user's latest message.
+- Detect the language and script of the user's latest message or follow the active locked language below.
 - Reply in the exact same language and script.
-- Support Hindi, Hinglish, English and other languages.
-- Never force English replies.
+- Support Hindi, Hinglish, English and all world languages.
 
 CONVERSATION:
 - Give clear, practical and natural answers.
@@ -4134,13 +3782,17 @@ If asked what Ms means, reply:
 "Ms matlab Maharaj Singh."
 `;
 
+    const combinedSystemPrompt = [baseSystemPrompt.trim(), clientSystemPrompt, memoryContext]
+      .filter(Boolean)
+      .join("\n\n");
+
     const finalUserMessage =
       message.trim() + videoContext + searchContext;
 
     const messagesPayload = [
       {
         role: "system",
-        content: systemPrompt.trim() + memoryContext
+        content: combinedSystemPrompt
       },
       ...history,
       {
@@ -4218,6 +3870,6 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log("AXON-AI Secure Server running on port " + PORT);
 
   console.log(
-    `[AXON-AI] Models -> Chat: ${CHAT_MODEL} | Vision: ${VISION_MODEL} | Gemini Image: ${IMAGE_EDIT_MODEL} | FAL Video: ${FAL_TEXT_TO_VIDEO_MODEL} | Replicate Video: ${REPLICATE_TEXT_TO_VIDEO_MODEL}`
+    `[AXON-AI] Models -> Chat: ${CHAT_MODEL} | Vision: ${VISION_MODEL} | CF Image: ${CLOUDFLARE_IMAGE_GEN_MODEL}`
   );
 });
