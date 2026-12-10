@@ -21,13 +21,18 @@ const GROQ_API_KEY_VIDEO_CALL =
   process.env.GROQ_API_KEY_VIDEO_CALL || GROQ_API_KEY;
 const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
 
-// Cloudflare Environment Variables (from Render Dashboard)
-const CF_IMG_ACC = process.env.CLOUDFLARE_ACCOUNT_ID_IMAGE_EDIT_MODEL;
-const CF_IMG_TOK = process.env.CLOUDFLARE_API_TOKEN_IMAGE_EDIT_MODEL;
-const CF_VID_GEN_ACC = process.env.CLOUDFLARE_ACCOUNT_ID_VIDEO_GENERATE_MODEL;
-const CF_VID_GEN_TOK = process.env.CLOUDFLARE_API_TOKEN_VIDEO_GENERATE_MODEL;
-const CF_VID_EDIT_ACC = process.env.CLOUDFLARE_ACCOUNT_ID_VIDEO_EDIT_MODEL;
-const CF_VID_EDIT_TOK = process.env.CLOUDFLARE_API_TOKEN_VIDEO_EDIT_MODEL;
+// Cloudflare Environment Variables (sanitized against accidental whitespace/newlines)
+function cleanEnvId(val) {
+  if (typeof val !== "string") return "";
+  return val.trim().replace(/^["']+|["']+$/g, "");
+}
+
+const CF_IMG_ACC = cleanEnvId(process.env.CLOUDFLARE_ACCOUNT_ID_IMAGE_EDIT_MODEL);
+const CF_IMG_TOK = cleanEnvId(process.env.CLOUDFLARE_API_TOKEN_IMAGE_EDIT_MODEL);
+const CF_VID_GEN_ACC = cleanEnvId(process.env.CLOUDFLARE_ACCOUNT_ID_VIDEO_GENERATE_MODEL);
+const CF_VID_GEN_TOK = cleanEnvId(process.env.CLOUDFLARE_API_TOKEN_VIDEO_GENERATE_MODEL);
+const CF_VID_EDIT_ACC = cleanEnvId(process.env.CLOUDFLARE_ACCOUNT_ID_VIDEO_EDIT_MODEL);
+const CF_VID_EDIT_TOK = cleanEnvId(process.env.CLOUDFLARE_API_TOKEN_VIDEO_EDIT_MODEL);
 
 if (!GROQ_API_KEY) {
   console.warn("[AXON-AI] Warning: GROQ_API_KEY is missing.");
@@ -35,6 +40,10 @@ if (!GROQ_API_KEY) {
 
 if (!GROQ_API_KEY_VIDEO_CALL) {
   console.warn("[AXON-AI] Warning: GROQ_API_KEY_VIDEO_CALL is missing.");
+}
+
+if (!ELEVENLABS_API_KEY) {
+  console.warn("[AXON-AI] Warning: ELEVENLABS_API_KEY is missing.");
 }
 
 const app = express();
@@ -131,11 +140,6 @@ const CLOUDFLARE_IMAGE_EDIT_MODEL = sanitizeModel(
 const CLOUDFLARE_BG_REMOVE_MODEL = sanitizeModel(
   process.env.CLOUDFLARE_BG_REMOVE_MODEL,
   "@cf/bria/remove-background"
-);
-
-const IMAGE_EDIT_MODEL = sanitizeModel(
-  process.env.GEMINI_IMAGE_MODEL,
-  "gemini-2.5-flash-image"
 );
 
 const FAL_TEXT_TO_VIDEO_MODEL = sanitizeModel(
@@ -947,9 +951,28 @@ app.get("/api/video-status/:jobId", optionalAuth, handleMediaJobStatus);
 
 // ==================== ELEVENLABS OFFICIAL TEXT-TO-SPEECH ENDPOINTS ====================
 
+// Verified ElevenLabs voice mapping for Lily, Kalpana G, Reyansh, Samar, and Raju
+const ALLOWED_ELEVENLABS_VOICE_IDS = new Set([
+  "pFZP5JQG7iQjIQuC4Bku", // Lily - Soft, Cute and Sweet
+  "EXAVITQu4vr4xnSDxMaL", // Kalpana G - Brand Collab Creator Voice
+  "TxGEqnHWrfWFTfGW9XjX", // Reyansh - Bright and Agile
+  "ErXwobaYiN019PkySvjV", // Samar - Deep & Romantic
+  "onwK4e9ZLuTAKqWW03F9", // Raju - Warm and Professional
+  "21m00Tcm4TlvDq8ikWAM",
+  "pNInz6obpgDQGcFmaJgB"
+]);
+
 async function handleElevenLabsTts(req, res) {
   try {
-    const { text, voiceId, voice_id, model_id, output_format, gender } = req.body || {};
+    const {
+      text,
+      voiceId,
+      voice_id,
+      model_id,
+      output_format,
+      gender,
+      voice_settings
+    } = req.body || {};
 
     if (!ELEVENLABS_API_KEY || !ELEVENLABS_API_KEY.trim()) {
       return res.status(503).json({
@@ -968,19 +991,30 @@ async function handleElevenLabsTts(req, res) {
 
     const fallbackVoice =
       String(gender || "").toLowerCase() === "male"
-        ? "pNInz6obpgDQGcFmaJgB"
-        : "21m00Tcm4TlvDq8ikWAM";
+        ? "TxGEqnHWrfWFTfGW9XjX" // Reyansh (Male)
+        : "pFZP5JQG7iQjIQuC4Bku"; // Lily (Female)
 
-    const selectedVoiceId = String(voiceId || voice_id || fallbackVoice).trim();
-    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(selectedVoiceId)) {
-      return res.status(400).json({
-        ok: false,
-        error: "Invalid ElevenLabs voice_id."
-      });
+    const requestedVoice = String(voiceId || voice_id || "").trim();
+    const selectedVoiceId =
+      requestedVoice && /^[a-zA-Z0-9_-]{8,64}$/.test(requestedVoice)
+        ? requestedVoice
+        : fallbackVoice;
+
+    if (!ALLOWED_ELEVENLABS_VOICE_IDS.has(selectedVoiceId)) {
+      console.warn("[AXON-AI] Using custom/unlisted ElevenLabs voice_id:", selectedVoiceId);
     }
 
     const selectedModel = sanitizeModel(model_id, "eleven_multilingual_v2");
     const formatQuery = sanitizeModel(output_format, "mp3_44100_128");
+
+    const rawStability = Number(voice_settings?.stability);
+    const rawSimilarity = Number(voice_settings?.similarity_boost);
+    const stability = Number.isFinite(rawStability)
+      ? Math.min(1, Math.max(0, rawStability))
+      : 0.5;
+    const similarityBoost = Number.isFinite(rawSimilarity)
+      ? Math.min(1, Math.max(0, rawSimilarity))
+      : 0.85;
 
     const elUrl = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
       selectedVoiceId
@@ -999,9 +1033,9 @@ async function handleElevenLabsTts(req, res) {
           text: cleanText,
           model_id: selectedModel,
           voice_settings: {
-            stability: 0.5,
-            similarity_boost: 0.78,
-            style: 0.15,
+            stability,
+            similarity_boost: similarityBoost,
+            style: 0.0,
             use_speaker_boost: true
           }
         })
@@ -1022,6 +1056,13 @@ async function handleElevenLabsTts(req, res) {
       } catch {
         if (errText) errMsg = errText.slice(0, 220);
       }
+
+      if (elResponse.status === 401) {
+        errMsg = "ElevenLabs API key invalid or unauthorized. Check ELEVENLABS_API_KEY.";
+      } else if (elResponse.status === 429 || /quota|exceeded|credits/i.test(errMsg)) {
+        errMsg = `ElevenLabs quota/credit limit reached: ${errMsg}`;
+      }
+
       console.error("[AXON-AI] ELEVENLABS TTS ERROR:", elResponse.status, errMsg);
       return res.status(elResponse.status === 429 ? 429 : 502).json({
         ok: false,
@@ -1549,6 +1590,12 @@ app.post("/api/web-search", optionalAuth, searchLimiter, handleSearchRequest);
 
 // ==================== C. CLOUDFLARE WORKERS AI IMAGE GENERATION & EDITING (WITH REAL 0-100% POLLING) ====================
 
+function buildCloudflareAiRunUrl(accountId, modelName) {
+  const cleanAcc = cleanEnvId(accountId).replace(/^\/+|\/+$/g, "");
+  const cleanModel = sanitizeModel(modelName, "").replace(/^\/+|\/+$/g, "");
+  return `https://api.cloudflare.com/client/v4/accounts/${cleanAcc}/ai/run/${cleanModel}`;
+}
+
 async function parseCloudflareImageResponse(cfRes) {
   if (!cfRes.ok) {
     const errRaw = await cfRes.text();
@@ -1598,8 +1645,8 @@ async function executeCloudflareImageTask({
       );
     }
 
-    const accountId = CF_IMG_ACC.trim();
-    const apiToken = CF_IMG_TOK.trim();
+    const accountId = CF_IMG_ACC;
+    const apiToken = CF_IMG_TOK;
 
     setMediaJobProgress(jobId, {
       status: "processing",
@@ -1628,7 +1675,7 @@ async function executeCloudflareImageTask({
       );
 
       const bgRes = await fetchWithTimeout(
-        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${CLOUDFLARE_BG_REMOVE_MODEL}`,
+        buildCloudflareAiRunUrl(accountId, CLOUDFLARE_BG_REMOVE_MODEL),
         {
           method: "POST",
           headers: {
@@ -1657,7 +1704,7 @@ async function executeCloudflareImageTask({
     // Image Editing Mode (when source image is attached)
     if (imgCheck && imgCheck.ok) {
       const modelId = CLOUDFLARE_IMAGE_EDIT_MODEL;
-      const cfEndpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${modelId}`;
+      const cfEndpoint = buildCloudflareAiRunUrl(accountId, modelId);
 
       setMediaJobProgress(jobId, {
         status: "processing",
@@ -1725,7 +1772,7 @@ async function executeCloudflareImageTask({
 
     // Text-to-Image Generation Mode
     const genModelId = CLOUDFLARE_IMAGE_GEN_MODEL;
-    const cfGenEndpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${genModelId}`;
+    const cfGenEndpoint = buildCloudflareAiRunUrl(accountId, genModelId);
 
     setMediaJobProgress(jobId, {
       status: "processing",
@@ -1836,8 +1883,8 @@ app.post(
         });
       }
 
-      const apiKey = process.env.AI_HORDE_API_KEY;
-      if (!apiKey || !apiKey.trim()) {
+      const apiKey = cleanEnvId(process.env.AI_HORDE_API_KEY);
+      if (!apiKey) {
         return res.status(503).json({
           ok: false,
           error:
@@ -1851,7 +1898,7 @@ app.post(
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            apikey: apiKey.trim(),
+            apikey: apiKey,
             "Client-Agent":
               "AXON-AI:1.1:github.com/yadavyogesh73888-blip/AXON-AI"
           },
@@ -1879,7 +1926,7 @@ app.post(
         await sleep(2500);
         const checkResp = await fetchWithTimeout(
           `https://aihorde.net/api/v2/generate/check/${encodeURIComponent(data.id)}`,
-          { headers: { apikey: apiKey.trim(), "Client-Agent": "AXON-AI:1.1" } },
+          { headers: { apikey: apiKey, "Client-Agent": "AXON-AI:1.1" } },
           15000
         );
         const chk = await checkResp.json().catch(() => ({}));
@@ -1889,7 +1936,7 @@ app.post(
         if (chk.done) {
           const stResp = await fetchWithTimeout(
             `https://aihorde.net/api/v2/generate/status/${encodeURIComponent(data.id)}`,
-            { headers: { apikey: apiKey.trim(), "Client-Agent": "AXON-AI:1.1" } },
+            { headers: { apikey: apiKey, "Client-Agent": "AXON-AI:1.1" } },
             20000
           );
           const stData = await stResp.json().catch(() => ({}));
@@ -1988,24 +2035,24 @@ app.post(
 function selectVideoProvider(requestedProvider, isEdit = false) {
   const cfAcc = isEdit ? CF_VID_EDIT_ACC : CF_VID_GEN_ACC;
   const cfTok = isEdit ? CF_VID_EDIT_TOK : CF_VID_GEN_TOK;
-  const falKey = (process.env.FAL_KEY || "").trim();
-  const replicateToken = (process.env.REPLICATE_API_TOKEN || "").trim();
+  const falKey = cleanEnvId(process.env.FAL_KEY);
+  const replicateToken = cleanEnvId(process.env.REPLICATE_API_TOKEN);
   const pref = String(requestedProvider || "auto")
     .trim()
     .toLowerCase();
 
   if (pref === "fal" && falKey) return { ok: true, provider: "fal", apiKey: falKey };
   if (pref === "replicate" && replicateToken) return { ok: true, provider: "replicate", apiKey: replicateToken };
-  if (falKey) return { ok: true, provider: "fal", apiKey: falKey };
   if (replicateToken) return { ok: true, provider: "replicate", apiKey: replicateToken };
+  if (falKey) return { ok: true, provider: "fal", apiKey: falKey };
 
   if (cfAcc && cfTok) {
     return {
       ok: false,
       status: 501,
       error: isEdit
-        ? "Provider Limitation: Cloudflare Workers AI REST API does not natively host Video-to-Video editing models yet (only Image & Multimodal models are supported on Workers AI). Add FAL_KEY or REPLICATE_API_TOKEN in Render Environment Variables for live Video-to-Video editing."
-        : "Provider Limitation: Cloudflare Workers AI REST API does not natively host Text-to-Video / Image-to-Video rendering models yet. Add FAL_KEY or REPLICATE_API_TOKEN in Render Environment Variables for live Video Generation."
+        ? "Provider Limitation: Cloudflare Workers AI REST API does not natively host Video-to-Video editing models yet. Add REPLICATE_API_TOKEN or FAL_KEY in Render Environment Variables for live Video-to-Video editing."
+        : "Provider Limitation: Cloudflare Workers AI REST API does not natively host Text-to-Video / Image-to-Video rendering models yet. Add REPLICATE_API_TOKEN or FAL_KEY in Render Environment Variables for live Video Generation."
     };
   }
 
@@ -2013,8 +2060,8 @@ function selectVideoProvider(requestedProvider, isEdit = false) {
     ok: false,
     status: 503,
     error: isEdit
-      ? "Video Editing credentials missing (CLOUDFLARE_ACCOUNT_ID_VIDEO_EDIT_MODEL / FAL_KEY / REPLICATE_API_TOKEN)."
-      : "Video Generation credentials missing (CLOUDFLARE_ACCOUNT_ID_VIDEO_GENERATE_MODEL / FAL_KEY / REPLICATE_API_TOKEN)."
+      ? "Video Editing credentials missing (REPLICATE_API_TOKEN / FAL_KEY / CLOUDFLARE_ACCOUNT_ID_VIDEO_EDIT_MODEL)."
+      : "Video Generation credentials missing (REPLICATE_API_TOKEN / FAL_KEY / CLOUDFLARE_ACCOUNT_ID_VIDEO_GENERATE_MODEL)."
   };
 }
 
@@ -2060,10 +2107,17 @@ async function createFalVideoJob(falKey, modelId, inputPayload) {
   );
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok || !data.request_id) {
+    const rawErr = data?.detail || data?.message || `FAL video request failed (HTTP ${resp.status}).`;
+    const isBalanceLocked =
+      resp.status === 402 ||
+      resp.status === 403 ||
+      /exhausted balance|locked|billing|top up/i.test(String(rawErr));
     return {
       ok: false,
-      status: resp.status === 429 ? 429 : 502,
-      error: data?.detail || data?.message || `FAL video request failed (HTTP ${resp.status}).`
+      status: resp.status === 429 ? 429 : isBalanceLocked ? 402 : 502,
+      error: isBalanceLocked
+        ? "fal.ai balance is exhausted. Configure REPLICATE_API_TOKEN in Render or top up fal.ai billing."
+        : rawErr
     };
   }
   return {
@@ -2176,12 +2230,12 @@ async function pollReplicateVideoJob(replicateToken, jobMeta) {
 
 async function pollUnifiedVideoJob(jobMeta) {
   if (jobMeta.provider === "fal") {
-    const falKey = (process.env.FAL_KEY || "").trim();
+    const falKey = cleanEnvId(process.env.FAL_KEY);
     if (!falKey) return { ok: false, httpStatus: 503, status: "failed", error: "FAL_KEY missing." };
     return pollFalVideoJob(falKey, jobMeta);
   }
   if (jobMeta.provider === "replicate") {
-    const replicateToken = (process.env.REPLICATE_API_TOKEN || "").trim();
+    const replicateToken = cleanEnvId(process.env.REPLICATE_API_TOKEN);
     if (!replicateToken) return { ok: false, httpStatus: 503, status: "failed", error: "REPLICATE_API_TOKEN missing." };
     return pollReplicateVideoJob(replicateToken, jobMeta);
   }
@@ -2601,7 +2655,7 @@ async function analyzeWithVisionModel(
   }
 }
 
-// Deduplicates and evaluates up to 50 chronological video frames
+// Deduplicates and evaluates up to 50 chronological video frames across beginning, middle, and ending
 async function analyzeVideoFramesBatch(apiKey, rawFrames, userPrompt, videoName = "Uploaded Video") {
   const capped = Array.isArray(rawFrames)
     ? rawFrames.slice(0, MAX_VIDEO_ANALYSIS_FRAMES)
@@ -2623,6 +2677,8 @@ async function analyzeVideoFramesBatch(apiKey, rawFrames, userPrompt, videoName 
     const ts =
       item && typeof item === "object" && typeof item.timestampSec === "number"
         ? `${item.timestampSec}s`
+        : item && typeof item === "object" && item.timestampLabel
+        ? String(item.timestampLabel)
         : `#${validFrames.length + 1}`;
 
     validFrames.push({
@@ -2636,7 +2692,6 @@ async function analyzeVideoFramesBatch(apiKey, rawFrames, userPrompt, videoName 
     return { ok: false, status: 400, error: "No valid video frames found." };
   }
 
-  // Send in chunks of up to 10 frames per vision call so all up to 50 frames are processed without exceeding model image-per-request caps
   const CHUNK_SIZE = 10;
   const segmentSummaries = [];
 
@@ -2648,7 +2703,7 @@ async function analyzeVideoFramesBatch(apiKey, rawFrames, userPrompt, videoName 
         text: `Video: ${videoName} | Segment frames ${slice[0].index} to ${
           slice[slice.length - 1].index
         } of ${validFrames.length} total unique frames.\nTask: ${
-          userPrompt || "Describe what happens across these chronological frames."
+          userPrompt || "Describe what happens across these chronological frames with timestamps."
         }`
       }
     ];
@@ -2664,7 +2719,7 @@ async function analyzeVideoFramesBatch(apiKey, rawFrames, userPrompt, videoName 
       break;
     }
     segmentSummaries.push(
-      `[Frames ${slice[0].index}-${slice[slice.length - 1].index}]: ${segRes.reply}`
+      `[Frames ${slice[0].index}-${slice[slice.length - 1].index} (${slice[0].label} to ${slice[slice.length - 1].label})]: ${segRes.reply}`
     );
   }
 
@@ -2676,19 +2731,18 @@ async function analyzeVideoFramesBatch(apiKey, rawFrames, userPrompt, videoName 
     };
   }
 
-  // Synthesize all segments (up to 50 frames) into one coherent answer
   const synthRes = await callGroqChat(
     apiKey,
     [
       {
         role: "system",
         content:
-          "Synthesize these chronological video frame segment analyses (up to 50 frames total) into a single clear, cohesive response answering the user's question in their language."
+          "Synthesize these chronological video frame segment analyses (beginning, middle, key scenes, and ending) into one coherent timestamped summary in the user's language."
       },
       {
         role: "user",
         content: `User Question: ${
-          userPrompt || "Summarize the entire video and suggest VFX/editing improvements."
+          userPrompt || "Provide a coherent timestamped summary of the entire video."
         }\n\nTotal Unique Frames Analyzed: ${validFrames.length}\n\n${segmentSummaries.join(
           "\n\n"
         )}`
@@ -2806,7 +2860,7 @@ app.post(
           ? rawQuestion.trim().slice(0, 3000)
           : typeof prompt === "string" && prompt.trim()
           ? prompt.trim().slice(0, 3000)
-          : "Analyze this video sequence chronologically.";
+          : "Analyze this video sequence chronologically across beginning, middle, and ending with timestamps.";
 
       const vidAnalysis = await analyzeVideoFramesBatch(
         apiKey,
@@ -2984,8 +3038,8 @@ Video file: ${videoName || "Unknown"}
 Inspect all provided video frames carefully (up to ${MAX_VIDEO_ANALYSIS_FRAMES} frames).
 Explain:
 1. What is visible in the video.
-2. Scene and flow.
-3. Changes across frames.
+2. Scene and flow with timestamps.
+3. Changes across frames from beginning to end.
 4. Editing and VFX suggestions.
 
 User question: ${prompt || ""}
