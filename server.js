@@ -39,6 +39,7 @@ if (!GROQ_API_KEY_VIDEO_CALL) {
 
 const app = express();
 const PORT = process.env.PORT || 10000;
+const MAX_VIDEO_ANALYSIS_FRAMES = 50;
 
 app.set("trust proxy", 1);
 
@@ -350,7 +351,7 @@ app.use((req, res, next) => {
 
 // ==================== FLEXIBLE BODY PARSER (JSON + MULTIPART/FORM-DATA) ====================
 
-function createFlexibleMediaParser(jsonLimit = "15mb", maxMultipartBytes = 25 * 1024 * 1024) {
+function createFlexibleMediaParser(jsonLimit = "25mb", maxMultipartBytes = 35 * 1024 * 1024) {
   const jsonMiddleware = express.json({ limit: jsonLimit });
   const urlencodedMiddleware = express.urlencoded({
     extended: true,
@@ -678,11 +679,16 @@ async function resolveImageInput(req, maxBytes = 10 * 1024 * 1024) {
 }
 
 function isValidBase64Image(imageData) {
-  if (typeof imageData !== "string" || !imageData.trim()) {
+  const rawInput =
+    imageData && typeof imageData === "object"
+      ? imageData.image || imageData.dataUrl || imageData.base64 || ""
+      : imageData;
+
+  if (typeof rawInput !== "string" || !rawInput.trim()) {
     return { ok: false, error: "Image is required." };
   }
 
-  const match = imageData.trim().match(
+  const match = rawInput.trim().match(
     /^data:image\/(jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+/=\s]+)$/i
   );
 
@@ -694,7 +700,7 @@ function isValidBase64Image(imageData) {
     declaredMime = `image/${ext === "jpg" ? "jpeg" : ext}`;
     base64 = match[2].replace(/\s+/g, "");
   } else {
-    base64 = imageData.trim().replace(/\s+/g, "");
+    base64 = rawInput.trim().replace(/\s+/g, "");
   }
 
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
@@ -918,9 +924,9 @@ app.get("/api/auth/me", requireAuth, (req, res) => {
   });
 });
 
-// ==================== REAL PROGRESS STATUS POLLING ENDPOINT (0% -> 100%) ====================
+// ==================== REAL PROGRESS STATUS POLLING ENDPOINTS (0% -> 100%) ====================
 
-app.get("/api/media/status/:jobId", optionalAuth, (req, res) => {
+function handleMediaJobStatus(req, res) {
   const jobId = String(req.params.jobId || "").trim();
   const job = mediaJobs.get(jobId);
   if (!job) {
@@ -934,7 +940,10 @@ app.get("/api/media/status/:jobId", optionalAuth, (req, res) => {
     ok: job.status !== "failed",
     ...job
   });
-});
+}
+
+app.get("/api/media/status/:jobId", optionalAuth, handleMediaJobStatus);
+app.get("/api/video-status/:jobId", optionalAuth, handleMediaJobStatus);
 
 // ==================== ELEVENLABS OFFICIAL TEXT-TO-SPEECH ENDPOINTS ====================
 
@@ -957,7 +966,6 @@ async function handleElevenLabsTts(req, res) {
       });
     }
 
-    // Default female: Lily (21m00Tcm4TlvDq8ikWAM) | Default male: Rayaanah/Adam (pNInz6obpgDQGcFmaJgB)
     const fallbackVoice =
       String(gender || "").toLowerCase() === "male"
         ? "pNInz6obpgDQGcFmaJgB"
@@ -1541,6 +1549,42 @@ app.post("/api/web-search", optionalAuth, searchLimiter, handleSearchRequest);
 
 // ==================== C. CLOUDFLARE WORKERS AI IMAGE GENERATION & EDITING (WITH REAL 0-100% POLLING) ====================
 
+async function parseCloudflareImageResponse(cfRes) {
+  if (!cfRes.ok) {
+    const errRaw = await cfRes.text();
+    let errMsg = `Cloudflare Workers AI Image Error (HTTP ${cfRes.status})`;
+    try {
+      const parsed = JSON.parse(errRaw);
+      errMsg = parsed?.errors?.[0]?.message || errMsg;
+    } catch {
+      if (errRaw) errMsg = `${errMsg}: ${errRaw.slice(0, 220)}`;
+    }
+    throw new Error(errMsg);
+  }
+
+  const contentType = (cfRes.headers.get("content-type") || "").toLowerCase();
+  if (contentType.includes("application/json")) {
+    const json = await cfRes.json();
+    const b64 = json?.result?.image || json?.image || "";
+    if (!b64) {
+      throw new Error(
+        json?.errors?.[0]?.message ||
+          "Cloudflare Workers AI returned JSON without image data."
+      );
+    }
+    return b64.startsWith("data:image/")
+      ? b64
+      : `data:image/png;base64,${b64}`;
+  }
+
+  const buf = Buffer.from(await cfRes.arrayBuffer());
+  if (!buf.length) {
+    throw new Error("Cloudflare Workers AI returned an empty image buffer.");
+  }
+  const mime = detectImageMimeFromBuffer(buf) || "image/png";
+  return `data:${mime};base64,${buf.toString("base64")}`;
+}
+
 async function executeCloudflareImageTask({
   jobId,
   prompt,
@@ -1553,6 +1597,9 @@ async function executeCloudflareImageTask({
         "Cloudflare Image credentials missing (CLOUDFLARE_ACCOUNT_ID_IMAGE_EDIT_MODEL / CLOUDFLARE_API_TOKEN_IMAGE_EDIT_MODEL)."
       );
     }
+
+    const accountId = CF_IMG_ACC.trim();
+    const apiToken = CF_IMG_TOK.trim();
 
     setMediaJobProgress(jobId, {
       status: "processing",
@@ -1581,30 +1628,18 @@ async function executeCloudflareImageTask({
       );
 
       const bgRes = await fetchWithTimeout(
-        `https://api.cloudflare.com/client/v4/accounts/${CF_IMG_ACC.trim()}/ai/run/${CLOUDFLARE_BG_REMOVE_MODEL}`,
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${CLOUDFLARE_BG_REMOVE_MODEL}`,
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${CF_IMG_TOK.trim()}`
+            Authorization: `Bearer ${apiToken}`
           },
           body: form
         },
         45000
       );
 
-      if (!bgRes.ok) {
-        const errTxt = await bgRes.text();
-        throw new Error(`Cloudflare Background Removal failed (${bgRes.status}): ${errTxt.slice(0, 200)}`);
-      }
-
-      setMediaJobProgress(jobId, {
-        status: "processing",
-        progress: 88,
-        stage: "Encoding transparent PNG output..."
-      });
-
-      const outBuf = Buffer.from(await bgRes.arrayBuffer());
-      const dataUri = `data:image/png;base64,${outBuf.toString("base64")}`;
+      const dataUri = await parseCloudflareImageResponse(bgRes);
 
       setMediaJobProgress(jobId, {
         status: "completed",
@@ -1619,105 +1654,132 @@ async function executeCloudflareImageTask({
       return;
     }
 
-    // Unified FLUX.2 Klein 9B (Text-to-Image Generation & Image-to-Image Editing)
-    const modelId =
-      imgCheck && imgCheck.ok
-        ? CLOUDFLARE_IMAGE_EDIT_MODEL
-        : CLOUDFLARE_IMAGE_GEN_MODEL;
-
-    const form = new FormData();
-    form.append("prompt", prompt);
-
+    // Image Editing Mode (when source image is attached)
     if (imgCheck && imgCheck.ok) {
+      const modelId = CLOUDFLARE_IMAGE_EDIT_MODEL;
+      const cfEndpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${modelId}`;
+
       setMediaJobProgress(jobId, {
         status: "processing",
         progress: 42,
-        stage: "Uploading source image for Cloudflare Image-to-Image Editing..."
+        stage: "Uploading source image for Cloudflare Image Editing..."
       });
+
+      const form = new FormData();
+      form.append("prompt", prompt);
       form.append(
         "input_image_0",
         new Blob([imgCheck.bytes], { type: imgCheck.mimeType }),
         "source.png"
       );
-    } else {
+
       setMediaJobProgress(jobId, {
         status: "processing",
-        progress: 40,
-        stage: "Generating image on Cloudflare Workers AI GPU..."
+        progress: 65,
+        stage: "Applying Cloudflare image edits & CGI effects..."
       });
+
+      let cfRes = await fetchWithTimeout(
+        cfEndpoint,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiToken}` },
+          body: form
+        },
+        55000
+      );
+
+      // Compatibility retry if model expects JSON image_b64 / image array payload instead of input_image_0 multipart
+      if (!cfRes.ok && (cfRes.status === 400 || cfRes.status === 422)) {
+        cfRes = await fetchWithTimeout(
+          cfEndpoint,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              prompt,
+              image_b64: imgCheck.base64
+            })
+          },
+          55000
+        );
+      }
+
+      const finalDataUri = await parseCloudflareImageResponse(cfRes);
+
+      setMediaJobProgress(jobId, {
+        status: "completed",
+        progress: 100,
+        stage: "Completed",
+        mediaType: "image",
+        url: finalDataUri,
+        imageUrl: finalDataUri,
+        imageBase64: finalDataUri,
+        model: modelId
+      });
+      return;
     }
 
-    const cfEndpoint = `https://api.cloudflare.com/client/v4/accounts/${CF_IMG_ACC.trim()}/ai/run/${modelId}`;
+    // Text-to-Image Generation Mode
+    const genModelId = CLOUDFLARE_IMAGE_GEN_MODEL;
+    const cfGenEndpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${genModelId}`;
 
     setMediaJobProgress(jobId, {
       status: "processing",
-      progress: 65,
-      stage: "Rendering high-resolution pixels..."
+      progress: 45,
+      stage: "Generating image on Cloudflare Workers AI GPU..."
     });
 
-    const cfRes = await fetchWithTimeout(
-      cfEndpoint,
+    const genForm = new FormData();
+    genForm.append("prompt", prompt);
+
+    let cfGenRes = await fetchWithTimeout(
+      cfGenEndpoint,
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${CF_IMG_TOK.trim()}`
+          Authorization: `Bearer ${apiToken}`
         },
-        body: form
+        body: genForm
       },
       55000
     );
 
-    if (!cfRes.ok) {
-      const errRaw = await cfRes.text();
-      let errMsg = `Cloudflare Workers AI Image Error (HTTP ${cfRes.status})`;
-      try {
-        const parsed = JSON.parse(errRaw);
-        errMsg = parsed?.errors?.[0]?.message || errMsg;
-      } catch {
-        if (errRaw) errMsg = `${errMsg}: ${errRaw.slice(0, 220)}`;
-      }
-      throw new Error(errMsg);
+    if (!cfGenRes.ok && (cfGenRes.status === 400 || cfGenRes.status === 422)) {
+      cfGenRes = await fetchWithTimeout(
+        cfGenEndpoint,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiToken}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ prompt })
+        },
+        55000
+      );
     }
 
     setMediaJobProgress(jobId, {
       status: "processing",
-      progress: 90,
-      stage: "Finalizing image..."
+      progress: 88,
+      stage: "Finalizing high-resolution image..."
     });
 
-    const contentType = (cfRes.headers.get("content-type") || "").toLowerCase();
-    let finalDataUri = "";
-
-    if (contentType.includes("application/json")) {
-      const json = await cfRes.json();
-      const b64 = json?.result?.image || json?.image || "";
-      if (!b64) {
-        throw new Error(
-          json?.errors?.[0]?.message ||
-            "Cloudflare Workers AI returned JSON without image data."
-        );
-      }
-      finalDataUri = b64.startsWith("data:image/")
-        ? b64
-        : `data:image/png;base64,${b64}`;
-    } else {
-      const buf = Buffer.from(await cfRes.arrayBuffer());
-      if (!buf.length) {
-        throw new Error("Cloudflare Workers AI returned an empty image buffer.");
-      }
-      const mime = detectImageMimeFromBuffer(buf) || "image/png";
-      finalDataUri = `data:${mime};base64,${buf.toString("base64")}`;
-    }
+    const generatedDataUri = await parseCloudflareImageResponse(cfGenRes);
 
     setMediaJobProgress(jobId, {
       status: "completed",
       progress: 100,
       stage: "Completed",
       mediaType: "image",
-      url: finalDataUri,
-      imageUrl: finalDataUri,
-      imageBase64: finalDataUri,
-      model: modelId
+      url: generatedDataUri,
+      imageUrl: generatedDataUri,
+      imageBase64: generatedDataUri,
+      model: genModelId
     });
   } catch (err) {
     console.error("[AXON-AI] CLOUDFLARE IMAGE TASK ERROR:", err?.message || err);
@@ -1750,7 +1812,6 @@ app.post(
         });
       }
 
-      // Use Cloudflare Workers AI if configured (returns jobId for real 0-100% progress)
       if (CF_IMG_ACC && CF_IMG_TOK) {
         const jobId = `cf_img_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;
         setMediaJobProgress(jobId, {
@@ -1775,7 +1836,6 @@ app.post(
         });
       }
 
-      // Fallback to AI Horde if Cloudflare Image keys are not set
       const apiKey = process.env.AI_HORDE_API_KEY;
       if (!apiKey || !apiKey.trim()) {
         return res.status(503).json({
@@ -1925,27 +1985,6 @@ app.post(
 
 // ==================== D. VIDEO GENERATION & VIDEO EDITING (CLOUDFLARE + PROVIDER FALLBACKS) ====================
 
-function encodeMediaJobToken(payload) {
-  const json = JSON.stringify(payload);
-  return Buffer.from(json, "utf8").toString("base64url");
-}
-
-function decodeMediaJobToken(token) {
-  try {
-    if (typeof token !== "string" || token.length < 12 || token.length > 2048) {
-      return null;
-    }
-    const raw = Buffer.from(token, "base64url").toString("utf8");
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || !parsed.provider) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
 function selectVideoProvider(requestedProvider, isEdit = false) {
   const cfAcc = isEdit ? CF_VID_EDIT_ACC : CF_VID_GEN_ACC;
   const cfTok = isEdit ? CF_VID_EDIT_TOK : CF_VID_GEN_TOK;
@@ -1960,15 +1999,13 @@ function selectVideoProvider(requestedProvider, isEdit = false) {
   if (falKey) return { ok: true, provider: "fal", apiKey: falKey };
   if (replicateToken) return { ok: true, provider: "replicate", apiKey: replicateToken };
 
-  // Honest Cloudflare Video API Check:
-  // Native Cloudflare Workers AI REST API (/ai/run/@cf/...) does not host direct Text-to-Video or Video-to-Video weights yet.
   if (cfAcc && cfTok) {
     return {
       ok: false,
       status: 501,
       error: isEdit
-        ? "Provider Limitation: Cloudflare Workers AI REST API does not natively support Video-to-Video editing models yet (only Image & Multimodal models are hosted on Workers AI). Configure FAL_KEY or REPLICATE_API_TOKEN for live Video-to-Video editing."
-        : "Provider Limitation: Cloudflare Workers AI REST API does not natively support direct Text-to-Video / Image-to-Video rendering yet. Configure FAL_KEY or REPLICATE_API_TOKEN for live Video Generation."
+        ? "Provider Limitation: Cloudflare Workers AI REST API does not natively host Video-to-Video editing models yet (only Image & Multimodal models are supported on Workers AI). Add FAL_KEY or REPLICATE_API_TOKEN in Render Environment Variables for live Video-to-Video editing."
+        : "Provider Limitation: Cloudflare Workers AI REST API does not natively host Text-to-Video / Image-to-Video rendering models yet. Add FAL_KEY or REPLICATE_API_TOKEN in Render Environment Variables for live Video Generation."
     };
   }
 
@@ -1976,8 +2013,8 @@ function selectVideoProvider(requestedProvider, isEdit = false) {
     ok: false,
     status: 503,
     error: isEdit
-      ? "Video Editing credentials missing or unsupported by provider (CLOUDFLARE_ACCOUNT_ID_VIDEO_EDIT_MODEL / FAL_KEY)."
-      : "Video Generation credentials missing or unsupported by provider (CLOUDFLARE_ACCOUNT_ID_VIDEO_GENERATE_MODEL / FAL_KEY)."
+      ? "Video Editing credentials missing (CLOUDFLARE_ACCOUNT_ID_VIDEO_EDIT_MODEL / FAL_KEY / REPLICATE_API_TOKEN)."
+      : "Video Generation credentials missing (CLOUDFLARE_ACCOUNT_ID_VIDEO_GENERATE_MODEL / FAL_KEY / REPLICATE_API_TOKEN)."
   };
 }
 
@@ -2484,14 +2521,14 @@ async function callGroqChat(
   }
 }
 
-// ==================== VISION MODEL ====================
+// ==================== VISION MODEL (SUPPORTS UP TO 50 VIDEO FRAMES) ====================
 
 async function analyzeWithVisionModel(
   apiKey,
   contentParts,
   maxTokens = 800,
   temperature = 0.5,
-  timeoutMs = 30000
+  timeoutMs = 35000
 ) {
   const controller = new AbortController();
 
@@ -2564,6 +2601,109 @@ async function analyzeWithVisionModel(
   }
 }
 
+// Deduplicates and evaluates up to 50 chronological video frames
+async function analyzeVideoFramesBatch(apiKey, rawFrames, userPrompt, videoName = "Uploaded Video") {
+  const capped = Array.isArray(rawFrames)
+    ? rawFrames.slice(0, MAX_VIDEO_ANALYSIS_FRAMES)
+    : [];
+
+  const validFrames = [];
+  let prevHash = "";
+
+  for (let i = 0; i < capped.length; i++) {
+    const item = capped[i];
+    const check = isValidBase64Image(item);
+    if (!check.ok) continue;
+
+    // Server-side duplicate frame filter using SHA-256 hash
+    const frameHash = crypto.createHash("sha256").update(check.bytes).digest("hex");
+    if (frameHash === prevHash) continue;
+    prevHash = frameHash;
+
+    const ts =
+      item && typeof item === "object" && typeof item.timestampSec === "number"
+        ? `${item.timestampSec}s`
+        : `#${validFrames.length + 1}`;
+
+    validFrames.push({
+      index: validFrames.length + 1,
+      label: ts,
+      dataUri: check.dataUri
+    });
+  }
+
+  if (!validFrames.length) {
+    return { ok: false, status: 400, error: "No valid video frames found." };
+  }
+
+  // Send in chunks of up to 10 frames per vision call so all up to 50 frames are processed without exceeding model image-per-request caps
+  const CHUNK_SIZE = 10;
+  const segmentSummaries = [];
+
+  for (let start = 0; start < validFrames.length; start += CHUNK_SIZE) {
+    const slice = validFrames.slice(start, start + CHUNK_SIZE);
+    const parts = [
+      {
+        type: "text",
+        text: `Video: ${videoName} | Segment frames ${slice[0].index} to ${
+          slice[slice.length - 1].index
+        } of ${validFrames.length} total unique frames.\nTask: ${
+          userPrompt || "Describe what happens across these chronological frames."
+        }`
+      }
+    ];
+
+    for (const f of slice) {
+      parts.push({ type: "text", text: `Frame ${f.index} (${f.label}):` });
+      parts.push({ type: "image_url", image_url: { url: f.dataUri } });
+    }
+
+    const segRes = await analyzeWithVisionModel(apiKey, parts, 700, 0.4, 35000);
+    if (!segRes.ok) {
+      if (segmentSummaries.length === 0) return segRes;
+      break;
+    }
+    segmentSummaries.push(
+      `[Frames ${slice[0].index}-${slice[slice.length - 1].index}]: ${segRes.reply}`
+    );
+  }
+
+  if (segmentSummaries.length === 1) {
+    return {
+      ok: true,
+      frameCount: validFrames.length,
+      reply: segmentSummaries[0].replace(/^\[Frames [^\]]+\]:\s*/, "")
+    };
+  }
+
+  // Synthesize all segments (up to 50 frames) into one coherent answer
+  const synthRes = await callGroqChat(
+    apiKey,
+    [
+      {
+        role: "system",
+        content:
+          "Synthesize these chronological video frame segment analyses (up to 50 frames total) into a single clear, cohesive response answering the user's question in their language."
+      },
+      {
+        role: "user",
+        content: `User Question: ${
+          userPrompt || "Summarize the entire video and suggest VFX/editing improvements."
+        }\n\nTotal Unique Frames Analyzed: ${validFrames.length}\n\n${segmentSummaries.join(
+          "\n\n"
+        )}`
+      }
+    ],
+    { maxTokens: 1100, temperature: 0.45, timeoutMs: 30000 }
+  );
+
+  return {
+    ok: true,
+    frameCount: validFrames.length,
+    reply: synthRes.ok && synthRes.reply ? synthRes.reply : segmentSummaries.join("\n\n")
+  };
+}
+
 // ==================== BASIC ROUTES ====================
 
 app.get("/", (req, res) => {
@@ -2620,6 +2760,7 @@ app.get("/api/health", healthLimiter, async (req, res) => {
     server: "online",
     ai_api: "connected",
     model: CHAT_MODEL,
+    maxVideoAnalysisFrames: MAX_VIDEO_ANALYSIS_FRAMES,
     integrations: {
       firebaseAdmin: admin.apps.length > 0,
       supabase: Boolean(
@@ -2639,15 +2780,15 @@ app.get("/api/health", healthLimiter, async (req, res) => {
   });
 });
 
-// ==================== PHOTO VISION ====================
+// ==================== PHOTO & 50-FRAME VIDEO VISION ====================
 
 app.post(
   "/api/vision",
   optionalAuth,
   visionLimiter,
-  createFlexibleMediaParser("15mb", 12 * 1024 * 1024),
+  createFlexibleMediaParser("35mb", 25 * 1024 * 1024),
   async (req, res) => {
-    const { prompt, editMode } = req.body || {};
+    const { prompt, question: rawQuestion, editMode, frames, videoName } = req.body || {};
 
     const apiKey = process.env.GROQ_API_KEY;
 
@@ -2658,6 +2799,37 @@ app.post(
       });
     }
 
+    // Multi-frame Video Analysis Pipeline (Max 50 frames)
+    if (Array.isArray(frames) && frames.length > 0) {
+      const videoPrompt =
+        typeof rawQuestion === "string" && rawQuestion.trim()
+          ? rawQuestion.trim().slice(0, 3000)
+          : typeof prompt === "string" && prompt.trim()
+          ? prompt.trim().slice(0, 3000)
+          : "Analyze this video sequence chronologically.";
+
+      const vidAnalysis = await analyzeVideoFramesBatch(
+        apiKey,
+        frames,
+        videoPrompt,
+        videoName || "Uploaded Video"
+      );
+
+      if (!vidAnalysis.ok) {
+        return res.status(vidAnalysis.status || 400).json({
+          ok: false,
+          error: vidAnalysis.error
+        });
+      }
+
+      return res.json({
+        ok: true,
+        frameCount: vidAnalysis.frameCount,
+        reply: vidAnalysis.reply
+      });
+    }
+
+    // Single Image Analysis Pipeline
     const imgCheck = await resolveImageInput(req, 10 * 1024 * 1024);
 
     if (!imgCheck.ok) {
@@ -2668,7 +2840,9 @@ app.post(
     }
 
     const userNote =
-      typeof prompt === "string" && prompt.trim()
+      typeof rawQuestion === "string" && rawQuestion.trim()
+        ? rawQuestion.trim().slice(0, 3000)
+        : typeof prompt === "string" && prompt.trim()
         ? prompt.trim().slice(0, 2000)
         : "";
 
@@ -2778,13 +2952,13 @@ User instruction: ${prompt || ""}
   }
 );
 
-// ==================== VIDEO FRAME INSPECTION ====================
+// ==================== VIDEO FRAME INSPECTION (MAX 50 FRAMES) ====================
 
 app.post(
   "/api/video",
   optionalAuth,
   visionLimiter,
-  express.json({ limit: "18mb" }),
+  express.json({ limit: "35mb" }),
   async (req, res) => {
     const { frames, prompt, videoName } = req.body || {};
 
@@ -2804,36 +2978,10 @@ app.post(
       });
     }
 
-    const frameList = frames.slice(0, 8);
-    const validParts = [];
-
-    for (let i = 0; i < frameList.length; i++) {
-      const check = isValidBase64Image(frameList[i]);
-
-      if (check.ok) {
-        validParts.push({
-          type: "text",
-          text: `Frame ${i + 1}:`
-        });
-
-        validParts.push({
-          type: "image_url",
-          image_url: { url: check.dataUri }
-        });
-      }
-    }
-
-    if (!validParts.length) {
-      return res.status(400).json({
-        ok: false,
-        error: "No valid video frames found."
-      });
-    }
-
     const headerText = `
 Video file: ${videoName || "Unknown"}
 
-Inspect all provided video frames carefully.
+Inspect all provided video frames carefully (up to ${MAX_VIDEO_ANALYSIS_FRAMES} frames).
 Explain:
 1. What is visible in the video.
 2. Scene and flow.
@@ -2843,16 +2991,15 @@ Explain:
 User question: ${prompt || ""}
 `;
 
-    const result = await analyzeWithVisionModel(
+    const result = await analyzeVideoFramesBatch(
       apiKey,
-      [{ type: "text", text: headerText }, ...validParts],
-      950,
-      0.5,
-      35000
+      frames,
+      headerText,
+      videoName || "Unknown"
     );
 
     if (!result.ok) {
-      return res.status(result.status).json({
+      return res.status(result.status || 400).json({
         ok: false,
         error: result.error
       });
@@ -2860,6 +3007,7 @@ User question: ${prompt || ""}
 
     return res.json({
       ok: true,
+      frameCount: result.frameCount,
       reply: result.reply
     });
   }
@@ -3611,7 +3759,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     const history = sanitizeHistory(req.body?.history);
 
     const videoFrames = Array.isArray(req.body?.videoFrames)
-      ? req.body.videoFrames.slice(0, 8)
+      ? req.body.videoFrames.slice(0, MAX_VIDEO_ANALYSIS_FRAMES)
       : [];
 
     if (typeof message !== "string" || !message.trim()) {
@@ -3634,45 +3782,19 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       });
     }
 
-    // 1. VIDEO FRAME CONTEXT
+    // 1. VIDEO FRAME CONTEXT (Up to 50 frames)
     let videoContext = "";
 
     if (videoFrames.length > 0) {
-      const parts = [
-        {
-          type: "text",
-          text: `User sent a video and asked: ${message.trim()}. Analyze all frames carefully.`
-        }
-      ];
+      const vidRes = await analyzeVideoFramesBatch(
+        apiKey,
+        videoFrames,
+        message.trim(),
+        "Chat Video Attachment"
+      );
 
-      for (let i = 0; i < videoFrames.length; i++) {
-        const check = isValidBase64Image(videoFrames[i]);
-
-        if (check.ok) {
-          parts.push({
-            type: "text",
-            text: `Frame ${i + 1}:`
-          });
-
-          parts.push({
-            type: "image_url",
-            image_url: { url: check.dataUri }
-          });
-        }
-      }
-
-      if (parts.length > 1) {
-        const vidRes = await analyzeWithVisionModel(
-          apiKey,
-          parts,
-          750,
-          0.5,
-          30000
-        );
-
-        if (vidRes.ok && vidRes.reply) {
-          videoContext = `\n\n[Video Frame Analysis]:\n${vidRes.reply}`;
-        }
+      if (vidRes.ok && vidRes.reply) {
+        videoContext = `\n\n[Video Frame Analysis (${vidRes.frameCount} frames)]:\n${vidRes.reply}`;
       }
     }
 
@@ -3738,7 +3860,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       );
     }
 
-    // 4. SYSTEM PROMPT (Preserves Male/Female Gender & Selected Language from Frontend)
+    // 4. SYSTEM PROMPT
     const baseSystemPrompt = `
 You are AXON-AI, an intelligent, respectful, natural conversational AI.
 
