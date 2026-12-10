@@ -440,18 +440,6 @@
       transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* ==================== INFORMATIONAL EXAMPLE PREVIEW CARD (SEPARATE FROM GEN/EDIT) ==================== */
-    .axon-example-preview-card {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
-    }
-    html.light-theme .axon-example-preview-card {
-      background: #ffffff !important;
-      border: 1px solid #94a3b8 !important;
-      color: #090d16 !important;
-    }
-
     @keyframes robotFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
@@ -878,7 +866,7 @@
   <div id="app-screen" class="hidden h-full w-full max-w-full flex overflow-hidden">
     <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"></div>
 
-    <!-- CLEAN & SIMPLE SIDEBAR -->
+    <!-- CLEAN & SIMPLE SIDEBAR (Matches Screenshot 1: Search, + New Chat, Recent, Settings, Profile) -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#0c1322] border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shrink-0">
       <div class="px-4 py-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -1068,7 +1056,7 @@
               </button>
             </div>
 
-            <!-- Plus Menu -->
+            <!-- Plus Menu (Matches Screenshot 3) -->
             <div id="plus-menu" class="hidden absolute bottom-20 left-1 z-30 w-72 glass-panel rounded-2xl p-2 shadow-2xl animate-fade-up max-h-[70vh] overflow-y-auto">
               <button id="menu-screen-vision" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/60 transition text-left border border-emerald-500/30 bg-emerald-500/10 mb-1">
                 <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
@@ -1106,7 +1094,7 @@
                 </span>
                 <div>
                   <span class="block font-medium text-xs sm:text-sm" data-i18n="send_video">Send Video</span>
-                  <span class="block text-[10px] text-slate-400">50-Frame analysis &amp; VFX/CGI tools</span>
+                  <span class="block text-[10px] text-slate-400">Video analysis &amp; VFX/CGI tools</span>
                 </div>
               </button>
 
@@ -1433,7 +1421,7 @@
           <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm">✦</span>
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-white">AXON Image &amp; Video Studio</h3>
-            <p class="text-[11px] text-cyan-400">Cloudflare Image Gen &amp; Edit • Video Gen, 50-Frame Analysis &amp; VFX Studio</p>
+            <p class="text-[11px] text-cyan-400">Cloudflare Image Gen &amp; Edit • Video Gen &amp; VFX Studio</p>
           </div>
         </div>
         <button id="btn-close-studio" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
@@ -1486,7 +1474,7 @@
         <div id="studio-panel-video-vfx" class="hidden space-y-3">
           <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
             <div class="min-w-0">
-              <p class="text-xs font-bold text-white">Optional Video Clip (for Video-to-Video VFX / 50-Frame Analysis)</p>
+              <p class="text-xs font-bold text-white">Optional Video Clip (for Video-to-Video VFX / Analysis)</p>
               <p id="studio-video-filename" class="text-[11px] text-slate-400 truncate">No video selected</p>
             </div>
             <label class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold text-indigo-300 cursor-pointer shrink-0">
@@ -1496,7 +1484,7 @@
           </div>
           <textarea id="studio-video-prompt" rows="2" placeholder="Describe video scene to generate, VFX/CGI effect to apply, or question to analyze uploaded video..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"></textarea>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button id="btn-run-video-analyze" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-xs font-bold text-cyan-300">Analyze Video (50 Frames)</button>
+            <button id="btn-run-video-analyze" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-xs font-bold text-cyan-300">Analyze Video Frame</button>
             <button id="btn-run-video-gen" type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs font-bold text-white">Generate / Edit Video</button>
           </div>
         </div>
@@ -1663,7 +1651,6 @@
       const MAX_COMPOSER_CHARS = 35000;
       const AUTO_FILE_WORD_THRESHOLD = 2000;
       const MAX_UPLOAD_MB = 25;
-      const MAX_VIDEO_ANALYSIS_FRAMES = 50;
 
       // ==================== FULL-APP LANGUAGE DICTIONARY ====================
       const UI_TRANSLATIONS = {
@@ -2057,145 +2044,6 @@ IMPORTANT RULES:
         { category: 'Mental Health', title: 'Kiran Mental Health Rehabilitation Helpline', number: '1800-599-0019', note: '24×7 Toll-Free Anxiety, Stress & Depression Support' }
       ];
 
-      // ==================== INFORMATIONAL EXAMPLE PREVIEW CATALOG (SEPARATE FROM GEN/EDIT) ====================
-      const INFORMATIONAL_EXAMPLE_CATALOG = [
-        {
-          keywords: ['solar system', 'planet', 'earth', 'galaxy', 'space', 'universe', 'sun', 'moon', 'astronomy'],
-          type: 'image',
-          url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Planets2013.svg/1280px-Planets2013.svg.png',
-          title: 'Solar System Reference',
-          subtitle: 'Informational reference visual'
-        },
-        {
-          keywords: ['photosynthesis', 'chlorophyll', 'plant cell', 'leaf structure', 'botany'],
-          type: 'image',
-          url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Photosynthesis_en.svg/1024px-Photosynthesis_en.svg.png',
-          title: 'Photosynthesis Overview',
-          subtitle: 'Light energy to chemical energy reference'
-        },
-        {
-          keywords: ['human heart', 'cardiovascular', 'blood circulation', 'aorta', 'ventricle'],
-          type: 'image',
-          url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Diagram_of_the_human_heart_%28cropped%29.svg/800px-Diagram_of_the_human_heart_%28cropped%29.svg.png',
-          title: 'Human Heart Anatomy',
-          subtitle: 'Chambers & blood flow diagram'
-        },
-        {
-          keywords: ['dna', 'double helix', 'genetics', 'chromosome', 'rna'],
-          type: 'image',
-          url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/DNA_Structure%2BKey%2BLabelled.pn_NoBB.png/800px-DNA_Structure%2BKey%2BLabelled.pn_NoBB.png',
-          title: 'DNA Double Helix Structure',
-          subtitle: 'Base pairs & molecular structure'
-        },
-        {
-          keywords: ['taj mahal', 'agra', 'mughal architecture', 'seven wonders'],
-          type: 'image',
-          url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Taj_Mahal_in_India_-_Kristian_Bertel.jpg/1024px-Taj_Mahal_in_India_-_Kristian_Bertel.jpg',
-          title: 'Taj Mahal, Agra',
-          subtitle: 'Architectural reference preview'
-        },
-        {
-          keywords: ['eiffel tower', 'paris', 'france monument'],
-          type: 'image',
-          url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/640px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg',
-          title: 'Eiffel Tower, Paris',
-          subtitle: 'Landmark visual reference'
-        },
-        {
-          keywords: ['water cycle', 'evaporation', 'condensation', 'precipitation', 'hydrologic'],
-          type: 'image',
-          url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Water_cycle.png/1024px-Water_cycle.png',
-          title: 'Water Cycle Reference',
-          subtitle: 'Evaporation, condensation & rainfall'
-        },
-        {
-          keywords: ['video editing', 'keyframes', 'timeline editing', 'color grading', 'motion graphics', 'cgi breakdown', 'vfx breakdown'],
-          type: 'video',
-          url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Film_editing_suite.jpg/960px-Film_editing_suite.jpg',
-          title: 'Video Timeline & VFX Example',
-          subtitle: 'Video workflow preview'
-        }
-      ];
-
-      function resolveInformationalExamplePreview(userText, responseText) {
-        const u = String(userText || '').toLowerCase();
-        const r = String(responseText || '').toLowerCase();
-
-        // Never attach informational example preview on actual Image/Video Generation or Editing responses
-        if (
-          /\[AXON_GENERATED_IMAGE:|\[AXON_GENERATED_VIDEO:|\[AXON_SEARCH_RESULTS:|\[AXON_AUTO_FILE:|\[AXON_VISUAL_DIAGRAM:/i.test(responseText || '') ||
-          /\b(generate image|create image|image bana|photo bana|edit image|generate video|create video|video bana|edit video|vfx|cgi)\b/i.test(u) ||
-          /```/.test(responseText || '') ||
-          u.split(/\s+/).length <= 2
-        ) {
-          return null;
-        }
-
-        const combined = `${u} ${r}`;
-        let bestMatch = null;
-        let bestScore = 0;
-
-        for (const item of INFORMATIONAL_EXAMPLE_CATALOG) {
-          let score = 0;
-          for (const kw of item.keywords) {
-            if (u.includes(kw)) score += 3;
-            else if (combined.includes(kw)) score += 1;
-          }
-          if (score > bestScore) {
-            bestScore = score;
-            bestMatch = item;
-          }
-        }
-
-        if (bestScore >= 2 && bestMatch && sanitizeHttpsUrl(bestMatch.url)) {
-          return bestMatch;
-        }
-        return null;
-      }
-
-      function renderExamplePreviewCardHtml(previewType, rawMediaUrl, titleText = '', subtitleText = '') {
-        const safeUrl = sanitizeHttpsUrl(rawMediaUrl);
-        if (!safeUrl) return '';
-        const isVideo = String(previewType || '').toLowerCase() === 'video';
-        const cleanTitle = escapeHtml(titleText || (isVideo ? 'Video Example Preview' : 'Example Visual Preview'));
-        const cleanSub = escapeHtml(subtitleText || (isVideo ? 'Video reference preview' : 'Informational visual reference'));
-
-        return `
-          <div class="axon-example-preview-card my-3 w-full max-w-md rounded-2xl overflow-hidden transition">
-            <div class="relative bg-slate-950 overflow-hidden">
-              <img
-                src="${escapeHtml(safeUrl)}"
-                alt="${cleanTitle}"
-                data-fullscreen-type="image"
-                data-fullscreen-caption="${cleanTitle}"
-                class="axon-clickable-media axon-media-clickable w-full max-h-64 object-cover block"
-                loading="lazy"
-                onerror="const card = this.closest('.axon-example-preview-card'); if (card) card.style.display='none';"
-              />
-              ${isVideo ? `
-                <button
-                  type="button"
-                  data-fullscreen-type="image"
-                  data-fullscreen-caption="${cleanTitle}"
-                  onclick="const img = this.parentElement.querySelector('img'); if (img) img.click();"
-                  aria-label="Play video preview"
-                  class="absolute inset-0 m-auto w-14 h-14 rounded-full bg-slate-950/80 hover:bg-cyan-500 text-white hover:text-slate-950 border-2 border-cyan-400 flex items-center justify-center shadow-2xl transition transform hover:scale-105"
-                >
-                  <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                </button>
-              ` : ''}
-            </div>
-            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-t border-slate-800/70">
-              <div class="min-w-0">
-                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-cyan-400">${isVideo ? 'Example Video Preview' : 'Example Preview'}</span>
-                <p class="text-xs font-bold text-slate-100 truncate">${cleanTitle}</p>
-                ${cleanSub ? `<p class="text-[11px] text-slate-400 truncate">${cleanSub}</p>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
       const COMMON_FEMALE_NAMES = new Set([
         'priya', 'neha', 'pooja', 'anjali', 'kavita', 'sunita', 'anita', 'rani', 'swati', 'sneha',
         'divya', 'shreya', 'nisha', 'aarti', 'arti', 'kiran', 'rekha', 'meena', 'geeta', 'sita',
@@ -2245,7 +2093,7 @@ IMPORTANT RULES:
       const firebaseConfig = {
         apiKey: "AIzaSyA-YnGuAr8BdGt8xbo0Eq06lijQEPoeTC8",
         authDomain: "axon-ai-9ee3b.firebaseapp.com",
-        databaseURL: "[https://axon-ai-9ee3b-default-rtdb.asia-southeast1.firebasedatabase.app](https://axon-ai-9ee3b-default-rtdb.asia-southeast1.firebasedatabase.app)",
+        databaseURL: "https://axon-ai-9ee3b-default-rtdb.asia-southeast1.firebasedatabase.app",
         projectId: "axon-ai-9ee3b",
         storageBucket: "axon-ai-9ee3b.firebasestorage.app",
         messagingSenderId: "304665322304",
@@ -2462,93 +2310,35 @@ IMPORTANT RULES:
         $('studio-panel-video-vfx')?.classList.toggle('hidden', tabKey !== 'video-vfx');
       }
 
-      // ==================== 50-FRAME VIDEO EXTRACTION & DEDUPLICATION PIPELINE ====================
-      function computeFrameDiffScore(prevData, currData) {
-        if (!prevData || !currData || prevData.length !== currData.length) return 100;
-        let diffSum = 0;
-        let samples = 0;
-        for (let i = 0; i < currData.length; i += 16) {
-          diffSum += Math.abs(currData[i] - prevData[i]) +
-                     Math.abs(currData[i + 1] - prevData[i + 1]) +
-                     Math.abs(currData[i + 2] - prevData[i + 2]);
-          samples += 3;
-        }
-        return samples > 0 ? (diffSum / samples) : 0;
-      }
-
-      async function extractFramesFromVideoFile(videoFile, maxFrames = MAX_VIDEO_ANALYSIS_FRAMES) {
+      async function extractFrameFromVideoFile(videoFile) {
         return new Promise((resolve, reject) => {
           const url = URL.createObjectURL(videoFile);
           const video = document.createElement('video');
-          video.preload = 'auto';
+          video.preload = 'metadata';
           video.muted = true;
           video.playsInline = true;
           video.src = url;
-
-          video.onloadedmetadata = async () => {
+          video.onloadeddata = () => {
+            video.currentTime = Math.min(1, (video.duration || 1) / 2);
+          };
+          video.onseeked = () => {
             try {
-              const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 1;
-              const targetCount = Math.min(maxFrames, Math.max(1, Math.min(50, Math.ceil(duration * 2))));
               const canvas = document.createElement('canvas');
-              const scale = Math.min(1, 512 / Math.max(video.videoWidth || 640, video.videoHeight || 360));
-              canvas.width = Math.max(192, Math.round((video.videoWidth || 640) * scale));
-              canvas.height = Math.max(128, Math.round((video.videoHeight || 360) * scale));
-              const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
-              const extractedFrames = [];
-              let lastPixelSample = null;
-
-              for (let idx = 0; idx < targetCount; idx++) {
-                if (extractedFrames.length >= maxFrames) break;
-                const seekTime = targetCount === 1
-                  ? Math.min(duration * 0.5, Math.max(0, duration - 0.05))
-                  : Math.min(Math.max(0, duration - 0.05), (idx / (targetCount - 1)) * duration);
-
-                await new Promise((resSeek) => {
-                  let done = false;
-                  const finishSeek = () => {
-                    if (done) return;
-                    done = true;
-                    video.removeEventListener('seeked', finishSeek);
-                    resSeek();
-                  };
-                  video.addEventListener('seeked', finishSeek);
-                  video.currentTime = seekTime;
-                  setTimeout(finishSeek, 350);
-                });
-
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-                const diffScore = computeFrameDiffScore(lastPixelSample, imgData);
-
-                // Avoid unnecessary near-duplicate consecutive frames (keep first frame always)
-                if (extractedFrames.length === 0 || diffScore >= 2.2) {
-                  lastPixelSample = new Uint8ClampedArray(imgData);
-                  const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-                  extractedFrames.push({
-                    index: extractedFrames.length + 1,
-                    timestampSec: Number(seekTime.toFixed(2)),
-                    dataUrl,
-                    base64: dataUrl.split(',')[1] || ''
-                  });
-                }
-              }
-
+              const scale = Math.min(1, 768 / Math.max(video.videoWidth || 640, video.videoHeight || 480));
+              canvas.width = Math.max(240, Math.round((video.videoWidth || 640) * scale));
+              canvas.height = Math.max(160, Math.round((video.videoHeight || 480) * scale));
+              canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+              const frameUrl = canvas.toDataURL('image/jpeg', 0.82);
               URL.revokeObjectURL(url);
-              if (!extractedFrames.length) {
-                reject(new Error('No frames could be extracted from the uploaded video.'));
-                return;
-              }
-              resolve(extractedFrames.slice(0, MAX_VIDEO_ANALYSIS_FRAMES));
+              resolve(frameUrl);
             } catch (err) {
               URL.revokeObjectURL(url);
               reject(err);
             }
           };
-
           video.onerror = () => {
             URL.revokeObjectURL(url);
-            reject(new Error('Could not decode video frames in browser.'));
+            reject(new Error('Could not decode video frame in browser.'));
           };
         });
       }
@@ -2722,7 +2512,6 @@ IMPORTANT RULES:
         const headerBadge = type === 'create-image' ? 'AXON AI • CLOUDFLARE IMAGE GENERATOR'
           : type === 'edit-image' ? 'AXON AI • CLOUDFLARE IMAGE EDITOR'
           : type === 'create-video' ? 'AXON AI • VIDEO GENERATOR'
-          : type === 'analyze-video' ? 'AXON AI • 50-FRAME VIDEO ANALYZER'
           : 'AXON AI • VIDEO VFX & CGI EDITOR';
 
         const pctBadgeColor = safePct >= 100
@@ -2784,12 +2573,8 @@ IMPORTANT RULES:
       }
 
       // Real backend job polling with smooth live progress tracking (0% -> 100%)
-      async function pollBackendMediaJob(jobId, cardType, cardTitle, signal, statusBasePath = '/api/media/status') {
+      async function pollBackendMediaJob(jobId, cardType, cardTitle, signal) {
         let simulatedPct = 15;
-        let pollAttempts = 0;
-        const maxPollAttempts = 160;
-        let activeBasePath = statusBasePath;
-
         return new Promise((resolve, reject) => {
           const timer = setInterval(async () => {
             if (signal?.aborted) {
@@ -2797,41 +2582,29 @@ IMPORTANT RULES:
               reject(new DOMException('Aborted', 'AbortError'));
               return;
             }
-            pollAttempts++;
-            if (pollAttempts > maxPollAttempts) {
-              clearInterval(timer);
-              reject(new Error('Media job timed out while waiting for backend completion.'));
-              return;
-            }
             try {
-              let res = await fetch(`${activeBasePath}/${encodeURIComponent(jobId)}`, { signal });
-              if (res.status === 404 && activeBasePath === '/api/media/status') {
-                activeBasePath = '/api/video-status';
-                res = await fetch(`${activeBasePath}/${encodeURIComponent(jobId)}`, { signal });
-              }
+              const res = await fetch(`/api/media/status/${encodeURIComponent(jobId)}`, { signal });
               if (!res.ok) {
                 clearInterval(timer);
                 const errD = await res.json().catch(() => ({}));
-                reject(new Error(errD.error || errD.message || `Job status check failed (${res.status})`));
+                reject(new Error(errD.error || `Job status check failed (${res.status})`));
                 return;
               }
               const job = await res.json();
-              const normalizedStatus = String(job.status || '').toLowerCase();
-
-              if (normalizedStatus === 'completed' || normalizedStatus === 'succeeded' || normalizedStatus === 'done') {
+              if (job.status === 'completed') {
                 clearInterval(timer);
                 showInChatMediaLoadingCard(cardType, cardTitle, 'Completed (100%)', 100);
-                setTimeout(() => resolve(job), 300);
-              } else if (normalizedStatus === 'failed' || normalizedStatus === 'error' || normalizedStatus === 'canceled') {
+                setTimeout(() => resolve(job), 350);
+              } else if (job.status === 'failed' || job.status === 'error') {
                 clearInterval(timer);
-                reject(new Error(job.error || job.message || 'Media processing failed on backend.'));
+                reject(new Error(job.error || 'Media processing failed on backend.'));
               } else {
                 const realPct = typeof job.progress === 'number' ? job.progress : simulatedPct;
-                simulatedPct = Math.min(95, Math.max(simulatedPct + 3, realPct));
+                simulatedPct = Math.min(94, Math.max(simulatedPct + 4, realPct));
                 showInChatMediaLoadingCard(
                   cardType,
                   cardTitle,
-                  job.stage || job.message || `Rendering... ${simulatedPct}% complete`,
+                  job.stage || `Rendering... ${simulatedPct}% complete`,
                   simulatedPct
                 );
               }
@@ -2839,7 +2612,7 @@ IMPORTANT RULES:
               clearInterval(timer);
               reject(err);
             }
-          }, 850);
+          }, 700);
         });
       }
 
@@ -2926,7 +2699,7 @@ IMPORTANT RULES:
             .replace(/\bkar dunga\b/gi, 'kar dungi')
             .replace(/\bkar doonga\b/gi, 'kar doongi')
             .replace(/\bsamajh gaya\b/gi, 'samajh gayi')
-            .replace(/\bsun rahi hoon\b/gi, 'sun rahi hoon');
+            .replace(/\bsun raha hoon\b/gi, 'sun rahi hoon');
         } else {
           out = out
             .replace(/\bकर सकती हूँ\b/g, 'कर सकता हूँ')
@@ -2969,7 +2742,7 @@ IMPORTANT RULES:
 
         return [
           AXON_MASTER_SYSTEM_SPEC,
-          `Current Date: December 10, 2026. Ensure all news, facts, weather, and search summaries reflect current 2026 reality.`,
+          `Current Date: December 9, 2026. Ensure all news, facts, weather, and search summaries reflect current 2026 reality.`,
           `Response Variation Seed #${state.variationCounter}: Provide a fresh, unique angle and never repeat earlier phrasing.`,
           userName ? `Active User Name: "${userName}".` : '',
           `ACTIVE LANGUAGE & SCRIPT LOCK: Reply 100% in "${detectedLang}" matching the user's exact language/script. Do NOT switch languages unless asked.`,
@@ -3208,7 +2981,7 @@ IMPORTANT RULES:
 
       function sanitizeHttpsUrl(rawUrl) {
         try {
-          const parsed = new URL(String(rawUrl || '').trim(), window.location.origin);
+          const parsed = new URL(String(rawUrl || '').trim());
           if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
           return '';
         } catch (e) {
@@ -3282,7 +3055,7 @@ IMPORTANT RULES:
         if (!safeUrl) return '';
         return `
           <div class="my-3.5 w-full max-w-lg rounded-2xl overflow-hidden bg-[#121a2d] border border-blue-500/40 shadow-xl">
-            <video src="${escapeHtml(safeUrl)}" controls playsinline preload="metadata" data-fullscreen-type="video" data-fullscreen-caption="${escapeHtml(promptText || 'AXON AI Video')}" class="axon-clickable-media axon-media-clickable w-full max-h-80 bg-black"></video>
+            <video src="${escapeHtml(safeUrl)}" controls playsinline data-fullscreen-type="video" data-fullscreen-caption="${escapeHtml(promptText || 'AXON AI Video')}" class="axon-clickable-media axon-media-clickable w-full max-h-80 bg-black"></video>
             <div class="p-3.5 flex items-center justify-between gap-2 border-t border-slate-800/80">
               <span class="text-xs text-blue-400 font-semibold truncate">${escapeHtml(promptText || 'Video ban gayi')}</span>
               <div class="flex items-center gap-2 shrink-0">
@@ -3407,7 +3180,7 @@ IMPORTANT RULES:
         else if (lower.includes('youtube.com') || lower.includes('youtu.be')) label = 'Open YouTube';
         else if (lower.includes('instagram.com')) label = 'Open Instagram';
         else if (lower.includes('whatsapp.com') || lower.includes('wa.me')) label = 'Open WhatsApp';
-        else if (lower.includes('[google.com/maps](https://google.com/maps)')) label = 'Open Google Maps';
+        else if (lower.includes('google.com/maps')) label = 'Open Google Maps';
         else if (lower.includes('mail.google.com')) label = 'Open Gmail';
         else if (lower.includes('google.com')) label = 'Open Google';
         return `<a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="axon-app-link-btn">${label} ↗</a>`;
@@ -3445,12 +3218,6 @@ IMPORTANT RULES:
           return `__AXON_WIDGET_${wIdx}__`;
         });
 
-        raw = raw.replace(/\[AXON_EXAMPLE_PREVIEW:\s*(image|video)\s*\|\s*(https?:\/\/[^\s|\]]+)\s*(?:\|\s*([^|\]]*))?(?:\|\s*([^\]]*))?\]/gi, (_, prevType, url, titleVal, subVal) => {
-          const wIdx = widgetPlaceholders.length;
-          widgetPlaceholders.push(renderExamplePreviewCardHtml(prevType, url, decodeURIComponent(titleVal || ''), decodeURIComponent(subVal || '')));
-          return `__AXON_WIDGET_${wIdx}__`;
-        });
-
         raw = raw.replace(/\[AXON_VISUAL_DIAGRAM:\s*([^|\]]+?)\s*\|\s*([^|\]]*?)\s*(?:\|\s*([^\]]*))?\]/gi, (_, topicKey, titleVal, subVal) => {
           const wIdx = widgetPlaceholders.length;
           widgetPlaceholders.push(renderDynamicVisualDiagramHtml(topicKey, titleVal, subVal || ''));
@@ -3463,13 +3230,13 @@ IMPORTANT RULES:
           return `__AXON_WIDGET_${wIdx}__`;
         });
 
-        raw = raw.replace(/\[AXON_GENERATED_IMAGE:\s*((?:https?:\/\/|\/|data:image\/)[^\s|\]]+)(?:\s*\|\s*([^\]]*))?\]/gi, (_, url, promptVal) => {
+        raw = raw.replace(/\[AXON_GENERATED_IMAGE:\s*((?:https?:\/\/|data:image\/)[^\s|\]]+)(?:\s*\|\s*([^\]]*))?\]/gi, (_, url, promptVal) => {
           const wIdx = widgetPlaceholders.length;
           widgetPlaceholders.push(renderGeneratedImageCardHtml(url, decodeURIComponent(promptVal || 'AXON AI Image'), true));
           return `__AXON_WIDGET_${wIdx}__`;
         });
 
-        raw = raw.replace(/\[AXON_GENERATED_VIDEO:\s*((?:https?:\/\/|\/|data:video\/)[^\s|\]]+)(?:\s*\|\s*([^\]]*))?\]/gi, (_, url, promptVal) => {
+        raw = raw.replace(/\[AXON_GENERATED_VIDEO:\s*((?:https?:\/\/|data:video\/)[^\s|\]]+)(?:\s*\|\s*([^\]]*))?\]/gi, (_, url, promptVal) => {
           const wIdx = widgetPlaceholders.length;
           widgetPlaceholders.push(renderGeneratedVideoCardHtml(url, decodeURIComponent(promptVal || 'AXON AI Video')));
           return `__AXON_WIDGET_${wIdx}__`;
@@ -3653,6 +3420,7 @@ IMPORTANT RULES:
         state.settings.profileEmail = cleanEmail;
         if (photo) state.settings.profilePhoto = photo;
 
+        // Automatic Male / Female voice & grammar lock based on login name
         const detectedGender = inferUserNameGender(cleanName);
         if (detectedGender === 'female') {
           const currentPreset = getActiveVoicePreset();
@@ -3662,6 +3430,7 @@ IMPORTANT RULES:
           if (currentPreset.gender !== 'male') state.settings.voiceChangerId = 'M01';
         }
 
+        // Automatically unlock any screen lock overlays on fresh login
         ['app-lock-screen', 'lock-screen', 'pin-lock-modal'].forEach(lockId => {
           document.getElementById(lockId)?.classList.add('hidden');
         });
@@ -3829,7 +3598,7 @@ IMPORTANT RULES:
         const el = document.getElementById(elementId);
         if (!el) return;
         const rawStr = String(fullText || '');
-        const hasCodeOrWidget = /```|\[AXON_AUTO_FILE:|\[AXON_GENERATED_IMAGE:|\[AXON_EXAMPLE_PREVIEW:|\[AXON_QA_IMAGE:|\[AXON_VISUAL_DIAGRAM:|\[AXON_GENERATED_VIDEO:|\[AXON_SEARCH_RESULTS:|\[COMPARE_CARD:|\|.+\|/.test(rawStr);
+        const hasCodeOrWidget = /```|\[AXON_AUTO_FILE:|\[AXON_GENERATED_IMAGE:|\[AXON_QA_IMAGE:|\[AXON_VISUAL_DIAGRAM:|\[AXON_GENERATED_VIDEO:|\[AXON_SEARCH_RESULTS:|\[COMPARE_CARD:|\|.+\|/.test(rawStr);
         const tokens = rawStr.split(/(\s+)/);
         const wordCount = tokens.filter(t => t.trim().length > 0).length;
 
@@ -4063,7 +3832,7 @@ IMPORTANT RULES:
         updateVoiceChangerBadge();
       }
 
-      // ==================== DEDICATED SETTINGS SUB-SCREENS ====================
+      // ==================== DEDICATED SETTINGS SUB-SCREENS (SCREENSHOT 2 EXACT DESIGN) ====================
       function openDedicatedSettingScreen(sectionKey) {
         const titleEl = $('setting-detail-page-title');
         const contentEl = $('setting-detail-page-content');
@@ -4127,8 +3896,8 @@ IMPORTANT RULES:
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-cyan-500/35 flex items-center justify-between gap-2">
                 <div>
-                  <span class="block font-bold text-cyan-300">Video AI &amp; 50-Frame Vision (/api/generate-video, /api/edit-video, /api/vision)</span>
-                  <span class="text-xs text-slate-300">Async job polling with real 0–100% progress &amp; up to 50 deduplicated frames</span>
+                  <span class="block font-bold text-cyan-300">Video AI (/api/generate-video, /api/edit-video)</span>
+                  <span class="text-xs text-slate-300">Async job polling with real 0–100% progress indicator</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold text-xs shrink-0">Active</span>
               </div>
@@ -4234,7 +4003,7 @@ IMPORTANT RULES:
               <p><strong>AXON AI</strong> — Intelligent Neural Workspace developed by <strong>DEVLOPER MRS</strong>.</p>
               <p>• Code AI (Generate, Edit, Debug &amp; Explain)</p>
               <p>• Image &amp; Video Generate + Edit with Real 0%–100% Progress Tracking</p>
-              <p>• 50-Frame Deduplicated Video Analysis &amp; ElevenLabs Official Voice Synthesis</p>
+              <p>• ElevenLabs Official Voice Synthesis &amp; Hands-Free Live Video Call</p>
             </div>
           `;
         }
@@ -4817,8 +4586,8 @@ IMPORTANT RULES:
               const repo = parts[1];
               if (parts.length === 2) {
                 const [repoRes, readmeRes] = await Promise.allSettled([
-                  fetch(`https://api.github.com/repos/${owner}/${repo}`).then(r => r.ok ? r.json() : null),
-                  fetch(`https://raw.githubusercontent.com/${owner}/${repo}/main/README.md`).then(r => r.ok ? r.text() : '')
+                  fetch(`[https://api.github.com/repos/$](https://api.github.com/repos/$){owner}/${repo}`).then(r => r.ok ? r.json() : null),
+                  fetch(`[https://raw.githubusercontent.com/$](https://raw.githubusercontent.com/$){owner}/${repo}/main/README.md`).then(r => r.ok ? r.text() : '')
                 ]);
                 const repoInfo = repoRes.status === 'fulfilled' ? repoInfoVal(repoRes.value) : '';
                 const readmeText = readmeRes.status === 'fulfilled' ? String(readmeRes.value || '').slice(0, 4500) : '';
@@ -4828,7 +4597,7 @@ IMPORTANT RULES:
               } else if (parts[2] === 'blob' && parts.length >= 5) {
                 const branch = parts[3];
                 const filePath = parts.slice(4).join('/');
-                const rawFileUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
+                const rawFileUrl = `[https://raw.githubusercontent.com/$](https://raw.githubusercontent.com/$){owner}/${repo}/${branch}/${filePath}`;
                 const fileRes = await fetch(rawFileUrl);
                 if (fileRes.ok) {
                   const fileText = await fileRes.text();
@@ -4838,7 +4607,7 @@ IMPORTANT RULES:
             }
           }
 
-          const readerRes = await fetch(`https://r.jina.ai/${cleanUrl}`);
+          const readerRes = await fetch(`[https://r.jina.ai/$](https://r.jina.ai/$){cleanUrl}`);
           if (readerRes.ok) {
             const pageMarkdown = await readerRes.text();
             if (pageMarkdown && pageMarkdown.trim().length > 40) {
@@ -4859,8 +4628,8 @@ IMPORTANT RULES:
         const results = [];
         try {
           const [ddgRes, wikiRes] = await Promise.allSettled([
-            fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`).then(r => r.json()),
-            fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=4&format=json&origin=*`).then(r => r.json())
+            fetch(`[https://api.duckduckgo.com/?q=$](https://api.duckduckgo.com/?q=$){encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`).then(r => r.json()),
+            fetch(`[https://en.wikipedia.org/w/api.php?action=opensearch&search=$](https://en.wikipedia.org/w/api.php?action=opensearch&search=$){encodeURIComponent(query)}&limit=4&format=json&origin=*`).then(r => r.json())
           ]);
 
           if (ddgRes.status === 'fulfilled' && ddgRes.value) {
@@ -4907,11 +4676,11 @@ IMPORTANT RULES:
       async function fetchLiveWeatherForCity(cityQuery) {
         const cleanCity = String(cityQuery || 'New Delhi').trim();
         try {
-          const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanCity)}&count=1&language=en&format=json`);
+          const geoRes = await fetch(`[https://geocoding-api.open-meteo.com/v1/search?name=$](https://geocoding-api.open-meteo.com/v1/search?name=$){encodeURIComponent(cleanCity)}&count=1&language=en&format=json`);
           const geoData = await geoRes.json();
           const place = geoData?.results?.[0];
           if (!place) return null;
-          const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=auto`);
+          const wRes = await fetch(`[https://api.open-meteo.com/v1/forecast?latitude=$](https://api.open-meteo.com/v1/forecast?latitude=$){place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=auto`);
           const wData = await wRes.json();
           const cur = wData?.current;
           if (!cur) return null;
@@ -4928,54 +4697,31 @@ IMPORTANT RULES:
       }
 
       // ==================== CLOUDFLARE IMAGE GENERATION & EDITING (WITH REAL 0-100% PROGRESS) ====================
-      function normalizeMediaOutputUrl(data, defaultMime = 'image/png') {
-        if (!data || typeof data !== 'object') return '';
-        const directUrl = data.imageUrl || data.videoUrl || data.url || data.outputUrl || data.resultUrl || '';
-        if (directUrl) return String(directUrl);
-        const b64 = data.imageBase64 || data.image || data.base64 || data.result?.image || '';
-        if (b64) {
-          const str = String(b64).trim();
-          return str.startsWith('data:') ? str : `data:${defaultMime};base64,${str}`;
-        }
-        return '';
-      }
-
       async function requestCloudflareImageGenerate(promptText, signal) {
         const enhancedPrompt = `${promptText}, ultra high resolution, studio lighting, crisp sharp details, masterpiece quality`;
-        showInChatMediaLoadingCard('create-image', 'Creating your image...', 'Connecting to Cloudflare Image AI (12%)', 12);
+        showInChatMediaLoadingCard('create-image', 'Creating your image...', 'Sending request to Cloudflare Image AI (15%)', 15);
 
         const res = await fetch('/api/image-generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal,
-          body: JSON.stringify({
-            prompt: enhancedPrompt,
-            mode: 'generate'
-          })
+          body: JSON.stringify({ prompt: enhancedPrompt, mode: 'generate' })
         });
-
-        const contentType = res.headers.get('content-type') || '';
-        if (res.ok && contentType.includes('image/')) {
-          const blob = await res.blob();
-          const blobUrl = URL.createObjectURL(blob);
-          showInChatMediaLoadingCard('create-image', 'Image bangyi', 'Completed (100%)', 100);
-          return blobUrl;
-        }
-
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data.error || data.message || `Cloudflare Image generation failed (${res.status})`);
+          throw new Error(data.error || data.message || `Image generation failed (${res.status})`);
         }
 
+        // If backend returns an async jobId, poll real 0-100% progress
         if (data.jobId) {
           const jobResult = await pollBackendMediaJob(data.jobId, 'create-image', 'Creating your image...', signal);
-          const polledUrl = normalizeMediaOutputUrl(jobResult, 'image/png');
+          const polledUrl = jobResult.url || jobResult.imageUrl || (jobResult.imageBase64 ? `data:image/png;base64,${jobResult.imageBase64}` : '');
           if (!polledUrl) throw new Error('Backend job completed without image URL.');
           return polledUrl;
         }
 
-        showInChatMediaLoadingCard('create-image', 'Rendering pixels...', 'Finalizing high-res output (82%)', 82);
-        const imageUrl = normalizeMediaOutputUrl(data, 'image/png');
+        showInChatMediaLoadingCard('create-image', 'Rendering pixels...', 'Finalizing high-res output (80%)', 80);
+        const imageUrl = data.imageUrl || data.url || (data.imageBase64 ? (data.imageBase64.startsWith('data:') ? data.imageBase64 : `data:image/png;base64,${data.imageBase64}`) : (data.image || ''));
         if (!imageUrl) {
           throw new Error('Server did not return an image URL or imageBase64 from /api/image-generate.');
         }
@@ -4984,123 +4730,41 @@ IMPORTANT RULES:
       }
 
       async function requestCloudflareImageEdit(dataUrl, promptText, signal) {
-        showInChatMediaLoadingCard('edit-image', 'Editing your image...', 'Uploading image to Cloudflare Image Editor (18%)', 18);
+        showInChatMediaLoadingCard('edit-image', 'Editing your image...', 'Uploading image to Cloudflare Image Editor (20%)', 20);
         const isBgRemove = /\b(remove background|bg remove|background hatao|transparent bg)\b/i.test(promptText);
-        const isCgiMode = /\b(cgi|vfx|3d render|hologram|cinematic glow)\b/i.test(promptText);
-        const editMode = isBgRemove ? 'remove-bg' : (isCgiMode ? 'cgi' : 'edit');
-        const pureBase64 = String(dataUrl || '').includes(',') ? String(dataUrl).split(',')[1] : String(dataUrl || '');
 
         const res = await fetch('/api/photo-studio-edit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal,
           body: JSON.stringify({
-            image: dataUrl,
             imageBase64: dataUrl,
-            base64: pureBase64,
             prompt: `${promptText}, high-quality studio finish`,
-            mode: editMode
+            mode: isBgRemove ? 'remove-bg' : 'edit'
           })
         });
-
         if (res.status === 404) {
           throw new Error('Image Edit endpoint (/api/photo-studio-edit) is not configured in server.js yet.');
         }
-
-        const contentType = res.headers.get('content-type') || '';
-        if (res.ok && contentType.includes('image/')) {
-          const blob = await res.blob();
-          const blobUrl = URL.createObjectURL(blob);
-          showInChatMediaLoadingCard('edit-image', 'Image bangyi', 'Completed (100%)', 100);
-          return blobUrl;
-        }
-
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data.error || data.message || `Cloudflare Image edit failed (${res.status})`);
+          throw new Error(data.error || data.message || `Image edit failed (${res.status})`);
         }
 
         if (data.jobId) {
           const jobResult = await pollBackendMediaJob(data.jobId, 'edit-image', 'Editing your image...', signal);
-          const polledUrl = normalizeMediaOutputUrl(jobResult, 'image/png');
+          const polledUrl = jobResult.url || jobResult.imageUrl || (jobResult.imageBase64 ? `data:image/png;base64,${jobResult.imageBase64}` : '');
           if (!polledUrl) throw new Error('Backend edit job completed without image URL.');
           return polledUrl;
         }
 
-        showInChatMediaLoadingCard('edit-image', 'Applying edits & CGI effects...', 'Finalizing output (86%)', 86);
-        const outUrl = normalizeMediaOutputUrl(data, 'image/png');
+        showInChatMediaLoadingCard('edit-image', 'Applying edits & VFX...', 'Finalizing output (85%)', 85);
+        const outUrl = data.imageUrl || data.url || (data.imageBase64 ? (data.imageBase64.startsWith('data:') ? data.imageBase64 : `data:image/png;base64,${data.imageBase64}`) : (data.image || ''));
         if (!outUrl) {
-          throw new Error('Cloudflare Image Edit API did not return a processed image.');
+          throw new Error('Image Edit API did not return a processed image.');
         }
         showInChatMediaLoadingCard('edit-image', 'Image bangyi', 'Completed (100%)', 100);
         return outUrl;
-      }
-
-      // ==================== VIDEO GENERATION & EDITING (ASYNC JOB + POLLING + 0-100%) ====================
-      async function requestVideoGenerateOrEdit({ isEdit, attachment, promptText, signal }) {
-        const endpoint = isEdit ? '/api/edit-video' : '/api/generate-video';
-        const modeLabel = isEdit ? 'edit-video' : 'create-video';
-        const cardTitle = isEdit ? 'Editing Video (VFX / CGI)...' : 'Creating your Video...';
-        showInChatMediaLoadingCard(modeLabel, cardTitle, `Connecting to ${endpoint} (10%)`, 10);
-
-        const isImageToVideo = !isEdit && attachment?.type === 'image' && attachment?.dataUrl;
-        const videoDataUrl = isEdit ? (attachment?.dataUrl || '') : '';
-        const pureVideoBase64 = videoDataUrl.includes(',') ? videoDataUrl.split(',')[1] : videoDataUrl;
-
-        const payload = {
-          prompt: `${promptText}, high quality 4k cinematic`,
-          vfx: true,
-          preserveOriginal: true
-        };
-
-        if (isEdit && videoDataUrl) {
-          payload.video = videoDataUrl;
-          payload.videoBase64 = pureVideoBase64;
-          payload.fileName = attachment?.name || 'input-video.mp4';
-        }
-        if (isImageToVideo) {
-          payload.image = attachment.dataUrl;
-          payload.imageBase64 = attachment.dataUrl;
-        }
-
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal,
-          body: JSON.stringify(payload)
-        });
-
-        if (res.status === 404) {
-          throw new Error(`Backend endpoint "${endpoint}" is not configured in server.js yet.`);
-        }
-
-        const contentType = res.headers.get('content-type') || '';
-        if (res.ok && contentType.includes('video/')) {
-          const blob = await res.blob();
-          const blobUrl = URL.createObjectURL(blob);
-          showInChatMediaLoadingCard(modeLabel, 'Video bangayi', 'Completed (100%)', 100);
-          return blobUrl;
-        }
-
-        const vData = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(vData.error || vData.message || `Video service returned status ${res.status}.`);
-        }
-
-        let vUrl = normalizeMediaOutputUrl(vData, 'video/mp4');
-        const jobId = vData.jobId || vData.id || vData.taskId || '';
-
-        if (!vUrl && jobId) {
-          const jobResult = await pollBackendMediaJob(jobId, modeLabel, cardTitle, signal);
-          vUrl = normalizeMediaOutputUrl(jobResult, 'video/mp4');
-        }
-
-        if (!vUrl) {
-          throw new Error(`Backend endpoint "${endpoint}" did not return a playable videoUrl.`);
-        }
-
-        showInChatMediaLoadingCard(modeLabel, 'Video bangayi', 'Completed (100%)', 100);
-        return vUrl;
       }
 
       // ==================== SEND & EXECUTION ENGINE ====================
@@ -5138,6 +4802,7 @@ IMPORTANT RULES:
         let text = (overrideText || input.value || '').trim();
         let attachment = overrideAttachment ? { ...overrideAttachment } : (state.pendingAttachment ? { ...state.pendingAttachment } : null);
 
+        // Auto-convert user message > 2,000 words into a downloadable/attachable file
         if (text && countWords(text) > AUTO_FILE_WORD_THRESHOLD && !attachment) {
           const wordTotal = countWords(text);
           const autoFileName = `user-long-message-${Date.now()}.txt`;
@@ -5215,12 +4880,7 @@ IMPORTANT RULES:
             if (firstWord) finalReply = firstWord;
           }
 
-          // Attach Informational Example Preview ONLY when contextually relevant and NOT a gen/edit response
-          const examplePreview = resolveInformationalExamplePreview(text, finalReply);
-          if (examplePreview && !finalReply.includes('[AXON_EXAMPLE_PREVIEW:')) {
-            finalReply += `\n\n[AXON_EXAMPLE_PREVIEW: ${examplePreview.type} | ${examplePreview.url} | ${encodeURIComponent(examplePreview.title)} | ${encodeURIComponent(examplePreview.subtitle)}]`;
-          }
-
+          // Auto-convert AI response > 2,000 words into downloadable file card
           const replyWordCount = countWords(finalReply);
           if (replyWordCount > AUTO_FILE_WORD_THRESHOLD && !finalReply.includes('[AXON_AUTO_FILE:')) {
             const codeMatch = finalReply.match(/```(\w+)?\n?([\s\S]*?)```/);
@@ -5334,7 +4994,7 @@ IMPORTANT RULES:
         // 4. Google Maps
         if (/\b(google map|maps|location|direction|rasta|navigation|kaha hai|near me)\b/i.test(lower)) {
           const placeQuery = encodeURIComponent(userText.replace(/\b(open|google map|maps|show|dikhao|ka rasta)\b/gi, '').trim() || 'India');
-          const mapUrl = `https://www.google.com/maps/search/?api=1&query=${placeQuery}`;
+          const mapUrl = `[https://www.google.com/maps/search/?api=1&query=$](https://www.google.com/maps/search/?api=1&query=$){placeQuery}`;
           return {
             text: `Live Google Map opened for your location query:\n\n🗺️ ${mapUrl}`,
             sideStatus: 'Google Maps'
@@ -5356,54 +5016,65 @@ IMPORTANT RULES:
         }
 
         // 7. Video Generation & Editing (With Real 0-100% Async Job Polling)
-        const isVideoEditRequest = attachment?.type === 'video' && /\b(vfx|edit|cgi|effect|filter|badlo|trim|color|grade|restyle|slow|fast|upscale|enhance)\b/i.test(lower);
+        const isVideoEditRequest = attachment?.type === 'video' && /\b(vfx|edit|cgi|effect|filter|badlo|trim|color|grade|restyle)\b/i.test(lower);
         const isVideoGenRequest = !attachment && /\b(video do|video banao|generate video|create video|text to video)\b/i.test(lower);
         const isImageToVideoRequest = attachment?.type === 'image' && !attachment.isScreenVision && /\b(video|animate|motion|reel|clip)\b/i.test(lower);
 
         if (isVideoEditRequest || isVideoGenRequest || isImageToVideoRequest) {
-          const vUrl = await requestVideoGenerateOrEdit({
-            isEdit: isVideoEditRequest,
-            attachment,
-            promptText: userText,
-            signal
+          const endpoint = isVideoEditRequest ? '/api/edit-video' : '/api/generate-video';
+          const modeLabel = isVideoEditRequest ? 'edit-video' : 'create-video';
+          showInChatMediaLoadingCard(modeLabel, 'Creating your Video...', `Connecting to ${endpoint} (15%)`, 15);
+
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal,
+            body: JSON.stringify({
+              video: isVideoEditRequest ? attachment.dataUrl : undefined,
+              imageBase64: isImageToVideoRequest ? attachment.dataUrl : undefined,
+              prompt: `${userText}, high quality 4k cinematic`,
+              vfx: true
+            })
           });
+          if (res.status === 404) {
+            throw new Error(`Backend endpoint "${endpoint}" is not configured in server.js yet.`);
+          }
+          const vData = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(vData.error || `Video service returned status ${res.status}.`);
+
+          let vUrl = vData.videoUrl || vData.url || '';
+          if (vData.jobId) {
+            const jobResult = await pollBackendMediaJob(vData.jobId, modeLabel, 'Creating your Video...', signal);
+            vUrl = jobResult.videoUrl || jobResult.url || '';
+          }
+
+          if (!vUrl) throw new Error(`Backend endpoint "${endpoint}" did not return a playable videoUrl.`);
+          showInChatMediaLoadingCard(modeLabel, 'Video bangayi', 'Completed (100%)', 100);
           return { text: `**Video bangayi**\n\n[AXON_GENERATED_VIDEO: ${vUrl} | ${encodeURIComponent(userText)}]`, sideStatus: 'Video bangayi' };
         }
 
-        // 8. Video Upload Analysis (Extracts up to 50 deduplicated frames and analyzes via /api/vision)
+        // 8. Video Upload Analysis (Extracts frame and analyzes via /api/vision)
         if (attachment?.type === 'video' && attachment.rawFile) {
-          showInChatMediaLoadingCard('analyze-video', 'Extracting Video Frames (Max 50)...', 'Sampling & deduplicating video frames (25%)', 25);
-          const frames = await extractFramesFromVideoFile(attachment.rawFile, MAX_VIDEO_ANALYSIS_FRAMES);
-          const primaryFrame = frames[0];
-          const framePayloads = frames.map(f => ({
-            index: f.index,
-            timestampSec: f.timestampSec,
-            image: f.dataUrl,
-            base64: f.base64
-          }));
-
-          showInChatMediaLoadingCard('analyze-video', `Analyzing ${frames.length} Unique Frames...`, `Sending ${frames.length}/${MAX_VIDEO_ANALYSIS_FRAMES} frames to Vision AI (65%)`, 65);
-
+          showInChatMediaLoadingCard('edit-video', 'Analyzing Video Frame...', 'Extracting key frame for AI Vision (45%)', 45);
+          const frameDataUrl = await extractFrameFromVideoFile(attachment.rawFile);
+          const pureBase64 = frameDataUrl.includes(',') ? frameDataUrl.split(',')[1] : frameDataUrl;
           const vRes = await fetch('/api/vision', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal,
             body: JSON.stringify({
-              image: primaryFrame.dataUrl,
-              imageUrl: primaryFrame.dataUrl,
-              base64: primaryFrame.base64,
-              frames: framePayloads,
-              frameCount: frames.length,
-              maxFrames: MAX_VIDEO_ANALYSIS_FRAMES,
+              image: frameDataUrl,
+              imageUrl: frameDataUrl,
+              base64: pureBase64,
               mimeType: 'image/jpeg',
-              prompt: userText || `Analyze these ${frames.length} extracted video frames in chronological sequence.`,
-              question: `${sysPrompt}\n\nYou are analyzing ${frames.length} deduplicated chronological frames extracted from the user's video (max ${MAX_VIDEO_ANALYSIS_FRAMES} frames).\nUser request: ${userText || 'Describe the action, progression, objects, and visual details across these video frames.'}`
+              prompt: userText || 'Analyze this video frame and suggest CGI/VFX improvements.',
+              question: `${sysPrompt}\n\nAnalyze this video frame thoroughly and answer the user's request:\n${userText || 'Describe this video scene and suggest CGI/VFX enhancements.'}`
             })
           });
           const vData = await vRes.json().catch(() => ({}));
           if (!vRes.ok) throw new Error(vData.error || `Video frame analysis failed (${vRes.status}).`);
-          showInChatMediaLoadingCard('analyze-video', `Video Analyzed (${frames.length} Frames)`, 'Completed (100%)', 100);
-          return { text: vData.reply || `Video analyzed across ${frames.length} frames.`, sideStatus: `Video Analyzed (${frames.length} Frames)` };
+          showInChatMediaLoadingCard('edit-video', 'Video Frame Analyzed', 'Completed (100%)', 100);
+          return { text: vData.reply || 'Video frame analyzed.', sideStatus: 'Video Analyzed' };
         }
 
         // 9. Web Search
@@ -5698,45 +5369,33 @@ IMPORTANT RULES:
         });
 
         $('btn-run-video-analyze')?.addEventListener('click', () => {
-          const prompt = ($('studio-video-prompt')?.value || '').trim() || 'Analyze this video across 50 frames and suggest CGI/VFX improvements.';
+          const prompt = ($('studio-video-prompt')?.value || '').trim() || 'Analyze this video scene and suggest CGI/VFX improvements.';
           if (!studioVideoFile) return showToast('Please select a video file first.');
-          const selectedVid = studioVideoFile;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            closeStudioModal();
-            switchView('chat');
-            sendChatMessage(prompt, {
-              type: 'video',
-              name: selectedVid.name,
-              size: `${Math.max(1, Math.round(selectedVid.size / 1024))} KB`,
-              dataUrl: ev.target.result,
-              rawFile: selectedVid
-            });
-          };
-          reader.readAsDataURL(selectedVid);
+          closeStudioModal();
+          switchView('chat');
+          sendChatMessage(prompt, {
+            type: 'video',
+            name: studioVideoFile.name,
+            size: `${Math.max(1, Math.round(studioVideoFile.size / 1024))} KB`,
+            dataUrl: URL.createObjectURL(studioVideoFile),
+            rawFile: studioVideoFile
+          });
         });
 
         $('btn-run-video-gen')?.addEventListener('click', () => {
           const prompt = ($('studio-video-prompt')?.value || '').trim();
           if (!prompt) return showToast('Enter a video or VFX prompt first.');
+          closeStudioModal();
+          switchView('chat');
           if (studioVideoFile) {
-            const selectedVid = studioVideoFile;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              closeStudioModal();
-              switchView('chat');
-              sendChatMessage(`Edit video with VFX: ${prompt}`, {
-                type: 'video',
-                name: selectedVid.name,
-                size: `${Math.max(1, Math.round(selectedVid.size / 1024))} KB`,
-                dataUrl: ev.target.result,
-                rawFile: selectedVid
-              });
-            };
-            reader.readAsDataURL(selectedVid);
+            sendChatMessage(`Edit video with VFX: ${prompt}`, {
+              type: 'video',
+              name: studioVideoFile.name,
+              size: `${Math.max(1, Math.round(studioVideoFile.size / 1024))} KB`,
+              dataUrl: URL.createObjectURL(studioVideoFile),
+              rawFile: studioVideoFile
+            });
           } else {
-            closeStudioModal();
-            switchView('chat');
             sendChatMessage(`Generate video: ${prompt}`);
           }
         });
