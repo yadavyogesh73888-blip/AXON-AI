@@ -2763,7 +2763,7 @@ ${userNote}`
   }
 );
 
-// ==================== PHOTO EDIT ====================
+// ==================== PHOTO EDIT ADVICE ====================
 app.post(
   "/api/photo-edit",
   optionalAuth,
@@ -3004,6 +3004,8 @@ async function autoExtractAndSaveMemory(firebaseUid, userMessage, existingMemori
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify([{ firebase_uid: firebaseUid, memory: cleanFact, category }])
     });
+
+    existingMemories.unshift({ memory: cleanFact, category });
   } catch (err) {
     console.warn("[AXON-AI] AUTO MEMORY SKIPPED:", err?.message || err);
   }
@@ -3656,7 +3658,14 @@ If asked what Ms means, reply:
   }
 });
 
-// ==================== ERROR HANDLER ====================
+// ==================== 404 & ERROR HANDLER ====================
+app.use((req, res) => {
+  return res.status(404).json({
+    ok: false,
+    error: "Route not found."
+  });
+});
+
 app.use((err, req, res, next) => {
   if (err?.message === "CORS_NOT_ALLOWED") {
     return res.status(403).json({
@@ -3694,8 +3703,12 @@ function shutdown(signal) {
   server.close(() => {
     process.exit(0);
   });
+}
+} 
+}
   setTimeout(() => process.exit(1), 8000).unref();
 }
 
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
+}
