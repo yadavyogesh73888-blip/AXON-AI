@@ -15,7 +15,7 @@ try {
   console.warn("[AXON-AI] Warning: pdf-parse module not loaded:", err.message);
 }
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_API_KEY = process.env."openai/gpt-oss-120b";
 const GROQ_API_KEY_VIDEO_CALL = process.env.GROQ_API_KEY_VIDEO_CALL || GROQ_API_KEY;
 const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
 
