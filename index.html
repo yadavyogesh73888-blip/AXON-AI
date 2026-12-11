@@ -271,6 +271,47 @@
       color: #fbbf24 !important;
     }
 
+    /* ==================== PROFESSIONAL TTS BUTTON ==================== */
+    .axon-tts-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      background: rgba(15, 23, 42, 0.88);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      transition: all 0.15s ease;
+    }
+    .axon-tts-btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #22d3ee;
+      background: rgba(30, 41, 59, 0.95);
+    }
+    .axon-tts-btn.is-speaking {
+      background: rgba(34, 211, 238, 0.16);
+      color: #22d3ee;
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+    html.light-theme .axon-tts-btn {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: 1px solid #94a3b8 !important;
+    }
+    html.light-theme .axon-tts-btn.is-speaking {
+      background-color: #dbeafe !important;
+      color: #1d4ed8 !important;
+      border-color: #2563eb !important;
+    }
+    html.premium-theme .axon-tts-btn {
+      background-color: #23252b !important;
+      color: #fef3c7 !important;
+      border: 1px solid rgba(251, 191, 36, 0.35) !important;
+    }
+
     /* ==================== HIGH-CONTRAST TEXT, TABLES & CODE STYLING ==================== */
     .axon-msg-body {
       line-height: 1.78;
@@ -682,7 +723,6 @@
       border: 1px solid #64748b !important;
     }
     html.light-theme .btn-copy-msg,
-    html.light-theme .btn-speak-msg,
     html.light-theme .btn-retry-msg,
     html.light-theme .starter-prompt {
       background-color: #e2e8f0 !important;
@@ -1663,7 +1703,9 @@
           back_front_cam: 'Back / Front', back_to_chat: 'Back', speak: 'Speak', pause: 'Pause',
           resume: 'Resume', stop: 'Stop', hero_title: 'Hello', hero_sub: 'How can I help you Today',
           hero_desc: 'Your intelligent workspace. One place. Endless possibilities.',
-          card_news_title: 'Ajj ki taja News ye hain', card_news_sub: 'Live real-time web search',
+          card_write_title: 'Write anything', card_write_sub: 'Ideas, stories and messages',
+          card_learn_title: 'Learn something', card_learn_sub: 'Clear answers, step by step',
+          card_build_title: 'Build an idea', card_build_sub: 'Plan, create and explore',
           card_img_title: 'High-Quality Image Studio', card_img_sub: 'Generate crisp 8K AI images'
         },
         Hindi: {
@@ -1675,8 +1717,10 @@
           back_front_cam: 'आगे / पीछे कैमरा', back_to_chat: 'चैट पर वापस', speak: 'बोलें', pause: 'रोकें',
           resume: 'जारी रखें', stop: 'बंद करें', hero_title: 'नमस्ते', hero_sub: 'आज मैं आपकी क्या मदद कर सकता हूँ?',
           hero_desc: 'आपका इंटेलिजेंट वर्कस्पेस। एक जगह। अनंत संभावनाएं।',
-          card_news_title: 'आज की ताज़ा खबरें', card_news_sub: 'लाइव रीयल-टाइम वेब सर्च',
-          card_img_title: 'हाई-क्वालिटी इमेज स्टूडियो', card_img_sub: '8K AI इमेज बनाएं और एडिट करें'
+          card_write_title: 'Write anything', card_write_sub: 'Ideas, stories and messages',
+          card_learn_title: 'Learn something', card_learn_sub: 'Clear answers, step by step',
+          card_build_title: 'Build an idea', card_build_sub: 'Plan, create and explore',
+          card_img_title: 'High-Quality Image Studio', card_img_sub: 'Generate crisp 8K AI images'
         },
         Hinglish: {
           new_chat: 'New Chat', search_chats: 'Chats search karein...', recent: 'RECENT CHATS', settings: 'Settings',
@@ -1687,8 +1731,10 @@
           back_front_cam: 'Back / Front', back_to_chat: 'Back', speak: 'Speak', pause: 'Pause',
           resume: 'Resume', stop: 'Stop', hero_title: 'Hello', hero_sub: 'Aaj main aapki kya madad kar sakta hoon?',
           hero_desc: 'Aapka intelligent workspace. Ek jagah, endless possibilities.',
-          card_news_title: 'Ajj ki taja News ye hain', card_news_sub: 'Live real-time web search',
-          card_img_title: 'High-Quality Image Studio', card_img_sub: 'Crisp 8K AI images banayein'
+          card_write_title: 'Write anything', card_write_sub: 'Ideas, stories and messages',
+          card_learn_title: 'Learn something', card_learn_sub: 'Clear answers, step by step',
+          card_build_title: 'Build an idea', card_build_sub: 'Plan, create and explore',
+          card_img_title: 'High-Quality Image Studio', card_img_sub: 'Generate crisp 8K AI images'
         },
         English: {
           new_chat: 'New Chat', search_chats: 'Search chats...', recent: 'RECENT', settings: 'Settings',
@@ -1699,140 +1745,10 @@
           back_front_cam: 'Back / Front', back_to_chat: 'Back', speak: 'Speak', pause: 'Pause',
           resume: 'Resume', stop: 'Stop', hero_title: 'Hello', hero_sub: 'How can I help you Today',
           hero_desc: 'Your intelligent workspace. One place. Endless possibilities.',
-          card_news_title: 'Latest Breaking News', card_news_sub: 'Live real-time web search',
+          card_write_title: 'Write anything', card_write_sub: 'Ideas, stories and messages',
+          card_learn_title: 'Learn something', card_learn_sub: 'Clear answers, step by step',
+          card_build_title: 'Build an idea', card_build_sub: 'Plan, create and explore',
           card_img_title: 'High-Quality Image Studio', card_img_sub: 'Generate crisp 8K AI images'
-        },
-        Marathi: {
-          new_chat: 'नवीन चॅट', search_chats: 'चॅट शोधा...', recent: 'अलीकडील', settings: 'सेटिंग्ज',
-          web_search: 'शोध', new_page: 'नवीन चॅट', screen_vision: 'स्क्रीन व्हिजन',
-          send_photo: 'फोटो पाठवा', send_video: 'व्हिडिओ पाठवा', open_camera: 'कॅमेरा उघडा',
-          send_files: 'फाईल्स पाठवा', deep_think: 'डीप थिंक', share: 'शेअर', copy: 'कॉपी',
-          save: 'सेव्ह', regenerate: 'पुन्हा तयार करा', language: 'भाषा', live_call: 'लाइव्ह व्हिडिओ कॉल',
-          back_front_cam: 'पुढील / मागील', back_to_chat: 'मागे', speak: 'ऐका', pause: 'थांबा',
-          resume: 'सुरू करा', stop: 'बंद करा', hero_title: 'नमस्कार', hero_sub: 'आज मी तुम्हाला कशी मदत करू शकतो?',
-          hero_desc: 'तुमचे इंटेलिजेंट वर्कस्पेस. एक ठिकाण. अनंत शक्यता.',
-          card_news_title: 'आजच्या ताज्या बातम्या', card_news_sub: 'लाइव्ह वेब शोध',
-          card_img_title: 'इमेज स्टुडिओ', card_img_sub: 'हाय-क्वालिटी AI इमेज तयार करा'
-        },
-        Bengali: {
-          new_chat: 'নতুন চ্যাট', search_chats: 'চ্যাট খুঁজুন...', recent: 'সাম্প্রতিক', settings: 'সেটিংস',
-          web_search: 'সার্চ', new_page: 'নতুন চ্যাট', screen_vision: 'স্ক্রিন ভিশন',
-          send_photo: 'ছবি পাঠান', send_video: 'ভিডিও পাঠান', open_camera: 'ক্যামেরা খুলুন',
-          send_files: 'ফাইল পাঠান', deep_think: 'ডিপ থিঙ্ক', share: 'শেয়ার', copy: 'কপি',
-          save: 'সেভ', regenerate: 'আবার তৈরি করুন', language: 'ভাষা', live_call: 'লাইভ ভিডিও কল',
-          back_front_cam: 'সামনে / পিছনে', back_to_chat: 'ফিরে যান', speak: 'শুনুন', pause: 'বিরতি',
-          resume: 'চালু করুন', stop: 'থামুন', hero_title: 'হ্যালো', hero_sub: 'আজ আমি আপনাকে কীভাবে সাহায্য করতে পারি?',
-          hero_desc: 'আপনার ইন্টেলিজেন্ট ওয়ার্কস্পেস। এক জায়গায়। অসীম সম্ভাবনা।',
-          card_news_title: 'আজকের তাজা খবর', card_news_sub: 'লাইভ ওয়েব সার্চ',
-          card_img_title: 'ইমেজ স্টুডিও', card_img_sub: 'উচ্চ মানের AI ছবি তৈরি করুন'
-        },
-        Spanish: {
-          new_chat: 'Nuevo Chat', search_chats: 'Buscar chats...', recent: 'RECIENTES', settings: 'Ajustes',
-          web_search: 'Buscar', new_page: 'Nuevo Chat', screen_vision: 'Visión de Pantalla',
-          send_photo: 'Enviar Foto', send_video: 'Enviar Video', open_camera: 'Abrir Cámara',
-          send_files: 'Enviar Archivos', deep_think: 'Pensamiento Profundo', share: 'Compartir', copy: 'Copiar',
-          save: 'Guardar', regenerate: 'Regenerar', language: 'Idioma', live_call: 'Videollamada en Vivo',
-          back_front_cam: 'Trasera / Frontal', back_to_chat: 'Volver', speak: 'Hablar', pause: 'Pausar',
-          resume: 'Reanudar', stop: 'Detener', hero_title: 'Hola', hero_sub: '¿Cómo puedo ayudarte hoy?',
-          hero_desc: 'Tu espacio de trabajo inteligente. Un lugar. Posibilidades infinitas.',
-          card_news_title: 'Últimas Noticias', card_news_sub: 'Búsqueda web en tiempo real',
-          card_img_title: 'Estudio de Imágenes', card_img_sub: 'Genera imágenes AI en 8K'
-        },
-        French: {
-          new_chat: 'Nouveau Chat', search_chats: 'Rechercher...', recent: 'RÉCENTS', settings: 'Paramètres',
-          web_search: 'Rechercher', new_page: 'Nouveau Chat', screen_vision: 'Vision Écran',
-          send_photo: 'Envoyer Photo', send_video: 'Envoyer Vidéo', open_camera: 'Ouvrir Caméra',
-          send_files: 'Envoyer Fichiers', deep_think: 'Réflexion Profonde', share: 'Partager', copy: 'Copier',
-          save: 'Enregistrer', regenerate: 'Régénérer', language: 'Langue', live_call: 'Appel Vidéo en Direct',
-          back_front_cam: 'Arrière / Avant', back_to_chat: 'Retour', speak: 'Écouter', pause: 'Pause',
-          resume: 'Reprendre', stop: 'Arrêter', hero_title: 'Bonjour', hero_sub: 'Comment puis-je vous aider aujourd’hui ?',
-          hero_desc: 'Votre espace de travail intelligent. Un seul endroit. Des possibilités infinies.',
-          card_news_title: 'Actualités en Direct', card_news_sub: 'Recherche web en temps réel',
-          card_img_title: 'Studio Image AI', card_img_sub: 'Générez des images 8K nettes'
-        },
-        German: {
-          new_chat: 'Neuer Chat', search_chats: 'Chats suchen...', recent: 'AKTUELL', settings: 'Einstellungen',
-          web_search: 'Suche', new_page: 'Neuer Chat', screen_vision: 'Bildschirm-Vision',
-          send_photo: 'Foto senden', send_video: 'Video senden', open_camera: 'Kamera öffnen',
-          send_files: 'Dateien senden', deep_think: 'Deep Think Modus', share: 'Teilen', copy: 'Kopieren',
-          save: 'Speichern', regenerate: 'Neu generieren', language: 'Sprache', live_call: 'Live-Videoanruf',
-          back_front_cam: 'Hinten / Vorne', back_to_chat: 'Zurück', speak: 'Sprechen', pause: 'Pause',
-          resume: 'Fortsetzen', stop: 'Stopp', hero_title: 'Hallo', hero_sub: 'Wie kann ich Ihnen heute helfen?',
-          hero_desc: 'Ihr intelligenter Arbeitsbereich. Ein Ort. Endlose Möglichkeiten.',
-          card_news_title: 'Aktuelle Nachrichten', card_news_sub: 'Echtzeit-Websuche',
-          card_img_title: 'KI-Bildstudio', card_img_sub: 'Gestochen scharfe 8K-KI-Bilder'
-        },
-        Arabic: {
-          new_chat: 'محادثة جديدة', search_chats: 'ابحث في المحادثات...', recent: 'الأخيرة', settings: 'الإعدادات',
-          web_search: 'بحث', new_page: 'محادثة جديدة', screen_vision: 'رؤية الشاشة',
-          send_photo: 'إرسال صورة', send_video: 'إرسال فيديو', open_camera: 'فتح الكاميرا',
-          send_files: 'إرسال ملفات', deep_think: 'التفكير العميق', share: 'مشاركة', copy: 'نسخ',
-          save: 'حفظ', regenerate: 'إعادة التوليد', language: 'اللغة', live_call: 'مكالمة فيديو مباشرة',
-          back_front_cam: 'خلفية / أمامية', back_to_chat: 'رجوع', speak: 'تحدث', pause: 'إيقاف مؤقت',
-          resume: 'استئناف', stop: 'إيقاف', hero_title: 'مرحباً', hero_sub: 'كيف يمكنني مساعدتك اليوم؟',
-          hero_desc: 'مساحة عملك الذكية. مكان واحد. إمكانيات لا حصر لها.',
-          card_news_title: 'أحدث الأخبار العاجلة', card_news_sub: 'بحث مباشر على الويب',
-          card_img_title: 'استوديو الصور الذكي', card_img_sub: 'أنشئ صوراً فائقة الدقة 8K'
-        },
-        Japanese: {
-          new_chat: '新しいチャット', search_chats: 'チャットを検索...', recent: '履歴', settings: '設定',
-          web_search: '検索', new_page: '新しいチャット', screen_vision: '画面共有ビジョン',
-          send_photo: '写真を送信', send_video: '動画を送信', open_camera: 'カメラを開く',
-          send_files: 'ファイルを送信', deep_think: 'ディープシンク', share: '共有', copy: 'コピー',
-          save: '保存', regenerate: '再生成', language: '言語', live_call: 'ライブビデオ通話',
-          back_front_cam: '背面 / 前面', back_to_chat: '戻る', speak: '読み上げ', pause: '一時停止',
-          resume: '再開', stop: '停止', hero_title: 'こんにちは', hero_sub: '今日はどのようなお手伝いができますか？',
-          hero_desc: 'あなたのインテリジェントワークスペース。ひとつの場所に無限の可能性。',
-          card_news_title: '最新ニュース', card_news_sub: 'リアルタイムWeb検索',
-          card_img_title: '高画質画像スタジオ', card_img_sub: '鮮明な8K AI画像を生成'
-        },
-        Korean: {
-          new_chat: '새 채팅', search_chats: '채팅 검색...', recent: '최근 항목', settings: '설정',
-          web_search: '검색', new_page: '새 채팅', screen_vision: '화면 비전',
-          send_photo: '사진 보내기', send_video: '동영상 보내기', open_camera: '카메라 열기',
-          send_files: '파일 보내기', deep_think: '딥 씽크 모드', share: '공유', copy: '복사',
-          save: '저장', regenerate: '다시 생성', language: '언어', live_call: '라이브 영상 통화',
-          back_front_cam: '후면 / 전면', back_to_chat: '뒤로', speak: '듣기', pause: '일시정지',
-          resume: '계속', stop: '정지', hero_title: '안녕하세요', hero_sub: '오늘 무엇을 도와드릴까요?',
-          hero_desc: '당신의 지능형 워크스페이스. 한 곳에서 무한한 가능성을 경험하세요.',
-          card_news_title: '실시간 최신 뉴스', card_news_sub: '실시간 웹 검색',
-          card_img_title: '고화질 이미지 스튜디오', card_img_sub: '선명한 8K AI 이미지 생성'
-        },
-        Russian: {
-          new_chat: 'Новый чат', search_chats: 'Поиск чатов...', recent: 'НЕДАВНИЕ', settings: 'Настройки',
-          web_search: 'Поиск', new_page: 'Новый чат', screen_vision: 'Экран Vision',
-          send_photo: 'Отправить фото', send_video: 'Отправить видео', open_camera: 'Открыть камеру',
-          send_files: 'Отправить файлы', deep_think: 'Глубокое мышление', share: 'Поделиться', copy: 'Копировать',
-          save: 'Сохранить', regenerate: 'Повторить', language: 'Язык', live_call: 'Видеозвонок Live',
-          back_front_cam: 'Задняя / Передняя', back_to_chat: 'Назад', speak: 'Озвучить', pause: 'Пауза',
-          resume: 'Продолжить', stop: 'Стоп', hero_title: 'Привет', hero_sub: 'Чем я могу помочь вам сегодня?',
-          hero_desc: 'Ваш интеллектуальное рабочее пространство. Одно место. Безграничные возможности.',
-          card_news_title: 'Свежие новости', card_news_sub: 'Веб-поиск в реальном времени',
-          card_img_title: 'Студия изображений', card_img_sub: 'Создание четких 8K AI-изображений'
-        },
-        Portuguese: {
-          new_chat: 'Novo Chat', search_chats: 'Pesquisar chats...', recent: 'RECENTES', settings: 'Configurações',
-          web_search: 'Pesquisar', new_page: 'Novo Chat', screen_vision: 'Visão de Tela',
-          send_photo: 'Enviar Foto', send_video: 'Enviar Vídeo', open_camera: 'Abrir Câmera',
-          send_files: 'Enviar Arquivos', deep_think: 'Pensamento Profundo', share: 'Compartilhar', copy: 'Copiar',
-          save: 'Salvar', regenerate: 'Regenerar', language: 'Idioma', live_call: 'Videochamada ao Vivo',
-          back_front_cam: 'Traseira / Frontal', back_to_chat: 'Voltar', speak: 'Ouvir', pause: 'Pausar',
-          resume: 'Retomar', stop: 'Parar', hero_title: 'Olá', hero_sub: 'Como posso ajudar você hoje?',
-          hero_desc: 'Seu espaço de trabalho inteligente. Um só lugar. Possibilidades infinitas.',
-          card_news_title: 'Últimas Notícias', card_news_sub: 'Pesquisa na web em tempo real',
-          card_img_title: 'Estúdio de Imagem AI', card_img_sub: 'Gere imagens 8K nítidas'
-        },
-        Chinese: {
-          new_chat: '新对话', search_chats: '搜索对话...', recent: '最近对话', settings: '设置',
-          web_search: '搜索', new_page: '新对话', screen_vision: '屏幕视觉',
-          send_photo: '发送图片', send_video: '发送视频', open_camera: '打开相机',
-          send_files: '发送文件', deep_think: '深度思考模式', share: '分享', copy: '复制',
-          save: '保存', regenerate: '重新生成', language: '语言', live_call: '实时视频通话',
-          back_front_cam: '后置 / 前置', back_to_chat: '返回', speak: '朗读', pause: '暂停',
-          resume: '继续', stop: '停止', hero_title: '你好', hero_sub: '今天我能为您做些什么？',
-          hero_desc: '您的智能工作空间。汇聚一处，无限可能。',
-          card_news_title: '今日最新资讯', card_news_sub: '实时网络搜索',
-          card_img_title: '高清图像工作室', card_img_sub: '生成超清 8K AI 图像'
         }
       };
 
@@ -1842,17 +1758,7 @@
         const lower = lang.toLowerCase();
         if (lower.includes('hindi')) return UI_TRANSLATIONS.Hindi;
         if (lower.includes('hinglish')) return UI_TRANSLATIONS.Hinglish;
-        if (lower.includes('marathi')) return UI_TRANSLATIONS.Marathi;
-        if (lower.includes('bengali')) return UI_TRANSLATIONS.Bengali;
-        if (lower.includes('spanish')) return UI_TRANSLATIONS.Spanish;
-        if (lower.includes('french')) return UI_TRANSLATIONS.French;
-        if (lower.includes('german')) return UI_TRANSLATIONS.German;
-        if (lower.includes('arabic')) return UI_TRANSLATIONS.Arabic;
-        if (lower.includes('japanese')) return UI_TRANSLATIONS.Japanese;
-        if (lower.includes('korean')) return UI_TRANSLATIONS.Korean;
-        if (lower.includes('russian')) return UI_TRANSLATIONS.Russian;
-        if (lower.includes('portuguese')) return UI_TRANSLATIONS.Portuguese;
-        if (lower.includes('chinese') || lower.includes('mandarin')) return UI_TRANSLATIONS.Chinese;
+        if (lower.includes('english')) return UI_TRANSLATIONS.English;
         return UI_TRANSLATIONS.Auto;
       }
 
@@ -2110,16 +2016,12 @@ IMPORTANT RULES:
 
       let callStream = null;
       let callMicMuted = false;
-      let callAudioContext = null;
-      let callMicAnalyser = null;
       let callInterval = null;
       let callVisionLoopTimer = null;
       let callSeconds = 0;
       let callFacingMode = 'user';
       let callRecognition = null;
-      let callVisionInFlight = false;
       let callChatInFlight = false;
-      let isCallSpeakingNow = false;
 
       let dictationRecognition = null;
       let isDictating = false;
@@ -2554,7 +2456,7 @@ IMPORTANT RULES:
         if (slot) slot.remove();
       }
 
-      async function pollBackendMediaJob(jobId, cardType, cardTitle, signal) {
+      async function pollBackendMediaJob(jobId, cardType, cardTitle, initialStageText, signal) {
         let simulatedPct = 15;
         return new Promise((resolve, reject) => {
           const timer = setInterval(async () => {
@@ -2585,7 +2487,7 @@ IMPORTANT RULES:
                 showInChatMediaLoadingCard(
                   cardType,
                   cardTitle,
-                  job.stage || `Rendering... ${simulatedPct}% complete`,
+                  job.stage || initialStageText || `Rendering... ${simulatedPct}% complete`,
                   simulatedPct
                 );
               }
@@ -2722,7 +2624,7 @@ IMPORTANT RULES:
 
         return [
           AXON_MASTER_SYSTEM_SPEC,
-          `Current Date: December 10, 2026. Ensure all news, facts, weather, and search summaries reflect current 2026 reality.`,
+          `Current Date: December 11, 2026. Ensure all news, facts, weather, and search summaries reflect current 2026 reality.`,
           `Response Variation Seed #${state.variationCounter}: Provide a fresh, unique angle and never repeat earlier phrasing.`,
           userName ? `Active User Name: "${userName}".` : '',
           `ACTIVE LANGUAGE & SCRIPT LOCK: Reply 100% in "${detectedLang}" matching the user's exact language/script. Do NOT switch languages unless asked.`,
@@ -2803,7 +2705,7 @@ IMPORTANT RULES:
         if (!state.settings.saveHistory) return;
         const u = String(userText || '').trim();
         if (!u) return;
-        if (/\b(mera naam|my name is|i am|main .* hoon|mujhe .* pasand|i like|i love|remember|yaad rakhna|mera project|my project|papa|father|mummy|mother|city|shahar|kaam|goal)\b/i.test(u) || u.length >= 24) {
+        if (/\b(mera naam|my name is|i am|main .* hoon|mujhe .* pasand|i like|i love|remember|yaad rakhna|mera project|my project|papa|father|mummy|mother|city|shahar|kaam|goal)\b/i.test(u)) {
           saveLongTermMemory(u.slice(0, 240), ['auto-saved']);
         }
       }
@@ -3503,6 +3405,10 @@ IMPORTANT RULES:
         }).join('');
       }
 
+      function renderSpeakerSvg() {
+        return `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+      }
+
       function renderMessages(animateLastAi = false) {
         const container = $('chat-messages');
         if (!container) return;
@@ -3524,13 +3430,21 @@ IMPORTANT RULES:
               <p class="text-xs sm:text-sm text-slate-400 max-w-md mt-2 leading-relaxed">${escapeHtml(dict.hero_desc)}</p>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl mt-6 text-left">
-                <button type="button" data-prompt="Ajj ki taja News ye hain — India aur world ki top latest news batao" class="starter-prompt p-4 rounded-2xl glass-panel hover:border-cyan-400/50 transition">
-                  <span class="block text-xs font-extrabold text-blue-400">${escapeHtml(dict.card_news_title)}</span>
-                  <span class="block text-xs text-slate-300 mt-1">${escapeHtml(dict.card_news_sub)}</span>
+                <button type="button" data-prompt="Write a clear, engaging message or creative idea for me" class="starter-prompt p-3.5 rounded-2xl axon-glass-card hover:border-cyan-400/50 transition group">
+                  <span class="block text-xs sm:text-sm font-bold text-white group-hover:text-cyan-400 transition">${escapeHtml(dict.card_write_title)}</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_write_sub)}</span>
                 </button>
-                <button type="button" data-prompt="Generate a realistic 8K photo of a futuristic neon city in rain" class="starter-prompt p-4 rounded-2xl glass-panel hover:border-cyan-400/50 transition">
-                  <span class="block text-xs font-extrabold text-cyan-400">${escapeHtml(dict.card_img_title)}</span>
-                  <span class="block text-xs text-slate-300 mt-1">${escapeHtml(dict.card_img_sub)}</span>
+                <button type="button" data-prompt="Explain a complex topic clearly step by step with examples" class="starter-prompt p-3.5 rounded-2xl axon-glass-card hover:border-cyan-400/50 transition group">
+                  <span class="block text-xs sm:text-sm font-bold text-white group-hover:text-cyan-400 transition">${escapeHtml(dict.card_learn_title)}</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_learn_sub)}</span>
+                </button>
+                <button type="button" data-prompt="Help me plan and structure a new project or idea step by step" class="starter-prompt p-3.5 rounded-2xl axon-glass-card hover:border-cyan-400/50 transition group">
+                  <span class="block text-xs sm:text-sm font-bold text-white group-hover:text-cyan-400 transition">${escapeHtml(dict.card_build_title)}</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_build_sub)}</span>
+                </button>
+                <button type="button" id="starter-open-studio-btn" data-prompt="Generate a crisp 8K photorealistic image of a glowing futuristic city at dusk" class="starter-prompt p-3.5 rounded-2xl axon-glass-card hover:border-cyan-400/50 transition group">
+                  <span class="block text-xs sm:text-sm font-bold text-cyan-300 group-hover:text-cyan-200 transition">${escapeHtml(dict.card_img_title)}</span>
+                  <span class="block text-[11px] text-slate-300 mt-0.5">${escapeHtml(dict.card_img_sub)}</span>
                 </button>
               </div>
             </div>
@@ -3539,287 +3453,253 @@ IMPORTANT RULES:
           return;
         }
 
-        container.innerHTML = chat.messages.map((m, idx) => {
-          const isUser = m.role === 'user';
+        const activeVoice = getActiveVoicePreset();
+        const htmlParts = [];
+
+        chat.messages.forEach((msg, idx) => {
+          const isUser = msg.role === 'user';
           const isLastAi = !isUser && idx === chat.messages.length - 1;
-          const isStreamingNow = isLastAi && state.isGenerating;
-          const isSpeakingThis = activeSpeakingMsgId === m.id;
-          const userName = getCurrentDisplayName();
-          const userPhoto = getCurrentDisplayPhoto();
-          const activeVoice = getActiveVoicePreset();
-          const speakLabel = isSpeakingThis ? (ttsPaused ? dict.resume : dict.pause) : dict.speak;
+          const isSpeakingThis = activeSpeakingMsgId === msg.id;
 
           if (isUser) {
-            return `
-              <div class="flex items-start justify-end gap-2.5 animate-fade-up w-full" data-msg-id="${escapeHtml(m.id)}">
-                <div class="max-w-[85%] sm:max-w-[74%] rounded-3xl px-4 py-3 user-chat-bubble shadow-md min-w-0">
-                  ${m.attachment?.type === 'image' && m.attachment.dataUrl ? `<img src="${escapeHtml(m.attachment.dataUrl)}" alt="Attached photo" data-fullscreen-type="image" data-fullscreen-caption="${escapeHtml(m.attachment.name || 'User Photo')}" class="axon-clickable-media axon-media-clickable max-h-60 rounded-2xl mb-2.5 border border-white/15 object-cover bg-slate-950" />` : ''}
-                  ${m.attachment?.type === 'video' && m.attachment.dataUrl ? `<video src="${escapeHtml(m.attachment.dataUrl)}" controls playsinline data-fullscreen-type="video" data-fullscreen-caption="${escapeHtml(m.attachment.name || 'User Video')}" class="axon-clickable-media axon-media-clickable max-h-60 rounded-2xl mb-2.5 border border-white/15 bg-black"></video>` : ''}
-                  ${m.attachment && m.attachment.type !== 'image' && m.attachment.type !== 'video' ? `<div class="mb-2 px-3 py-2 rounded-xl bg-black/25 text-xs flex items-center gap-2"><span class="font-semibold truncate">${escapeHtml(m.attachment.name)}</span></div>` : ''}
-                  <div class="axon-msg-body text-sm sm:text-[15.5px] leading-relaxed">${formatMessageHtml(m.text, m.id)}</div>
-                </div>
-                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-[11px] font-bold text-white shrink-0 mt-1 overflow-hidden">
-                  ${userPhoto ? `<img src="${escapeHtml(userPhoto)}" alt="User" class="w-full h-full object-cover" onerror="this.remove()" />` : escapeHtml(getInitials(userName))}
+            htmlParts.push(`
+              <div class="flex items-start justify-end gap-2.5 w-full max-w-3xl mx-auto animate-fade-up">
+                <div class="user-chat-bubble max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-xs sm:text-sm text-white shadow-md min-w-0">
+                  ${msg.attachment?.type === 'image' && msg.attachment?.dataUrl ? `<img src="${escapeHtml(msg.attachment.dataUrl)}" alt="Attached" data-fullscreen-type="image" data-fullscreen-caption="${escapeHtml(msg.attachment.name || 'Attached Photo')}" class="axon-clickable-media axon-media-clickable max-h-60 rounded-xl mb-2 object-cover border border-white/15" />` : ''}
+                  ${msg.attachment?.type === 'video' && msg.attachment?.dataUrl ? `<video src="${escapeHtml(msg.attachment.dataUrl)}" controls playsinline data-fullscreen-type="video" data-fullscreen-caption="${escapeHtml(msg.attachment.name || 'Attached Video')}" class="axon-clickable-media axon-media-clickable max-h-60 rounded-xl mb-2 border border-white/15 bg-black"></video>` : ''}
+                  ${msg.attachment && msg.attachment.type !== 'image' && msg.attachment.type !== 'video' ? `<div class="mb-2 px-3 py-1.5 rounded-lg bg-black/25 text-xs flex items-center gap-2"><span>📎</span><span class="truncate">${escapeHtml(msg.attachment.name)}</span></div>` : ''}
+                  <div class="axon-msg-body whitespace-pre-wrap leading-relaxed">${escapeHtml(msg.text || '')}</div>
                 </div>
               </div>
-            `;
-          }
-
-          return `
-            <div class="flex items-start gap-2.5 animate-fade-up w-full" data-msg-id="${escapeHtml(m.id)}">
-              <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-xs font-extrabold text-white shrink-0 mt-1 shadow">A</div>
-              <div class="flex-1 min-w-0 max-w-full">
-                <div class="flex items-center gap-2 flex-wrap mb-1">
-                  <span class="text-xs font-bold text-cyan-400">AXON AI</span>
-                  ${m.modelTag ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(m.modelTag)}</span>` : ''}
-                  ${isStreamingNow && state.liveSideStatus ? `<span class="axon-activity-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full text-cyan-300 border border-cyan-400/40">${escapeHtml(state.liveSideStatus)}</span>` : ''}
-                </div>
-                <div class="axon-msg-body axon-ai-text-surface text-sm sm:text-[15.5px] leading-relaxed ${isStreamingNow ? 'streaming-caret' : ''}">${formatMessageHtml(m.text, m.id)}</div>
-                ${!isStreamingNow ? `
-                  <div class="flex items-center gap-1.5 mt-2 flex-wrap">
-                    <button type="button" class="btn-copy-msg px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-[11px] font-semibold text-slate-200 transition">${escapeHtml(dict.copy)}</button>
-                    <button type="button" class="btn-speak-msg px-2.5 py-1 rounded-lg ${isSpeakingThis ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-400/40' : 'bg-slate-800/80 hover:bg-slate-700/80 text-cyan-300'} text-[11px] font-semibold transition" data-msg-id="${escapeHtml(m.id)}">🔊 ${escapeHtml(speakLabel)} (${escapeHtml(activeVoice.name)})</button>
-                    ${isLastAi ? `<button type="button" class="btn-retry-msg px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-[11px] font-semibold text-amber-300 transition">${escapeHtml(dict.regenerate)}</button>` : ''}
+            `);
+          } else {
+            const formattedBody = formatMessageHtml(msg.text || '', msg.id);
+            const streamClass = (isLastAi && animateLastAi) ? 'streaming-caret' : '';
+            htmlParts.push(`
+              <div id="msg-row-${escapeHtml(msg.id)}" class="flex items-start gap-2 w-full max-w-3xl mx-auto animate-fade-up">
+                <div class="flex-1 min-w-0 space-y-2">
+                  <div class="axon-ai-text-surface axon-msg-body text-xs sm:text-[15px] ${streamClass}" data-raw-text="${escapeHtml(msg.text || '')}">${formattedBody}</div>
+                  <div class="flex items-center gap-2 flex-wrap pt-0.5">
+                    <button type="button" class="axon-tts-btn btn-speak-msg ${isSpeakingThis ? 'is-speaking' : ''}" data-msg-id="${escapeHtml(msg.id)}">
+                      ${renderSpeakerSvg()}
+                      <span>${isSpeakingThis ? (ttsPaused ? dict.resume : dict.stop) : `${dict.speak} (${activeVoice.name})`}</span>
+                    </button>
+                    <button type="button" class="btn-copy-msg px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] text-slate-300 font-medium transition">${dict.copy}</button>
+                    ${isLastAi ? `<button type="button" class="btn-retry-msg px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] text-cyan-400 font-medium transition">${dict.regenerate}</button>` : ''}
                   </div>
-                ` : ''}
+                </div>
+              </div>
+            `);
+          }
+        });
+
+        if (state.isGenerating && state.liveSideStatus) {
+          htmlParts.push(`
+            <div id="axon-live-activity-banner" class="flex items-start gap-2 w-full max-w-3xl mx-auto animate-fade-up">
+              <div class="axon-activity-pill inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl border border-cyan-400/40 text-xs font-bold text-cyan-300 shadow-lg">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                <span>${escapeHtml(state.liveSideStatus)}</span>
               </div>
             </div>
-          `;
-        }).join('');
+          `);
+        }
 
+        container.innerHTML = htmlParts.join('');
         renderRichMathAndDiagramsInDom();
-        if (state.settings.autoScroll && (animateLastAi || state.isGenerating)) {
+        if (state.settings.autoScroll) {
           container.scrollTop = container.scrollHeight;
         }
         updateDownArrowVisibility();
       }
 
-      // ==================== REAL SEARCH & NEWS ENGINE ====================
-      function isWebSearchOrNewsQuery(text) {
-        return /\b(news|samachar|khabar|taja|latest|today|aaj|ajj|current|live|weather|mausam|score|match|price|rate|stock|crypto|bitcoin|gold|silver|election|modi|india|world|search|google|batao|kya chal raha|trending|update)\b/i.test(String(text || ''));
+      function showAttachmentPreview() {
+        const att = state.pendingAttachment;
+        const wrap = $('attachment-preview');
+        if (!att || !wrap) {
+          wrap?.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        $('attachment-name').textContent = att.name;
+        $('attachment-size').textContent = att.size || 'Ready';
+        const thumb = $('attachment-thumb');
+        const vidThumb = $('attachment-video-thumb');
+        const fileIcon = $('attachment-file-icon');
+        thumb.classList.add('hidden');
+        vidThumb.classList.add('hidden');
+        fileIcon.classList.add('hidden');
+
+        if (att.type === 'image' && att.dataUrl) {
+          thumb.src = att.dataUrl;
+          thumb.classList.remove('hidden');
+        } else if (att.type === 'video' && att.dataUrl) {
+          vidThumb.src = att.dataUrl;
+          vidThumb.classList.remove('hidden');
+        } else {
+          fileIcon.classList.remove('hidden');
+        }
       }
 
-      async function performRealWebSearch(query, signal) {
-        const cleanQ = String(query || '').trim();
-        if (!cleanQ) return null;
+      function clearAttachment() {
+        state.pendingAttachment = null;
+        if ($('input-photo')) $('input-photo').value = '';
+        if ($('input-video')) $('input-video').value = '';
+        if ($('input-file')) $('input-file').value = '';
+        showAttachmentPreview();
+      }
 
-        try {
-          const proxyRes = await fetch(`/api/web-search?q=${encodeURIComponent(cleanQ)}`, { signal });
-          if (proxyRes.ok) {
-            const data = await proxyRes.json();
-            if (Array.isArray(data.results) && data.results.length) {
-              return data.results.slice(0, 6);
-            }
-          }
-        } catch (e) {
-          if (e?.name === 'AbortError') throw e;
-        }
-
-        const collected = [];
-        try {
-          const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQ)}&format=json&no_html=1&skip_disambig=1`;
-          const ddgRes = await fetch(ddgUrl, { signal });
-          if (ddgRes.ok) {
-            const ddg = await ddgRes.json();
-            if (ddg.AbstractText) {
-              collected.push({
-                title: ddg.Heading || cleanQ,
-                snippet: ddg.AbstractText,
-                url: ddg.AbstractURL || 'https://duckduckgo.com',
-                image: ddg.Image ? (ddg.Image.startsWith('http') ? ddg.Image : `https://duckduckgo.com${ddg.Image}`) : ''
-              });
-            }
-            if (Array.isArray(ddg.RelatedTopics)) {
-              for (const topic of ddg.RelatedTopics) {
-                if (topic && topic.Text && topic.FirstURL) {
-                  collected.push({
-                    title: topic.Text.split(' - ')[0] || cleanQ,
-                    snippet: topic.Text,
-                    url: topic.FirstURL,
-                    image: topic.Icon?.URL ? (topic.Icon.URL.startsWith('http') ? topic.Icon.URL : `https://duckduckgo.com${topic.Icon.URL}`) : ''
-                  });
-                } else if (topic && Array.isArray(topic.Topics)) {
-                  for (const sub of topic.Topics) {
-                    if (sub && sub.Text && sub.FirstURL) {
-                      collected.push({
-                        title: sub.Text.split(' - ')[0] || cleanQ,
-                        snippet: sub.Text,
-                        url: sub.FirstURL,
-                        image: ''
-                      });
-                    }
-                  }
-                }
-                if (collected.length >= 6) break;
-              }
-            }
-          }
-        } catch (e) {
-          if (e?.name === 'AbortError') throw e;
-        }
-
-        if (!collected.length) {
+      async function readFileAsText(file) {
+        const name = file.name.toLowerCase();
+        if (name.endsWith('.pdf') && window.pdfjsLib) {
           try {
-            const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&utf8=&format=json&origin=*`;
-            const wRes = await fetch(wikiUrl, { signal });
-            if (wRes.ok) {
-              const wData = await wRes.json();
-              const hits = wData?.query?.search || [];
-              hits.slice(0, 5).forEach(h => {
-                collected.push({
-                  title: h.title,
-                  snippet: String(h.snippet || '').replace(/<[^>]+>/g, ''),
-                  url: `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/\s+/g, '_'))}`,
-                  image: ''
-                });
-              });
+            const buf = await file.arrayBuffer();
+            const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+            let out = '';
+            for (let p = 1; p <= Math.min(pdf.numPages, 25); p++) {
+              const page = await pdf.getPage(p);
+              const content = await page.getTextContent();
+              out += content.items.map(it => it.str).join(' ') + '\n\n';
             }
-          } catch (e) {
-            if (e?.name === 'AbortError') throw e;
-          }
+            if (out.trim()) return out.trim();
+          } catch (e) {}
         }
-
-        return collected.length ? collected : null;
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Failed to read file'));
+          reader.readAsText(file);
+        });
       }
 
-      function stripFakeLinksFromModelText(text) {
-        return String(text || '')
-          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1')
-          .replace(/https?:\/\/[^\s<>"')]+/g, '');
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Failed to read media file'));
+          reader.readAsDataURL(file);
+        });
       }
 
-      async function generateTextWithGroq(messagesArray, systemPrompt, signal, maxTokens = 1600) {
+      function isRealSearchQuery(text) {
+        return /\b(latest news|today news|aaj ki khabar|aaj ki news|weather|mausam|live score|cricket score|stock price|gold rate|current price|who won|election|breaking news|search web|google search)\b/i.test(String(text || ''));
+      }
+
+      function isImageGenRequest(text) {
+        return /\b(generate image|create image|draw a|draw an|make an image|image banao|photo banao|picture banao|tasveer banao|8k image|8k photo|ai image)\b/i.test(String(text || ''));
+      }
+
+      function isPhotoEditRequest(text, hasImage) {
+        if (!hasImage) return false;
+        return /\b(remove background|background hata|change background|background badlo|edit photo|edit image|photo edit|make it look like|add glow|blur background|replace background)\b/i.test(String(text || ''));
+      }
+
+      function isVideoGenRequest(text) {
+        return /\b(generate video|create video|make a video|video banao|ai video|animate this|motion video)\b/i.test(String(text || ''));
+      }
+
+      async function generateTextWithGroq(messages, signal) {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal,
           body: JSON.stringify({
-            provider: 'groq',
             model: 'llama-3.3-70b-versatile',
-            temperature: 0.72,
-            max_tokens: maxTokens,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              ...messagesArray
-            ]
-          })
-        });
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || `Groq API request failed (${res.status})`);
-        }
-        const data = await res.json();
-        return String(data.reply || data.text || data.content || '').trim();
-      }
-
-      async function generateImageWithCloudflare(promptText, signal) {
-        const res = await fetch('/api/media/create-image', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal,
-          body: JSON.stringify({
-            provider: 'cloudflare',
-            model: '@cf/black-forest-labs/flux-1-schnell',
-            prompt: promptText
-          })
-        });
-        if (!res.ok) {
-          const errD = await res.json().catch(() => ({}));
-          throw new Error(errD.error || `Cloudflare image generation failed (${res.status})`);
-        }
-        const data = await res.json();
-        if (data.jobId) {
-          const completed = await pollBackendMediaJob(data.jobId, 'create-image', promptText, 'Rendering via Cloudflare FLUX...', signal);
-          if (completed.imageUrl || completed.resultUrl) return completed.imageUrl || completed.resultUrl;
-          if (completed.imageBase64) return `data:image/png;base64,${completed.imageBase64}`;
-        }
-        if (data.imageUrl || data.url) return data.imageUrl || data.url;
-        if (data.imageBase64) return `data:image/png;base64,${data.imageBase64}`;
-        throw new Error('No image returned from Cloudflare image backend.');
-      }
-
-      async function editImageWithCloudflare(baseImageDataUrl, editInstruction, signal) {
-        const res = await fetch('/api/media/edit-image', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal,
-          body: JSON.stringify({
-            provider: 'cloudflare',
-            image: baseImageDataUrl,
-            prompt: editInstruction
-          })
-        });
-        if (!res.ok) {
-          const errD = await res.json().catch(() => ({}));
-          throw new Error(errD.error || `Cloudflare image editing failed (${res.status})`);
-        }
-        const data = await res.json();
-        if (data.jobId) {
-          const completed = await pollBackendMediaJob(data.jobId, 'edit-image', editInstruction, 'Editing image on Cloudflare...', signal);
-          if (completed.imageUrl || completed.resultUrl) return completed.imageUrl || completed.resultUrl;
-          if (completed.imageBase64) return `data:image/png;base64,${completed.imageBase64}`;
-        }
-        if (data.imageUrl || data.url) return data.imageUrl || data.url;
-        if (data.imageBase64) return `data:image/png;base64,${data.imageBase64}`;
-        throw new Error('No edited image returned from Cloudflare backend.');
-      }
-
-      async function generateOrEditVideoWithCloudflare(promptText, baseImageDataUrl = '', signal) {
-        const res = await fetch('/api/media/create-video', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal,
-          body: JSON.stringify({
-            provider: 'cloudflare',
-            prompt: promptText,
-            image: baseImageDataUrl || undefined
-          })
-        });
-        if (!res.ok) {
-          const errD = await res.json().catch(() => ({}));
-          throw new Error(errD.error || `Video generation request failed (${res.status})`);
-        }
-        const data = await res.json();
-        if (data.jobId) {
-          const completed = await pollBackendMediaJob(data.jobId, 'create-video', promptText, 'Rendering video frames...', signal);
-          if (completed.videoUrl || completed.resultUrl) return completed.videoUrl || completed.resultUrl;
-          if (completed.videoBase64) return `data:video/mp4;base64,${completed.videoBase64}`;
-        }
-        if (data.videoUrl || data.url) return data.videoUrl || data.url;
-        if (data.videoBase64) return `data:video/mp4;base64,${data.videoBase64}`;
-        throw new Error('No video returned from backend.');
-      }
-
-      async function analyzeFramesWithVisionModel(promptText, framesArray, systemPrompt, signal) {
-        const res = await fetch('/api/vision-analyze', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal,
-          body: JSON.stringify({
-            prompt: promptText,
-            systemPrompt,
-            frames: framesArray
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.reply || data.text || data.content) {
-            return String(data.reply || data.text || data.content).trim();
-          }
-        }
-        const frameSummary = framesArray.map(f => `[Frame @ ${f.timestampLabel || 'snapshot'}]: ${f.dataUrl.slice(0, 120)}...`).join('\n');
-        return generateTextWithGroq(
-          [{ role: 'user', content: `${promptText}\n\nExtracted Frames:\n${frameSummary}` }],
-          systemPrompt,
+            messages,
+            temperature: state.deepThink ? 0.55 : 0.72,
+            max_tokens: state.deepThink ? 4096 : 2500
+          }),
           signal
-        );
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || data.message || `Groq API request failed (${res.status})`);
+        }
+        const reply = data.reply || data.content || data.choices?.[0]?.message?.content || '';
+        if (!reply.trim()) throw new Error('Empty response received from Groq API.');
+        return reply.trim();
       }
 
-      function stopElevenLabsSpeech() {
-        ttsQueue = [];
-        ttsQueueIndex = 0;
-        ttsPaused = false;
-        activeSpeakingMsgId = null;
+      async function generateImageWithCloudflare(prompt, signal) {
+        showInChatMediaLoadingCard('create-image', prompt, 'Connecting to Cloudflare Image Generator...', 18);
+        const res = await fetch('/api/image/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt }),
+          signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Image generation failed (${res.status})`);
+
+        let job = data;
+        if (data.jobId && !data.imageUrl && !data.url) {
+          job = await pollBackendMediaJob(data.jobId, 'create-image', prompt, 'Rendering Cloudflare image...', signal);
+        } else {
+          showInChatMediaLoadingCard('create-image', prompt, 'Image ready (100%)', 100);
+        }
+        clearInChatMediaLoadingCard();
+        const finalUrl = job.imageUrl || job.url || job.resultUrl || '';
+        if (!finalUrl) throw new Error('No image URL returned by Cloudflare backend.');
+        return finalUrl;
+      }
+
+      async function editImageWithCloudflare(imageDataUrl, editPrompt, signal) {
+        showInChatMediaLoadingCard('edit-image', editPrompt, 'Uploading image to Cloudflare Editor...', 20);
+        const res = await fetch('/api/image/edit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: imageDataUrl, prompt: editPrompt }),
+          signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Image edit failed (${res.status})`);
+
+        let job = data;
+        if (data.jobId && !data.imageUrl && !data.url) {
+          job = await pollBackendMediaJob(data.jobId, 'edit-image', editPrompt, 'Applying image edits...', signal);
+        } else {
+          showInChatMediaLoadingCard('edit-image', editPrompt, 'Edited image ready (100%)', 100);
+        }
+        clearInChatMediaLoadingCard();
+        const finalUrl = job.imageUrl || job.url || job.resultUrl || '';
+        if (!finalUrl) throw new Error('No edited image URL returned by Cloudflare backend.');
+        return finalUrl;
+      }
+
+      async function generateOrEditVideoWithCloudflare(prompt, baseMediaDataUrl, signal) {
+        showInChatMediaLoadingCard('create-video', prompt, 'Starting Cloudflare Video Studio...', 14);
+        const res = await fetch('/api/video/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, image: baseMediaDataUrl || '' }),
+          signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Video generation failed (${res.status})`);
+
+        let job = data;
+        if (data.jobId && !data.videoUrl && !data.url) {
+          job = await pollBackendMediaJob(data.jobId, 'create-video', prompt, 'Synthesizing video frames...', signal);
+        } else {
+          showInChatMediaLoadingCard('create-video', prompt, 'Video ready (100%)', 100);
+        }
+        clearInChatMediaLoadingCard();
+        const finalUrl = job.videoUrl || job.url || job.resultUrl || '';
+        if (!finalUrl) throw new Error('No video URL returned by backend.');
+        return finalUrl;
+      }
+
+      async function performRealWebSearch(query, signal) {
+        const res = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query }),
+          signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Search API failed (${res.status})`);
+        return Array.isArray(data.results) ? data.results : [];
+      }
+
+      function stopAllSpeech() {
         if (ttsAbortController) {
           try { ttsAbortController.abort(); } catch (e) {}
           ttsAbortController = null;
@@ -3827,71 +3707,76 @@ IMPORTANT RULES:
         if (activeAudioElement) {
           try {
             activeAudioElement.pause();
-            activeAudioElement.currentTime = 0;
             activeAudioElement.src = '';
           } catch (e) {}
           activeAudioElement = null;
         }
-        if (typeof window.speechSynthesis !== 'undefined') {
+        if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
+        ttsQueue = [];
+        ttsQueueIndex = 0;
+        ttsPaused = false;
+        activeSpeakingMsgId = null;
         $('elevenlabs-player-bar')?.classList.add('hidden');
+        setRobotSpeakingState(false);
         renderMessages(false);
       }
 
-      function splitTextIntoSpeechChunks(cleanText) {
-        const sentences = String(cleanText || '')
-          .replace(/```[\s\S]*?```/g, ' Code block omitted. ')
-          .replace(/\[[^\]]+\]/g, ' ')
-          .replace(/[*#_`~>]+/g, ' ')
-          .split(/(?<=[.!?।॥\n])\s+/)
-          .map(s => stripEmojisForSpeech(s))
-          .filter(Boolean);
-
-        const chunks = [];
-        let buf = '';
-        for (const s of sentences) {
-          if ((buf + ' ' + s).trim().length > 260) {
-            if (buf.trim()) chunks.push(buf.trim());
-            buf = s;
+      function togglePauseResumeSpeech() {
+        if (!activeSpeakingMsgId) return;
+        const dict = getCurrentUiDict();
+        if (!ttsPaused) {
+          ttsPaused = true;
+          if (activeAudioElement && !activeAudioElement.paused) activeAudioElement.pause();
+          if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+            try { window.speechSynthesis.pause(); } catch (e) {}
+          }
+          if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = dict.resume;
+          if ($('el-player-status-sub')) $('el-player-status-sub').textContent = 'Paused';
+          setRobotSpeakingState(false);
+          renderMessages(false);
+        } else {
+          ttsPaused = false;
+          if (activeAudioElement && activeAudioElement.paused && activeAudioElement.src) {
+            activeAudioElement.play().catch(() => {});
+          } else if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+            try { window.speechSynthesis.resume(); } catch (e) {}
           } else {
-            buf = (buf + ' ' + s).trim();
+            playNextTtsChunk();
+          }
+          if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = dict.pause;
+          if ($('el-player-status-sub')) $('el-player-status-sub').textContent = 'Playing voice...';
+          setRobotSpeakingState(true);
+          renderMessages(false);
+        }
+      }
+
+      function splitTextForTtsChunks(cleanText) {
+        const sentences = cleanText.match(/[^.!?।]+[.!?।]*\s*/g) || [cleanText];
+        const chunks = [];
+        let current = '';
+        for (const s of sentences) {
+          if ((current + s).length > 340 && current.trim()) {
+            chunks.push(current.trim());
+            current = s;
+          } else {
+            current += s;
           }
         }
-        if (buf.trim()) chunks.push(buf.trim());
-        return chunks.length ? chunks : [stripEmojisForSpeech(cleanText).slice(0, 400)].filter(Boolean);
+        if (current.trim()) chunks.push(current.trim());
+        return chunks.length ? chunks : [cleanText];
       }
 
-      async function fetchElevenLabsAudioBlob(textChunk, voiceId, signal) {
-        const res = await fetch('/api/elevenlabs/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal,
-          body: JSON.stringify({
-            text: textChunk,
-            voice_id: voiceId,
-            stability: state.settings.voiceStability ?? 0.5,
-            similarity_boost: state.settings.voiceSimilarity ?? 0.85,
-            speed: state.settings.ttsSpeed ?? 1.0
-          })
-        });
-        if (!res.ok) {
-          const errD = await res.json().catch(() => ({}));
-          throw new Error(errD.error || `ElevenLabs TTS failed (${res.status})`);
-        }
-        return await res.blob();
-      }
-
-      function playBrowserFallbackSpeech(textChunk, onDone) {
-        if (typeof window.speechSynthesis === 'undefined') {
+      function fallbackBrowserSpeech(chunkText, onDone) {
+        if (!('speechSynthesis' in window)) {
           onDone();
           return;
         }
         try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(textChunk);
-          utter.lang = getActiveVoicePreset().lang || 'hi-IN';
+          const utter = new SpeechSynthesisUtterance(chunkText);
           utter.rate = Number(state.settings.ttsSpeed) || 1.0;
+          utter.lang = getActiveVoicePreset().lang || 'hi-IN';
           utter.onend = () => onDone();
           utter.onerror = () => onDone();
           window.speechSynthesis.speak(utter);
@@ -3900,407 +3785,270 @@ IMPORTANT RULES:
         }
       }
 
-      async function playNextElevenLabsChunk() {
+      async function playNextTtsChunk() {
+        if (ttsPaused) return;
         if (ttsQueueIndex >= ttsQueue.length) {
-          stopElevenLabsSpeech();
+          stopAllSpeech();
           return;
         }
-        const chunk = ttsQueue[ttsQueueIndex];
-        const voice = getActiveVoicePreset();
-        const bar = $('elevenlabs-player-bar');
-        const titleEl = $('el-player-voice-title');
-        const subEl = $('el-player-status-sub');
-        const pauseBtn = $('btn-el-pause-resume');
-
-        bar?.classList.remove('hidden');
-        if (titleEl) titleEl.textContent = `ElevenLabs Voice • ${voice.name} (${voice.gender === 'female' ? 'Female' : 'Male'})`;
-        if (subEl) subEl.textContent = `Chunk ${ttsQueueIndex + 1}/${ttsQueue.length}: ${chunk.slice(0, 68)}...`;
-        if (pauseBtn) pauseBtn.textContent = getCurrentUiDict().pause;
+        const chunkText = ttsQueue[ttsQueueIndex++];
+        const preset = getActiveVoicePreset();
+        if ($('el-player-status-sub')) {
+          $('el-player-status-sub').textContent = `Speaking (${ttsQueueIndex}/${ttsQueue.length}) • ${preset.name}`;
+        }
+        setRobotSpeakingState(true);
 
         ttsAbortController = new AbortController();
         try {
-          const audioBlob = await fetchElevenLabsAudioBlob(chunk, voice.voiceId, ttsAbortController.signal);
-          const blobUrl = URL.createObjectURL(audioBlob);
-          if (activeAudioElement) {
-            try { activeAudioElement.pause(); } catch (e) {}
-          }
-          const audio = new Audio(blobUrl);
-          audio.volume = Math.max(0, Math.min(1, Number(state.settings.callVolume ?? 1.0)));
-          activeAudioElement = audio;
+          const res = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              text: chunkText,
+              voiceId: preset.voiceId,
+              speed: state.settings.ttsSpeed,
+              stability: state.settings.voiceStability,
+              similarity: state.settings.voiceSimilarity
+            }),
+            signal: ttsAbortController.signal
+          });
 
+          if (!res.ok) {
+            throw new Error(`TTS ${res.status}`);
+          }
+          const blob = await res.blob();
+          const audioUrl = URL.createObjectURL(blob);
+          const audio = new Audio(audioUrl);
+          activeAudioElement = audio;
+          audio.volume = Math.min(1, Math.max(0, Number(state.settings.callVolume) || 1));
           audio.onended = () => {
-            URL.revokeObjectURL(blobUrl);
-            if (ttsPaused) return;
-            ttsQueueIndex += 1;
-            playNextElevenLabsChunk();
+            URL.revokeObjectURL(audioUrl);
+            activeAudioElement = null;
+            playNextTtsChunk();
           };
           audio.onerror = () => {
-            URL.revokeObjectURL(blobUrl);
-            playBrowserFallbackSpeech(chunk, () => {
-              if (ttsPaused) return;
-              ttsQueueIndex += 1;
-              playNextElevenLabsChunk();
-            });
+            URL.revokeObjectURL(audioUrl);
+            activeAudioElement = null;
+            fallbackBrowserSpeech(chunkText, playNextTtsChunk);
           };
           await audio.play();
         } catch (err) {
           if (err?.name === 'AbortError') return;
-          playBrowserFallbackSpeech(chunk, () => {
-            if (ttsPaused) return;
-            ttsQueueIndex += 1;
-            playNextElevenLabsChunk();
-          });
+          fallbackBrowserSpeech(chunkText, playNextTtsChunk);
         }
       }
 
-      function speakMessageWithElevenLabs(msgText, msgId = null) {
-        unlockAudioEngine();
-        if (msgId && activeSpeakingMsgId === msgId) {
-          const pauseBtn = $('btn-el-pause-resume');
-          if (!ttsPaused) {
-            ttsPaused = true;
-            if (activeAudioElement) {
-              try { activeAudioElement.pause(); } catch (e) {}
-            }
-            if (typeof window.speechSynthesis !== 'undefined') {
-              try { window.speechSynthesis.pause(); } catch (e) {}
-            }
-            if (pauseBtn) pauseBtn.textContent = getCurrentUiDict().resume;
-            if ($('el-player-status-sub')) $('el-player-status-sub').textContent = 'Playback paused';
-            renderMessages(false);
-          } else {
-            ttsPaused = false;
-            if (pauseBtn) pauseBtn.textContent = getCurrentUiDict().pause;
-            if (activeAudioElement && activeAudioElement.paused && activeAudioElement.src) {
-              activeAudioElement.play().catch(() => {});
-            } else if (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.paused) {
-              window.speechSynthesis.resume();
-            } else {
-              playNextElevenLabsChunk();
-            }
-            renderMessages(false);
-          }
+      function speakMessageById(msgId) {
+        if (activeSpeakingMsgId === msgId) {
+          stopAllSpeech();
           return;
         }
-
-        stopElevenLabsSpeech();
-        const chunks = splitTextIntoSpeechChunks(msgText);
-        if (!chunks.length) return;
-        ttsQueue = chunks;
-        ttsQueueIndex = 0;
+        const chat = getActiveChat();
+        const msg = chat?.messages?.find(m => m.id === msgId);
+        if (!msg) return;
+        const plain = stripEmojisForSpeech(
+          String(msg.text || '')
+            .replace(/```[\s\S]*?```/g, ' Code block omitted. ')
+            .replace(/\[AXON_[^\]]+\]/g, ' ')
+            .replace(/[#*_`]/g, ' ')
+        );
+        if (!plain) {
+          showToast('Nothing to speak.');
+          return;
+        }
+        stopAllSpeech();
+        unlockAudioEngine();
+        activeSpeakingMsgId = msgId;
         ttsPaused = false;
-        activeSpeakingMsgId = msgId || 'manual_tts';
+        ttsQueue = splitTextForTtsChunks(plain);
+        ttsQueueIndex = 0;
+
+        const preset = getActiveVoicePreset();
+        const dict = getCurrentUiDict();
+        $('elevenlabs-player-bar')?.classList.remove('hidden');
+        if ($('el-player-voice-title')) $('el-player-voice-title').textContent = `ElevenLabs Voice • ${preset.name}`;
+        if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = dict.pause;
         renderMessages(false);
-        playNextElevenLabsChunk();
+        playNextTtsChunk();
       }
 
       async function sendMessage(overrideText = null, isRegen = false) {
+        if (state.isGenerating) return;
         unlockAudioEngine();
-        const inp = $('chat-input');
-        const rawInput = overrideText !== null ? String(overrideText) : String(inp?.value || '');
-        const text = rawInput.trim();
-        const attachment = state.pendingAttachment ? { ...state.pendingAttachment } : null;
+        const inputEl = $('chat-input');
+        const rawInput = overrideText !== null ? String(overrideText) : String(inputEl?.value || '');
+        const trimmed = rawInput.trim();
+        const attachment = !isRegen && state.pendingAttachment ? { ...state.pendingAttachment } : null;
 
-        if (!text && !attachment) return;
-        if (state.isGenerating) {
-          stopGeneration();
+        if (!trimmed && !attachment) {
+          showToast('Please enter a message or attach media.');
           return;
         }
 
         const chat = ensureActiveChat();
-        const sysPrompt = buildSystemBehaviorPrompt(text);
-
         if (!isRegen) {
-          const userMsgId = 'msg_' + Date.now() + '_u';
-          chat.messages.push({
-            id: userMsgId,
+          const userMsg = {
+            id: 'msg_' + Date.now() + '_u',
             role: 'user',
-            text: text || (attachment ? `[Uploaded ${attachment.type}: ${attachment.name}]` : ''),
-            attachment: attachment || null,
-            timestamp: Date.now()
-          });
-          if (!chat.title || chat.title === 'New Chat') {
-            chat.title = (text || attachment?.name || 'New Chat').slice(0, 38);
+            text: trimmed || (attachment ? `Sent ${attachment.type}: ${attachment.name}` : ''),
+            attachment
+          };
+          chat.messages.push(userMsg);
+          if (chat.title === 'New Chat' && userMsg.text) {
+            chat.title = userMsg.text.slice(0, 42);
           }
-          extractImportantMemoriesFromTurn(text);
+          chat.updatedAt = Date.now();
+          if (overrideText === null && inputEl) {
+            inputEl.value = '';
+            autoResizeComposer();
+          }
+          clearAttachment();
+          extractImportantMemoriesFromTurn(userMsg.text);
         }
-
-        if (overrideText === null && inp) {
-          inp.value = '';
-          autoResizeComposer();
-        }
-        state.pendingAttachment = null;
-        $('attachment-preview')?.classList.add('hidden');
-
-        const aiMsgId = 'msg_' + Date.now() + '_a';
-        const aiMsg = {
-          id: aiMsgId,
-          role: 'assistant',
-          text: '',
-          modelTag: state.deepThink ? 'Deep Think • Groq' : 'AXON Neural',
-          timestamp: Date.now()
-        };
-        chat.messages.push(aiMsg);
-        chat.updatedAt = Date.now();
 
         state.isGenerating = true;
         state.liveSideStatus = 'Thinking...';
         generationAbort = new AbortController();
         const signal = generationAbort.signal;
-
-        const sendBtn = $('btn-send');
-        if (sendBtn) {
-          sendBtn.classList.add('btn-stop-blink');
-          sendBtn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
-        }
-
-        renderMessages(true);
         saveState();
-        renderSidebarChats();
+        renderMessages(false);
 
-        const setStreamedReply = (finalStr, tagOverride = '') => {
-          const enforced = enforceHindiGenderGrammar(finalStr);
-          aiMsg.text = enforced;
-          if (tagOverride) aiMsg.modelTag = tagOverride;
-          renderMessages(true);
-        };
-
+        let assistantText = '';
         try {
-          const isImageGenCmd = /\b(image\s*(banao|banana|generate|create|draw|make)|photo\s*(banao|banana|generate|create|draw|make)|picture\s*(banao|banana|generate|create|draw)|8k\s*image|ai\s*image|tasveer\s*banao|chitra\s*banao)\b/i.test(text);
-          const isImageEditCmd = attachment?.type === 'image' && /\b(edit|remove\s*background|background|change|replace|add|filter|vfx|cgi|color|fix|enhance|blur|crop|cartoon|anime|make\s*it|kar\s*do|badal|hatao)\b/i.test(text);
-          const isVideoGenCmd = /\b(video\s*(banao|banana|generate|create|make)|animation\s*(banao|create|make)|reel\s*banao|short\s*video)\b/i.test(text);
+          const effectivePrompt = trimmed || (attachment?.type === 'image' ? 'Analyze this image in detail.' : 'Analyze this file.');
 
-          if (isImageEditCmd) {
-            state.liveSideStatus = 'Cloudflare Image Edit...';
-            renderMessages(true);
-            showInChatMediaLoadingCard('edit-image', text, 'Editing image on Cloudflare...', 25);
-            const editedUrl = await editImageWithCloudflare(attachment.dataUrl, text, signal);
-            clearInChatMediaLoadingCard();
-            setStreamedReply(`Image edit complete!\n\n[AXON_GENERATED_IMAGE: ${editedUrl} | ${encodeURIComponent(text)}]`, 'Cloudflare Image Edit');
-          } else if (isImageGenCmd) {
-            state.liveSideStatus = 'Cloudflare Image Gen...';
-            renderMessages(true);
-            showInChatMediaLoadingCard('create-image', text, 'Generating image via Cloudflare FLUX...', 25);
-            const imgUrl = await generateImageWithCloudflare(text, signal);
-            clearInChatMediaLoadingCard();
-            setStreamedReply(`Image ban gayi!\n\n[AXON_GENERATED_IMAGE: ${imgUrl} | ${encodeURIComponent(text)}]`, 'Cloudflare FLUX Image');
-          } else if (isVideoGenCmd) {
-            state.liveSideStatus = 'Video Studio Rendering...';
-            renderMessages(true);
-            showInChatMediaLoadingCard('create-video', text, 'Generating video frames...', 20);
-            const vidUrl = await generateOrEditVideoWithCloudflare(text, attachment?.type === 'image' ? attachment.dataUrl : '', signal);
-            clearInChatMediaLoadingCard();
-            setStreamedReply(`Video ban gayi!\n\n[AXON_GENERATED_VIDEO: ${vidUrl} | ${encodeURIComponent(text)}]`, 'AXON Video Studio');
-          } else if (attachment?.type === 'video' && attachment.file) {
-            state.liveSideStatus = 'Extracting Video Frames...';
-            renderMessages(true);
-            showInChatMediaLoadingCard('video-analyze', attachment.name, 'Extracting frames across video timeline...', 30);
-            const extracted = await extractFramesAcrossVideoFile(attachment.file, 6);
-            showInChatMediaLoadingCard('video-analyze', attachment.name, `Analyzing ${extracted.frames.length} frames...`, 65);
-            const analysis = await analyzeFramesWithVisionModel(
-              text || 'Analyze this video in detail, describing scenes, actions, and key moments with timestamps.',
-              extracted.frames,
-              sysPrompt,
-              signal
-            );
-            clearInChatMediaLoadingCard();
-            setStreamedReply(analysis, 'Video Frame Vision');
-          } else if (attachment?.type === 'image' && attachment.dataUrl) {
-            state.liveSideStatus = 'Analyzing Image...';
-            renderMessages(true);
-            const frames = [{ timestampSec: 0, timestampLabel: '00:00', dataUrl: attachment.dataUrl }];
-            const visionReply = await analyzeFramesWithVisionModel(
-              text || 'Describe this image clearly and helpfully.',
-              frames,
-              sysPrompt,
-              signal
-            );
-            setStreamedReply(visionReply, 'AXON Vision');
-          } else if (screenVisionActive) {
-            const screenFrame = captureLiveScreenFrameDataUrl();
-            if (screenFrame) {
-              state.liveSideStatus = 'Reading Live Screen...';
-              renderMessages(true);
-              const screenReply = await analyzeFramesWithVisionModel(
-                text || 'What is currently visible on my screen? Explain clearly and helpfully.',
-                [{ timestampSec: 0, timestampLabel: 'LIVE', dataUrl: screenFrame }],
-                sysPrompt,
-                signal
-              );
-              setStreamedReply(screenReply, 'Screen Vision Live');
-            }
-          } else if (isWebSearchOrNewsQuery(text)) {
-            state.liveSideStatus = 'Searching the web...';
-            renderMessages(true);
-            const results = await performRealWebSearch(text, signal);
-            const historyMsgs = buildManagedContextHistory(chat, 12);
-            const memories = recallRelevantMemories(text, 10);
-            const contextSnippet = Array.isArray(results) && results.length
-              ? results.map((r, i) => `${i + 1}. ${r.title}: ${r.snippet}`).join('\n')
-              : 'No external web results returned; answer carefully using current 2026 knowledge without inventing URLs.';
-
-            const searchPrompt = [
-              sysPrompt,
-              memories.length ? `Relevant Long-Term Memory:\n${memories.join('\n')}` : '',
-              `Live Web Search Results for "${text}":\n${contextSnippet}`,
-              'Summarize the findings clearly in the user\'s language. Do NOT invent fake URLs.'
-            ].filter(Boolean).join('\n\n');
-
-            const replyText = await generateTextWithGroq(historyMsgs, searchPrompt, signal);
-            const cleanReply = stripFakeLinksFromModelText(replyText);
-            const cardsToken = Array.isArray(results) && results.length
-              ? `\n\n[AXON_SEARCH_RESULTS: ${JSON.stringify(results)}]`
-              : '';
-            setStreamedReply(`${cleanReply}${cardsToken}`, 'Live Web Search • Groq');
+          if (isImageGenRequest(effectivePrompt) && !attachment) {
+            state.liveSideStatus = 'Creating your image...';
+            renderMessages(false);
+            const imgUrl = await generateImageWithCloudflare(effectivePrompt, signal);
+            assistantText = `[AXON_GENERATED_IMAGE: ${imgUrl} | ${encodeURIComponent(effectivePrompt)}]`;
+          } else if (isPhotoEditRequest(effectivePrompt, attachment?.type === 'image')) {
+            state.liveSideStatus = 'Editing image...';
+            renderMessages(false);
+            const editedUrl = await editImageWithCloudflare(attachment.dataUrl, effectivePrompt, signal);
+            assistantText = `[AXON_GENERATED_IMAGE: ${editedUrl} | ${encodeURIComponent(effectivePrompt)}]`;
+          } else if (isVideoGenRequest(effectivePrompt)) {
+            state.liveSideStatus = 'Creating your Video...';
+            renderMessages(false);
+            const vidUrl = await generateOrEditVideoWithCloudflare(effectivePrompt, attachment?.type === 'image' ? attachment.dataUrl : '', signal);
+            assistantText = `[AXON_GENERATED_VIDEO: ${vidUrl} | ${encodeURIComponent(effectivePrompt)}]`;
+          } else if (isRealSearchQuery(effectivePrompt)) {
+            state.liveSideStatus = 'Search the web...';
+            renderMessages(false);
+            const searchResults = await performRealWebSearch(effectivePrompt, signal);
+            const sysPrompt = buildSystemBehaviorPrompt(effectivePrompt);
+            const contextSnippet = searchResults.slice(0, 6).map((r, idx) => `${idx + 1}. ${r.title}: ${r.snippet || ''}`).join('\n');
+            const summary = await generateTextWithGroq([
+              { role: 'system', content: sysPrompt },
+              { role: 'user', content: `Query: ${effectivePrompt}\n\nLive Search Results:\n${contextSnippet}\n\nProvide a clear, helpful answer based on these results.` }
+            ], signal);
+            assistantText = `${summary}\n\n[AXON_SEARCH_RESULTS: ${JSON.stringify(searchResults.slice(0, 6))}]`;
           } else {
-            state.liveSideStatus = state.deepThink ? 'Deep Think Reasoning...' : 'Generating response...';
-            renderMessages(true);
-            const historyMsgs = buildManagedContextHistory(chat, 16);
-            const memories = recallRelevantMemories(text, 12);
-            const docContext = attachment?.extractedText
-              ? `\n\nAttached File (${attachment.name}) Content:\n${String(attachment.extractedText).slice(0, 14000)}`
-              : '';
-            const fullSys = [
-              sysPrompt,
-              memories.length ? `Relevant Long-Term Memory:\n${memories.join('\n')}` : '',
-              docContext
-            ].filter(Boolean).join('\n\n');
+            const sysPrompt = buildSystemBehaviorPrompt(effectivePrompt);
+            const memories = recallRelevantMemories(effectivePrompt, 12);
+            const memBlock = memories.length ? `\n\nSaved User Memories:\n- ${memories.join('\n- ')}` : '';
+            const history = buildManagedContextHistory(chat, 14);
 
-            const replyText = await generateTextWithGroq(historyMsgs, fullSys, signal, state.deepThink ? 2200 : 1500);
-            let finalText = stripFakeLinksFromModelText(replyText);
-
-            if (countWords(finalText) >= AUTO_FILE_WORD_THRESHOLD && !isSingleWordRequested(text)) {
-              const autoFileName = `axon-response-${Date.now()}.md`;
-              finalText += `\n\n[AXON_AUTO_FILE: ${autoFileName} | MARKDOWN | ${encodeURIComponent(finalText)}]`;
+            let userContent = effectivePrompt;
+            if (attachment?.type === 'file' && attachment.extractedText) {
+              userContent = `File (${attachment.name}) Content:\n${attachment.extractedText.slice(0, 12000)}\n\nUser Request:\n${effectivePrompt}`;
+            } else if (attachment?.type === 'image' && attachment.dataUrl) {
+              userContent = [
+                { type: 'text', text: effectivePrompt },
+                { type: 'image_url', image_url: { url: attachment.dataUrl } }
+              ];
             }
 
-            setStreamedReply(finalText, state.deepThink ? 'Deep Think • Groq' : 'Groq Neural');
+            assistantText = await generateTextWithGroq([
+              { role: 'system', content: sysPrompt + memBlock },
+              ...history.slice(0, -1),
+              { role: 'user', content: userContent }
+            ], signal);
+          }
+
+          assistantText = enforceHindiGenderGrammar(assistantText);
+
+          if (countWords(assistantText) > AUTO_FILE_WORD_THRESHOLD) {
+            const safeName = `axon-response-${Date.now()}.txt`;
+            assistantText = `${assistantText.slice(0, 1400)}...\n\n[AXON_AUTO_FILE: ${safeName} | FULL RESPONSE | ${encodeURIComponent(assistantText)}]`;
           }
         } catch (err) {
           clearInChatMediaLoadingCard();
           if (err?.name === 'AbortError') {
-            if (!aiMsg.text) aiMsg.text = 'Generation stopped.';
+            assistantText = 'Generation stopped.';
           } else {
-            aiMsg.text = `⚠️ ${err?.message || 'Unable to complete request right now.'}`;
+            assistantText = `⚠️ ${err?.message || 'Unable to complete request right now.'}`;
           }
-          renderMessages(true);
         } finally {
           clearInChatMediaLoadingCard();
           state.isGenerating = false;
           state.liveSideStatus = '';
           generationAbort = null;
-          if (sendBtn) {
-            sendBtn.classList.remove('btn-stop-blink');
-            sendBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>`;
-          }
-          chat.updatedAt = Date.now();
-          saveState();
-          renderSidebarChats();
-          renderMessages(false);
         }
+
+        const aiMsg = {
+          id: 'msg_' + Date.now() + '_a',
+          role: 'assistant',
+          text: assistantText
+        };
+        chat.messages.push(aiMsg);
+        chat.updatedAt = Date.now();
+        saveState();
+        renderSidebarChats();
+        renderMessages(true);
       }
 
-      function stopGeneration() {
-        clearInChatMediaLoadingCard();
-        if (generationAbort) {
-          try { generationAbort.abort(); } catch (e) {}
-          generationAbort = null;
-        }
-        state.isGenerating = false;
-        state.liveSideStatus = '';
-        const sendBtn = $('btn-send');
-        if (sendBtn) {
-          sendBtn.classList.remove('btn-stop-blink');
-          sendBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>`;
-        }
+      function applyTheme(themeName) {
+        const valid = ['dark', 'light', 'premium'].includes(themeName) ? themeName : 'dark';
+        state.settings.theme = valid;
+        const html = document.documentElement;
+        html.classList.remove('dark', 'light-theme', 'premium-theme');
+        if (valid === 'light') html.classList.add('light-theme');
+        else if (valid === 'premium') html.classList.add('premium-theme');
+        else html.classList.add('dark');
+
+        const dBtn = $('btn-theme-dark');
+        const lBtn = $('btn-theme-light');
+        const pBtn = $('btn-theme-premium');
+        const activeCls = 'py-1.5 rounded-full text-xs font-bold bg-cyan-400 text-slate-950 transition';
+        const inactiveCls = 'py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
+        if (dBtn) dBtn.className = valid === 'dark' ? activeCls : inactiveCls;
+        if (lBtn) lBtn.className = valid === 'light' ? activeCls : inactiveCls;
+        if (pBtn) pBtn.className = valid === 'premium' ? activeCls : inactiveCls;
+        saveState();
         renderMessages(false);
       }
 
-      function showAttachmentPreview() {
-        const att = state.pendingAttachment;
-        const box = $('attachment-preview');
-        if (!att || !box) {
-          box?.classList.add('hidden');
-          return;
-        }
-        box.classList.remove('hidden');
-        if ($('attachment-name')) $('attachment-name').textContent = att.name || 'Attachment';
-        if ($('attachment-size')) $('attachment-size').textContent = att.size || 'Ready';
-
-        const imgThumb = $('attachment-thumb');
-        const vidThumb = $('attachment-video-thumb');
-        const fileIcon = $('attachment-file-icon');
-
-        imgThumb?.classList.add('hidden');
-        vidThumb?.classList.add('hidden');
-        fileIcon?.classList.add('hidden');
-
-        if (att.type === 'image' && att.dataUrl && imgThumb) {
-          imgThumb.src = att.dataUrl;
-          imgThumb.classList.remove('hidden');
-        } else if (att.type === 'video' && att.dataUrl && vidThumb) {
-          vidThumb.src = att.dataUrl;
-          vidThumb.classList.remove('hidden');
-        } else if (fileIcon) {
-          fileIcon.classList.remove('hidden');
+      function setSwitchVisual(btnEl, isOn) {
+        if (!btnEl) return;
+        btnEl.setAttribute('aria-checked', String(Boolean(isOn)));
+        const thumb = btnEl.querySelector('span');
+        if (isOn) {
+          btnEl.classList.remove('bg-slate-700');
+          btnEl.classList.add('bg-cyan-400');
+          thumb?.classList.remove('translate-x-0');
+          thumb?.classList.add('translate-x-5');
+        } else {
+          btnEl.classList.remove('bg-cyan-400');
+          btnEl.classList.add('bg-slate-700');
+          thumb?.classList.remove('translate-x-5');
+          thumb?.classList.add('translate-x-0');
         }
       }
 
-      async function handleFileSelection(file, kind) {
-        if (!file) return;
-        const mb = file.size / (1024 * 1024);
-        if (mb > MAX_UPLOAD_MB) {
-          showToast(`File exceeds ${MAX_UPLOAD_MB}MB limit.`);
-          return;
-        }
-        if (kind === 'image') {
-          const reader = new FileReader();
-          reader.onload = () => {
-            state.pendingAttachment = {
-              type: 'image',
-              name: file.name,
-              size: `${mb.toFixed(2)} MB`,
-              dataUrl: String(reader.result || '')
-            };
-            showAttachmentPreview();
-          };
-          reader.readAsDataURL(file);
-        } else if (kind === 'video') {
-          const objectUrl = URL.createObjectURL(file);
-          state.pendingAttachment = {
-            type: 'video',
-            name: file.name,
-            size: `${mb.toFixed(2)} MB`,
-            dataUrl: objectUrl,
-            file
-          };
-          showAttachmentPreview();
-        } else {
-          let extractedText = '';
-          try {
-            if (file.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
-              const buf = await file.arrayBuffer();
-              const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-              const pages = [];
-              for (let p = 1; p <= Math.min(pdf.numPages, 15); p++) {
-                const page = await pdf.getPage(p);
-                const content = await page.getTextContent();
-                pages.push(content.items.map(it => it.str).join(' '));
-              }
-              extractedText = pages.join('\n\n');
-            } else {
-              extractedText = await file.text();
-            }
-          } catch (e) {
-            extractedText = '';
-          }
-          state.pendingAttachment = {
-            type: 'file',
-            name: file.name,
-            size: `${mb.toFixed(2)} MB`,
-            extractedText
-          };
-          showAttachmentPreview();
+      function syncSettingsTogglesUI() {
+        setSwitchVisual($('toggle-autoscroll'), Boolean(state.settings.autoScroll));
+        setSwitchVisual($('toggle-simple-lang'), Boolean(state.settings.simpleLanguageMode));
+        setSwitchVisual($('toggle-accessible-font'), Boolean(state.settings.accessibleFont));
+        document.documentElement.classList.toggle('accessible-font', Boolean(state.settings.accessibleFont));
+        const toneLabels = {
+          balanced: 'Style: Warm, Direct & Balanced',
+          concise: 'Style: Crisp, Fast & To-the-Point',
+          detailed: 'Style: Deep, Structured & Analytical',
+          friendly: 'Style: Casual, Friendly & Encouraging'
+        };
+        if ($('active-tone-style-label')) {
+          $('active-tone-style-label').textContent = toneLabels[state.settings.toneStyle] || toneLabels.balanced;
         }
       }
 
@@ -4308,43 +4056,29 @@ IMPORTANT RULES:
         state.activeView = viewName;
         $('view-chat')?.classList.toggle('hidden', viewName !== 'chat');
         $('view-settings')?.classList.toggle('hidden', viewName !== 'settings');
-        $('view-setting-detail')?.classList.toggle('hidden', viewName !== 'setting-detail');
+        $('view-setting-detail')?.classList.add('hidden');
         closeSidebarMobile();
-        if (viewName === 'chat') {
-          renderMessages(false);
-          updateDownArrowVisibility();
-        } else if (viewName === 'settings') {
-          syncProfileUI();
-        }
-      }
-
-      function openSidebarMobile() {
-        $('sidebar')?.classList.remove('-translate-x-full');
-        $('sidebar-backdrop')?.classList.remove('hidden');
-      }
-
-      function closeSidebarMobile() {
-        $('sidebar')?.classList.add('-translate-x-full');
-        $('sidebar-backdrop')?.classList.add('hidden');
       }
 
       function openSettingDetailScreen(screenKey) {
+        $('view-settings')?.classList.add('hidden');
+        $('view-setting-detail')?.classList.remove('hidden');
         const titleEl = $('setting-detail-page-title');
-        const contentEl = $('setting-detail-page-content');
-        if (!titleEl || !contentEl) return;
+        const bodyEl = $('setting-detail-page-content');
+        if (!bodyEl) return;
 
         if (screenKey === 'language') {
-          titleEl.textContent = 'Language & Script';
-          contentEl.innerHTML = COUNTRY_LANGUAGE_GROUPS.map(grp => `
+          if (titleEl) titleEl.textContent = 'Language & Script Settings';
+          bodyEl.innerHTML = COUNTRY_LANGUAGE_GROUPS.map(grp => `
             <div class="space-y-2">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">${escapeHtml(grp.country)}</div>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">${escapeHtml(grp.country)}</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${grp.languages.map(lang => {
                   const active = state.settings.appLanguage === lang.code;
                   return `
-                    <button type="button" data-select-lang="${escapeHtml(lang.code)}" class="select-lang-btn p-3 rounded-2xl text-left border transition ${active ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-cyan-500/40'}">
-                      <div class="text-xs sm:text-sm font-bold">${escapeHtml(lang.label)}</div>
-                      <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(lang.sub)}</div>
+                    <button type="button" data-pick-lang="${escapeHtml(lang.code)}" class="pick-lang-btn p-3 rounded-2xl border text-left transition ${active ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-slate-900/75 border-slate-800 text-slate-200 hover:border-slate-600'}">
+                      <span class="block text-xs sm:text-sm font-bold">${escapeHtml(lang.label)}</span>
+                      <span class="block text-[11px] text-slate-400 mt-0.5">${escapeHtml(lang.sub)}</span>
                     </button>
                   `;
                 }).join('')}
@@ -4352,203 +4086,317 @@ IMPORTANT RULES:
             </div>
           `).join('');
         } else if (screenKey === 'personalization') {
-          titleEl.textContent = 'AI Tone & Custom Instructions';
-          contentEl.innerHTML = `
-            <div class="space-y-3">
-              <label class="block text-xs font-bold uppercase tracking-wider text-cyan-400">Response Tone</label>
-              <select id="detail-tone-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
-                <option value="balanced" ${state.settings.toneStyle === 'balanced' ? 'selected' : ''}>Warm, Direct &amp; Balanced</option>
-                <option value="concise" ${state.settings.toneStyle === 'concise' ? 'selected' : ''}>Crisp &amp; Concise</option>
-                <option value="detailed" ${state.settings.toneStyle === 'detailed' ? 'selected' : ''}>Deep &amp; Comprehensive</option>
-              </select>
-              <label class="block text-xs font-bold uppercase tracking-wider text-cyan-400 pt-2">Custom Instructions</label>
-              <textarea id="detail-custom-instr" rows="4" placeholder="How should AXON AI respond to you?" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">${escapeHtml(state.settings.customInstructions || '')}</textarea>
-              <button id="btn-save-personalization" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs sm:text-sm font-bold text-white">Save Instructions</button>
+          if (titleEl) titleEl.textContent = 'AI Tone & Custom Instructions';
+          bodyEl.innerHTML = `
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2">Response Style</label>
+                <div class="grid grid-cols-2 gap-2">
+                  ${[
+                    ['balanced', 'Warm & Balanced'],
+                    ['concise', 'Short & Direct'],
+                    ['detailed', 'Deep & Detailed'],
+                    ['friendly', 'Casual & Friendly']
+                  ].map(([k, lbl]) => `
+                    <button type="button" data-tone-key="${k}" class="pick-tone-btn p-3 rounded-2xl border text-xs font-bold text-left ${state.settings.toneStyle === k ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-slate-900/75 border-slate-800 text-slate-300'}">${lbl}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2">Custom Instructions</label>
+                <textarea id="detail-custom-instructions" rows="4" placeholder="Write rules AXON AI should always follow..." class="w-full p-3 rounded-2xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none">${escapeHtml(state.settings.customInstructions || '')}</textarea>
+              </div>
+              <button id="btn-save-custom-instructions" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs sm:text-sm font-bold text-white">Save Instructions</button>
             </div>
           `;
         } else if (screenKey === 'voices') {
-          titleEl.textContent = 'Neural Chat & Call Voices (ElevenLabs)';
-          contentEl.innerHTML = `
+          if (titleEl) titleEl.textContent = 'ElevenLabs Voices & Speech Tuning';
+          bodyEl.innerHTML = `
             <div class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${VOICE_CHANGER_PRESETS.map(v => {
-                  const active = state.settings.voiceChangerId === v.id;
+                  const selected = state.settings.voiceChangerId === v.id;
                   return `
-                    <button type="button" data-select-voice="${escapeHtml(v.id)}" class="select-voice-btn p-3.5 rounded-2xl text-left border transition ${active ? 'bg-cyan-500/20 border-cyan-400' : 'bg-slate-900/75 border-slate-800 hover:border-cyan-500/40'}">
+                    <button type="button" data-voice-id="${v.id}" class="pick-voice-btn p-3.5 rounded-2xl border text-left transition ${selected ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-slate-900/75 border-slate-800 text-slate-200 hover:border-slate-600'}">
                       <div class="flex items-center justify-between">
-                        <span class="text-sm font-bold text-white">${escapeHtml(v.name)}</span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 uppercase">${escapeHtml(v.gender)}</span>
+                        <span class="text-sm font-bold">${escapeHtml(v.name)}</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 uppercase">${v.gender}</span>
                       </div>
-                      <p class="text-xs text-slate-400 mt-1">${escapeHtml(v.style)}</p>
+                      <span class="block text-[11px] text-slate-400 mt-1">${escapeHtml(v.style)}</span>
                     </button>
                   `;
                 }).join('')}
               </div>
-              <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
-                <div class="flex justify-between text-xs font-bold text-slate-200">
-                  <span>Speech Speed</span>
-                  <span id="detail-speed-val" class="text-cyan-400">${Number(state.settings.ttsSpeed || 1).toFixed(2)}x</span>
+              <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+                <div class="flex justify-between text-xs font-semibold text-slate-300">
+                  <span>Speaking Speed</span>
+                  <span id="lbl-tts-speed">${Number(state.settings.ttsSpeed || 1).toFixed(2)}x</span>
                 </div>
-                <input id="detail-speed-range" type="range" min="0.75" max="1.35" step="0.05" value="${Number(state.settings.ttsSpeed || 1)}" class="w-full accent-cyan-400" />
+                <input id="range-tts-speed" type="range" min="0.7" max="1.4" step="0.05" value="${Number(state.settings.ttsSpeed || 1)}" class="w-full accent-cyan-400" />
               </div>
-              <button id="btn-test-elevenlabs-voice" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs sm:text-sm font-bold text-cyan-300">🔊 Test Active Voice</button>
             </div>
           `;
         } else if (screenKey === 'memory') {
-          titleEl.textContent = 'Long-Term Memory & History';
-          contentEl.innerHTML = `
+          if (titleEl) titleEl.textContent = 'Long-Term Memory Bank';
+          bodyEl.innerHTML = `
             <div class="space-y-4">
-              <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-                <div>
-                  <p class="text-sm font-bold text-white">Save Chat History &amp; Long-Term Memory</p>
-                  <p class="text-xs text-slate-400">Turn off for incognito / no-history mode</p>
-                </div>
-                <input id="detail-save-history-chk" type="checkbox" ${state.settings.saveHistory ? 'checked' : ''} class="w-5 h-5 accent-cyan-400" />
-              </div>
               <div class="flex gap-2">
-                <input id="detail-new-memory-input" type="text" placeholder="Add a fact or note to remember..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white" />
-                <button id="btn-add-memory-fact" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs sm:text-sm shrink-0">Add</button>
+                <input id="new-memory-input" type="text" placeholder="Add a fact or preference to remember..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                <button id="btn-add-memory-item" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold">Add</button>
               </div>
-              <div class="space-y-2 max-h-64 overflow-y-auto">
+              <div class="space-y-2 max-h-80 overflow-y-auto">
                 ${state.memories.length ? state.memories.map(m => `
-                  <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-200">
-                    <span class="break-words">${escapeHtml(m.content)}</span>
-                    <button type="button" data-del-mem="${escapeHtml(m.id)}" class="del-mem-btn text-rose-400 hover:text-rose-300 font-bold shrink-0">✕</button>
+                  <div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800 flex items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm text-slate-200">${escapeHtml(m.content)}</span>
+                    <button type="button" data-del-mem="${escapeHtml(m.id)}" class="btn-del-mem px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-semibold">Delete</button>
                   </div>
-                `).join('') : '<p class="text-xs text-slate-400">No saved memory items yet.</p>'}
-              </div>
-            </div>
-          `;
-        } else if (screenKey === 'apis') {
-          titleEl.textContent = 'API & Backend Endpoints';
-          contentEl.innerHTML = `
-            <div class="space-y-2.5 text-xs sm:text-sm">
-              <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-                <span class="font-bold text-white">Groq Neural Chat &amp; Reasoning</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs">/api/chat</span>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-                <span class="font-bold text-white">Cloudflare Image Gen &amp; Edit</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold text-xs">/api/media/*</span>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-                <span class="font-bold text-white">ElevenLabs Voice Synthesis</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-bold text-xs">/api/elevenlabs/tts</span>
+                `).join('') : '<p class="text-xs text-slate-400">No saved memories yet.</p>'}
               </div>
             </div>
           `;
         } else if (screenKey === 'helplines') {
-          titleEl.textContent = 'Emergency & Helplines';
-          contentEl.innerHTML = HELPLINE_DIRECTORY.map(h => `
+          if (titleEl) titleEl.textContent = 'Emergency & Support Helplines';
+          bodyEl.innerHTML = HELPLINE_DIRECTORY.map(h => `
             <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3">
               <div>
                 <span class="text-[10px] font-bold uppercase text-cyan-400">${escapeHtml(h.category)}</span>
                 <p class="text-sm font-bold text-white">${escapeHtml(h.title)}</p>
                 <p class="text-xs text-slate-400">${escapeHtml(h.note)}</p>
               </div>
-              <a href="tel:${escapeHtml(h.number)}" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono font-bold text-sm shrink-0">${escapeHtml(h.number)}</a>
+              <a href="tel:${escapeHtml(h.number)}" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-extrabold text-emerald-300 shrink-0">${escapeHtml(h.number)}</a>
             </div>
           `).join('');
         } else if (screenKey === 'privacy') {
-          titleEl.textContent = 'Privacy, Security & Data';
-          contentEl.innerHTML = `
+          if (titleEl) titleEl.textContent = 'Privacy, Security & Data';
+          bodyEl.innerHTML = `
             <div class="space-y-3">
-              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Your chats, settings, and memories are scoped to your active account profile on this device.</p>
+              <p class="text-xs sm:text-sm text-slate-300">Your chats, preferences, and memories are isolated to your signed-in account scope.</p>
               <div class="flex flex-wrap gap-2.5">
-                <button id="btn-export-workspace-json" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs font-bold text-cyan-300">Export JSON Backup</button>
-                <button id="btn-clear-all-chats" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/40 text-xs font-bold text-rose-300">Clear All Chats &amp; Memory</button>
+                <button id="btn-export-workspace-json" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs font-bold text-cyan-300">Export Workspace JSON</button>
+                <button id="btn-clear-all-chats-data" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/40 text-xs font-bold text-rose-300">Clear All Chats &amp; Memories</button>
               </div>
             </div>
           `;
+        } else if (screenKey === 'apis') {
+          if (titleEl) titleEl.textContent = 'Backend Endpoints Status';
+          bodyEl.innerHTML = `
+            <div class="space-y-2.5 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex justify-between"><span class="font-bold text-white">Chat &amp; Reasoning (/api/chat)</span><span class="text-cyan-400 font-mono">Groq Llama 3.3</span></div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex justify-between"><span class="font-bold text-white">Image Gen &amp; Edit (/api/image/*)</span><span class="text-cyan-400 font-mono">Cloudflare AI</span></div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex justify-between"><span class="font-bold text-white">Video Studio (/api/video/generate)</span><span class="text-cyan-400 font-mono">Cloudflare AI</span></div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex justify-between"><span class="font-bold text-white">Voice Synthesis (/api/tts)</span><span class="text-cyan-400 font-mono">ElevenLabs</span></div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex justify-between"><span class="font-bold text-white">Live Web Search (/api/search)</span><span class="text-cyan-400 font-mono">Backend Search</span></div>
+            </div>
+          `;
         } else {
-          titleEl.textContent = 'About AXON AI';
-          contentEl.innerHTML = `
-            <div class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+          if (titleEl) titleEl.textContent = 'About AXON AI';
+          bodyEl.innerHTML = `
+            <div class="space-y-2 text-xs sm:text-sm text-slate-300">
               <p class="text-base font-extrabold text-white">AXON AI — DEVLOPER MRS</p>
-              <p>Intelligent neural workspace with live search, image &amp; video studio, live screen vision, voice dictation, and ElevenLabs voice playback.</p>
+              <p>Intelligent neural chat workspace with voice synthesis, live camera/screen vision, and media generation.</p>
             </div>
           `;
         }
-
-        switchView('setting-detail');
       }
 
-      function applyThemeClass(themeName) {
-        const html = document.documentElement;
-        html.classList.remove('light-theme', 'premium-theme', 'dark');
-        if (themeName === 'light') html.classList.add('light-theme');
-        else if (themeName === 'premium') html.classList.add('premium-theme');
-        else html.classList.add('dark');
-
-        const dBtn = $('btn-theme-dark');
-        const lBtn = $('btn-theme-light');
-        const pBtn = $('btn-theme-premium');
-        const activeCls = 'py-1.5 rounded-full text-xs font-bold bg-cyan-400 text-slate-950 transition';
-        const idleCls = 'py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
-        if (dBtn) dBtn.className = themeName === 'dark' ? activeCls : idleCls;
-        if (lBtn) lBtn.className = themeName === 'light' ? activeCls : idleCls;
-        if (pBtn) pBtn.className = themeName === 'premium' ? activeCls : idleCls;
+      function closeSidebarMobile() {
+        $('sidebar')?.classList.add('-translate-x-full');
+        $('sidebar-backdrop')?.classList.add('hidden');
       }
 
-      function syncToggleSwitchVisual(btnId, isOn) {
-        const btn = $(btnId);
-        if (!btn) return;
-        btn.setAttribute('aria-checked', isOn ? 'true' : 'false');
-        btn.className = isOn
-          ? 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-cyan-400 transition-colors duration-200 focus:outline-none'
-          : 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 focus:outline-none';
-        const knob = btn.querySelector('span');
-        if (knob) {
-          knob.className = isOn
-            ? 'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 translate-x-5'
-            : 'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 translate-x-0';
-        }
-      }
-
-      function applyAllAccessibilityAndThemeSettings() {
-        applyThemeClass(state.settings.theme || 'dark');
-        document.documentElement.classList.toggle('accessible-font', Boolean(state.settings.accessibleFont));
-        syncToggleSwitchVisual('toggle-autoscroll', Boolean(state.settings.autoScroll));
-        syncToggleSwitchVisual('toggle-simple-lang', Boolean(state.settings.simpleLanguageMode));
-        syncToggleSwitchVisual('toggle-accessible-font', Boolean(state.settings.accessibleFont));
+      function openSidebarMobile() {
+        $('sidebar')?.classList.remove('-translate-x-full');
+        $('sidebar-backdrop')?.classList.remove('hidden');
       }
 
       function completeLogin(name, email, photo = '', uid = '') {
         state.user = {
-          name: name || email?.split('@')[0] || 'AXON User',
-          email: email || 'user@axon.ai',
+          name: (name || 'AXON User').trim(),
+          email: (email || 'user@axon.ai').trim(),
           photo: photo || '',
           uid: uid || ''
         };
         loadStateForCurrentUser();
-        state.settings.profileName = state.user.name;
-        state.settings.profileEmail = state.user.email;
+        if (!state.settings.profileName || state.settings.profileName === 'AXON Demo User') {
+          state.settings.profileName = state.user.name;
+        }
+        if (!state.settings.profileEmail || state.settings.profileEmail === 'demo@axon.ai') {
+          state.settings.profileEmail = state.user.email;
+        }
         if (state.user.photo) state.settings.profilePhoto = state.user.photo;
-        saveState();
 
         $('splash-screen')?.classList.add('hidden');
         $('login-screen')?.classList.add('hidden');
         $('google-picker-modal')?.classList.add('hidden');
         $('app-screen')?.classList.remove('hidden');
 
-        applyAllAccessibilityAndThemeSettings();
+        applyTheme(state.settings.theme);
+        syncSettingsTogglesUI();
         syncProfileUI();
-        if (!state.chats.length) createNewChat(true);
+        if (!state.chats.length) createNewChat(false);
         else {
-          if (!getActiveChat()) state.activeChatId = state.chats[0].id;
+          if (!state.activeChatId || !state.chats.some(c => c.id === state.activeChatId)) {
+            state.activeChatId = state.chats[0].id;
+          }
           renderSidebarChats();
-          switchView('chat');
+          renderMessages(false);
+        }
+        saveState();
+        switchView('chat');
+      }
+
+      function setRobotSpeakingState(speaking) {
+        const wrap = $('call-cute-robot-wrap');
+        if (!wrap) return;
+        wrap.classList.toggle('robot-speaking-active', Boolean(speaking));
+        if ($('robot-word-ticker')) {
+          $('robot-word-ticker').textContent = speaking ? 'AXON AI Speaking...' : 'Watching Camera & Listening Automatically';
         }
       }
 
-      async function openLiveVideoCall() {
+      function speakInCallHandsFree(replyText) {
+        const clean = stripEmojisForSpeech(replyText).slice(0, 420);
+        if (!clean || callMicMuted) return;
+        const preset = getActiveVoicePreset();
+        setRobotSpeakingState(true);
+        fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: clean,
+            voiceId: preset.voiceId,
+            speed: state.settings.ttsSpeed,
+            stability: state.settings.voiceStability,
+            similarity: state.settings.voiceSimilarity
+          })
+        })
+          .then(r => (r.ok ? r.blob() : Promise.reject(new Error('TTS failed'))))
+          .then(blob => {
+            const url = URL.createObjectURL(blob);
+            const audio = new Audio(url);
+            audio.volume = Math.min(1, Math.max(0, Number(state.settings.callVolume) || 1));
+            audio.onended = () => {
+              URL.revokeObjectURL(url);
+              setRobotSpeakingState(false);
+            };
+            audio.onerror = () => {
+              URL.revokeObjectURL(url);
+              setRobotSpeakingState(false);
+            };
+            return audio.play();
+          })
+          .catch(() => {
+            if ('speechSynthesis' in window) {
+              const u = new SpeechSynthesisUtterance(clean);
+              u.lang = preset.lang || 'hi-IN';
+              u.onend = () => setRobotSpeakingState(false);
+              u.onerror = () => setRobotSpeakingState(false);
+              window.speechSynthesis.speak(u);
+            } else {
+              setRobotSpeakingState(false);
+            }
+          });
+      }
+
+      function captureCallFrameDataUrl() {
+        const vid = $('call-pip-video');
+        const canvas = $('call-vision-canvas');
+        if (!vid || !canvas || !vid.videoWidth) return '';
+        canvas.width = 480;
+        canvas.height = 360;
+        canvas.getContext('2d').drawImage(vid, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.72);
+      }
+
+      async function handleCallUtterance(spokenText) {
+        const clean = String(spokenText || '').trim();
+        if (!clean || callChatInFlight) return;
+        callChatInFlight = true;
+        if ($('call-caption')) $('call-caption').textContent = `You: "${clean}"`;
+        if ($('call-voice-status')) $('call-voice-status').textContent = 'Thinking...';
+
+        try {
+          const frameDataUrl = captureCallFrameDataUrl();
+          const sysPrompt = buildSystemBehaviorPrompt(clean) + '\nKeep voice call reply concise, natural, and conversational.';
+          const userContent = frameDataUrl
+            ? [{ type: 'text', text: clean }, { type: 'image_url', image_url: { url: frameDataUrl } }]
+            : clean;
+
+          const reply = await generateTextWithGroq([
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userContent }
+          ]);
+          const finalReply = enforceHindiGenderGrammar(reply);
+          if ($('call-caption')) $('call-caption').textContent = `AXON: ${finalReply}`;
+          if ($('call-voice-status')) $('call-voice-status').textContent = 'Two-Way Audio Active';
+          speakInCallHandsFree(finalReply);
+        } catch (err) {
+          if ($('call-voice-status')) $('call-voice-status').textContent = 'Listening...';
+        } finally {
+          callChatInFlight = false;
+        }
+      }
+
+      function startCallSpeechRecognition() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          if ($('call-audio-track-badge')) $('call-audio-track-badge').textContent = 'Speech API N/A';
+          return;
+        }
+        try {
+          callRecognition = new SpeechRec();
+          callRecognition.continuous = true;
+          callRecognition.interimResults = false;
+          callRecognition.lang = getActiveVoicePreset().lang || 'hi-IN';
+          callRecognition.onstart = () => {
+            if ($('call-audio-track-badge')) $('call-audio-track-badge').textContent = 'Mic Live';
+          };
+          callRecognition.onresult = (ev) => {
+            if (callMicMuted) return;
+            const last = ev.results[ev.results.length - 1];
+            const transcript = last?.[0]?.transcript || '';
+            if (last?.isFinal && transcript.trim()) {
+              handleCallUtterance(transcript.trim());
+            }
+          };
+          callRecognition.onerror = () => {};
+          callRecognition.onend = () => {
+            if (!$('videocall-modal')?.classList.contains('hidden') && !callMicMuted) {
+              setTimeout(() => {
+                try { callRecognition?.start(); } catch (e) {}
+              }, 350);
+            }
+          };
+          callRecognition.start();
+        } catch (e) {}
+      }
+
+      async function startLiveVideoCall() {
         unlockAudioEngine();
         $('videocall-modal')?.classList.remove('hidden');
         callSeconds = 0;
-        if ($('call-timer')) $('call-timer').textContent = '00:00 • Hands-Free Vision & Voice';
-        if ($('call-camera-mode-badge')) $('call-camera-mode-badge').textContent = callFacingMode === 'user' ? 'Front Camera' : 'Back Camera';
+        callMicMuted = false;
+        updateVoiceChangerBadge();
 
-        if (callInterval) clearInterval(callInterval);
+        if (callStream) {
+          callStream.getTracks().forEach(t => t.stop());
+          callStream = null;
+        }
+        try {
+          callStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: callFacingMode },
+            audio: true
+          });
+          const pipVid = $('call-pip-video');
+          if (pipVid) pipVid.srcObject = callStream;
+        } catch (e) {
+          if ($('call-webrtc-report')) {
+            $('call-webrtc-report').textContent = 'Camera/Mic permission not granted yet — voice mode can still run.';
+            $('call-webrtc-report').classList.remove('hidden');
+          }
+        }
+
+        clearInterval(callInterval);
         callInterval = setInterval(() => {
           callSeconds += 1;
           const mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
@@ -4556,76 +4404,12 @@ IMPORTANT RULES:
           if ($('call-timer')) $('call-timer').textContent = `${mm}:${ss} • Hands-Free Vision & Voice`;
         }, 1000);
 
-        if (callStream) {
-          callStream.getTracks().forEach(t => t.stop());
-          callStream = null;
-        }
-
-        try {
-          callStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: callFacingMode, width: { ideal: 640 }, height: { ideal: 480 } },
-            audio: true
-          });
-          const pipVid = $('call-pip-video');
-          if (pipVid) pipVid.srcObject = callStream;
-          if ($('call-audio-track-badge')) {
-            $('call-audio-track-badge').textContent = 'Mic Active';
-            $('call-audio-track-badge').className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
-          }
-        } catch (err) {
-          if ($('call-audio-track-badge')) $('call-audio-track-badge').textContent = 'Mic Unavailable';
-        }
-
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRec) {
-          try {
-            callRecognition = new SpeechRec();
-            callRecognition.continuous = true;
-            callRecognition.interimResults = false;
-            callRecognition.lang = getActiveVoicePreset().lang || 'hi-IN';
-            callRecognition.onresult = async (ev) => {
-              if (callChatInFlight || callMicMuted) return;
-              const lastIdx = ev.results.length - 1;
-              const spokenText = String(ev.results[lastIdx]?.[0]?.transcript || '').trim();
-              if (!spokenText) return;
-              callChatInFlight = true;
-              if ($('call-caption')) $('call-caption').textContent = `You: "${spokenText}"`;
-              if ($('robot-word-ticker')) $('robot-word-ticker').textContent = 'Thinking...';
-              try {
-                const reply = await generateTextWithGroq(
-                  [{ role: 'user', content: spokenText }],
-                  buildSystemBehaviorPrompt(spokenText) + '\nKeep spoken live-call reply natural, concise, and conversational.',
-                  new AbortController().signal,
-                  320
-                );
-                const cleanSpeech = stripEmojisForSpeech(reply);
-                if ($('call-caption')) $('call-caption').textContent = `AXON: ${cleanSpeech}`;
-                if ($('robot-word-ticker')) $('robot-word-ticker').textContent = 'Speaking...';
-                $('axon-live-robot-svg')?.classList.add('robot-speaking-active');
-                speakMessageWithElevenLabs(cleanSpeech, 'live_call_turn');
-              } catch (e) {}
-              finally {
-                callChatInFlight = false;
-                setTimeout(() => {
-                  $('axon-live-robot-svg')?.classList.remove('robot-speaking-active');
-                  if ($('robot-word-ticker')) $('robot-word-ticker').textContent = 'Watching Camera & Listening Automatically';
-                }, 2200);
-              }
-            };
-            callRecognition.start();
-          } catch (e) {}
-        }
+        startCallSpeechRecognition();
       }
 
       function endLiveVideoCall() {
-        if (callInterval) {
-          clearInterval(callInterval);
-          callInterval = null;
-        }
-        if (callVisionLoopTimer) {
-          clearInterval(callVisionLoopTimer);
-          callVisionLoopTimer = null;
-        }
+        clearInterval(callInterval);
+        clearTimeout(callVisionLoopTimer);
         if (callRecognition) {
           try { callRecognition.stop(); } catch (e) {}
           callRecognition = null;
@@ -4636,36 +4420,159 @@ IMPORTANT RULES:
         }
         const pipVid = $('call-pip-video');
         if (pipVid) pipVid.srcObject = null;
-        $('axon-live-robot-svg')?.classList.remove('robot-speaking-active');
-        stopElevenLabsSpeech();
+        setRobotSpeakingState(false);
         $('videocall-modal')?.classList.add('hidden');
       }
 
       function bindEvents() {
+        setTimeout(dismissSplashToLogin, 1600);
+
+        $('tab-signin')?.addEventListener('click', () => {
+          state.authMode = 'signin';
+          $('auth-error')?.classList.add('hidden');
+          $('tab-signin').className = 'active-auth-tab py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#1c263b] text-white shadow transition';
+          $('tab-signup').className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
+          $('name-field-wrap')?.classList.add('hidden');
+          if ($('btn-auth-submit')) $('btn-auth-submit').textContent = 'Sign In to AXON AI';
+        });
+
+        $('tab-signup')?.addEventListener('click', () => {
+          state.authMode = 'signup';
+          $('auth-error')?.classList.add('hidden');
+          $('tab-signup').className = 'active-auth-tab py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#1c263b] text-white shadow transition';
+          $('tab-signin').className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
+          $('name-field-wrap')?.classList.remove('hidden');
+          if ($('btn-auth-submit')) $('btn-auth-submit').textContent = 'Create AXON Account';
+        });
+
+        $('btn-toggle-pw')?.addEventListener('click', () => {
+          const pw = $('auth-password');
+          if (!pw) return;
+          pw.type = pw.type === 'password' ? 'text' : 'password';
+        });
+
+        $('btn-forgot-pw')?.addEventListener('click', async () => {
+          const email = String($('auth-email')?.value || '').trim();
+          if (!email) return showAuthError('Enter your email first to reset password.');
+          if (firebaseReady && firebaseAuth) {
+            try {
+              await firebaseAuth.sendPasswordResetEmail(email);
+              showToast('Password reset email sent!');
+            } catch (e) {
+              showAuthError(e.message || 'Could not send reset email.');
+            }
+          } else {
+            showToast('Reset instructions ready for ' + email);
+          }
+        });
+
+        $('auth-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          $('auth-error')?.classList.add('hidden');
+          const nameInput = String($('auth-name')?.value || '').trim();
+          const email = String($('auth-email')?.value || '').trim();
+          const password = String($('auth-password')?.value || '');
+
+          if (!email || !email.includes('@')) return showAuthError('Please enter a valid email address.');
+          if (!password || password.length < 4) return showAuthError('Please enter your password (min 4 characters).');
+
+          if (firebaseReady && firebaseAuth) {
+            try {
+              demoSession = false;
+              let cred;
+              if (state.authMode === 'signup') {
+                cred = await firebaseAuth.createUserWithEmailAndPassword(email, password);
+                if (nameInput && cred.user) {
+                  await cred.user.updateProfile({ displayName: nameInput });
+                }
+              } else {
+                cred = await firebaseAuth.signInWithEmailAndPassword(email, password);
+              }
+              const u = cred.user;
+              completeLogin(
+                nameInput || u.displayName || email.split('@')[0],
+                u.email || email,
+                u.photoURL || '',
+                u.uid || ''
+              );
+              return;
+            } catch (err) {
+              showAuthError(err?.message || 'Authentication failed.');
+              return;
+            }
+          }
+
+          demoSession = true;
+          completeLogin(nameInput || email.split('@')[0], email, '', 'local_' + btoa(email).slice(0, 12));
+        });
+
+        $('btn-google-login')?.addEventListener('click', () => {
+          $('google-auth-modal-error')?.classList.add('hidden');
+          $('google-picker-modal')?.classList.remove('hidden');
+        });
+        $('btn-close-google-picker')?.addEventListener('click', () => $('google-picker-modal')?.classList.add('hidden'));
+        $('btn-firebase-google-auth')?.addEventListener('click', triggerGoogleSignInFlow);
+
+        $('btn-guest-login')?.addEventListener('click', () => {
+          demoSession = true;
+          completeLogin('AXON Demo User', 'demo@axon.ai', '', 'demo_user');
+        });
+
+        $('btn-logout')?.addEventListener('click', async () => {
+          stopAllSpeech();
+          endLiveVideoCall();
+          stopLiveScreenVision();
+          demoSession = false;
+          if (firebaseReady && firebaseAuth) {
+            try { await firebaseAuth.signOut(); } catch (e) {}
+          }
+          state.user = null;
+          $('app-screen')?.classList.add('hidden');
+          $('login-screen')?.classList.remove('hidden');
+        });
+
         $('btn-open-sidebar')?.addEventListener('click', openSidebarMobile);
         $('btn-close-sidebar')?.addEventListener('click', closeSidebarMobile);
         $('sidebar-backdrop')?.addEventListener('click', closeSidebarMobile);
-
-        $('btn-new-chat')?.addEventListener('click', () => createNewChat(true));
-        $('btn-new-page')?.addEventListener('click', () => createNewChat(true));
 
         $('sidebar-chat-search')?.addEventListener('input', (e) => {
           state.chatSearchFilter = e.target.value || '';
           renderSidebarChats();
         });
 
-        $('nav-settings')?.addEventListener('click', () => switchView('settings'));
+        $('btn-new-chat')?.addEventListener('click', () => createNewChat(true));
+        $('btn-new-page')?.addEventListener('click', () => createNewChat(true));
+        $('btn-header-websearch')?.addEventListener('click', () => {
+          const inp = $('chat-input');
+          if (inp) {
+            inp.value = 'Latest news ';
+            inp.focus();
+            autoResizeComposer();
+          }
+          showToast('Type your live web search query and press Send.');
+        });
+
+        $('nav-settings')?.addEventListener('click', () => {
+          syncProfileUI();
+          syncSettingsTogglesUI();
+          switchView('settings');
+        });
         $('btn-settings-back')?.addEventListener('click', () => switchView('chat'));
-        $('btn-setting-detail-back')?.addEventListener('click', () => switchView('settings'));
+        $('btn-setting-detail-back')?.addEventListener('click', () => {
+          $('view-setting-detail')?.classList.add('hidden');
+          $('view-settings')?.classList.remove('hidden');
+          syncProfileUI();
+          syncSettingsTogglesUI();
+        });
 
         document.querySelectorAll('.open-setting-screen-btn').forEach(btn => {
           btn.addEventListener('click', () => openSettingDetailScreen(btn.dataset.settingScreen));
         });
 
-        $('setting-detail-page-content')?.addEventListener('click', (e) => {
-          const langBtn = e.target.closest('.select-lang-btn');
+        $('view-setting-detail')?.addEventListener('click', (e) => {
+          const langBtn = e.target.closest('.pick-lang-btn');
           if (langBtn) {
-            const code = langBtn.dataset.selectLang;
+            const code = langBtn.dataset.pickLang;
             state.settings.appLanguage = code;
             state.settings.commandLockedLang = '';
             saveState();
@@ -4675,50 +4582,51 @@ IMPORTANT RULES:
             return;
           }
 
-          const voiceBtn = e.target.closest('.select-voice-btn');
-          if (voiceBtn) {
-            state.settings.voiceChangerId = voiceBtn.dataset.selectVoice;
+          const toneBtn = e.target.closest('.pick-tone-btn');
+          if (toneBtn) {
+            state.settings.toneStyle = toneBtn.dataset.toneKey;
             saveState();
-            updateVoiceChangerBadge();
-            openSettingDetailScreen('voices');
-            showToast(`Voice switched to ${getActiveVoicePreset().name}`);
+            syncSettingsTogglesUI();
+            openSettingDetailScreen('personalization');
+            showToast('Response style updated');
             return;
           }
 
-          if (e.target.closest('#btn-test-elevenlabs-voice')) {
-            const v = getActiveVoicePreset();
-            speakMessageWithElevenLabs(`Namaste, main ${v.name} hoon, AXON AI ki voice assistant.`, 'test_voice');
-          }
-
-          if (e.target.closest('#btn-save-personalization')) {
-            const toneEl = $('detail-tone-select');
-            const instrEl = $('detail-custom-instr');
-            if (toneEl) state.settings.toneStyle = toneEl.value;
-            if (instrEl) state.settings.customInstructions = instrEl.value.trim();
-            if ($('active-tone-style-label')) {
-              $('active-tone-style-label').textContent = `Style: ${toneEl?.options[toneEl.selectedIndex]?.text || 'Balanced'}`;
-            }
+          if (e.target.closest('#btn-save-custom-instructions')) {
+            const ta = $('detail-custom-instructions');
+            state.settings.customInstructions = String(ta?.value || '').trim();
             saveState();
             showToast('Custom instructions saved!');
           }
 
-          if (e.target.closest('#btn-add-memory-fact')) {
-            const memInp = $('detail-new-memory-input');
-            if (memInp && memInp.value.trim()) {
-              saveLongTermMemory(memInp.value.trim(), ['manual']);
-              memInp.value = '';
+          const voiceBtn = e.target.closest('.pick-voice-btn');
+          if (voiceBtn) {
+            state.settings.voiceChangerId = voiceBtn.dataset.voiceId;
+            saveState();
+            updateVoiceChangerBadge();
+            openSettingDetailScreen('voices');
+            showToast(`Voice set to ${getActiveVoicePreset().name}`);
+            return;
+          }
+
+          if (e.target.closest('#btn-add-memory-item')) {
+            const inp = $('new-memory-input');
+            const val = String(inp?.value || '').trim();
+            if (val) {
+              saveLongTermMemory(val, ['manual']);
               openSettingDetailScreen('memory');
-              showToast('Memory saved!');
+              showToast('Memory saved');
             }
           }
 
-          const delMemBtn = e.target.closest('.del-mem-btn');
+          const delMemBtn = e.target.closest('.btn-del-mem');
           if (delMemBtn) {
             const id = delMemBtn.dataset.delMem;
             state.memories = state.memories.filter(m => m.id !== id);
             saveState();
             renderSidebarChats();
             openSettingDetailScreen('memory');
+            showToast('Memory deleted');
           }
 
           if (e.target.closest('#btn-export-workspace-json')) {
@@ -4726,77 +4634,123 @@ IMPORTANT RULES:
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `axon-ai-backup-${Date.now()}.json`;
+            a.download = `axon-workspace-${Date.now()}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Workspace JSON exported.');
+            showToast('Workspace exported');
           }
 
-          if (e.target.closest('#btn-clear-all-chats')) {
+          if (e.target.closest('#btn-clear-all-chats-data')) {
             state.chats = [];
             state.memories = [];
-            state.activeChatId = null;
+            createNewChat(false);
             saveState();
-            createNewChat(true);
-            showToast('All chats and memories cleared.');
+            openSettingDetailScreen('privacy');
+            showToast('All chats and memories cleared');
           }
         });
 
-        $('setting-detail-page-content')?.addEventListener('change', (e) => {
-          if (e.target.id === 'detail-save-history-chk') {
-            state.settings.saveHistory = Boolean(e.target.checked);
+        $('view-setting-detail')?.addEventListener('input', (e) => {
+          if (e.target.id === 'range-tts-speed') {
+            const spd = Number(e.target.value) || 1.0;
+            state.settings.ttsSpeed = spd;
             saveState();
-            showToast(state.settings.saveHistory ? 'History saving enabled' : 'Incognito / No-history mode enabled');
-          } else if (e.target.id === 'detail-speed-range') {
-            state.settings.ttsSpeed = Number(e.target.value) || 1.0;
-            if ($('detail-speed-val')) $('detail-speed-val').textContent = `${state.settings.ttsSpeed.toFixed(2)}x`;
-            saveState();
+            if ($('lbl-tts-speed')) $('lbl-tts-speed').textContent = `${spd.toFixed(2)}x`;
           }
         });
 
-        $('btn-theme-dark')?.addEventListener('click', () => {
-          state.settings.theme = 'dark';
-          applyAllAccessibilityAndThemeSettings();
-          saveState();
-        });
-        $('btn-theme-light')?.addEventListener('click', () => {
-          state.settings.theme = 'light';
-          applyAllAccessibilityAndThemeSettings();
-          saveState();
-        });
-        $('btn-theme-premium')?.addEventListener('click', () => {
-          state.settings.theme = 'premium';
-          applyAllAccessibilityAndThemeSettings();
-          saveState();
-        });
+        $('btn-theme-dark')?.addEventListener('click', () => applyTheme('dark'));
+        $('btn-theme-light')?.addEventListener('click', () => applyTheme('light'));
+        $('btn-theme-premium')?.addEventListener('click', () => applyTheme('premium'));
 
         $('toggle-autoscroll')?.addEventListener('click', () => {
           state.settings.autoScroll = !state.settings.autoScroll;
-          applyAllAccessibilityAndThemeSettings();
+          setSwitchVisual($('toggle-autoscroll'), state.settings.autoScroll);
           saveState();
         });
+
         $('toggle-simple-lang')?.addEventListener('click', () => {
           state.settings.simpleLanguageMode = !state.settings.simpleLanguageMode;
-          applyAllAccessibilityAndThemeSettings();
+          setSwitchVisual($('toggle-simple-lang'), state.settings.simpleLanguageMode);
           saveState();
         });
+
         $('toggle-accessible-font')?.addEventListener('click', () => {
           state.settings.accessibleFont = !state.settings.accessibleFont;
-          applyAllAccessibilityAndThemeSettings();
+          setSwitchVisual($('toggle-accessible-font'), state.settings.accessibleFont);
+          document.documentElement.classList.toggle('accessible-font', state.settings.accessibleFont);
           saveState();
+        });
+
+        $('sidebar-chat-list')?.addEventListener('click', (e) => {
+          const optBtn = e.target.closest('.btn-chat-options');
+          if (optBtn) {
+            e.stopPropagation();
+            const chatId = optBtn.dataset.chatId;
+            const chat = state.chats.find(c => c.id === chatId);
+            if (!chat) return;
+            state.contextMenuChatId = chatId;
+            if ($('ctx-pin-title')) $('ctx-pin-title').textContent = chat.pinned ? 'Unpin Chat' : 'Pin Chat';
+            const menu = $('chat-context-menu');
+            const rect = optBtn.getBoundingClientRect();
+            menu.style.top = Math.min(window.innerHeight - 230, Math.max(12, rect.top)) + 'px';
+            menu.style.left = Math.min(window.innerWidth - 270, Math.max(12, rect.right + 8)) + 'px';
+            menu.classList.remove('hidden');
+            return;
+          }
+          const sel = e.target.closest('.select-chat-item');
+          if (sel) {
+            state.activeChatId = sel.dataset.chatId;
+            saveState();
+            renderSidebarChats();
+            renderMessages(false);
+            switchView('chat');
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#chat-context-menu') && !e.target.closest('.btn-chat-options')) {
+            $('chat-context-menu')?.classList.add('hidden');
+          }
+          if (!e.target.closest('#plus-menu') && !e.target.closest('#btn-plus-menu')) {
+            $('plus-menu')?.classList.add('hidden');
+          }
+        });
+
+        $('chat-context-menu')?.addEventListener('click', (e) => {
+          const actionBtn = e.target.closest('[data-chat-action]');
+          if (!actionBtn || !state.contextMenuChatId) return;
+          const action = actionBtn.dataset.chatAction;
+          const chat = state.chats.find(c => c.id === state.contextMenuChatId);
+          $('chat-context-menu')?.classList.add('hidden');
+          if (!chat) return;
+
+          if (action === 'pin') {
+            chat.pinned = !chat.pinned;
+          } else if (action === 'rename') {
+            const nextName = prompt('Rename chat:', chat.title || 'New Chat');
+            if (nextName && nextName.trim()) chat.title = nextName.trim();
+          } else if (action === 'archive') {
+            chat.archived = true;
+            if (state.activeChatId === chat.id) {
+              const nextChat = state.chats.find(c => !c.archived);
+              state.activeChatId = nextChat ? nextChat.id : null;
+            }
+          } else if (action === 'delete') {
+            state.chats = state.chats.filter(c => c.id !== chat.id);
+            if (state.activeChatId === chat.id) {
+              const nextChat = state.chats.find(c => !c.archived);
+              state.activeChatId = nextChat ? nextChat.id : null;
+            }
+          }
+          saveState();
+          renderSidebarChats();
+          renderMessages(false);
         });
 
         $('btn-plus-menu')?.addEventListener('click', (e) => {
           e.stopPropagation();
           $('plus-menu')?.classList.toggle('hidden');
-        });
-        document.addEventListener('click', (e) => {
-          if (!e.target.closest('#plus-menu') && !e.target.closest('#btn-plus-menu')) {
-            $('plus-menu')?.classList.add('hidden');
-          }
-          if (!e.target.closest('#chat-context-menu') && !e.target.closest('.btn-chat-options')) {
-            $('chat-context-menu')?.classList.add('hidden');
-          }
         });
 
         $('menu-screen-vision')?.addEventListener('click', () => {
@@ -4807,102 +4761,6 @@ IMPORTANT RULES:
         $('btn-stop-screen-vision')?.addEventListener('click', stopLiveScreenVision);
 
         $('menu-photo-studio')?.addEventListener('click', () => openStudioModal('image-gen'));
-        $('btn-close-studio')?.addEventListener('click', closeStudioModal);
-
-        document.querySelectorAll('.studio-tab-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchStudioTab(btn.dataset.studioTab));
-        });
-
-        document.querySelectorAll('.vfx-preset-chip').forEach(chip => {
-          chip.addEventListener('click', () => {
-            const ta = $('studio-imggen-prompt');
-            if (ta) ta.value = `${ta.value.trim()} ${chip.dataset.vfxChip}`.trim();
-          });
-        });
-
-        document.querySelectorAll('.photo-preset-chip').forEach(chip => {
-          chip.addEventListener('click', () => {
-            const ta = $('studio-photo-prompt');
-            if (ta) ta.value = chip.dataset.photoPreset;
-          });
-        });
-
-        $('studio-photo-file')?.addEventListener('change', (e) => {
-          const f = e.target.files?.[0];
-          if (!f) return;
-          if ($('studio-photo-filename')) $('studio-photo-filename').textContent = f.name;
-          const r = new FileReader();
-          r.onload = () => {
-            studioPhotoDataUrl = String(r.result || '');
-            const prev = $('studio-photo-preview');
-            if (prev) {
-              prev.src = studioPhotoDataUrl;
-              prev.classList.remove('hidden');
-            }
-          };
-          r.readAsDataURL(f);
-        });
-
-        $('studio-video-file')?.addEventListener('change', (e) => {
-          studioVideoFile = e.target.files?.[0] || null;
-          if ($('studio-video-filename')) {
-            $('studio-video-filename').textContent = studioVideoFile ? studioVideoFile.name : 'No video selected';
-          }
-        });
-
-        $('btn-run-studio-imggen')?.addEventListener('click', () => {
-          const p = String($('studio-imggen-prompt')?.value || '').trim();
-          if (!p) return showToast('Please enter an image prompt first.');
-          closeStudioModal();
-          sendMessage(`Generate an image of ${p}`);
-        });
-
-        $('btn-run-studio-photoedit')?.addEventListener('click', () => {
-          const p = String($('studio-photo-prompt')?.value || '').trim();
-          if (!studioPhotoDataUrl) return showToast('Please choose an image to edit first.');
-          state.pendingAttachment = {
-            type: 'image',
-            name: $('studio-photo-filename')?.textContent || 'studio-edit.png',
-            size: 'Studio Image',
-            dataUrl: studioPhotoDataUrl
-          };
-          showAttachmentPreview();
-          closeStudioModal();
-          sendMessage(p || 'Edit and enhance this photo');
-        });
-
-        $('btn-run-video-analyze')?.addEventListener('click', () => {
-          const p = String($('studio-video-prompt')?.value || '').trim();
-          if (!studioVideoFile) return showToast('Please select a video file first.');
-          state.pendingAttachment = {
-            type: 'video',
-            name: studioVideoFile.name,
-            size: `${(studioVideoFile.size / (1024 * 1024)).toFixed(2)} MB`,
-            dataUrl: URL.createObjectURL(studioVideoFile),
-            file: studioVideoFile
-          };
-          showAttachmentPreview();
-          closeStudioModal();
-          sendMessage(p || 'Analyze this video in detail.');
-        });
-
-        $('btn-run-video-gen')?.addEventListener('click', () => {
-          const p = String($('studio-video-prompt')?.value || '').trim();
-          if (!p) return showToast('Please describe the video to generate.');
-          if (studioVideoFile) {
-            state.pendingAttachment = {
-              type: 'video',
-              name: studioVideoFile.name,
-              size: `${(studioVideoFile.size / (1024 * 1024)).toFixed(2)} MB`,
-              dataUrl: URL.createObjectURL(studioVideoFile),
-              file: studioVideoFile
-            };
-            showAttachmentPreview();
-          }
-          closeStudioModal();
-          sendMessage(`Generate a video: ${p}`);
-        });
-
         $('menu-send-photo')?.addEventListener('click', () => {
           $('plus-menu')?.classList.add('hidden');
           $('input-photo')?.click();
@@ -4911,76 +4769,48 @@ IMPORTANT RULES:
           $('plus-menu')?.classList.add('hidden');
           $('input-video')?.click();
         });
+        $('menu-open-camera')?.addEventListener('click', openLiveCameraModal);
         $('menu-send-file')?.addEventListener('click', () => {
           $('plus-menu')?.classList.add('hidden');
           $('input-file')?.click();
         });
-        $('menu-open-camera')?.addEventListener('click', openLiveCameraModal);
-
         $('menu-deep-think')?.addEventListener('click', () => {
           state.deepThink = !state.deepThink;
+          $('plus-menu')?.classList.add('hidden');
           if ($('deep-think-status')) {
             $('deep-think-status').textContent = state.deepThink ? 'On — Deep Reasoning' : 'Off — Fast Mode';
           }
-          $('plus-menu')?.classList.add('hidden');
           showToast(state.deepThink ? 'Deep Think Mode ON' : 'Fast Mode ON');
         });
 
-        $('input-photo')?.addEventListener('change', (e) => {
-          handleFileSelection(e.target.files?.[0], 'image');
-          e.target.value = '';
-        });
-        $('input-video')?.addEventListener('change', (e) => {
-          handleFileSelection(e.target.files?.[0], 'video');
-          e.target.value = '';
-        });
-        $('input-file')?.addEventListener('change', (e) => {
-          handleFileSelection(e.target.files?.[0], 'file');
-          e.target.value = '';
+        $('input-photo')?.addEventListener('change', async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          if (f.size > MAX_UPLOAD_MB * 1024 * 1024) return showToast(`Image exceeds ${MAX_UPLOAD_MB}MB limit.`);
+          const dataUrl = await readFileAsDataUrl(f);
+          state.pendingAttachment = { type: 'image', name: f.name, size: `${(f.size / 1024).toFixed(0)} KB`, dataUrl };
+          showAttachmentPreview();
         });
 
-        $('btn-remove-attachment')?.addEventListener('click', () => {
-          state.pendingAttachment = null;
-          $('attachment-preview')?.classList.add('hidden');
+        $('input-video')?.addEventListener('change', async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          if (f.size > MAX_UPLOAD_MB * 1024 * 1024) return showToast(`Video exceeds ${MAX_UPLOAD_MB}MB limit.`);
+          const dataUrl = await readFileAsDataUrl(f);
+          state.pendingAttachment = { type: 'video', name: f.name, size: `${(f.size / (1024 * 1024)).toFixed(1)} MB`, dataUrl, fileObj: f };
+          showAttachmentPreview();
         });
 
-        $('btn-camera-flip-main')?.addEventListener('click', () => {
-          liveCameraFacingMode = liveCameraFacingMode === 'user' ? 'environment' : 'user';
-          openLiveCameraModal();
-        });
-        $('btn-camera-capture')?.addEventListener('click', captureFromLiveCameraModal);
-        $('btn-close-camera')?.addEventListener('click', closeLiveCameraModal);
-
-        $('btn-voice-mic')?.addEventListener('click', toggleVoiceDictation);
-        $('btn-inline-videocall')?.addEventListener('click', openLiveVideoCall);
-        $('btn-end-call')?.addEventListener('click', endLiveVideoCall);
-
-        $('btn-call-mute')?.addEventListener('click', () => {
-          callMicMuted = !callMicMuted;
-          if (callStream) {
-            callStream.getAudioTracks().forEach(t => { t.enabled = !callMicMuted; });
-          }
-          showToast(callMicMuted ? 'Microphone muted' : 'Microphone unmuted');
+        $('input-file')?.addEventListener('change', async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          if (f.size > MAX_UPLOAD_MB * 1024 * 1024) return showToast(`File exceeds ${MAX_UPLOAD_MB}MB limit.`);
+          const extractedText = await readFileAsText(f);
+          state.pendingAttachment = { type: 'file', name: f.name, size: `${(f.size / 1024).toFixed(0)} KB`, extractedText };
+          showAttachmentPreview();
         });
 
-        $('btn-call-flip')?.addEventListener('click', () => {
-          callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
-          openLiveVideoCall();
-        });
-
-        $('btn-call-voices')?.addEventListener('click', () => {
-          const idx = VOICE_CHANGER_PRESETS.findIndex(v => v.id === state.settings.voiceChangerId);
-          const next = VOICE_CHANGER_PRESETS[(idx + 1) % VOICE_CHANGER_PRESETS.length];
-          state.settings.voiceChangerId = next.id;
-          saveState();
-          updateVoiceChangerBadge();
-          showToast(`Call Voice: ${next.name}`);
-        });
-
-        $('btn-el-pause-resume')?.addEventListener('click', () => {
-          speakMessageWithElevenLabs('', activeSpeakingMsgId);
-        });
-        $('btn-el-stop')?.addEventListener('click', stopElevenLabsSpeech);
+        $('btn-remove-attachment')?.addEventListener('click', clearAttachment);
 
         $('chat-input')?.addEventListener('input', autoResizeComposer);
         $('chat-input')?.addEventListener('keydown', (e) => {
@@ -4989,135 +4819,109 @@ IMPORTANT RULES:
             sendMessage();
           }
         });
-        $('btn-send')?.addEventListener('click', () => sendMessage());
 
-        $('btn-header-websearch')?.addEventListener('click', () => {
-          const cur = String($('chat-input')?.value || '').trim();
-          sendMessage(cur || 'Ajj ki taja News ye hain — top latest updates batao');
-        });
-
-        $('btn-quick-share')?.addEventListener('click', async () => {
-          const chat = getActiveChat();
-          const lastAi = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
-          const txt = lastAi?.text || 'AXON AI Workspace';
-          if (navigator.share) {
-            try { await navigator.share({ title: 'AXON AI', text: txt }); return; } catch (e) {}
+        $('btn-send')?.addEventListener('click', () => {
+          if (state.isGenerating && generationAbort) {
+            generationAbort.abort();
+            return;
           }
-          try { await navigator.clipboard.writeText(txt); showToast('Copied to clipboard to share!'); } catch (e) {}
+          sendMessage();
         });
 
-        $('btn-quick-copy')?.addEventListener('click', async () => {
+        $('btn-voice-mic')?.addEventListener('click', toggleVoiceDictation);
+        $('btn-inline-videocall')?.addEventListener('click', startLiveVideoCall);
+
+        $('btn-quick-share')?.addEventListener('click', () => {
+          const chat = getActiveChat();
+          const txt = chat?.messages?.map(m => `${m.role.toUpperCase()}: ${m.text}`).join('\n\n') || '';
+          if (!txt) return showToast('Nothing to share yet.');
+          if (navigator.share) navigator.share({ title: chat.title || 'AXON AI Chat', text: txt }).catch(() => {});
+          else {
+            navigator.clipboard?.writeText(txt).catch(() => {});
+            showToast('Chat copied to clipboard for sharing');
+          }
+        });
+
+        $('btn-quick-copy')?.addEventListener('click', () => {
           const chat = getActiveChat();
           const lastAi = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
-          if (!lastAi?.text) return showToast('Nothing to copy yet.');
-          try { await navigator.clipboard.writeText(lastAi.text); showToast('Copied last AI reply!'); } catch (e) {}
+          if (!lastAi?.text) return showToast('No AI reply to copy.');
+          navigator.clipboard?.writeText(lastAi.text).catch(() => {});
+          showToast('Last reply copied');
         });
 
         $('btn-quick-save')?.addEventListener('click', () => {
           const chat = getActiveChat();
           const lastAi = [...(chat?.messages || [])].reverse().find(m => m.role === 'assistant');
-          if (!lastAi?.text) return showToast('Nothing to save yet.');
-          saveLongTermMemory(lastAi.text.slice(0, 280), ['saved-reply']);
-          showToast('Saved to Long-Term Memory!');
+          if (!lastAi?.text) return showToast('Nothing to save.');
+          saveLongTermMemory(lastAi.text.slice(0, 260), ['saved-reply']);
+          showToast('Saved to Long-Term Memory');
         });
 
         $('btn-quick-regen')?.addEventListener('click', () => {
           const chat = getActiveChat();
           const lastUser = [...(chat?.messages || [])].reverse().find(m => m.role === 'user');
-          if (!lastUser?.text) return showToast('No previous prompt to regenerate.');
-          if (chat.messages.length && chat.messages[chat.messages.length - 1].role === 'assistant') {
+          if (!lastUser?.text) return showToast('Nothing to regenerate.');
+          if (chat.messages[chat.messages.length - 1]?.role === 'assistant') {
             chat.messages.pop();
           }
           sendMessage(lastUser.text, true);
         });
 
-        $('chat-messages')?.addEventListener('scroll', () => {
-          const scroller = $('chat-messages');
-          if (!scroller) return;
-          updateDownArrowVisibility();
-          if (scroller.scrollTop < lastObservedScrollTop - 2) {
-            if (!continuousScrollUpStartTime) continuousScrollUpStartTime = Date.now();
-            if (Date.now() - continuousScrollUpStartTime >= 1500) {
-              $('btn-fast-scroll-down')?.classList.remove('hidden');
-              clearTimeout(downArrowHideTimeout);
-              downArrowHideTimeout = setTimeout(() => {
-                continuousScrollUpStartTime = 0;
-                updateDownArrowVisibility();
-              }, 3500);
-            }
-          } else {
-            continuousScrollUpStartTime = 0;
-          }
-          lastObservedScrollTop = scroller.scrollTop;
-        });
-
+        $('chat-messages')?.addEventListener('scroll', updateDownArrowVisibility);
         $('btn-fast-scroll-down')?.addEventListener('click', scrollToBottomSmoothly);
 
-        $('chat-messages')?.addEventListener('click', async (e) => {
+        $('chat-messages')?.addEventListener('click', (e) => {
+          if (e.target.closest('#starter-open-studio-btn')) {
+            openStudioModal('image-gen');
+            return;
+          }
+
           const starter = e.target.closest('.starter-prompt');
-          if (starter) {
-            sendMessage(starter.dataset.prompt || starter.textContent.trim());
+          if (starter && starter.dataset.prompt) {
+            sendMessage(starter.dataset.prompt);
             return;
           }
 
-          const mediaEl = e.target.closest('.axon-clickable-media');
-          if (mediaEl) {
-            const type = mediaEl.dataset.fullscreenType || (mediaEl.tagName === 'VIDEO' ? 'video' : 'image');
-            const src = mediaEl.currentSrc || mediaEl.src;
-            const cap = mediaEl.dataset.fullscreenCaption || 'Media Preview';
-            if (src) openFullscreenMedia(src, type, cap);
+          const speakBtn = e.target.closest('.btn-speak-msg');
+          if (speakBtn) {
+            speakMessageById(speakBtn.dataset.msgId);
             return;
           }
 
-          const vidFsBtn = e.target.closest('.btn-open-video-fullscreen');
-          if (vidFsBtn) {
-            openFullscreenMedia(vidFsBtn.dataset.videoSrc, 'video', vidFsBtn.dataset.videoCap || 'Video');
+          const copyBtn = e.target.closest('.btn-copy-msg');
+          if (copyBtn) {
+            const row = copyBtn.closest('[id^="msg-row-"]');
+            const raw = row?.querySelector('.axon-ai-text-surface')?.dataset?.rawText || '';
+            navigator.clipboard?.writeText(raw).catch(() => {});
+            showToast('Copied!');
             return;
           }
 
-          const regenImgBtn = e.target.closest('.btn-regenerate-image');
-          if (regenImgBtn) {
-            const p = decodeURIComponent(regenImgBtn.dataset.imgPrompt || 'high quality image');
-            sendMessage(`Generate an image of ${p}`);
-            return;
-          }
-
-          const dlAutoBtn = e.target.closest('.btn-download-autofile');
-          if (dlAutoBtn) {
-            const fname = dlAutoBtn.dataset.fileName || 'axon-file.md';
-            const content = decodeURIComponent(dlAutoBtn.dataset.fileContent || '');
-            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fname;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast(`Downloaded ${fname}`);
-            return;
-          }
-
-          const copyAutoBtn = e.target.closest('.btn-copy-autofile');
-          if (copyAutoBtn) {
-            const content = decodeURIComponent(copyAutoBtn.dataset.fileContent || '');
-            try { await navigator.clipboard.writeText(content); showToast('Full file content copied!'); } catch (err) {}
+          const retryBtn = e.target.closest('.btn-retry-msg');
+          if (retryBtn) {
+            const chat = getActiveChat();
+            const lastUser = [...(chat?.messages || [])].reverse().find(m => m.role === 'user');
+            if (lastUser?.text) {
+              if (chat.messages[chat.messages.length - 1]?.role === 'assistant') chat.messages.pop();
+              sendMessage(lastUser.text, true);
+            }
             return;
           }
 
           const copyCodeBtn = e.target.closest('.btn-copy-code-block');
           if (copyCodeBtn) {
             const card = copyCodeBtn.closest('.axon-code-card');
-            const rows = card?.querySelectorAll('.table-row');
-            const codeText = rows ? Array.from(rows).map(r => r.children[1]?.textContent || '').join('\n') : '';
-            try { await navigator.clipboard.writeText(codeText); showToast('Code copied!'); } catch (err) {}
+            const codeText = card?.querySelector('pre')?.innerText || '';
+            navigator.clipboard?.writeText(codeText).catch(() => {});
+            showToast('Code copied');
             return;
           }
 
           const dlCodeBtn = e.target.closest('.btn-download-code-block');
           if (dlCodeBtn) {
             const card = dlCodeBtn.closest('.axon-code-card');
-            const rows = card?.querySelectorAll('.table-row');
-            const codeText = rows ? Array.from(rows).map(r => r.children[1]?.textContent || '').join('\n') : '';
+            const codeText = card?.querySelector('pre')?.innerText || '';
             const blob = new Blob([codeText], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -5125,202 +4929,191 @@ IMPORTANT RULES:
             a.download = `axon-code-${Date.now()}.txt`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Code file downloaded!');
             return;
           }
 
-          const copyMsgBtn = e.target.closest('.btn-copy-msg');
-          if (copyMsgBtn) {
-            const row = copyMsgBtn.closest('[data-msg-id]');
-            const msgId = row?.dataset.msgId;
-            const m = getActiveChat()?.messages.find(x => x.id === msgId);
-            if (m?.text) {
-              try { await navigator.clipboard.writeText(m.text); showToast('Copied!'); } catch (err) {}
-            }
+          const regenImgBtn = e.target.closest('.btn-regenerate-image');
+          if (regenImgBtn) {
+            const p = decodeURIComponent(regenImgBtn.dataset.imgPrompt || '');
+            if (p) sendMessage(`Generate image: ${p}`);
             return;
           }
 
-          const speakMsgBtn = e.target.closest('.btn-speak-msg');
-          if (speakMsgBtn) {
-            const msgId = speakMsgBtn.dataset.msgId;
-            const m = getActiveChat()?.messages.find(x => x.id === msgId);
-            if (m?.text) speakMessageWithElevenLabs(m.text, msgId);
+          const dlAutoBtn = e.target.closest('.btn-download-autofile');
+          if (dlAutoBtn) {
+            const fName = dlAutoBtn.dataset.fileName || 'axon-response.txt';
+            const content = decodeURIComponent(dlAutoBtn.dataset.fileContent || '');
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fName;
+            a.click();
+            URL.revokeObjectURL(url);
             return;
           }
 
-          const retryMsgBtn = e.target.closest('.btn-retry-msg');
-          if (retryMsgBtn) {
-            const chat = getActiveChat();
-            const lastUser = [...(chat?.messages || [])].reverse().find(m => m.role === 'user');
-            if (lastUser?.text) {
-              if (chat.messages.length && chat.messages[chat.messages.length - 1].role === 'assistant') {
-                chat.messages.pop();
-              }
-              sendMessage(lastUser.text, true);
-            }
+          const cpAutoBtn = e.target.closest('.btn-copy-autofile');
+          if (cpAutoBtn) {
+            const content = decodeURIComponent(cpAutoBtn.dataset.fileContent || '');
+            navigator.clipboard?.writeText(content).catch(() => {});
+            showToast('Full text copied');
+            return;
+          }
+
+          const openVidFsBtn = e.target.closest('.btn-open-video-fullscreen');
+          if (openVidFsBtn) {
+            openFullscreenMedia(openVidFsBtn.dataset.videoSrc, 'video', openVidFsBtn.dataset.videoCap);
+            return;
+          }
+
+          const mediaEl = e.target.closest('.axon-clickable-media');
+          if (mediaEl) {
+            const src = mediaEl.currentSrc || mediaEl.src;
+            if (src) openFullscreenMedia(src, mediaEl.dataset.fullscreenType || 'image', mediaEl.dataset.fullscreenCaption || 'Media');
           }
         });
+
+        $('btn-el-pause-resume')?.addEventListener('click', togglePauseResumeSpeech);
+        $('btn-el-stop')?.addEventListener('click', stopAllSpeech);
 
         $('btn-close-fullscreen-media')?.addEventListener('click', closeFullscreenMedia);
         $('fullscreen-media-modal')?.addEventListener('click', (e) => {
-          if (e.target.id === 'fullscreen-media-modal') closeFullscreenMedia();
+          if (e.target === $('fullscreen-media-modal')) closeFullscreenMedia();
         });
 
-        $('sidebar-chat-list')?.addEventListener('click', (e) => {
-          const optBtn = e.target.closest('.btn-chat-options');
-          if (optBtn) {
-            e.stopPropagation();
-            const chatId = optBtn.dataset.chatId;
-            state.contextMenuChatId = chatId;
-            const chatObj = state.chats.find(c => c.id === chatId);
-            if ($('ctx-pin-title')) $('ctx-pin-title').textContent = chatObj?.pinned ? 'Unpin Chat' : 'Pin Chat';
-            const menu = $('chat-context-menu');
-            const rect = optBtn.getBoundingClientRect();
-            if (menu) {
-              menu.style.top = Math.min(rect.bottom + 4, window.innerHeight - 230) + 'px';
-              menu.style.left = Math.min(rect.left - 180, window.innerWidth - 270) + 'px';
-              menu.classList.remove('hidden');
-            }
-            return;
+        $('btn-close-studio')?.addEventListener('click', closeStudioModal);
+        document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchStudioTab(btn.dataset.studioTab));
+        });
+        document.querySelectorAll('.vfx-preset-chip').forEach(ch => {
+          ch.addEventListener('click', () => {
+            const ta = $('studio-imggen-prompt');
+            if (ta) ta.value = `${ta.value ? ta.value + ', ' : ''}${ch.dataset.vfxChip}`;
+          });
+        });
+        document.querySelectorAll('.photo-preset-chip').forEach(ch => {
+          ch.addEventListener('click', () => {
+            const ta = $('studio-photo-prompt');
+            if (ta) ta.value = ch.dataset.photoPreset;
+          });
+        });
+        $('studio-photo-file')?.addEventListener('change', async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          studioPhotoDataUrl = await readFileAsDataUrl(f);
+          if ($('studio-photo-filename')) $('studio-photo-filename').textContent = f.name;
+          const prev = $('studio-photo-preview');
+          if (prev) {
+            prev.src = studioPhotoDataUrl;
+            prev.classList.remove('hidden');
           }
-
-          const item = e.target.closest('.select-chat-item');
-          if (item) {
-            state.activeChatId = item.dataset.chatId;
-            saveState();
-            renderSidebarChats();
-            switchView('chat');
-          }
         });
-
-        $('chat-context-menu')?.addEventListener('click', (e) => {
-          const actBtn = e.target.closest('[data-chat-action]');
-          if (!actBtn || !state.contextMenuChatId) return;
-          const action = actBtn.dataset.chatAction;
-          const chatObj = state.chats.find(c => c.id === state.contextMenuChatId);
-          $('chat-context-menu')?.classList.add('hidden');
-          if (!chatObj) return;
-
-          if (action === 'pin') {
-            chatObj.pinned = !chatObj.pinned;
-          } else if (action === 'rename') {
-            const nextTitle = window.prompt('Enter new chat name:', chatObj.title || 'New Chat');
-            if (nextTitle && nextTitle.trim()) chatObj.title = nextTitle.trim();
-          } else if (action === 'archive') {
-            chatObj.archived = true;
-            if (state.activeChatId === chatObj.id) state.activeChatId = null;
-          } else if (action === 'delete') {
-            state.chats = state.chats.filter(c => c.id !== chatObj.id);
-            if (state.activeChatId === chatObj.id) state.activeChatId = null;
-          }
-          saveState();
-          renderSidebarChats();
-          renderMessages(false);
+        $('studio-video-file')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          studioVideoFile = f || null;
+          if ($('studio-video-filename')) $('studio-video-filename').textContent = f ? f.name : 'No video selected';
         });
-
-        $('tab-signin')?.addEventListener('click', () => {
-          state.authMode = 'signin';
-          $('tab-signin').className = 'active-auth-tab py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#1c263b] text-white shadow transition';
-          $('tab-signup').className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
-          $('name-field-wrap')?.classList.add('hidden');
-          if ($('btn-auth-submit')) $('btn-auth-submit').textContent = 'Sign In to AXON AI';
-          $('auth-error')?.classList.add('hidden');
+        $('btn-run-studio-imggen')?.addEventListener('click', () => {
+          const p = String($('studio-imggen-prompt')?.value || '').trim();
+          if (!p) return showToast('Enter an image description first.');
+          closeStudioModal();
+          sendMessage(`Generate image: ${p}`);
         });
-
-        $('tab-signup')?.addEventListener('click', () => {
-          state.authMode = 'signup';
-          $('tab-signup').className = 'active-auth-tab py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#1c263b] text-white shadow transition';
-          $('tab-signin').className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
-          $('name-field-wrap')?.classList.remove('hidden');
-          if ($('btn-auth-submit')) $('btn-auth-submit').textContent = 'Create AXON AI Account';
-          $('auth-error')?.classList.add('hidden');
+        $('btn-run-studio-photoedit')?.addEventListener('click', () => {
+          const p = String($('studio-photo-prompt')?.value || '').trim();
+          if (!studioPhotoDataUrl) return showToast('Please choose an image first.');
+          if (!p) return showToast('Enter edit instructions first.');
+          state.pendingAttachment = { type: 'image', name: 'studio-edit.png', size: 'Studio Image', dataUrl: studioPhotoDataUrl };
+          showAttachmentPreview();
+          closeStudioModal();
+          sendMessage(p);
         });
-
-        $('btn-toggle-pw')?.addEventListener('click', () => {
-          const pw = $('auth-password');
-          if (pw) pw.type = pw.type === 'password' ? 'text' : 'password';
-        });
-
-        $('btn-forgot-pw')?.addEventListener('click', async () => {
-          const email = String($('auth-email')?.value || '').trim();
-          if (!email) return showAuthError('Please enter your email address first.');
-          if (firebaseReady && firebaseAuth) {
+        $('btn-run-video-gen')?.addEventListener('click', async () => {
+          const p = String($('studio-video-prompt')?.value || '').trim();
+          if (!p) return showToast('Enter a video prompt first.');
+          let baseFrame = '';
+          if (studioVideoFile) {
             try {
-              await firebaseAuth.sendPasswordResetEmail(email);
-              showToast(`Password reset link sent to ${email}`);
-            } catch (err) {
-              showAuthError(err?.message || 'Could not send reset email.');
+              const extracted = await extractFramesAcrossVideoFile(studioVideoFile, 2);
+              baseFrame = extracted[0]?.dataUrl || '';
+            } catch (e) {}
+          }
+          closeStudioModal();
+          if (baseFrame) {
+            state.pendingAttachment = { type: 'image', name: studioVideoFile.name, size: 'Video Frame', dataUrl: baseFrame };
+            showAttachmentPreview();
+          }
+          sendMessage(`Generate video: ${p}`);
+        });
+        $('btn-run-video-analyze')?.addEventListener('click', async () => {
+          const p = String($('studio-video-prompt')?.value || '').trim() || 'Analyze this video in detail.';
+          if (!studioVideoFile) return showToast('Select a video clip first.');
+          try {
+            const { frames } = await extractFramesAcrossVideoFile(studioVideoFile, 4);
+            closeStudioModal();
+            if (frames[0]?.dataUrl) {
+              state.pendingAttachment = { type: 'image', name: studioVideoFile.name, size: 'Video Keyframe', dataUrl: frames[0].dataUrl };
+              showAttachmentPreview();
             }
-          } else {
-            showToast(`Reset link prepared for ${email}`);
+            sendMessage(`${p} (Video: ${studioVideoFile.name})`);
+          } catch (err) {
+            showToast(err.message || 'Could not read video frames.');
           }
         });
 
-        $('auth-form')?.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          $('auth-error')?.classList.add('hidden');
-          const nameInp = String($('auth-name')?.value || '').trim();
-          const emailInp = String($('auth-email')?.value || '').trim();
-          const pwInp = String($('auth-password')?.value || '').trim();
+        $('btn-camera-flip-main')?.addEventListener('click', () => {
+          liveCameraFacingMode = liveCameraFacingMode === 'environment' ? 'user' : 'environment';
+          openLiveCameraModal();
+        });
+        $('btn-camera-capture')?.addEventListener('click', captureFromLiveCameraModal);
+        $('btn-close-camera')?.addEventListener('click', closeLiveCameraModal);
 
-          if (!emailInp || !emailInp.includes('@')) return showAuthError('Please enter a valid email address.');
-          if (!pwInp || pwInp.length < 4) return showAuthError('Please enter a valid password (at least 4 characters).');
+        $('btn-call-mute')?.addEventListener('click', () => {
+          callMicMuted = !callMicMuted;
+          if (callStream) {
+            callStream.getAudioTracks().forEach(t => { t.enabled = !callMicMuted; });
+          }
+          if ($('call-audio-track-badge')) {
+            $('call-audio-track-badge').textContent = callMicMuted ? 'Mic Muted' : 'Mic Live';
+          }
+          showToast(callMicMuted ? 'Microphone muted' : 'Microphone unmuted');
+        });
 
-          if (firebaseReady && firebaseAuth) {
+        $('btn-call-flip')?.addEventListener('click', async () => {
+          callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
+          if ($('call-camera-mode-badge')) {
+            $('call-camera-mode-badge').textContent = callFacingMode === 'user' ? 'Front Camera' : 'Back Camera';
+          }
+          if (callStream) {
+            callStream.getVideoTracks().forEach(t => t.stop());
             try {
-              demoSession = false;
-              if (state.authMode === 'signup') {
-                const cred = await firebaseAuth.createUserWithEmailAndPassword(emailInp, pwInp);
-                if (nameInp && cred.user) await cred.user.updateProfile({ displayName: nameInp });
-                completeLogin(nameInp || emailInp.split('@')[0], emailInp, '', cred.user?.uid || '');
-              } else {
-                const cred = await firebaseAuth.signInWithEmailAndPassword(emailInp, pwInp);
-                completeLogin(cred.user?.displayName || nameInp || emailInp.split('@')[0], emailInp, cred.user?.photoURL || '', cred.user?.uid || '');
+              const nextVidStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: callFacingMode }, audio: false });
+              const nextTrack = nextVidStream.getVideoTracks()[0];
+              if (nextTrack) {
+                callStream.addTrack(nextTrack);
+                if ($('call-pip-video')) $('call-pip-video').srcObject = callStream;
               }
-              return;
-            } catch (err) {
-              return showAuthError(err?.message || 'Authentication failed.');
-            }
-          }
-
-          demoSession = true;
-          completeLogin(nameInp || emailInp.split('@')[0], emailInp, '', '');
-        });
-
-        $('btn-google-login')?.addEventListener('click', () => {
-          if (firebaseReady && firebaseAuth) {
-            triggerGoogleSignInFlow();
-          } else {
-            $('google-picker-modal')?.classList.remove('hidden');
+            } catch (e) {}
           }
         });
-        $('btn-close-google-picker')?.addEventListener('click', () => $('google-picker-modal')?.classList.add('hidden'));
-        $('btn-firebase-google-auth')?.addEventListener('click', triggerGoogleSignInFlow);
 
-        $('btn-guest-login')?.addEventListener('click', () => {
-          demoSession = true;
-          completeLogin('AXON Demo User', 'demo@axon.ai', '', '');
-        });
-
-        $('btn-logout')?.addEventListener('click', async () => {
-          stopElevenLabsSpeech();
-          stopLiveScreenVision();
-          endLiveVideoCall();
+        $('btn-call-voices')?.addEventListener('click', () => {
+          const idx = VOICE_CHANGER_PRESETS.findIndex(v => v.id === state.settings.voiceChangerId);
+          const next = VOICE_CHANGER_PRESETS[(idx + 1) % VOICE_CHANGER_PRESETS.length];
+          state.settings.voiceChangerId = next.id;
           saveState();
-          demoSession = false;
-          if (firebaseReady && firebaseAuth && firebaseAuth.currentUser) {
-            try { await firebaseAuth.signOut(); } catch (e) {}
-          }
-          state.user = null;
-          $('app-screen')?.classList.add('hidden');
-          $('login-screen')?.classList.remove('hidden');
+          updateVoiceChangerBadge();
+          showToast(`Switched voice to ${next.name}`);
         });
+
+        $('btn-end-call')?.addEventListener('click', endLiveVideoCall);
       }
 
       document.addEventListener('DOMContentLoaded', () => {
         bindEvents();
         initializeFirebaseAuth();
-        setTimeout(dismissSplashToLogin, 1550);
+        autoResizeComposer();
       });
     })();
   </script>
