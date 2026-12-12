@@ -1193,17 +1193,28 @@ function cleanCommonsText(value) {
     .slice(0, 180);
 }
 
+function cleanCommonsTitle(rawTitle) {
+  const cleaned = String(rawTitle || "")
+    .replace(/^File:/i, "")
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 140);
+  return cleaned || "Wikimedia Commons Image";
+}
+
 async function getAutomaticTopicImages(userMessage, assistantReply, apiKey) {
   try {
-    const combinedText = `${userMessage} ${assistantReply}`;
+    if (!apiKey) return [];
+    const combinedText = `${String(userMessage || "")} ${String(assistantReply || "")}`;
 
-    // Avoid an extra AI request for ordinary chat.
+    // Skip extra model calls for ordinary chat, greetings, coding, math, or translations.
     const visualTopicPattern =
-      /black hole|white hole|planet|solar system|galaxy|space|star|moon|sun|earth|animal|bird|fish|tree|flower|plant|dinosaur|volcano|mountain|ocean|river|landmark|monument|fort|ancient|historical|history|physics|chemistry|biology|photosynthesis|gravity|eclipse|rainbow|water cycle|atom|cell|prithvi|suraj|chand|ped|pahad|jaanwar|antariksh/i;
+      /\b(black hole|white hole|planet|solar system|galaxy|space|star|moon|sun|earth|animal|bird|fish|tree|flower|plant|dinosaur|volcano|mountain|ocean|river|landmark|monument|fort|ancient|historical|history|physics|chemistry|biology|photosynthesis|gravity|eclipse|rainbow|water cycle|atom|cell|prithvi|suraj|chand|ped|pahad|jaanwar|antariksh)\b/i;
 
     if (!visualTopicPattern.test(combinedText)) return [];
 
-    // Let Groq decide whether images genuinely help.
+    // Let Groq decide whether real reference photos genuinely help.
     const decision = await callGroqChat(
       apiKey,
       [
@@ -1255,18 +1266,19 @@ AI answer: ${String(assistantReply).slice(0, 1800)}`
       gsrnamespace: "6",
       gsrlimit: "3",
       prop: "imageinfo",
-      iiprop: "url|extmetadata",
+      iiprop: "url|extmetadata|mime",
       iiurlwidth: "720"
     });
 
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `https://commons.wikimedia.org/w/api.php?${params.toString()}`,
       {
+        method: "GET",
         headers: {
           "User-Agent": "AXON-AI/1.0 (Wikimedia Commons topic image search)"
-        },
-        signal: AbortSignal.timeout(10000)
-      }
+        }
+      },
+      10000
     );
 
     if (!response.ok) return [];
@@ -1276,28 +1288,37 @@ AI answer: ${String(assistantReply).slice(0, 1800)}`
 
     return pages
       .map((page) => {
-        const info = page.imageinfo?.[0];
+        const info = page?.imageinfo?.[0];
         if (!info) return null;
 
-        const license = cleanCommonsText(
-          info.extmetadata?.LicenseShortName
-        );
+        const mime = String(info.mime || "").toLowerCase();
+        if (mime && !mime.startsWith("image/")) return null;
 
+        const license = cleanCommonsText(info.extmetadata?.LicenseShortName);
         // Only display images with identifiable license information.
         if (!license) return null;
 
+        const imageUrl = info.thumburl || info.url || "";
+        const pageUrl = info.descriptionurl || "";
+        if (!imageUrl || !pageUrl || !isSafeExternalUrl(imageUrl) || !isSafeExternalUrl(pageUrl)) {
+          return null;
+        }
+
+        const rawLicenseUrl = cleanCommonsText(info.extmetadata?.LicenseUrl);
+        const safeLicenseUrl =
+          rawLicenseUrl && isSafeExternalUrl(rawLicenseUrl) ? rawLicenseUrl : "";
+
         return {
-          title: page.title || "Wikimedia image",
-          imageUrl: info.thumburl || info.url || "",
-          pageUrl: info.descriptionurl || "",
+          title: cleanCommonsTitle(page.title),
+          imageUrl,
+          pageUrl,
           author: cleanCommonsText(info.extmetadata?.Artist) || "Author not listed",
           license,
-          licenseUrl: cleanCommonsText(info.extmetadata?.LicenseUrl)
+          licenseUrl: safeLicenseUrl
         };
       })
-      .filter((item) => item && item.imageUrl && item.pageUrl)
+      .filter(Boolean)
       .slice(0, 3);
-
   } catch (error) {
     console.warn(
       "[AXON-AI] Topic image search skipped:",
@@ -3305,9 +3326,19 @@ If asked what Ms means, reply: "Ms matlab Maharaj Singh."
       autoExtractAndSaveMemory(authenticatedUser.uid, message.trim(), userMemories).catch(() => {});
     }
 
+    const replyText = chatResult.reply || "Kuch response nahi aaya. Ek baar phir puchna.";
+
+    let topicImages = [];
+    try {
+      topicImages = await getAutomaticTopicImages(message.trim(), replyText, apiKey);
+    } catch {
+      topicImages = [];
+    }
+
     return res.json({
-      reply: chatResult.reply || "Kuch response nahi aaya. Ek baar phir puchna.",
-      sources: searchSources.length > 0 ? searchSources : undefined
+      reply: replyText,
+      sources: searchSources.length > 0 ? searchSources : undefined,
+      topicImages: Array.isArray(topicImages) && topicImages.length > 0 ? topicImages : undefined
     });
   } catch (error) {
     console.error("[AXON-AI] CHAT ROUTE ERROR:", error?.message || error);
