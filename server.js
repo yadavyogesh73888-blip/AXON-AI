@@ -1181,6 +1181,132 @@ async function searchGoogleNewsRss(query, maxResults = 6, timeoutMs = 10000) {
   return items;
 }
 
+// ==================== AUTOMATIC WIKIMEDIA TOPIC IMAGE SEARCH ====================
+
+function cleanCommonsText(value) {
+  return String(value?.value || value || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 180);
+}
+
+async function getAutomaticTopicImages(userMessage, assistantReply, apiKey) {
+  try {
+    const combinedText = `${userMessage} ${assistantReply}`;
+
+    // Avoid an extra AI request for ordinary chat.
+    const visualTopicPattern =
+      /black hole|white hole|planet|solar system|galaxy|space|star|moon|sun|earth|animal|bird|fish|tree|flower|plant|dinosaur|volcano|mountain|ocean|river|landmark|monument|fort|ancient|historical|history|physics|chemistry|biology|photosynthesis|gravity|eclipse|rainbow|water cycle|atom|cell|prithvi|suraj|chand|ped|pahad|jaanwar|antariksh/i;
+
+    if (!visualTopicPattern.test(combinedText)) return [];
+
+    // Let Groq decide whether images genuinely help.
+    const decision = await callGroqChat(
+      apiKey,
+      [
+        {
+          role: "system",
+          content: `You decide whether real reference photos would materially
+help explain a topic. Do not request images for greetings, ordinary chat,
+coding, translations, calculations, or topics where images add no value.
+
+Return ONLY valid JSON:
+{"showImages":true,"query":"short English Wikimedia search query"}
+
+If images are not useful:
+{"showImages":false,"query":""}
+
+Never request generated artwork. Search for real educational,
+scientific, nature, historical or place photographs.`
+        },
+        {
+          role: "user",
+          content: `User question: ${String(userMessage).slice(0, 1000)}
+AI answer: ${String(assistantReply).slice(0, 1800)}`
+        }
+      ],
+      {
+        model: CHAT_MODEL,
+        maxTokens: 120,
+        temperature: 0.1,
+        timeoutMs: 12000
+      }
+    );
+
+    if (!decision.ok || !decision.reply) return [];
+
+    const jsonText = decision.reply.match(/\{[\s\S]*\}/)?.[0];
+    if (!jsonText) return [];
+
+    const choice = JSON.parse(jsonText);
+    if (!choice.showImages || typeof choice.query !== "string") return [];
+
+    const query = choice.query.trim().slice(0, 140);
+    if (!query) return [];
+
+    const params = new URLSearchParams({
+      action: "query",
+      format: "json",
+      generator: "search",
+      gsrsearch: query,
+      gsrnamespace: "6",
+      gsrlimit: "3",
+      prop: "imageinfo",
+      iiprop: "url|extmetadata",
+      iiurlwidth: "720"
+    });
+
+    const response = await fetch(
+      `https://commons.wikimedia.org/w/api.php?${params.toString()}`,
+      {
+        headers: {
+          "User-Agent": "AXON-AI/1.0 (Wikimedia Commons topic image search)"
+        },
+        signal: AbortSignal.timeout(10000)
+      }
+    );
+
+    if (!response.ok) return [];
+
+    const data = await response.json();
+    const pages = Object.values(data?.query?.pages || {});
+
+    return pages
+      .map((page) => {
+        const info = page.imageinfo?.[0];
+        if (!info) return null;
+
+        const license = cleanCommonsText(
+          info.extmetadata?.LicenseShortName
+        );
+
+        // Only display images with identifiable license information.
+        if (!license) return null;
+
+        return {
+          title: page.title || "Wikimedia image",
+          imageUrl: info.thumburl || info.url || "",
+          pageUrl: info.descriptionurl || "",
+          author: cleanCommonsText(info.extmetadata?.Artist) || "Author not listed",
+          license,
+          licenseUrl: cleanCommonsText(info.extmetadata?.LicenseUrl)
+        };
+      })
+      .filter((item) => item && item.imageUrl && item.pageUrl)
+      .slice(0, 3);
+
+  } catch (error) {
+    console.warn(
+      "[AXON-AI] Topic image search skipped:",
+      error?.message || error
+    );
+    return [];
+  }
+}
+
 async function performLiveWebSearch(query, { newsMode = false, limit = 6 } = {}) {
   const cleanQuery = String(query || "").trim().slice(0, 300);
   if (!cleanQuery) return { ok: false, results: [], error: "Search query is empty." };
