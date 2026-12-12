@@ -15,15 +15,22 @@ try {
   console.warn("[AXON-AI] Warning: pdf-parse module not loaded:", err.message);
 }
 
-const GROQ_API_KEY = process.env."openai/gpt-oss-120b";
-const GROQ_API_KEY_VIDEO_CALL = process.env.GROQ_API_KEY_VIDEO_CALL || GROQ_API_KEY;
-const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
-
-// Cloudflare Environment Variables (sanitized against accidental whitespace/newlines)
+// Cloudflare & Env sanitization helpers
 function cleanEnvId(val) {
   if (typeof val !== "string") return "";
   return val.trim().replace(/^["']+|["']+$/g, "");
 }
+
+function sanitizeModel(val, fallback) {
+  if (typeof val !== "string") return fallback;
+  const cleaned = val.trim().replace(/^["']+|["']+$/g, "");
+  return cleaned || fallback;
+}
+
+const GROQ_API_KEY = cleanEnvId(process.env.GROQ_API_KEY);
+const GROQ_API_KEY_VIDEO_CALL =
+  cleanEnvId(process.env.GROQ_API_KEY_VIDEO_CALL) || GROQ_API_KEY;
+const ELEVENLABS_API_KEY = cleanEnvId(process.env.ELEVENLABS_API_KEY);
 
 const CF_IMG_ACC = cleanEnvId(process.env.CLOUDFLARE_ACCOUNT_ID_IMAGE_EDIT_MODEL);
 const CF_IMG_TOK = cleanEnvId(process.env.CLOUDFLARE_API_TOKEN_IMAGE_EDIT_MODEL);
@@ -107,12 +114,6 @@ if (!admin.apps.length) {
 }
 
 // ==================== MODEL & PROVIDER SETTINGS ====================
-function sanitizeModel(val, fallback) {
-  if (typeof val !== "string") return fallback;
-  const cleaned = val.trim().replace(/^["']+|["']+$/g, "");
-  return cleaned || fallback;
-}
-
 const CHAT_MODEL = sanitizeModel(process.env.GROQ_MODEL, "openai/gpt-oss-120b");
 const VISION_MODEL = sanitizeModel(process.env.GROQ_VISION_MODEL, "qwen/qwen3.8-27b");
 
@@ -861,7 +862,7 @@ async function handleElevenLabsTts(req, res) {
   try {
     const { text, voiceId, voice_id, model_id, output_format, gender, voice_settings } =
       req.body || {};
-    if (!ELEVENLABS_API_KEY || !ELEVENLABS_API_KEY.trim()) {
+    if (!ELEVENLABS_API_KEY) {
       return res.status(503).json({
         ok: false,
         error: "ELEVENLABS_API_KEY is not configured in Render environment variables."
@@ -907,7 +908,7 @@ async function handleElevenLabsTts(req, res) {
       {
         method: "POST",
         headers: {
-          "xi-api-key": ELEVENLABS_API_KEY.trim(),
+          "xi-api-key": ELEVENLABS_API_KEY,
           "Content-Type": "application/json",
           Accept: "audio/mpeg"
         },
@@ -1329,7 +1330,7 @@ async function handleSearchRequest(req, res) {
     }
 
     let summary = null;
-    if (summarize && GROQ_API_KEY && GROQ_API_KEY.trim()) {
+    if (summarize && GROQ_API_KEY) {
       const evidenceLines = searchOutcome.results
         .map(
           (r, idx) =>
@@ -2478,8 +2479,8 @@ app.get("/health", (req, res) => {
 
 // ==================== API HEALTH ====================
 app.get("/api/health", healthLimiter, async (req, res) => {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey || !apiKey.trim()) {
+  const apiKey = GROQ_API_KEY;
+  if (!apiKey) {
     return res.status(503).json({
       status: "failed",
       server: "online",
@@ -2531,8 +2532,8 @@ app.post(
   createFlexibleMediaParser("35mb", 25 * 1024 * 1024),
   async (req, res) => {
     const { prompt, question: rawQuestion, editMode, frames, videoName } = req.body || {};
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey || !apiKey.trim()) {
+    const apiKey = GROQ_API_KEY;
+    if (!apiKey) {
       return res.status(503).json({ ok: false, error: "AI service is not configured." });
     }
 
@@ -2603,8 +2604,8 @@ app.post(
   createFlexibleMediaParser("15mb", 12 * 1024 * 1024),
   async (req, res) => {
     const { prompt, style } = req.body || {};
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey || !apiKey.trim()) {
+    const apiKey = GROQ_API_KEY;
+    if (!apiKey) {
       return res.status(503).json({ ok: false, error: "AI service is not configured." });
     }
 
@@ -2649,8 +2650,8 @@ app.post(
   express.json({ limit: "35mb" }),
   async (req, res) => {
     const { frames, prompt, videoName } = req.body || {};
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey || !apiKey.trim()) {
+    const apiKey = GROQ_API_KEY;
+    if (!apiKey) {
       return res.status(503).json({ ok: false, error: "AI service is not configured." });
     }
     if (!Array.isArray(frames) || !frames.length) {
@@ -2749,7 +2750,7 @@ async function fetchUserMemories(firebaseUid, limit = 50) {
 
 async function autoExtractAndSaveMemory(firebaseUid, userMessage, existingMemories = []) {
   try {
-    if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) return;
+    if (!GROQ_API_KEY) return;
     if (!firebaseUid || typeof userMessage !== "string") return;
     const trimmed = userMessage.trim();
     if (trimmed.length < 12 || trimmed.length > 3000) return;
@@ -2915,7 +2916,7 @@ app.post("/api/code", optionalAuth, codeLimiter, async (req, res) => {
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({ ok: false, error: "Coding prompt is required." });
     }
-    if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
+    if (!GROQ_API_KEY) {
       return res.status(503).json({ ok: false, error: "GROQ_API_KEY is not configured." });
     }
 
@@ -2980,7 +2981,7 @@ app.post("/api/code-assistant", requireAuth, codeLimiter, async (req, res) => {
         .status(400)
         .json({ ok: false, error: `Source code is required for action '${action}'.` });
     }
-    if (!GROQ_API_KEY || !GROQ_API_KEY.trim()) {
+    if (!GROQ_API_KEY) {
       return res.status(503).json({ ok: false, error: "AI service is not configured." });
     }
 
@@ -3240,7 +3241,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     }
 
     const apiKey = GROQ_API_KEY;
-    if (!apiKey || !apiKey.trim()) {
+    if (!apiKey) {
       return res.status(503).json({ reply: "AI service configure nahi hui hai." });
     }
 
@@ -3426,8 +3427,6 @@ function shutdown(signal) {
   setTimeout(() => process.exit(1), 8000).unref();
 }
 
-process.on("SIGTERM", () => shutdown("SIGTERM"));
-process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
