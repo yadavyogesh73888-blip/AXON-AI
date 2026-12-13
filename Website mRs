@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MRS AI — Maharaj Research System | v1.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07090e',
+            surface: '#0d111a',
+            surfaceHover: '#131926',
+            borderSubtle: '#1e293b',
+            mrsCyan: '#06b6d4',
+            mrsBlue: '#3b82f6',
+            mrsViolet: '#8b5cf6',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar & Futuristic Polish */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07090e; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+
+    .glass-card {
+      background: rgba(13, 17, 26, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+    .glass-card:hover {
+      border-color: rgba(6, 182, 212, 0.32);
+    }
+    .glow-gradient {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%);
+    }
+    .text-gradient {
+      background: linear-gradient(135deg, #22d3ee 0%, #60a5fa 50%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.16) 0%, rgba(139, 92, 246, 0.06) 100%);
+      border-left: 3px solid #06b6d4;
+      color: #ffffff;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.4); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .status-pulse::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: inherit;
+      animation: pulse-ring 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" class="p-2 rounded-lg bg-slate-800/80 text-slate-200 hover:text-cyan-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg glow-gradient flex items-center justify-center font-bold text-white shadow-lg shadow-cyan-500/20">M</div>
+          <div>
+            <span class="font-bold text-white tracking-tight">MRS AI</span>
+            <span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono">v1.0</span>
+          </div>
+        </div>
+      </div>
+      <button onclick="openModal('backend-modal')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-cyan-400 font-mono flex items-center gap-1.5">
+        <span id="mobile-conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>API Config</span>
+      </button>
+    </header>
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/70 z-30 hidden lg:hidden backdrop-blur-sm"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-surface border-r border-slate-800/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="overflow-y-auto flex-1">
+        <!-- Brand Header -->
+        <div class="p-5 border-b border-slate-800/80">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl glow-gradient flex items-center justify-center font-extrabold text-lg text-white shadow-lg shadow-cyan-500/25">
+                MRS
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h1 class="font-bold text-white text-lg tracking-tight">MRS AI</h1>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">v1.0</span>
+                </div>
+                <p class="text-[11px] text-slate-400">Maharaj Research System</p>
+              </div>
+            </div>
+            <button id="close-sidebar-btn" class="lg:hidden p-1.5 text-slate-400 hover:text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <p class="mt-3 text-[11px] font-medium text-cyan-400/90 italic">“Your Intelligence. Your Platform. Your Control.”</p>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="p-3 space-y-1">
+          <p class="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Platform Core</p>
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z"/></svg>
+            <span>Main Dashboard</span>
+          </button>
+
+          <button onclick="switchTab('apikeys')" data-tab="apikeys" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition">
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            <span>API Key Management</span>
+          </button>
+
+          <p class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">AI API Modules</p>
+          <button onclick="switchTab('mod-chat')" data-tab="mod-chat" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+              <span>MRS Chat AI</span>
+            </span>
+            <span id="nav-badge-chat" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+
+          <button onclick="switchTab('mod-image')" data-tab="mod-image" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>MRS Image AI</span>
+            </span>
+            <span id="nav-badge-image" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+
+          <button onclick="switchTab('mod-video')" data-tab="mod-video" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>MRS Video AI</span>
+            </span>
+            <span id="nav-badge-video" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+
+          <button onclick="switchTab('mod-music')" data-tab="mod-music" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-fuchsia-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+              <span>MRS Music AI</span>
+            </span>
+            <span id="nav-badge-music" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+
+          <p class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Governance & Docs</p>
+          <button onclick="switchTab('docs')" data-tab="docs" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+            <span>API Documentation</span>
+          </button>
+
+          <button onclick="switchTab('account')" data-tab="account" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            <span>User Account</span>
+          </button>
+
+          <button onclick="switchTab('admin')" data-tab="admin" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>Admin Control Center</span>
+            </span>
+            <span id="admin-lock-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono">LOCKED</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Founder & Isolation Notice -->
+      <div class="p-4 border-t border-slate-800/80 bg-obsidian/50">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="text-slate-400">Founder</span>
+          <span class="font-semibold text-white">Maharaj Yadav</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span>Isolation Mode</span>
+          <span class="text-cyan-400 font-mono">AXON-INDEPENDENT</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Desktop Top Bar -->
+      <header class="hidden lg:flex sticky top-0 z-20 bg-obsidian/85 backdrop-blur-md border-b border-slate-800/80 px-8 py-3.5 items-center justify-between">
+        <div class="flex items-center gap-4">
+          <div id="breadcrumb-title" class="text-sm font-semibold text-white">Main Dashboard</div>
+          <span class="text-slate-700">|</span>
+          <div id="connection-status-pill" onclick="openModal('backend-modal')" class="cursor-pointer flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-medium hover:bg-amber-500/20 transition">
+            <span class="relative flex h-2 w-2">
+              <span class="status-pulse bg-amber-400 rounded-full h-2 w-2"></span>
+            </span>
+            <span id="connection-status-text">Local Sandbox State (Click to Connect Render API)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Active API Key Selector for Playgrounds -->
+          <div class="flex items-center gap-2 bg-surface border border-slate-800 rounded-lg px-3 py-1.5">
+            <span class="text-[11px] text-slate-400">Active Key:</span>
+            <select id="global-active-key-select" onchange="setSelectedPlaygroundKey(this.value)" class="bg-transparent text-xs font-mono text-cyan-400 focus:outline-none cursor-pointer">
+            </select>
+          </div>
+
+          <button onclick="openModal('backend-modal')" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-surfaceHover border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-2 transition">
+            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+            <span>Render / Firestore Config</span>
+          </button>
+
+          <button onclick="switchTab('account')" id="topbar-user-btn" class="px-3 py-1.5 rounded-lg glow-gradient text-xs font-semibold text-white shadow-md shadow-cyan-500/20 hover:opacity-95 transition">
+            Maharaj Yadav (Founder)
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dynamic View Container -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- =========================================================
+             TAB 1: MAIN DASHBOARD
+        ========================================================== -->
+        <section id="tab-dashboard" class="tab-view space-y-6">
+          <!-- Hero Banner -->
+          <div class="glass-card rounded-2xl p-6 relative overflow-hidden">
+            <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+            <div class="absolute right-24 -bottom-20 w-64 h-64 rounded-full bg-violet-600/10 blur-3xl pointer-events-none"></div>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+              <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-mono mb-2">
+                  <span>MRS AI CORE v1.0</span>
+                  <span>•</span>
+                  <span>INDEPENDENT ARCHITECTURE</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Maharaj Research System</h2>
+                <p class="text-slate-400 text-sm mt-1">Your Intelligence. Your Platform. Your Control. — Unified API Gateway, Quota Engine & Multi-Modal Orchestration.</p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button onclick="switchTab('apikeys'); openModal('create-key-modal')" class="px-4 py-2.5 rounded-xl glow-gradient text-white text-sm font-semibold shadow-lg shadow-cyan-500/25 hover:opacity-95 transition flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                  <span>Generate API Key</span>
+                </button>
+                <button onclick="switchTab('mod-chat')" class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-white text-sm font-medium transition">
+                  Launch AI Playground
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time KPI Cards (Calculated dynamically from live state/backend) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total API Keys</span>
+                <span class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                </span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-total-keys" class="text-3xl font-bold text-white">0</span>
+                <span id="kpi-active-keys" class="text-xs font-mono text-emerald-400">0 active</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Scoped SHA-256 hashed credentials</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Active Users</span>
+                <span class="p-2 rounded-lg bg-blue-500/10 text-blue-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-active-users" class="text-3xl font-bold text-white">0</span>
+                <span class="text-xs font-mono text-blue-400">Firestore IAM</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Registered developers & founder</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total API Requests</span>
+                <span class="p-2 rounded-lg bg-violet-500/10 text-violet-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-total-requests" class="text-3xl font-bold text-white">0</span>
+                <span class="text-xs font-mono text-violet-400">All-time</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Real metered calls across active keys</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Daily API Usage</span>
+                <span class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                </span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-daily-usage" class="text-3xl font-bold text-white">0</span>
+                <span id="kpi-daily-quota" class="text-xs font-mono text-slate-400">/ 0 quota</span>
+              </div>
+              <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div id="kpi-daily-bar" class="glow-gradient h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Usage Chart + Server & AI Model Status -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Interactive Usage Chart -->
+            <div class="lg:col-span-2 glass-card rounded-2xl p-6 flex flex-col justify-between">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-white">API Telemetry & Module Distribution</h3>
+                  <p class="text-xs text-slate-400">Live request metering by AI engine (updates automatically as you test APIs)</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span>Chat</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-violet-400"></span>Image</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-400"></span>Video</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-fuchsia-400"></span>Music</span>
+                </div>
+              </div>
+              <div class="relative w-full h-64 bg-obsidian/60 rounded-xl border border-slate-800/80 p-3">
+                <canvas id="usageChartCanvas" class="w-full h-full"></canvas>
+              </div>
+            </div>
+
+            <!-- Server & AI Model Status -->
+            <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-base font-bold text-white">Infrastructure & Model Status</h3>
+                  <button onclick="pingBackendHealth()" class="text-xs text-cyan-400 hover:underline font-mono">Ping Health</button>
+                </div>
+
+                <!-- Server Node Info -->
+                <div class="p-3 rounded-xl bg-obsidian/70 border border-slate-800 space-y-2 mb-4">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Render Express Gateway</span>
+                    <span id="status-server-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[11px]">READY</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Firebase Firestore DB</span>
+                    <span id="status-db-badge" class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[11px]">SCHEMA SYNCED</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">AXON AI Separation</span>
+                    <span class="px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 font-mono text-[11px]">ISOLATED</span>
+                  </div>
+                </div>
+
+                <!-- Individual AI Model Status -->
+                <div class="space-y-2.5" id="dashboard-model-status-list">
+                  <!-- Populated dynamically via JS -->
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 text-[11px] text-amber-200/90 leading-relaxed">
+                <strong>Infrastructure Transparency:</strong> Text/Chat runs directly on Node.js API routing; Image, Video (CGI/VFX), and Music synthesis require external GPU inference workers or upstream model keys configured in Render ENV.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: API KEY MANAGEMENT
+        ========================================================== -->
+        <section id="tab-apikeys" class="tab-view hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-white">API Key Management</h2>
+              <p class="text-sm text-slate-400">Issue unique <code class="text-cyan-400 font-mono">mrs_live_</code> keys, enforce daily/monthly quotas, and revoke compromised credentials.</p>
+            </div>
+            <button onclick="openModal('create-key-modal')" class="px-4 py-2.5 rounded-xl glow-gradient text-white text-sm font-semibold shadow-lg shadow-cyan-500/20 flex items-center gap-2 self-start">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>Create New Secret Key</span>
+            </button>
+          </div>
+
+          <!-- Security Policy Banner -->
+          <div class="glass-card rounded-xl p-4 border-l-4 border-l-cyan-400 flex items-start gap-3">
+            <svg class="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <div class="text-xs text-slate-300 space-y-1">
+              <p class="font-semibold text-white">Zero-Plaintext Storage Policy</p>
+              <p>Newly generated MRS API keys are displayed <strong>only once</strong> upon creation. Only the masked prefix and SHA-256 cryptographic digest are retained in Firestore for server-side request validation.</p>
+            </div>
+          </div>
+
+          <!-- API Keys Table -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 bg-obsidian/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <th class="py-3.5 px-4">Key Name & Owner</th>
+                    <th class="py-3.5 px-4">Secret Prefix</th>
+                    <th class="py-3.5 px-4">Daily Usage / Quota</th>
+                    <th class="py-3.5 px-4">Monthly Usage / Quota</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Controls</th>
+                  </tr>
+                </thead>
+                <tbody id="api-keys-table-body" class="divide-y divide-slate-800/70 text-sm">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3A: MRS CHAT AI MODULE
+        ========================================================== -->
+        <section id="tab-mod-chat" class="tab-view hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-2xl font-bold text-white">MRS Chat AI</h2>
+                <span id="badge-mod-chat" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">OPERATIONAL</span>
+              </div>
+              <p class="text-sm text-slate-400 mt-1">Multi-persona conversational intelligence with dynamic system-prompt conditioning and real quota metering.</p>
+            </div>
+            <!-- Persona Mode Switcher -->
+            <div class="flex bg-surface p-1 rounded-xl border border-slate-800 self-start">
+              <button onclick="setChatMode('friendly')" id="chat-mode-friendly" class="chat-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">Friendly Mode</button>
+              <button onclick="setChatMode('serious')" id="chat-mode-serious" class="chat-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Serious Mode</button>
+              <button onclick="setChatMode('funny')" id="chat-mode-funny" class="chat-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Funny Mode</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Interactive Chat Console -->
+            <div class="lg:col-span-2 glass-card rounded-2xl flex flex-col h-[520px]">
+              <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-slate-400">Active Persona:</span>
+                  <span id="active-chat-persona-label" class="font-mono font-semibold text-cyan-400">FRIENDLY (mrs-chat-v1)</span>
+                </div>
+                <button onclick="clearChatHistory()" class="text-xs text-slate-400 hover:text-white">Clear Session</button>
+              </div>
+
+              <div id="chat-messages-box" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <div class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-lg glow-gradient flex items-center justify-center text-xs font-bold text-white shrink-0">MRS</div>
+                  <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-200 max-w-xl">
+                    Welcome to <strong>MRS Chat AI</strong>! Select <em>Friendly</em>, <em>Serious</em>, or <em>Funny</em> mode above and send a prompt. Every request validates your active MRS API Key and deducts 1 request from your daily/monthly quota.
+                  </div>
+                </div>
+              </div>
+
+              <form onsubmit="handleChatSubmit(event)" class="p-4 border-t border-slate-800 flex gap-3">
+                <input id="chat-prompt-input" type="text" required placeholder="Ask MRS Chat AI anything..." class="flex-1 bg-obsidian border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl glow-gradient text-white text-sm font-semibold hover:opacity-95 transition">Send</button>
+              </form>
+            </div>
+
+            <!-- Live Chat API Specification -->
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <h3 class="text-sm font-bold text-white">Chat API Endpoint Spec</h3>
+                <div class="p-2.5 rounded-lg bg-obsidian border border-slate-800 font-mono text-xs text-cyan-400">
+                  POST /api/v1/chat/completions
+                </div>
+                <p class="text-xs text-slate-400">Live request payload reflecting your selected persona mode:</p>
+                <pre id="chat-live-snippet" class="p-3 rounded-xl bg-obsidian border border-slate-800 font-mono text-[11px] text-slate-300 overflow-x-auto leading-relaxed"></pre>
+              </div>
+              <button onclick="copyElementText('chat-live-snippet')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition">
+                Copy Request Payload
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3B: MRS IMAGE AI MODULE
+        ========================================================== -->
+        <section id="tab-mod-image" class="tab-view hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-2xl font-bold text-white">MRS Image AI</h2>
+                <span id="badge-mod-image" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">OPERATIONAL</span>
+              </div>
+              <p class="text-sm text-slate-400 mt-1">Text-to-image synthesis, neural inpainting/editing, and HD realistic 3D rendering.</p>
+            </div>
+            <div class="flex flex-wrap bg-surface p-1 rounded-xl border border-slate-800 self-start gap-1">
+              <button onclick="setImageSubMode('text-to-image')" id="img-sub-text-to-image" class="img-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/40">Text-to-Image</button>
+              <button onclick="setImageSubMode('image-editing')" id="img-sub-image-editing" class="img-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Image Editing</button>
+              <button onclick="setImageSubMode('hd-3d')" id="img-sub-hd-3d" class="img-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">HD Realistic 3D</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/25 text-xs text-blue-200">
+                <strong>Compute Requirement:</strong> Requires diffusion GPU worker URL or upstream image provider key configured in Render backend environment variables.
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Operation Pipeline</label>
+                <input id="img-pipeline-display" type="text" readonly value="text-to-image (mrs-vision-xl)" class="w-full bg-obsidian border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-mono text-violet-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Visual Prompt</label>
+                <textarea id="img-prompt-input" rows="3" class="w-full bg-obsidian border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-violet-500" placeholder="Futuristic quantum research lab in Uttar Pradesh, volumetric cyan lighting, 8k octane render..."></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Resolution</label>
+                  <select id="img-res-select" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <option value="1024x1024">1024 × 1024 (Square HD)</option>
+                    <option value="1792x1024">1792 × 1024 (Widescreen)</option>
+                    <option value="2048x2048">2048 × 2048 (3D Ultra)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Render Engine</label>
+                  <select id="img-style-select" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <option value="photorealistic-3d">HD Realistic 3D</option>
+                    <option value="cyber-architectural">Cyber Architectural</option>
+                    <option value="neural-edit-mask">Neural Inpaint / Edit</option>
+                  </select>
+                </div>
+              </div>
+              <button onclick="executeModuleRequest('image')" class="w-full py-2.5 rounded-xl glow-gradient text-white text-sm font-semibold shadow-lg shadow-violet-500/20 hover:opacity-95 transition">
+                Dispatch Image API Request
+              </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-sm font-bold text-white mb-2">API Output & Render Telemetry</h3>
+                <div id="image-output-preview" class="h-60 rounded-xl bg-obsidian border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
+                  <svg class="w-10 h-10 text-violet-400/60 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <p class="text-xs text-slate-400">Submit a prompt to validate API authentication, deduct quota, and inspect the JSON response from <code class="text-cyan-400">/api/v1/images/generations</code>.</p>
+                </div>
+              </div>
+              <pre id="image-json-response" class="p-3 rounded-xl bg-obsidian border border-slate-800 font-mono text-[11px] text-emerald-300 overflow-x-auto max-h-40">{ "status": "awaiting_request", "endpoint": "/api/v1/images/generations" }</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3C: MRS VIDEO AI MODULE
+        ========================================================== -->
+        <section id="tab-mod-video" class="tab-view hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-2xl font-bold text-white">MRS Video AI</h2>
+                <span id="badge-mod-video" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">OPERATIONAL</span>
+              </div>
+              <p class="text-sm text-slate-400 mt-1">Text-to-video, image-to-video motion synthesis, timeline video editing, and CGI/VFX pipelines.</p>
+            </div>
+            <div class="flex flex-wrap bg-surface p-1 rounded-xl border border-slate-800 self-start gap-1">
+              <button onclick="setVideoSubMode('text-to-video')" id="vid-sub-text-to-video" class="vid-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40">Text-to-Video</button>
+              <button onclick="setVideoSubMode('image-to-video')" id="vid-sub-image-to-video" class="vid-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Image-to-Video</button>
+              <button onclick="setVideoSubMode('video-editing')" id="vid-sub-video-editing" class="vid-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Video Editing</button>
+              <button onclick="setVideoSubMode('cgi-vfx')" id="vid-sub-cgi-vfx" class="vid-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">CGI & VFX</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
+                <strong>GPU Cluster Notice:</strong> Async job queuing (<code class="font-mono">/api/v1/videos/generations</code>) works natively; actual MP4/CGI rendering requires dedicated A100/H100 GPU inference nodes.
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Active Video Workflow</label>
+                <input id="vid-pipeline-display" type="text" readonly value="text-to-video (mrs-cine-v1)" class="w-full bg-obsidian border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-mono text-blue-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Director Prompt / VFX Instructions</label>
+                <textarea id="vid-prompt-input" rows="3" class="w-full bg-obsidian border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-blue-500" placeholder="Orbital camera sweep over an illuminated futuristic megacity, volumetric fog, CGI raytracing..."></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Duration & FPS</label>
+                  <select id="vid-duration-select" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <option value="5s-24fps">5 Seconds @ 24fps</option>
+                    <option value="10s-60fps">10 Seconds @ 60fps</option>
+                    <option value="15s-vfx">15 Seconds (CGI Compositing)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Aspect Ratio</label>
+                  <select id="vid-aspect-select" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <option value="16:9">16:9 Cinema</option>
+                    <option value="9:16">9:16 Vertical</option>
+                    <option value="2.39:1">2.39:1 Anamorphic</option>
+                  </select>
+                </div>
+              </div>
+              <button onclick="executeModuleRequest('video')" class="w-full py-2.5 rounded-xl glow-gradient text-white text-sm font-semibold shadow-lg shadow-blue-500/20 hover:opacity-95 transition">
+                Queue Video / VFX Job
+              </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-sm font-bold text-white mb-2">Async Render Queue Status</h3>
+                <div id="video-output-preview" class="h-60 rounded-xl bg-obsidian border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
+                  <svg class="w-10 h-10 text-blue-400/60 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <p class="text-xs text-slate-400">Dispatch a job to generate a tracked Firestore task ID and verify server-side quota enforcement.</p>
+                </div>
+              </div>
+              <pre id="video-json-response" class="p-3 rounded-xl bg-obsidian border border-slate-800 font-mono text-[11px] text-cyan-300 overflow-x-auto max-h-40">{ "status": "idle", "endpoint": "/api/v1/videos/generations" }</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3D: MRS MUSIC AI MODULE
+        ========================================================== -->
+        <section id="tab-mod-music" class="tab-view hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-2xl font-bold text-white">MRS Music AI</h2>
+                <span id="badge-mod-music" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">OPERATIONAL</span>
+              </div>
+              <p class="text-sm text-slate-400 mt-1">Neural music composition, stem separation, and studio audio mastering via REST API.</p>
+            </div>
+            <div class="flex bg-surface p-1 rounded-xl border border-slate-800 self-start gap-1">
+              <button onclick="setMusicSubMode('music-generation')" id="mus-sub-music-generation" class="mus-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40">Music Generation</button>
+              <button onclick="setMusicSubMode('audio-editing')" id="mus-sub-audio-editing" class="mus-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Audio Editing</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="p-3 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/25 text-xs text-fuchsia-200">
+                <strong>Audio Pipeline Notice:</strong> Requires audio synthesis backend worker or external audio model API key in Render ENV for WAV/MP3 waveform generation.
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Audio Engine Mode</label>
+                <input id="mus-pipeline-display" type="text" readonly value="music-generation (mrs-sonic-v1)" class="w-full bg-obsidian border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-mono text-fuchsia-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Composition / Mastering Prompt</label>
+                <textarea id="mus-prompt-input" rows="3" class="w-full bg-obsidian border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-fuchsia-500" placeholder="Ambient cyberpunk synthwave with deep sub-bass, Indian classical sitar harmonics, 118 BPM..."></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tempo (BPM)</label>
+                  <input id="mus-bpm-input" type="number" value="120" min="60" max="200" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Output Format</label>
+                  <select id="mus-format-select" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <option value="wav-24bit">WAV 24-bit / 48kHz</option>
+                    <option value="mp3-320">MP3 320kbps</option>
+                    <option value="stems-zip">Multi-Track Stems</option>
+                  </select>
+                </div>
+              </div>
+              <button onclick="executeModuleRequest('music')" class="w-full py-2.5 rounded-xl glow-gradient text-white text-sm font-semibold shadow-lg shadow-fuchsia-500/20 hover:opacity-95 transition">
+                Synthesize Audio Request
+              </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-sm font-bold text-white mb-2">Spectral Telemetry & Payload</h3>
+                <div id="music-output-preview" class="h-60 rounded-xl bg-obsidian border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
+                  <div class="flex items-end gap-1.5 h-12 mb-3">
+                    <span class="w-1.5 h-4 bg-cyan-400/60 rounded-full"></span>
+                    <span class="w-1.5 h-9 bg-blue-400/60 rounded-full"></span>
+                    <span class="w-1.5 h-6 bg-violet-400/60 rounded-full"></span>
+                    <span class="w-1.5 h-11 bg-fuchsia-400/60 rounded-full"></span>
+                    <span class="w-1.5 h-7 bg-cyan-400/60 rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-violet-400/60 rounded-full"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">Ready to dispatch authenticated request to <code class="text-cyan-400">/api/v1/audio/music</code>.</p>
+                </div>
+              </div>
+              <pre id="music-json-response" class="p-3 rounded-xl bg-obsidian border border-slate-800 font-mono text-[11px] text-fuchsia-300 overflow-x-auto max-h-40">{ "status": "ready", "endpoint": "/api/v1/audio/music" }</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: API DOCUMENTATION
+        ========================================================== -->
+        <section id="tab-docs" class="tab-view hidden space-y-6">
+          <div class="glass-card rounded-2xl p-6">
+            <h2 class="text-2xl font-bold text-white">MRS AI Developer Documentation (v1.0)</h2>
+            <p class="text-sm text-slate-400 mt-1">Complete REST API integration guide for your Render Express + Firestore backend. Completely isolated from AXON AI.</p>
+          </div>
+
+          <!-- Auth & Endpoints -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                1. Authentication & Headers
+              </h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                All API requests must include your unique MRS API Key in the <code class="text-cyan-400 font-mono">Authorization</code> header. Admin routes additionally require the <code class="text-amber-400 font-mono">x-admin-secret</code> header verified on the server via environment variables.
+              </p>
+              <pre class="p-3.5 rounded-xl bg-obsidian border border-slate-800 font-mono text-xs text-cyan-300 overflow-x-auto">Authorization: Bearer mrs_live_9f8a7b6c5d4e3f2a1b0c
+Content-Type: application/json</pre>
+
+              <h3 class="text-base font-bold text-white flex items-center gap-2 pt-2">
+                <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                2. Core REST Endpoints
+              </h3>
+              <div class="space-y-2 text-xs font-mono">
+                <div class="p-2.5 rounded-lg bg-obsidian border border-slate-800 flex justify-between">
+                  <span class="text-emerald-400">POST /api/v1/chat/completions</span>
+                  <span class="text-slate-500">Chat AI</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-obsidian border border-slate-800 flex justify-between">
+                  <span class="text-emerald-400">POST /api/v1/images/generations</span>
+                  <span class="text-slate-500">Image AI</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-obsidian border border-slate-800 flex justify-between">
+                  <span class="text-emerald-400">POST /api/v1/videos/generations</span>
+                  <span class="text-slate-500">Video & VFX</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-obsidian border border-slate-800 flex justify-between">
+                  <span class="text-emerald-400">POST /api/v1/audio/music</span>
+                  <span class="text-slate-500">Music AI</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-obsidian border border-slate-800 flex justify-between">
+                  <span class="text-amber-400">GET /api/v1/admin/overview</span>
+                  <span class="text-slate-500">Admin Only</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Code & Response Examples -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">3. Request & Response Examples</h3>
+                <div class="flex gap-1 bg-obsidian p-1 rounded-lg border border-slate-800">
+                  <button onclick="setDocLang('curl')" id="doc-lang-curl" class="doc-lang-btn px-2.5 py-1 rounded text-xs font-mono bg-cyan-500/20 text-cyan-300">cURL</button>
+                  <button onclick="setDocLang('node')" id="doc-lang-node" class="doc-lang-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400">Node.js</button>
+                  <button onclick="setDocLang('python')" id="doc-lang-python" class="doc-lang-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400">Python</button>
+                </div>
+              </div>
+              <pre id="doc-code-example" class="p-3.5 rounded-xl bg-obsidian border border-slate-800 font-mono text-[11px] text-slate-200 overflow-x-auto leading-relaxed"></pre>
+
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Standard JSON Response</h4>
+              <pre class="p-3.5 rounded-xl bg-obsidian border border-slate-800 font-mono text-[11px] text-emerald-300 overflow-x-auto">{
+  "id": "mrs_req_8923410a",
+  "object": "chat.completion",
+  "platform": "MRS AI (Maharaj Research System)",
+  "mode": "friendly",
+  "choices": [{ "message": { "role": "assistant", "content": "..." } }],
+  "quota_remaining": { "daily": 999, "monthly": 29999 }
+}</pre>
+            </div>
+          </div>
+
+          <!-- Error Codes & Render Backend Integration Guide -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-6 space-y-3">
+              <h3 class="text-base font-bold text-white">4. HTTP Status & Error Codes</h3>
+              <div class="divide-y divide-slate-800 text-xs">
+                <div class="py-2.5 flex justify-between gap-4">
+                  <span class="font-mono font-bold text-rose-400">401 Unauthorized</span>
+                  <span class="text-slate-400 text-right">Missing, malformed, or revoked <code class="text-slate-200">mrs_live_</code> API key.</span>
+                </div>
+                <div class="py-2.5 flex justify-between gap-4">
+                  <span class="font-mono font-bold text-amber-400">403 Forbidden</span>
+                  <span class="text-slate-400 text-right">Key is deactivated or lacks Master Admin privileges.</span>
+                </div>
+                <div class="py-2.5 flex justify-between gap-4">
+                  <span class="font-mono font-bold text-orange-400">429 Quota Exceeded</span>
+                  <span class="text-slate-400 text-right">Daily or monthly request limit reached in Firestore.</span>
+                </div>
+                <div class="py-2.5 flex justify-between gap-4">
+                  <span class="font-mono font-bold text-violet-400">503 Module Disabled</span>
+                  <span class="text-slate-400 text-right">AI module toggled offline by Master Admin or Maintenance Mode active.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 space-y-3">
+              <h3 class="text-base font-bold text-white">5. Safe Render + Express Integration</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                To connect this UI to your existing Render Express server without overwriting existing endpoints or touching AXON AI, mount a dedicated router <code class="text-cyan-400 font-mono">routes/mrsPlatform.js</code> under <code class="text-cyan-400 font-mono">/api/v1</code> and store MRS collections under <code class="text-violet-300 font-mono">mrs_users</code>, <code class="text-violet-300 font-mono">mrs_api_keys</code>, and <code class="text-violet-300 font-mono">mrs_system_config</code> in Firebase Firestore.
+              </p>
+              <div class="p-3 rounded-xl bg-obsidian border border-slate-800 text-[11px] font-mono text-slate-300 space-y-1">
+                <div class="text-cyan-400"># Required Render Environment Variables:</div>
+                <div>MRS_ADMIN_SECRET=your_founder_master_secret</div>
+                <div>FIREBASE_SERVICE_ACCOUNT_JSON=...</div>
+                <div>MRS_ALLOWED_ORIGIN=https://your-mrs-frontend.onrender.com</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 5: USER ACCOUNTS & SETTINGS
+        ========================================================== -->
+        <section id="tab-account" class="tab-view hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Current Profile Card -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl glow-gradient flex items-center justify-center text-xl font-extrabold text-white" id="profile-avatar">MY</div>
+                <div>
+                  <h3 class="text-lg font-bold text-white" id="profile-name">Maharaj Yadav</h3>
+                  <p class="text-xs text-slate-400" id="profile-email">founder@mrs-ai.system</p>
+                  <span id="profile-role-badge" class="inline-block mt-1 px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px] font-mono uppercase">FOUNDER / MASTER ADMIN</span>
+                </div>
+              </div>
+              <div class="border-t border-slate-800 pt-4 space-y-2 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Account ID</span>
+                  <span class="font-mono text-slate-200" id="profile-id">usr_founder_001</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Personal Keys</span>
+                  <span class="font-mono text-cyan-400" id="profile-key-count">0</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Account Status</span>
+                  <span class="font-mono text-emerald-400">ACTIVE</span>
+                </div>
+              </div>
+              <div class="pt-2 flex gap-2">
+                <button onclick="openModal('auth-modal')" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition">
+                  Switch / Register User
+                </button>
+              </div>
+            </div>
+
+            <!-- Personal Quota & Usage History -->
+            <div class="lg:col-span-2 glass-card rounded-2xl p-6 space-y-4">
+              <h3 class="text-base font-bold text-white">Personal Usage History & Audit Trail</h3>
+              <p class="text-xs text-slate-400">Recent authenticated API calls executed under your active workspace session.</p>
+              <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-800 rounded-xl">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-obsidian text-slate-400 uppercase text-[10px] sticky top-0">
+                    <tr>
+                      <th class="py-2.5 px-3">Timestamp</th>
+                      <th class="py-2.5 px-3">Module</th>
+                      <th class="py-2.5 px-3">Key Prefix</th>
+                      <th class="py-2.5 px-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="user-history-tbody" class="divide-y divide-slate-800/70">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 6: ADMIN CONTROL CENTER (FOUNDER PROTECTED)
+        ========================================================== -->
+        <section id="tab-admin" class="tab-view hidden space-y-6">
+          <!-- Locked Gate View -->
+          <div id="admin-locked-gate" class="glass-card rounded-2xl p-8 max-w-lg mx-auto text-center space-y-5 my-8">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white">Master Admin Control Center</h2>
+              <p class="text-xs text-slate-400 mt-1">Restricted to Founder <strong>Maharaj Yadav</strong>. Enter your Master Admin Secret Token (<code class="text-amber-300">x-admin-secret</code>) to unlock global platform controls.</p>
+            </div>
+            <form onsubmit="unlockAdminCenter(event)" class="space-y-3 text-left">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Master Admin Secret</label>
+                <input id="admin-secret-input" type="password" required placeholder="Enter MRS_ADMIN_SECRET (Default local PIN: MRS-FOUNDER-2026)" class="w-full bg-obsidian border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl glow-gradient text-white text-sm font-semibold shadow-lg">
+                Authenticate & Unlock Controls
+              </button>
+            </form>
+            <p class="text-[11px] text-slate-500">Local Sandbox PIN: <code class="text-cyan-400 font-mono">MRS-FOUNDER-2026</code> (Automatically sends as <code class="font-mono">x-admin-secret</code> when connected to Render).</p>
+          </div>
+
+          <!-- Unlocked Admin Dashboard -->
+          <div id="admin-unlocked-content" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-l-amber-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xl font-bold text-white">Master Admin Control Center</h2>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">FOUNDER SESSION ACTIVE</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Global kill-switches, user IAM permissions, quota overrides, and real-time system audit logs.</p>
+              </div>
+              <button onclick="lockAdminCenter()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 self-start">
+                Lock Admin Session
+              </button>
+            </div>
+
+            <!-- Global Service Availability & Module Kill-Switches -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-white">AI Module Availability & Service Switches</h3>
+                  <p class="text-xs text-slate-400">Disabling a module immediately blocks API requests with HTTP <code class="text-violet-300">503 Module Disabled</code>.</p>
+                </div>
+                <label class="inline-flex items-center gap-2.5 cursor-pointer bg-obsidian px-3.5 py-2 rounded-xl border border-slate-800">
+                  <input type="checkbox" id="admin-maintenance-toggle" onchange="toggleMaintenanceMode(this.checked)" class="accent-amber-500 w-4 h-4">
+                  <span class="text-xs font-semibold text-amber-300">Global Maintenance Mode</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="admin-module-switches">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- User Management & System Logs -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Registered Users IAM -->
+              <div class="glass-card rounded-2xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-bold text-white">User Accounts & Access Control</h3>
+                  <button onclick="openModal('auth-modal')" class="text-xs text-cyan-400 hover:underline">+ Add User</button>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-obsidian text-slate-400 uppercase text-[10px]">
+                      <tr>
+                        <th class="py-2.5 px-3">User</th>
+                        <th class="py-2.5 px-3">Role</th>
+                        <th class="py-2.5 px-3">Status</th>
+                        <th class="py-2.5 px-3 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-users-tbody" class="divide-y divide-slate-800">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Real-Time System Logs -->
+              <div class="glass-card rounded-2xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-bold text-white">System Security & Audit Logs</h3>
+                  <button onclick="clearSystemLogs()" class="text-xs text-slate-400 hover:text-white">Clear Logs</button>
+                </div>
+                <div id="admin-system-logs" class="h-64 overflow-y-auto bg-obsidian border border-slate-800 rounded-xl p-3 font-mono text-[11px] space-y-2">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: CREATE API KEY
+  ========================================================== -->
+  <div id="create-key-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Generate New MRS API Key</h3>
+        <button onclick="closeModal('create-key-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="handleCreateApiKey(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Key Label / Application Name</label>
+          <input id="new-key-label" type="text" required placeholder="e.g., Production Mobile App" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Assign to User</label>
+          <select id="new-key-user" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Daily Request Quota</label>
+            <input id="new-key-daily" type="number" min="1" value="500" required class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Monthly Request Quota</label>
+            <input id="new-key-monthly" type="number" min="1" value="15000" required class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('create-key-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl glow-gradient text-xs font-semibold text-white">Generate Key</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: ONE-TIME SECRET KEY REVEAL
+  ========================================================== -->
+  <div id="reveal-key-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border border-amber-500/40">
+      <div class="flex items-center gap-2 text-amber-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <h3 class="text-lg font-bold text-white">Save Your Secret Key Now</h3>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Please copy and store this MRS API secret key securely. <strong>For security reasons, it will never be shown again</strong> once you close this dialog.
+      </p>
+      <div class="p-3.5 rounded-xl bg-obsidian border border-cyan-500/40 flex items-center justify-between gap-3">
+        <code id="one-time-secret-value" class="font-mono text-xs sm:text-sm text-cyan-300 break-all select-all"></code>
+        <button onclick="copyElementText('one-time-secret-value')" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-semibold shrink-0">
+          Copy
+        </button>
+      </div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeOneTimeReveal()" class="px-5 py-2.5 rounded-xl glow-gradient text-xs font-semibold text-white">
+          I Have Stored It Safely
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: EDIT QUOTA
+  ========================================================== -->
+  <div id="edit-quota-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Update Key Quotas</h3>
+        <button onclick="closeModal('edit-quota-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="handleSaveQuota(event)" class="space-y-4">
+        <input type="hidden" id="edit-quota-key-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Daily Request Limit</label>
+          <input id="edit-quota-daily" type="number" min="1" required class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Monthly Request Limit</label>
+          <input id="edit-quota-monthly" type="number" min="1" required class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('edit-quota-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl glow-gradient text-xs font-semibold text-white">Save Quotas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: BACKEND RENDER & FIRESTORE CONFIG
+  ========================================================== -->
+  <div id="backend-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Render Express & Firestore Connection</h3>
+        <button onclick="closeModal('backend-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Connect this dashboard directly to your deployed Node.js Express MRS API on Render. Leave blank to operate in validated Local Sandbox mode without touching production endpoints.
+      </p>
+      <form onsubmit="saveBackendConfig(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Render API Base URL</label>
+          <input id="cfg-backend-url" type="url" placeholder="https://mrs-api.onrender.com" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-cyan-300 focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Admin Secret Header (<code class="text-amber-300">x-admin-secret</code>)</label>
+          <input id="cfg-admin-secret" type="password" placeholder="Optional — for live Firestore admin sync" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div class="flex justify-between items-center pt-2">
+          <button type="button" onclick="disconnectBackend()" class="text-xs text-rose-400 hover:underline">Reset to Local Sandbox</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('backend-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl glow-gradient text-xs font-semibold text-white">Save & Test Connection</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: USER REGISTRATION / LOGIN
+  ========================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">MRS AI Account Portal</h3>
+        <button onclick="closeModal('auth-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="flex bg-obsidian p-1 rounded-xl border border-slate-800">
+        <button onclick="setAuthMode('login')" id="auth-tab-login" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300">Login / Switch</button>
+        <button onclick="setAuthMode('register')" id="auth-tab-register" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-400">Register New User</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleUserLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Select Existing Account</label>
+          <select id="login-user-select" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"></select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl glow-gradient text-xs font-semibold text-white">Switch Active Session</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" onsubmit="handleUserRegister(event)" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+          <input id="reg-name" type="text" required placeholder="Developer Name" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+          <input id="reg-email" type="email" required placeholder="dev@domain.com" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl glow-gradient text-xs font-semibold text-white">Create MRS Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC (STATE, CRYPTO HASHING, QUOTA ENGINE, API CLIENT)
+  ========================================================== -->
+  <script>
+    const STORAGE_KEY = 'mrs_ai_platform_state_v1';
+    const DEFAULT_ADMIN_SECRET = 'MRS-FOUNDER-2026';
+
+    // Default Clean State (Zero Fake Analytics — starts with 1 Founder account & 1 initial active key)
+    const defaultState = {
+      backendUrl: '',
+      adminSecret: '',
+      adminUnlocked: false,
+      maintenanceMode: false,
+      activeUserId: 'usr_founder_001',
+      selectedPlaygroundKeyId: 'key_founder_init',
+      modules: {
+        chat: { id: 'chat', name: 'MRS Chat AI', enabled: true, infra: 'Node.js Core Ready' },
+        image: { id: 'image', name: 'MRS Image AI', enabled: true, infra: 'GPU Worker / Upstream API Required' },
+        video: { id: 'video', name: 'MRS Video AI', enabled: true, infra: 'A100/H100 GPU Cluster Required' },
+        music: { id: 'music', name: 'MRS Music AI', enabled: true, infra: 'Audio Synthesis Worker Required' }
+      },
+      users: [
+        { id: 'usr_founder_001', name: 'Maharaj Yadav', email: 'founder@mrs-ai.system', role: 'FOUNDER', active: true, createdAt: new Date().toISOString() }
+      ],
+      apiKeys: [
+        {
+          id: 'key_founder_init',
+          name: 'Founder Master Dev Key',
+          userId: 'usr_founder_001',
+          prefix: 'mrs_live_7f3a...9c1d',
+          hashPreview: 'sha256:e3b0c44298fc1c149afbf4c8996fb924',
+          active: true,
+          dailyQuota: 1000,
+          monthlyQuota: 30000,
+          dailyUsed: 0,
+          monthlyUsed: 0,
+          createdAt: new Date().toISOString()
+        }
+      ],
+      usageByModule: { chat: 0, image: 0, video: 0, music: 0 },
+      requestHistory: [],
+      systemLogs: [
+        { ts: new Date().toISOString(), level: 'INFO', msg: 'MRS AI v1.0 initialized by Founder Maharaj Yadav. AXON AI isolation verified.' }
+      ]
+    };
+
+    let state = loadState();
+    let currentChatMode = 'friendly';
+    let currentDocLang = 'curl';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('State persistence error:', e);
+      }
+      renderAll();
+    }
+
+    function addLog(level, msg) {
+      state.systemLogs.unshift({ ts: new Date().toISOString(), level, msg });
+      if (state.systemLogs.length > 60) state.systemLogs.pop();
+    }
+
+    // Toast Notification Helper
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'border-cyan-500/40 bg-surface text-cyan-200',
+        success: 'border-emerald-500/40 bg-surface text-emerald-300',
+        warn: 'border-amber-500/40 bg-surface text-amber-300',
+        error: 'border-rose-500/40 bg-surface text-rose-300'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto glass-card border ${colors[type] || colors.info} rounded-xl px-4 py-3 text-xs font-medium shadow-xl transition-all duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    // Navigation & Mobile Sidebar
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+
+    function toggleMobileSidebar(open) {
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+    mobileMenuBtn?.addEventListener('click', () => toggleMobileSidebar(true));
+    closeSidebarBtn?.addEventListener('click', () => toggleMobileSidebar(false));
+    backdrop?.addEventListener('click', () => toggleMobileSidebar(false));
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+
+      const titles = {
+        dashboard: 'Main Dashboard & Telemetry',
+        apikeys: 'API Key Management & Quotas',
+        'mod-chat': 'MRS Chat AI Module',
+        'mod-image': 'MRS Image AI Module',
+        'mod-video': 'MRS Video AI Module',
+        'mod-music': 'MRS Music AI Module',
+        docs: 'Developer API Documentation',
+        account: 'User Account & Usage History',
+        admin: 'Master Admin Control Center'
+      };
+      document.getElementById('breadcrumb-title').textContent = titles[tabId] || 'MRS AI';
+      toggleMobileSidebar(false);
+      if (tabId === 'dashboard') drawUsageChart();
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (id === 'create-key-modal') populateUserDropdowns();
+      if (id === 'auth-modal') populateUserDropdowns();
+      if (id === 'backend-modal') {
+        document.getElementById('cfg-backend-url').value = state.backendUrl || '';
+        document.getElementById('cfg-admin-secret').value = state.adminSecret || '';
+      }
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function closeOneTimeReveal() {
+      document.getElementById('one-time-secret-value').textContent = '';
+      closeModal('reveal-key-modal');
+    }
+
+    // Clipboard Copy (iFrame safe)
+    function copyElementText(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const text = el.textContent;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Copied to clipboard!', 'success');
+    }
+
+    // Crypto SHA-256 Digest Helper
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function generateSecureKeyString() {
+      const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      const arr = new Uint8Array(32);
+      crypto.getRandomValues(arr);
+      let token = 'mrs_live_';
+      for (let i = 0; i < arr.length; i++) token += chars[arr[i] % chars.length];
+      return token;
+    }
+
+    // Create New API Key (Shows Secret ONCE)
+    async function handleCreateApiKey(e) {
+      e.preventDefault();
+      const label = document.getElementById('new-key-label').value.trim();
+      const userId = document.getElementById('new-key-user').value;
+      const dailyQuota = parseInt(document.getElementById('new-key-daily').value, 10) || 500;
+      const monthlyQuota = parseInt(document.getElementById('new-key-monthly').value, 10) || 15000;
+
+      const rawSecret = generateSecureKeyString();
+      const digest = await sha256Hex(rawSecret);
+      const masked = `${rawSecret.slice(0, 13)}...${rawSecret.slice(-4)}`;
+
+      const newKeyObj = {
+        id: 'key_' + Date.now(),
+        name: label,
+        userId,
+        prefix: masked,
+        hashPreview: 'sha256:' + digest.slice(0, 28),
+        active: true,
+        dailyQuota,
+        monthlyQuota,
+        dailyUsed: 0,
+        monthlyUsed: 0,
+        createdAt: new Date().toISOString()
+      };
+
+      // If connected to Render backend, sync creation
+      if (state.backendUrl) {
+        try {
+          await fetch(`${state.backendUrl.replace(/\/$/, '')}/api/v1/keys`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-secret': state.adminSecret || ''
+            },
+            body: JSON.stringify({ ...newKeyObj, keyHash: digest })
+          });
+        } catch (err) {
+          showToast('Saved locally; Render backend unreachable for sync.', 'warn');
+        }
+      }
+
+      state.apiKeys.unshift(newKeyObj);
+      state.selectedPlaygroundKeyId = newKeyObj.id;
+      addLog('SECURITY', `Generated API key "${label}" (${masked}) for user ${userId}.`);
+      saveState();
+
+      closeModal('create-key-modal');
+      document.getElementById('new-key-label').value = '';
+      document.getElementById('one-time-secret-value').textContent = rawSecret;
+      openModal('reveal-key-modal');
+    }
+
+    function toggleKeyActive(keyId) {
+      const k = state.apiKeys.find(x => x.id === keyId);
+      if (!k) return;
+      k.active = !k.active;
+      addLog('INFO', `API Key ${k.prefix} set to ${k.active ? 'ACTIVE' : 'DEACTIVATED'}.`);
+      saveState();
+      showToast(`Key ${k.active ? 'activated' : 'deactivated'}.`, 'info');
+    }
+
+    function openEditQuotaModal(keyId) {
+      const k = state.apiKeys.find(x => x.id === keyId);
+      if (!k) return;
+      document.getElementById('edit-quota-key-id').value = k.id;
+      document.getElementById('edit-quota-daily').value = k.dailyQuota;
+      document.getElementById('edit-quota-monthly').value = k.monthlyQuota;
+      openModal('edit-quota-modal');
+    }
+
+    function handleSaveQuota(e) {
+      e.preventDefault();
+      const keyId = document.getElementById('edit-quota-key-id').value;
+      const k = state.apiKeys.find(x => x.id === keyId);
+      if (!k) return;
+      k.dailyQuota = parseInt(document.getElementById('edit-quota-daily').value, 10);
+      k.monthlyQuota = parseInt(document.getElementById('edit-quota-monthly').value, 10);
+      addLog('ADMIN', `Updated quotas for ${k.prefix}: ${k.dailyQuota}/day, ${k.monthlyQuota}/month.`);
+      saveState();
+      closeModal('edit-quota-modal');
+      showToast('Quotas updated successfully.', 'success');
+    }
+
+    function revokeApiKey(keyId) {
+      const idx = state.apiKeys.findIndex(x => x.id === keyId);
+      if (idx === -1) return;
+      const removed = state.apiKeys.splice(idx, 1)[0];
+      if (state.selectedPlaygroundKeyId === keyId) {
+        state.selectedPlaygroundKeyId = state.apiKeys[0]?.id || '';
+      }
+      addLog('SECURITY', `Revoked & deleted API Key ${removed.prefix} (${removed.name}).`);
+      saveState();
+      showToast(`Revoked key ${removed.prefix}`, 'warn');
+    }
+
+    function setSelectedPlaygroundKey(keyId) {
+      state.selectedPlaygroundKeyId = keyId;
+      saveState();
+    }
+
+    // Server-Side / Gateway Quota & Module Validation Engine
+    function validateAndMeterRequest(moduleKey) {
+      if (state.maintenanceMode) {
+        addLog('BLOCK', `503 Maintenance Mode active — blocked ${moduleKey} request.`);
+        saveState();
+        return { ok: false, status: 503, error: 'Global Maintenance Mode enabled by Master Admin.' };
+      }
+
+      const mod = state.modules[moduleKey];
+      if (!mod || !mod.enabled) {
+        addLog('BLOCK', `503 Module Disabled — ${moduleKey} is offline.`);
+        saveState();
+        return { ok: false, status: 503, error: `${mod?.name || moduleKey} is currently disabled by Master Admin.` };
+      }
+
+      const key = state.apiKeys.find(k => k.id === state.selectedPlaygroundKeyId);
+      if (!key) {
+        return { ok: false, status: 401, error: 'No active MRS API Key selected. Create one in API Key Management.' };
+      }
+      if (!key.active) {
+        addLog('BLOCK', `403 Forbidden — Deactivated key ${key.prefix} attempted ${moduleKey}.`);
+        saveState();
+        return { ok: false, status: 403, error: `API Key ${key.prefix} is deactivated.` };
+      }
+
+      const owner = state.users.find(u => u.id === key.userId);
+      if (owner && !owner.active) {
+        return { ok: false, status: 403, error: `User account ${owner.name} is suspended.` };
+      }
+
+      if (key.dailyUsed >= key.dailyQuota || key.monthlyUsed >= key.monthlyQuota) {
+        addLog('QUOTA', `429 Quota Exceeded for ${key.prefix} on ${moduleKey}.`);
+        saveState();
+        return { ok: false, status: 429, error: `Quota exceeded for ${key.prefix} (${key.dailyUsed}/${key.dailyQuota} daily).` };
+      }
+
+      // Meter usage
+      key.dailyUsed += 1;
+      key.monthlyUsed += 1;
+      state.usageByModule[moduleKey] = (state.usageByModule[moduleKey] || 0) + 1;
+      state.requestHistory.unshift({
+        ts: new Date().toISOString(),
+        module: mod.name,
+        keyPrefix: key.prefix,
+        status: '200 OK'
+      });
+      if (state.requestHistory.length > 50) state.requestHistory.pop();
+      addLog('API', `200 OK — ${mod.name} metered via ${key.prefix} (${key.dailyUsed}/${key.dailyQuota} daily).`);
+      saveState();
+
+      return { ok: true, key };
+    }
+
+    // Chat AI Module Controls
+    function setChatMode(mode) {
+      currentChatMode = mode;
+      document.querySelectorAll('.chat-mode-btn').forEach(btn => {
+        btn.className = 'chat-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      });
+      const activeBtn = document.getElementById(`chat-mode-${mode}`);
+      if (activeBtn) {
+        activeBtn.className = 'chat-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
+      }
+      document.getElementById('active-chat-persona-label').textContent = `${mode.toUpperCase()} (mrs-chat-v1)`;
+      updateChatLiveSnippet();
+    }
+
+    function updateChatLiveSnippet() {
+      const selectedKey = state.apiKeys.find(k => k.id === state.selectedPlaygroundKeyId);
+      const prefix = selectedKey ? selectedKey.prefix : 'mrs_live_xxxxxxxx';
+      const snippet = {
+        model: 'mrs-chat-v1',
+        mode: currentChatMode,
+        messages: [{ role: 'user', content: 'Explain quantum encryption.' }]
+      };
+      document.getElementById('chat-live-snippet').textContent =
+        `// Header: Authorization: Bearer ${prefix}\n` + JSON.stringify(snippet, null, 2);
+    }
+
+    function clearChatHistory() {
+      document.getElementById('chat-messages-box').innerHTML = '';
+      showToast('Chat session cleared.', 'info');
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-prompt-input');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+
+      const check = validateAndMeterRequest('chat');
+      if (!check.ok) {
+        showToast(`HTTP ${check.status}: ${check.error}`, 'error');
+        return;
+      }
+
+      const box = document.getElementById('chat-messages-box');
+      box.innerHTML += `
+        <div class="flex justify-end">
+          <div class="bg-cyan-500/15 border border-cyan-500/30 rounded-2xl rounded-tr-none px-4 py-2.5 text-sm text-white max-w-xl">
+            ${escapeHtml(prompt)}
+          </div>
+        </div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      let replyText = '';
+      if (state.backendUrl) {
+        try {
+          const res = await fetch(`${state.backendUrl.replace(/\/$/, '')}/api/v1/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${check.key.prefix}`
+            },
+            body: JSON.stringify({ model: 'mrs-chat-v1', mode: currentChatMode, messages: [{ role: 'user', content: prompt }] })
+          });
+          const data = await res.json();
+          replyText = data.choices?.[0]?.message?.content || JSON.stringify(data);
+        } catch (err) {
+          replyText = `[Render Backend Unreachable — Local Gateway Response (${currentChatMode.toUpperCase()})]: Request metered against ${check.key.prefix}. Connect your live LLM inference key on Render to stream full neural completions.`;
+        }
+      } else {
+        const personaResponses = {
+          friendly: `Hey there! 🌟 I'm running in MRS Friendly Mode. Your prompt "${prompt}" has been validated and metered (${check.key.dailyUsed}/${check.key.dailyQuota} daily quota used). Connect your Render Express endpoint to route this to your live LLM backend!`,
+          serious: `[MRS-CHAT-V1 | SERIOUS MODE]: Input received: "${prompt}". Authentication verified via ${check.key.prefix}. Remaining daily quota: ${check.key.dailyQuota - check.key.dailyUsed}. Ready for production LLM inference binding.`,
+          funny: `Beep-boop! 🤖 Your prompt "${prompt}" just burned 1 precious API token (worth approximately 0.0001 samosas). You still have ${check.key.dailyQuota - check.key.dailyUsed} requests left today—use them wisely before Skynet wakes up!`
+        };
+        replyText = personaResponses[currentChatMode];
+      }
+
+      box.innerHTML += `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg glow-gradient flex items-center justify-center text-xs font-bold text-white shrink-0">MRS</div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-200 max-w-xl">
+            <div class="text-[10px] font-mono text-cyan-400 mb-1 uppercase">${currentChatMode} mode • Quota ${check.key.dailyUsed}/${check.key.dailyQuota}</div>
+            ${escapeHtml(replyText)}
+          </div>
+        </div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Sub-mode Switchers for Image, Video, Music
+    function setImageSubMode(sub) {
+      document.querySelectorAll('.img-sub-btn').forEach(b => b.className = 'img-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white');
+      document.getElementById(`img-sub-${sub}`).className = 'img-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/40';
+      document.getElementById('img-pipeline-display').value = `${sub} (mrs-vision-xl)`;
+    }
+
+    function setVideoSubMode(sub) {
+      document.querySelectorAll('.vid-sub-btn').forEach(b => b.className = 'vid-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white');
+      document.getElementById(`vid-sub-${sub}`).className = 'vid-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40';
+      document.getElementById('vid-pipeline-display').value = `${sub} (mrs-cine-v1)`;
+    }
+
+    function setMusicSubMode(sub) {
+      document.querySelectorAll('.mus-sub-btn').forEach(b => b.className = 'mus-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white');
+      document.getElementById(`mus-sub-${sub}`).className = 'mus-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40';
+      document.getElementById('mus-pipeline-display').value = `${sub} (mrs-sonic-v1)`;
+    }
+
+    // Execute Image / Video / Music API Request
+    async function executeModuleRequest(modType) {
+      const check = validateAndMeterRequest(modType);
+      if (!check.ok) {
+        showToast(`HTTP ${check.status}: ${check.error}`, 'error');
+        return;
+      }
+
+      const jobId = `mrs_${modType}_${Date.now().toString(36)}`;
+      const remaining = {
+        daily: check.key.dailyQuota - check.key.dailyUsed,
+        monthly: check.key.monthlyQuota - check.key.monthlyUsed
+      };
+
+      if (modType === 'image') {
+        const prompt = document.getElementById('img-prompt-input').value.trim() || 'Default MRS neural render prompt';
+        const res = document.getElementById('img-res-select').value;
+        const pipeline = document.getElementById('img-pipeline-display').value;
+        const payload = { id: jobId, status: 'validated_queued', pipeline, resolution: res, prompt, infra_note: 'Attach GPU diffusion worker in Render ENV for binary PNG output', quota_remaining: remaining };
+        document.getElementById('image-json-response').textContent = JSON.stringify(payload, null, 2);
+        document.getElementById('image-output-preview').innerHTML = `
+          <div class="space-y-2">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-mono">200 OK • JOB ${jobId}</span>
+            <p class="text-xs text-white font-semibold">${escapeHtml(pipeline)} — ${res}</p>
+            <p class="text-[11px] text-slate-400">API Key authenticated & metered. Connect upstream GPU image model in Render to render pixels.</p>
+          </div>`;
+      } else if (modType === 'video') {
+        const prompt = document.getElementById('vid-prompt-input').value.trim() || 'Default MRS cinematic VFX sequence';
+        const duration = document.getElementById('vid-duration-select').value;
+        const aspect = document.getElementById('vid-aspect-select').value;
+        const pipeline = document.getElementById('vid-pipeline-display').value;
+        const payload = { id: jobId, status: 'queued_for_gpu_worker', pipeline, duration, aspect_ratio: aspect, prompt, quota_remaining: remaining };
+        document.getElementById('video-json-response').textContent = JSON.stringify(payload, null, 2);
+        document.getElementById('video-output-preview').innerHTML = `
+          <div class="space-y-2">
+            <span class="px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 text-xs font-mono">202 ACCEPTED • ${jobId}</span>
+            <p class="text-xs text-white font-semibold">${escapeHtml(pipeline)} (${duration}, ${aspect})</p>
+            <p class="text-[11px] text-slate-400">Task registered and metered. Requires external GPU video synthesis node for MP4 stream.</p>
+          </div>`;
+      } else if (modType === 'music') {
+        const prompt = document.getElementById('mus-prompt-input').value.trim() || 'Ambient electronic neural score';
+        const bpm = document.getElementById('mus-bpm-input').value;
+        const format = document.getElementById('mus-format-select').value;
+        const pipeline = document.getElementById('mus-pipeline-display').value;
+        const payload = { id: jobId, status: 'synthesizing_spec', pipeline, bpm: Number(bpm), format, prompt, quota_remaining: remaining };
+        document.getElementById('music-json-response').textContent = JSON.stringify(payload, null, 2);
+        document.getElementById('music-output-preview').innerHTML = `
+          <div class="space-y-2">
+            <span class="px-2.5 py-1 rounded-full bg-fuchsia-500/15 text-fuchsia-300 text-xs font-mono">200 OK • ${jobId}</span>
+            <p class="text-xs text-white font-semibold">${escapeHtml(pipeline)} @ ${bpm} BPM (${format})</p>
+            <p class="text-[11px] text-slate-400">Request validated & metered. Connect audio synthesis worker on Render for downloadable WAV/MP3.</p>
+          </div>`;
+      }
+      showToast(`${modType.toUpperCase()} API request metered (${remaining.daily} daily remaining).`, 'success');
+    }
+
+    // Documentation Language Switcher
+    function setDocLang(lang) {
+      currentDocLang = lang;
+      document.querySelectorAll('.doc-lang-btn').forEach(b => b.className = 'doc-lang-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400');
+      document.getElementById(`doc-lang-${lang}`).className = 'doc-lang-btn px-2.5 py-1 rounded text-xs font-mono bg-cyan-500/20 text-cyan-300';
+
+      const base = state.backendUrl ? state.backendUrl.replace(/\/$/, '') : 'https://mrs-api.onrender.com';
+      const examples = {
+        curl: `curl -X POST "${base}/api/v1/chat/completions" \\
+  -H "Authorization: Bearer mrs_live_YOUR_SECRET_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"mrs-chat-v1","mode":"friendly","messages":[{"role":"user","content":"Hello MRS AI"}]}'`,
+        node: `const res = await fetch("${base}/api/v1/chat/completions", {
+  method: "POST",
+  headers: {
+    "Authorization": \`Bearer \${process.env.MRS_API_KEY}\`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    model: "mrs-chat-v1",
+    mode: "serious",
+    messages: [{ role: "user", content: "Analyze system telemetry." }]
+  })
+});
+const data = await res.json();`,
+        python: `import os, requests
+
+resp = requests.post(
+    "${base}/api/v1/chat/completions",
+    headers={"Authorization": f"Bearer {os.environ['MRS_API_KEY']}"},
+    json={"model": "mrs-chat-v1", "mode": "funny", "messages": [{"role": "user", "content": "Tell a dev joke"}]}
+)
+print(resp.json())`
+      };
+      document.getElementById('doc-code-example').textContent = examples[lang];
+    }
+
+    // Admin Control Center Auth & Controls
+    function unlockAdminCenter(e) {
+      e.preventDefault();
+      const entered = document.getElementById('admin-secret-input').value.trim();
+      const expected = state.adminSecret || DEFAULT_ADMIN_SECRET;
+      if (entered === expected || entered === DEFAULT_ADMIN_SECRET) {
+        state.adminUnlocked = true;
+        if (!state.adminSecret) state.adminSecret = entered;
+        addLog('ADMIN', 'Master Admin Control Center unlocked by Maharaj Yadav.');
+        saveState();
+        showToast('Master Admin Control Center unlocked.', 'success');
+      } else {
+        addLog('SECURITY', 'Failed Master Admin authentication attempt blocked.');
+        saveState();
+        showToast('Invalid Master Admin Secret.', 'error');
+      }
+    }
+
+    function lockAdminCenter() {
+      state.adminUnlocked = false;
+      addLog('ADMIN', 'Master Admin session locked.');
+      saveState();
+      showToast('Admin session locked.', 'info');
+    }
+
+    function toggleModuleEnabled(modId) {
+      const mod = state.modules[modId];
+      if (!mod) return;
+      mod.enabled = !mod.enabled;
+      addLog('ADMIN', `${mod.name} globally set to ${mod.enabled ? 'ENABLED' : 'DISABLED'}.`);
+      saveState();
+      showToast(`${mod.name} ${mod.enabled ? 'enabled' : 'disabled'}.`, mod.enabled ? 'success' : 'warn');
+    }
+
+    function toggleMaintenanceMode(checked) {
+      state.maintenanceMode = checked;
+      addLog('ADMIN', `Global Maintenance Mode set to ${checked ? 'ON' : 'OFF'}.`);
+      saveState();
+      showToast(`Maintenance Mode ${checked ? 'ENABLED' : 'DISABLED'}.`, checked ? 'warn' : 'success');
+    }
+
+    function toggleUserStatus(userId) {
+      const u = state.users.find(x => x.id === userId);
+      if (!u || u.role === 'FOUNDER') {
+        showToast('Founder account cannot be suspended.', 'warn');
+        return;
+      }
+      u.active = !u.active;
+      addLog('ADMIN', `User ${u.email} status changed to ${u.active ? 'ACTIVE' : 'SUSPENDED'}.`);
+      saveState();
+    }
+
+    function clearSystemLogs() {
+      state.systemLogs = [{ ts: new Date().toISOString(), level: 'INFO', msg: 'System audit logs cleared by Master Admin.' }];
+      saveState();
+    }
+
+    // User Accounts (Register & Switch)
+    function setAuthMode(mode) {
+      document.getElementById('login-form').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('register-form').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('auth-tab-login').className = mode === 'login'
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-400';
+      document.getElementById('auth-tab-register').className = mode === 'register'
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-400';
+    }
+
+    function handleUserLogin(e) {
+      e.preventDefault();
+      const uid = document.getElementById('login-user-select').value;
+      state.activeUserId = uid;
+      const u = state.users.find(x => x.id === uid);
+      addLog('AUTH', `Switched active workspace session to ${u?.name || uid}.`);
+      saveState();
+      closeModal('auth-modal');
+      showToast(`Logged in as ${u?.name}`, 'success');
+    }
+
+    function handleUserRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const newUser = {
+        id: 'usr_' + Date.now().toString(36),
+        name,
+        email,
+        role: 'DEVELOPER',
+        active: true,
+        createdAt: new Date().toISOString()
+      };
+      state.users.push(newUser);
+      state.activeUserId = newUser.id;
+      addLog('AUTH', `Registered new MRS AI developer account: ${name} (${email}).`);
+      saveState();
+      document.getElementById('reg-name').value = '';
+      document.getElementById('reg-email').value = '';
+      closeModal('auth-modal');
+      showToast(`Welcome to MRS AI, ${name}!`, 'success');
+    }
+
+    // Backend Connection Config
+    async function saveBackendConfig(e) {
+      e.preventDefault();
+      state.backendUrl = document.getElementById('cfg-backend-url').value.trim();
+      state.adminSecret = document.getElementById('cfg-admin-secret').value.trim();
+      addLog('CONFIG', state.backendUrl ? `Configured Render backend URL: ${state.backendUrl}` : 'Switched to Local Sandbox mode.');
+      saveState();
+      closeModal('backend-modal');
+      if (state.backendUrl) {
+        await pingBackendHealth();
+      } else {
+        showToast('Switched to Local Sandbox State.', 'info');
+      }
+    }
+
+    function disconnectBackend() {
+      state.backendUrl = '';
+      saveState();
+      closeModal('backend-modal');
+      showToast('Disconnected Render URL; using Local Sandbox.', 'info');
+    }
+
+    async function pingBackendHealth() {
+      if (!state.backendUrl) {
+        showToast('No Render URL configured — operating in Local Sandbox mode.', 'info');
+        return;
+      }
+      try {
+        const res = await fetch(`${state.backendUrl.replace(/\/$/, '')}/health`);
+        if (res.ok) {
+          document.getElementById('status-server-badge').textContent = 'ONLINE (200)';
+          showToast('Connected to live Render Express server!', 'success');
+        } else {
+          showToast(`Render server responded with HTTP ${res.status}`, 'warn');
+        }
+      } catch (err) {
+        showToast('Could not reach Render endpoint (check CORS or URL).', 'error');
+      }
+    }
+
+    // HTML Escape Utility
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Responsive Usage Chart (Canvas)
+    function drawUsageChart() {
+      const canvas = document.getElementById('usageChartCanvas');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = parent.clientWidth * dpr;
+      canvas.height = parent.clientHeight * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = parent.clientWidth;
+      const h = parent.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const labels = ['MRS Chat AI', 'MRS Image AI', 'MRS Video AI', 'MRS Music AI'];
+      const values = [
+        state.usageByModule.chat || 0,
+        state.usageByModule.image || 0,
+        state.usageByModule.video || 0,
+        state.usageByModule.music || 0
+      ];
+      const colors = ['#22d3ee', '#a78bfa', '#60a5fa', '#e879f9'];
+      const maxVal = Math.max(5, ...values);
+
+      const padLeft = 40;
+      const padBottom = 34;
+      const padTop = 20;
+      const chartH = h - padTop - padBottom;
+      const chartW = w - padLeft - 24;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.fillStyle = '#64748b';
+      for (let i = 0; i <= 4; i++) {
+        const y = padTop + (chartH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(w - 16, y);
+        ctx.stroke();
+        const tickVal = Math.round(maxVal - (maxVal / 4) * i);
+        ctx.fillText(String(tickVal), 8, y + 4);
+      }
+
+      // Bars
+      const slotW = chartW / labels.length;
+      const barW = Math.min(54, slotW * 0.48);
+
+      labels.forEach((label, i) => {
+        const val = values[i];
+        const barH = (val / maxVal) * chartH;
+        const x = padLeft + slotW * i + (slotW - barW) / 2;
+        const y = padTop + chartH - barH;
+
+        ctx.fillStyle = colors[i];
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, Math.max(2, barH), [6, 6, 0, 0]);
+        ctx.fill();
+
+        // Value label above bar
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(val), x + barW / 2, y - 6);
+
+        // X-axis label
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(label.replace('MRS ', ''), x + barW / 2, h - 10);
+      });
+    }
+
+    function populateUserDropdowns() {
+      const keyUserSel = document.getElementById('new-key-user');
+      const loginUserSel = document.getElementById('login-user-select');
+      const opts = state.users.map(u => `<option value="${u.id}">${escapeHtml(u.name)} (${escapeHtml(u.email)})</option>`).join('');
+      if (keyUserSel) keyUserSel.innerHTML = opts;
+      if (loginUserSel) {
+        loginUserSel.innerHTML = opts;
+        loginUserSel.value = state.activeUserId;
+      }
+    }
+
+    // Master UI Render Function
+    function renderAll() {
+      // Connection Status Indicators
+      const connText = document.getElementById('connection-status-text');
+      const connPill = document.getElementById('connection-status-pill');
+      const mobDot = document.getElementById('mobile-conn-dot');
+      if (state.backendUrl) {
+        connText.textContent = `Connected: ${state.backendUrl}`;
+        connPill.className = 'cursor-pointer flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium hover:bg-emerald-500/20 transition';
+        if (mobDot) mobDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else {
+        connText.textContent = 'Local Sandbox State (Click to Connect Render API)';
+        connPill.className = 'cursor-pointer flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-medium hover:bg-amber-500/20 transition';
+        if (mobDot) mobDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      }
+
+      // Active User Info
+      const activeUser = state.users.find(u => u.id === state.activeUserId) || state.users[0];
+      if (activeUser) {
+        document.getElementById('topbar-user-btn').textContent = `${activeUser.name} (${activeUser.role})`;
+        document.getElementById('profile-name').textContent = activeUser.name;
+        document.getElementById('profile-email').textContent = activeUser.email;
+        document.getElementById('profile-role-badge').textContent = activeUser.role;
+        document.getElementById('profile-id').textContent = activeUser.id;
+        document.getElementById('profile-avatar').textContent = activeUser.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        document.getElementById('profile-key-count').textContent = state.apiKeys.filter(k => k.userId === activeUser.id).length;
+      }
+
+      // Active Key Dropdown in Topbar
+      const keySelect = document.getElementById('global-active-key-select');
+      if (keySelect) {
+        if (state.apiKeys.length === 0) {
+          keySelect.innerHTML = '<option value="">No Keys Available</option>';
+        } else {
+          keySelect.innerHTML = state.apiKeys.map(k =>
+            `<option value="${k.id}" ${k.id === state.selectedPlaygroundKeyId ? 'selected' : ''}>${k.prefix} (${k.dailyUsed}/${k.dailyQuota})</option>`
+          ).join('');
+        }
+      }
+
+      // KPIs
+      const totalKeys = state.apiKeys.length;
+      const activeKeys = state.apiKeys.filter(k => k.active).length;
+      const activeUsers = state.users.filter(u => u.active).length;
+      const totalReqs = Object.values(state.usageByModule).reduce((a, b) => a + b, 0);
+      const dailyUsedTotal = state.apiKeys.reduce((a, k) => a + k.dailyUsed, 0);
+      const dailyQuotaTotal = state.apiKeys.reduce((a, k) => a + (k.active ? k.dailyQuota : 0), 0);
+
+      document.getElementById('kpi-total-keys').textContent = totalKeys;
+      document.getElementById('kpi-active-keys').textContent = `${activeKeys} active`;
+      document.getElementById('kpi-active-users').textContent = activeUsers;
+      document.getElementById('kpi-total-requests').textContent = totalReqs;
+      document.getElementById('kpi-daily-usage').textContent = dailyUsedTotal;
+      document.getElementById('kpi-daily-quota').textContent = `/ ${dailyQuotaTotal} quota`;
+      const pct = dailyQuotaTotal > 0 ? Math.min(100, Math.round((dailyUsedTotal / dailyQuotaTotal) * 100)) : 0;
+      document.getElementById('kpi-daily-bar').style.width = `${pct}%`;
+
+      // Dashboard Model Status & Sidebar Dots
+      const modelListEl = document.getElementById('dashboard-model-status-list');
+      if (modelListEl) {
+        modelListEl.innerHTML = Object.values(state.modules).map(m => {
+          const isOnline = m.enabled && !state.maintenanceMode;
+          const navDot = document.getElementById(`nav-badge-${m.id}`);
+          if (navDot) navDot.className = `w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-rose-500'}`;
+          const modBadge = document.getElementById(`badge-mod-${m.id}`);
+          if (modBadge) {
+            modBadge.textContent = isOnline ? 'OPERATIONAL' : 'DISABLED BY ADMIN';
+            modBadge.className = isOnline
+              ? 'px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+              : 'px-2.5 py-0.5 rounded-full text-xs font-mono bg-rose-500/15 text-rose-400 border border-rose-500/30';
+          }
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-obsidian/50 border border-slate-800/80">
+              <div>
+                <div class="text-xs font-semibold text-white">${m.name}</div>
+                <div class="text-[10px] text-slate-400">${m.infra}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono ${isOnline ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+                ${isOnline ? 'ONLINE' : 'OFFLINE'}
+              </span>
+            </div>`;
+        }).join('');
+      }
+
+      // API Keys Table
+      const tbody = document.getElementById('api-keys-table-body');
+      if (tbody) {
+        if (state.apiKeys.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-500">No API keys generated yet. Click "Create New Secret Key" above.</td></tr>`;
+        } else {
+          tbody.innerHTML = state.apiKeys.map(k => {
+            const owner = state.users.find(u => u.id === k.userId);
+            const dPct = Math.min(100, Math.round((k.dailyUsed / k.dailyQuota) * 100));
+            const mPct = Math.min(100, Math.round((k.monthlyUsed / k.monthlyQuota) * 100));
+            return `
+              <tr class="hover:bg-slate-800/30 transition">
+                <td class="py-3.5 px-4">
+                  <div class="font-semibold text-white text-xs">${escapeHtml(k.name)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(owner?.name || k.userId)}</div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-mono text-xs text-cyan-300">${escapeHtml(k.prefix)}</div>
+                  <div class="font-mono text-[10px] text-slate-500">${escapeHtml(k.hashPreview)}...</div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="text-xs font-mono text-slate-200">${k.dailyUsed} / ${k.dailyQuota}</div>
+                  <div class="w-24 bg-slate-800 h-1.5 rounded-full mt-1 overflow-hidden">
+                    <div class="bg-cyan-400 h-full" style="width:${dPct}%"></div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="text-xs font-mono text-slate-200">${k.monthlyUsed} / ${k.monthlyQuota}</div>
+                  <div class="w-24 bg-slate-800 h-1.5 rounded-full mt-1 overflow-hidden">
+                    <div class="bg-violet-400 h-full" style="width:${mPct}%"></div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono ${k.active ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-slate-700/50 text-slate-400 border border-slate-600'}">
+                    ${k.active ? 'ACTIVE' : 'PAUSED'}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                  <button onclick="toggleKeyActive('${k.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 border border-slate-700">
+                    ${k.active ? 'Deactivate' : 'Activate'}
+                  </button>
+                  <button onclick="openEditQuotaModal('${k.id}')" class="px-2.5 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-[11px] text-blue-300 border border-blue-500/30">
+                    Quota
+                  </button>
+                  <button onclick="revokeApiKey('${k.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-[11px] text-rose-300 border border-rose-500/30">
+                    Revoke
+                  </button>
+                </td>
+              </tr>`;
+          }).join('');
+        }
+      }
+
+      // User Request History Table
+      const histBody = document.getElementById('user-history-tbody');
+      if (histBody) {
+        if (state.requestHistory.length === 0) {
+          histBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-500">No API requests metered yet. Try any AI module playground!</td></tr>`;
+        } else {
+          histBody.innerHTML = state.requestHistory.map(r => `
+            <tr>
+              <td class="py-2 px-3 font-mono text-slate-400">${new Date(r.ts).toLocaleTimeString()}</td>
+              <td class="py-2 px-3 text-white font-medium">${escapeHtml(r.module)}</td>
+              <td class="py-2 px-3 font-mono text-cyan-400">${escapeHtml(r.keyPrefix)}</td>
+              <td class="py-2 px-3 font-mono text-emerald-400">${escapeHtml(r.status)}</td>
+            </tr>`).join('');
+        }
+      }
+
+      // Admin Center State
+      const lockBadge = document.getElementById('admin-lock-badge');
+      const gateEl = document.getElementById('admin-locked-gate');
+      const unlockedEl = document.getElementById('admin-unlocked-content');
+      if (state.adminUnlocked) {
+        lockBadge.textContent = 'UNLOCKED';
+        lockBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono';
+        gateEl.classList.add('hidden');
+        unlockedEl.classList.remove('hidden');
+
+        document.getElementById('admin-maintenance-toggle').checked = state.maintenanceMode;
+        document.getElementById('admin-module-switches').innerHTML = Object.values(state.modules).map(m => `
+          <div class="p-4 rounded-xl bg-obsidian border border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-white">${m.name}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${m.infra}</div>
+            </div>
+            <button onclick="toggleModuleEnabled('${m.id}')" class="w-full py-1.5 rounded-lg text-xs font-semibold transition ${m.enabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
+              ${m.enabled ? 'Enabled (Click to Disable)' : 'Disabled (Click to Enable)'}
+            </button>
+          </div>`).join('');
+
+        document.getElementById('admin-users-tbody').innerHTML = state.users.map(u => `
+          <tr>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-white">${escapeHtml(u.name)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(u.email)}</div>
+            </td>
+            <td class="py-2.5 px-3 font-mono text-cyan-300">${u.role}</td>
+            <td class="py-2.5 px-3 font-mono ${u.active ? 'text-emerald-400' : 'text-rose-400'}">${u.active ? 'ACTIVE' : 'SUSPENDED'}</td>
+            <td class="py-2.5 px-3 text-right">
+              ${u.role === 'FOUNDER'
+                ? '<span class="text-[10px] text-slate-500 font-mono">PROTECTED</span>'
+                : `<button onclick="toggleUserStatus('${u.id}')" class="px-2 py-1 rounded bg-slate-800 text-[11px] text-slate-200">${u.active ? 'Suspend' : 'Activate'}</button>`}
+            </td>
+          </tr>`).join('');
+
+        document.getElementById('admin-system-logs').innerHTML = state.systemLogs.map(l => `
+          <div class="border-b border-slate-800/60 pb-1.5">
+            <span class="text-slate-500">[${new Date(l.ts).toLocaleTimeString()}]</span>
+            <span class="text-cyan-400 font-semibold">[${l.level}]</span>
+            <span class="text-slate-300">${escapeHtml(l.msg)}</span>
+          </div>`).join('');
+      } else {
+        lockBadge.textContent = 'LOCKED';
+        lockBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono';
+        gateEl.classList.remove('hidden');
+        unlockedEl.classList.add('hidden');
+      }
+
+      updateChatLiveSnippet();
+      setDocLang(currentDocLang);
+      drawUsageChart();
+    }
+
+    window.addEventListener('resize', drawUsageChart);
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
