@@ -7,10 +7,9 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
-// Static files केवल MRS dashboard फ़ाइल के लिए (AXON AI के index.html को root static से expose न करें)
+// Only serve MRS Dashboard HTML file (AXON AI index.html and server.js remain separate)
 const DASHBOARD_FILE = path.join(__dirname, 'mrs-dashboard.html');
 
-// Root route -> MRS Dashboard
 app.get('/', (req, res) => {
   res.sendFile(DASHBOARD_FILE, (err) => {
     if (err) {
@@ -21,7 +20,6 @@ app.get('/', (req, res) => {
   });
 });
 
-// Optional direct route for mrs-dashboard.html
 app.get('/mrs-dashboard.html', (req, res) => {
   res.sendFile(DASHBOARD_FILE, (err) => {
     if (err) {
@@ -32,7 +30,6 @@ app.get('/mrs-dashboard.html', (req, res) => {
   });
 });
 
-// Health endpoint (संरक्षित)
 app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
@@ -42,7 +39,6 @@ app.get('/health', (req, res) => {
   });
 });
 
-// API info endpoint (संरक्षित)
 app.get('/api', (req, res) => {
   res.status(200).json({
     service: 'MRS API',
@@ -52,12 +48,16 @@ app.get('/api', (req, res) => {
       'GET /api',
       'POST /api/chat',
       'POST /api/v1/chat/completions',
-      'POST /api/v1/admin/verify'
+      'POST /api/v1/images/generations',
+      'POST /api/v1/videos/generations',
+      'POST /api/v1/audio/music',
+      'POST /api/v1/admin/verify',
+      'POST /api/v1/admin/keys'
     ]
   });
 });
 
-// In-memory demo/fallback store (Production में Firebase Firestore Admin SDK से जोड़ें)
+// In-memory store (Connect Firebase Firestore Admin SDK in production)
 const apiKeysStore = new Map();
 const moduleState = {
   chat: true,
@@ -78,7 +78,6 @@ function validateApiKeyMiddleware(req, res, next) {
     return res.status(401).json({ error: 'Missing Authorization Bearer API key.' });
   }
 
-  // यदि keys store में हैं तो hash व quota जाँचें
   if (apiKeysStore.size > 0) {
     const digest = hashKey(token);
     const keyRecord = apiKeysStore.get(digest);
@@ -88,8 +87,8 @@ function validateApiKeyMiddleware(req, res, next) {
     if (!keyRecord.active) {
       return res.status(403).json({ error: 'MRS API key is deactivated.' });
     }
-    if (keyRecord.dailyUsed >= keyRecord.dailyQuota) {
-      return res.status(429).json({ error: 'Daily API quota exceeded.' });
+    if (keyRecord.dailyUsed >= keyRecord.dailyQuota || keyRecord.monthlyUsed >= keyRecord.monthlyQuota) {
+      return res.status(429).json({ error: 'API quota exceeded.' });
     }
     keyRecord.dailyUsed += 1;
     keyRecord.monthlyUsed += 1;
@@ -116,7 +115,6 @@ function requireAdminMiddleware(req, res, next) {
   next();
 }
 
-// Existing /api/chat endpoint (संरक्षित)
 app.post('/api/chat', async (req, res) => {
   try {
     const { message, prompt, mode = 'friendly' } = req.body || {};
@@ -134,14 +132,13 @@ app.post('/api/chat', async (req, res) => {
       service: 'MRS AI',
       endpoint: '/api/chat',
       mode,
-      reply: `[MRS ${mode.toUpperCase()}]: Received "${userText}". Connect your upstream LLM provider key in Render ENV for live model responses.`
+      reply: `[MRS ${String(mode).toUpperCase()}]: Received "${userText}". Connect your upstream LLM provider key in Render ENV for live model responses.`
     });
   } catch (err) {
     return res.status(500).json({ error: 'Internal server error in /api/chat.' });
   }
 });
 
-// MRS v1 Chat endpoint with API key & quota check
 app.post('/api/v1/chat/completions', validateApiKeyMiddleware, (req, res) => {
   if (!moduleState.chat) {
     return res.status(503).json({ error: 'MRS Chat AI module is disabled.' });
@@ -161,7 +158,7 @@ app.post('/api/v1/chat/completions', validateApiKeyMiddleware, (req, res) => {
       {
         message: {
           role: 'assistant',
-          content: `[MRS ${mode.toUpperCase()}]: Processed "${String(lastMsg).slice(0, 200)}".`
+          content: `[MRS ${String(mode).toUpperCase()}]: Processed "${String(lastMsg).slice(0, 200)}".`
         }
       }
     ],
@@ -174,7 +171,69 @@ app.post('/api/v1/chat/completions', validateApiKeyMiddleware, (req, res) => {
   });
 });
 
-// Server-side Admin verification endpoint (Secret env var से चेक होता है)
+app.post('/api/v1/images/generations', validateApiKeyMiddleware, (req, res) => {
+  if (!moduleState.image) {
+    return res.status(503).json({ error: 'MRS Image AI module is disabled.' });
+  }
+
+  const { prompt = '', pipeline = 'text-to-image', resolution = '1024x1024' } = req.body || {};
+  return res.status(200).json({
+    id: `mrs_img_${Date.now()}`,
+    status: 'queued_or_requires_provider',
+    pipeline,
+    resolution,
+    prompt: String(prompt).slice(0, 300),
+    quota_remaining: req.mrsKeyRecord
+      ? {
+          daily: Math.max(0, req.mrsKeyRecord.dailyQuota - req.mrsKeyRecord.dailyUsed),
+          monthly: Math.max(0, req.mrsKeyRecord.monthlyQuota - req.mrsKeyRecord.monthlyUsed)
+        }
+      : null
+  });
+});
+
+app.post('/api/v1/videos/generations', validateApiKeyMiddleware, (req, res) => {
+  if (!moduleState.video) {
+    return res.status(503).json({ error: 'MRS Video AI module is disabled.' });
+  }
+
+  const { prompt = '', pipeline = 'text-to-video', duration = '5s-24fps' } = req.body || {};
+  return res.status(202).json({
+    id: `mrs_vid_${Date.now()}`,
+    status: 'queued_for_gpu_worker',
+    pipeline,
+    duration,
+    prompt: String(prompt).slice(0, 300),
+    quota_remaining: req.mrsKeyRecord
+      ? {
+          daily: Math.max(0, req.mrsKeyRecord.dailyQuota - req.mrsKeyRecord.dailyUsed),
+          monthly: Math.max(0, req.mrsKeyRecord.monthlyQuota - req.mrsKeyRecord.monthlyUsed)
+        }
+      : null
+  });
+});
+
+app.post('/api/v1/audio/music', validateApiKeyMiddleware, (req, res) => {
+  if (!moduleState.music) {
+    return res.status(503).json({ error: 'MRS Music AI module is disabled.' });
+  }
+
+  const { prompt = '', pipeline = 'music-generation', bpm = 120 } = req.body || {};
+  return res.status(200).json({
+    id: `mrs_mus_${Date.now()}`,
+    status: 'queued_or_requires_provider',
+    pipeline,
+    bpm: Number(bpm) || 120,
+    prompt: String(prompt).slice(0, 300),
+    quota_remaining: req.mrsKeyRecord
+      ? {
+          daily: Math.max(0, req.mrsKeyRecord.dailyQuota - req.mrsKeyRecord.dailyUsed),
+          monthly: Math.max(0, req.mrsKeyRecord.monthlyQuota - req.mrsKeyRecord.monthlyUsed)
+        }
+      : null
+  });
+});
+
 app.post('/api/v1/admin/verify', requireAdminMiddleware, (req, res) => {
   res.status(200).json({
     authenticated: true,
@@ -183,7 +242,6 @@ app.post('/api/v1/admin/verify', requireAdminMiddleware, (req, res) => {
   });
 });
 
-// Server-side API key creation (Raw key केवल response में एक बार लौटती है, store में hash रहता है)
 app.post('/api/v1/admin/keys', requireAdminMiddleware, (req, res) => {
   const { name = 'MRS Key', dailyQuota = 500, monthlyQuota = 15000 } = req.body || {};
   const rawKey = `mrs_live_${crypto.randomBytes(24).toString('hex')}`;
@@ -203,7 +261,6 @@ app.post('/api/v1/admin/keys', requireAdminMiddleware, (req, res) => {
 
   apiKeysStore.set(digest, record);
 
-  // Raw key केवल इसी response में एक बार दी जाती है
   res.status(201).json({
     key: rawKey,
     metadata: record,
