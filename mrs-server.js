@@ -1,37 +1,48 @@
 
 const express = require("express");
-const crypto = require("crypto");
+const path = require("path");
 
 const app = express();
-app.use(express.json());
-
 const PORT = process.env.PORT || 3000;
 
-// MRS API basic information
+// JSON request support
+app.use(express.json());
+
+// Serve MRS AI website files
+app.use(express.static(__dirname));
+
+// MRS AI Home Page
 app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// MRS API Information
+app.get("/api", (req, res) => {
   res.json({
-    name: "MRS API",
+    name: "MRS AI",
     fullName: "Maharaj Research System",
     founder: "Maharaj Yadav",
-    version: "0.1.0",
+    version: "1.0.0",
     status: "online"
   });
 });
 
-// Health check
+// Health Check
 app.get("/health", (req, res) => {
   res.json({
     status: "ok",
-    server: "MRS API is running"
+    server: "MRS API is running",
+    website: "online"
   });
 });
 
-// Chat API demo route
+// Chat Demo API
 app.post("/api/chat", (req, res) => {
   const { message, mode = "friendly" } = req.body;
 
-  if (!message) {
+  if (!message || typeof message !== "string") {
     return res.status(400).json({
+      success: false,
       error: "Message is required"
     });
   }
@@ -40,10 +51,18 @@ app.post("/api/chat", (req, res) => {
     success: true,
     mode,
     message,
-    reply: "MRS API chat endpoint is ready. AI model connection is not added yet."
+    reply: "Welcome to MRS AI! Real AI model connection is coming soon."
   });
 });
 
+// 404 Handler
+app.use((req, res) => {
+  res.status(404).json({
+    error: "Route not found"
+  });
+});
+
+// Start Server
 app.listen(PORT, () => {
-  console.log(`MRS API running on port ${PORT}`);
+  console.log(`MRS AI running on port ${PORT}`);
 });
