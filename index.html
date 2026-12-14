@@ -48,128 +48,33 @@
       font-size: 16.5px;
     }
 
-    @keyframes splashEntranceFloat {
-      0% { opacity: 0; transform: translateY(16px) scale(0.92); }
-      25% { opacity: 1; transform: translateY(0px) scale(1); }
-      55% { transform: translateY(-8px) scale(1.03); }
-      100% { opacity: 1; transform: translateY(0px) scale(1); }
-    }
-    .splash-icon-anim {
-      animation: splashEntranceFloat 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
     @keyframes sharkReplyReveal {
       0% { opacity: 0; transform: translateY(10px) scale(0.99); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .shark-reply-anim {
-      animation: sharkReplyReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: sharkReplyReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    @keyframes lineShiftUp {
-      0% { opacity: 0.45; transform: translateY(6px); }
+    @keyframes composerLineShift {
+      0% { opacity: 0.55; transform: translateY(6px); }
       100% { opacity: 1; transform: translateY(0); }
     }
     .composer-line-shift {
-      animation: lineShiftUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: composerLineShift 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Hide AI icon while streaming / typing */
-    .shark-ai-row.is-ai-writing .shark-ai-avatar {
-      opacity: 0;
-      visibility: hidden;
-      transform: scale(0.8);
-      pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    @keyframes composerTypingPulse {
+      0% { transform: translateY(1px); }
+      100% { transform: translateY(0); }
     }
-    .shark-ai-row:not(.is-ai-writing) .shark-ai-avatar {
-      opacity: 1;
-      visibility: visible;
-      transform: scale(1);
-      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    .composer-typing-anim {
+      animation: composerTypingPulse 0.14s ease-out;
     }
 
-    /* Status Badges */
-    .shark-status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      border: 1px solid transparent;
-    }
-    .badge-info {
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-    .badge-success {
-      background: rgba(34, 197, 94, 0.14);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-    .badge-warning {
-      background: rgba(245, 158, 11, 0.14);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-    .badge-error {
-      background: rgba(244, 63, 94, 0.14);
-      color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.35);
-    }
-    html.light-theme .badge-info {
-      background: #e0f2fe !important;
-      color: #0369a1 !important;
-      border-color: #7dd3fc !important;
-    }
-    html.light-theme .badge-success {
-      background: #dcfce7 !important;
-      color: #15803d !important;
-      border-color: #86efac !important;
-    }
-    html.light-theme .badge-warning {
-      background: #fef3c7 !important;
-      color: #b45309 !important;
-      border-color: #fcd34d !important;
-    }
-    html.light-theme .badge-error {
-      background: #ffe4e6 !important;
-      color: #be123c !important;
-      border-color: #fda4af !important;
-    }
-
-    /* Shark Layout Library Card */
-    .shark-layout-card {
-      margin-top: 0.75rem;
-      border-radius: 1rem;
-      background: #0d172c;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 0.9rem 1rem;
-      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
-    }
-    html.light-theme .shark-layout-card {
-      background: #ffffff !important;
-      border: 1px solid #cbd5e1 !important;
-      color: #090d16 !important;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;
-    }
-
-    /* Auto .md File Card */
-    .shark-md-card {
-      margin-top: 0.75rem;
-      border-radius: 1rem;
-      background: #0c172b;
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      padding: 0.9rem 1rem;
-    }
-    html.light-theme .shark-md-card {
-      background: #f8fafc !important;
-      border: 1px solid #94a3b8 !important;
-      color: #090d16 !important;
+    /* Hide AI icon while AI is writing */
+    .is-ai-writing .shark-ai-avatar {
+      display: none !important;
     }
 
     .shark-app-link-btn {
@@ -224,6 +129,21 @@
     }
     html.light-theme .shark-message-area-inner {
       background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #090d16 !important;
+    }
+
+    /* Shark UI Layout Library Renderer Card */
+    .shark-ui-layout-card {
+      margin-top: 0.85rem;
+      padding: 0.9rem 1rem;
+      border-radius: 1.1rem;
+      background: #0c162b;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      animation: sharkReplyReveal 0.25s ease both;
+    }
+    html.light-theme .shark-ui-layout-card {
+      background: #ffffff !important;
       border: 1px solid #cbd5e1 !important;
       color: #090d16 !important;
     }
@@ -291,23 +211,27 @@
       color: #334155 !important;
     }
 
-    /* Ask Shark Composer: Top-aligned & Left-aligned/expanded */
+    /* Pill Composer starting slightly higher and expanding from left */
     .shark-pill-composer {
       position: relative;
-      border-radius: 1.35rem;
+      border-radius: 9999px;
       padding: 1.5px;
       background: linear-gradient(90deg, rgba(34, 211, 238, 0.55) 0%, rgba(99, 102, 241, 0.65) 55%, rgba(168, 85, 247, 0.55) 100%);
       box-shadow: 0 8px 28px rgba(2, 6, 23, 0.65);
       transition: border-radius 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .shark-pill-composer.multiline-mode {
+      border-radius: 1.35rem;
     }
     .shark-pill-inner {
       background: #0c1528;
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border-radius: inherit;
-      padding: 0.55rem 0.6rem;
+      padding: 0.36rem 0.5rem 0.45rem;
       display: flex;
       align-items: flex-start;
+      justify-content: flex-start;
       gap: 0.5rem;
     }
     html.light-theme .shark-pill-composer {
@@ -321,14 +245,12 @@
       color: #f8fafc !important;
       font-weight: 500;
       text-align: left;
+      margin-top: -2px;
       overflow-y: auto;
     }
     #chat-input::placeholder {
       color: #94a3b8 !important;
       opacity: 0.95 !important;
-    }
-    #chat-input.is-typing-pulse {
-      letter-spacing: 0.012em;
     }
     html.light-theme #chat-input {
       color: #090d16 !important;
@@ -476,24 +398,24 @@
     }
 
     html:not(.light-theme) .shark-ai-text-surface {
-      color: #f8fafc;
+      color: var(--shark-ai-color, #f8fafc);
     }
     html:not(.light-theme) .shark-ai-text-surface strong,
     html:not(.light-theme) .shark-ai-text-surface h1,
     html:not(.light-theme) .shark-ai-text-surface h2,
     html:not(.light-theme) .shark-ai-text-surface h3 {
-      color: #ffffff;
+      color: var(--shark-ai-accent, #f8fafc);
       font-weight: 800;
     }
 
     html.light-theme .shark-ai-text-surface {
-      color: #090d16 !important;
+      color: var(--shark-ai-color, #090d16) !important;
     }
     html.light-theme .shark-ai-text-surface strong,
     html.light-theme .shark-ai-text-surface h1,
     html.light-theme .shark-ai-text-surface h2,
     html.light-theme .shark-ai-text-surface h3 {
-      color: #090d16 !important;
+      color: var(--shark-ai-accent, #090d16) !important;
       font-weight: 800 !important;
     }
 
@@ -597,7 +519,6 @@
       box-shadow: 0 12px 30px rgba(56, 189, 248, 0.24);
     }
 
-    /* Dark Theme Surfaces */
     html:not(.light-theme) body,
     html:not(.light-theme) #app-screen,
     html:not(.light-theme) #view-chat,
@@ -633,7 +554,6 @@
       color: #e2e8f0 !important;
     }
 
-    /* Light Theme Surfaces */
     html.light-theme body,
     html.light-theme #app-screen,
     html.light-theme #view-chat,
@@ -753,6 +673,10 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
 
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-9px) scale(1.04); }
+    }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -762,6 +686,7 @@
       45% { width: 65%; }
       100% { width: 100%; }
     }
+    .animate-float-orb { animation: floatOrb 2.6s ease-in-out infinite; }
     .animate-fade-up { animation: fadeSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .splash-progress-fill { animation: splashLoadBar5s 5s linear forwards; }
     .glass-panel {
@@ -779,9 +704,9 @@
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-white">
 
-  <!-- ==================== 0. SPLASH SCREEN (5s ANIMATION) ==================== -->
+  <!-- ==================== 0. SPLASH SCREEN (ANIMATED ICON) ==================== -->
   <section id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 bg-[#070d19]">
-    <div id="splash-floating-icon" class="w-28 h-28 rounded-3xl overflow-hidden bg-[#0c1a32] border border-cyan-400/35 shadow-2xl shadow-cyan-950/80 flex items-center justify-center mb-6 splash-icon-anim">
+    <div id="splash-floating-icon" class="w-28 h-28 rounded-3xl overflow-hidden bg-[#0c1a32] border border-cyan-400/35 shadow-2xl shadow-cyan-950/80 flex items-center justify-center mb-6 animate-float-orb">
       <img src="1000141558.jpg" alt="Shark Icon" class="w-full h-full object-cover" />
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-wide text-center">SHARK</h1>
@@ -799,7 +724,7 @@
   <section id="login-screen" class="hidden fixed inset-0 z-40 overflow-y-auto px-4 py-6 flex items-center justify-center bg-[#070d19]">
     <div id="login-card" class="w-full max-w-md rounded-3xl p-6 sm:p-7 bg-[#0c1426] border border-slate-800/90 shadow-2xl animate-fade-up">
       <div class="flex flex-col items-center text-center mb-5">
-        <div class="w-16 h-16 rounded-2xl overflow-hidden border border-cyan-400/35 shadow-lg shadow-cyan-950/70 flex items-center justify-center mb-4 splash-icon-anim bg-[#0c1a32]">
+        <div class="w-16 h-16 rounded-2xl overflow-hidden border border-cyan-400/35 shadow-lg shadow-cyan-950/70 flex items-center justify-center mb-4 animate-float-orb bg-[#0c1a32]">
           <img src="1000141558.jpg" alt="Shark Icon" class="w-full h-full object-cover" />
         </div>
         <h2 class="text-2xl font-extrabold text-white tracking-tight">Welcome to Shark</h2>
@@ -980,32 +905,14 @@
         <header class="w-full px-3 sm:px-5 pt-2.5 pb-1.5 flex items-center justify-between gap-2 z-20 shrink-0 bg-transparent">
           <div class="flex items-center gap-2 min-w-0">
             <button id="btn-open-sidebar" type="button" aria-label="Open Menu" class="shark-integrated-icon-btn lg:hidden w-9 h-9 rounded-full flex items-center justify-center">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
             </button>
             <img src="1000141558.jpg" alt="Shark" class="w-7 h-7 rounded-lg object-cover border border-cyan-400/35 shrink-0" />
             <span class="font-extrabold text-sm sm:text-base tracking-tight text-white select-none">SHARK</span>
             <span id="gender-persona-pill" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0e1930] border border-slate-700/80 text-[10px] font-bold text-cyan-300">
               <span>Speak Lily</span>
             </span>
-
-            <!-- Shark UI Layout Library Selector (All 10 Categories) -->
-            <div class="hidden md:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#0e1930] border border-slate-700/80">
-              <span class="text-[10px] font-bold text-cyan-300">UI Layout:</span>
-              <select id="header-layout-select" aria-label="Shark UI Layout Library" class="bg-transparent text-[10.5px] font-semibold text-white focus:outline-none cursor-pointer">
-                <option value="none" class="bg-[#091120] text-white">Default (No Card)</option>
-                <option value="01. Executive Brief Card" class="bg-[#091120] text-white">01. Executive Brief Card</option>
-                <option value="02. Step-by-Step Guide" class="bg-[#091120] text-white">02. Step-by-Step Guide</option>
-                <option value="03. Comparison Matrix" class="bg-[#091120] text-white">03. Comparison Matrix</option>
-                <option value="04. Code & Architecture Spec" class="bg-[#091120] text-white">04. Code &amp; Architecture Spec</option>
-                <option value="05. Action Checklist" class="bg-[#091120] text-white">05. Action Checklist</option>
-                <option value="06. Pros & Cons Breakdown" class="bg-[#091120] text-white">06. Pros &amp; Cons Breakdown</option>
-                <option value="07. Timeline & Roadmap" class="bg-[#091120] text-white">07. Timeline &amp; Roadmap</option>
-                <option value="08. Q&A Summary Sheet" class="bg-[#091120] text-white">08. Q&amp;A Summary Sheet</option>
-                <option value="09. Data & Metrics Snapshot" class="bg-[#091120] text-white">09. Data &amp; Metrics Snapshot</option>
-                <option value="10. Creative Prompt Canvas" class="bg-[#091120] text-white">10. Creative Prompt Canvas</option>
-              </select>
-            </div>
-
+            <select id="header-layout-picker" title="Shark UI Layout Library" class="max-w-[165px] sm:max-w-[210px] px-2.5 py-1 rounded-full bg-[#0e1930] border border-slate-700/80 text-[10.5px] font-semibold text-cyan-300 focus:outline-none focus:border-cyan-400"></select>
             <span id="screen-vision-live-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] font-bold text-emerald-300">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
               <span>Screen Vision ON</span>
@@ -1014,12 +921,12 @@
 
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button id="btn-header-websearch" type="button" title="Web Search & Live News" class="shark-integrated-icon-btn flex items-center gap-1 px-2 py-1.5 rounded-full text-xs font-bold">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <span class="hidden sm:inline" data-i18n="web_search">Search</span>
             </button>
 
             <button id="btn-new-page" type="button" title="New Chat" class="shark-integrated-icon-btn flex items-center gap-1 px-2 py-1.5 rounded-full text-xs font-bold">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
               <span data-i18n="new_page">New Chat</span>
             </button>
           </div>
@@ -1050,8 +957,8 @@
           </div>
         </div>
 
-        <button id="btn-fast-scroll-down" type="button" title="Scroll to Bottom" aria-label="Scroll to Bottom" class="hidden shark-scroll-fab fixed left-1/2 -translate-x-1/2 bottom-28 z-30 w-10 h-10 rounded-full flex items-center justify-center shadow-xl animate-fade-up">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <button id="btn-fast-scroll-down" type="button" title="Scroll to Bottom" aria-label="Scroll to Bottom" class="hidden shark-scroll-fab fixed left-1/2 -translate-x-1/2 bottom-24 z-30 w-10 h-10 rounded-full flex items-center justify-center shadow-xl animate-fade-up">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
             <line x1="12" y1="5" x2="12" y2="19" />
             <polyline points="19 12 12 19 5 12" />
           </svg>
@@ -1059,7 +966,7 @@
 
         <div id="chat-messages" class="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full px-3 sm:px-6 pt-3 pb-24 space-y-6 scroll-smooth"></div>
 
-        <!-- BOTTOM COMPOSER (Ask Shark — Top-aligned & Left-aligned/expanded) -->
+        <!-- BOTTOM COMPOSER -->
         <div class="shrink-0 w-full max-w-full px-3 sm:px-6 pb-3 pt-1.5 z-20">
           <div class="w-full max-w-3xl mx-auto relative">
             <div id="attachment-preview" class="hidden mb-2 p-2.5 rounded-2xl glass-panel flex items-center justify-between gap-3 animate-fade-up">
@@ -1157,20 +1064,20 @@
 
             <div id="shark-pill-composer" class="shark-pill-composer w-full">
               <div class="shark-pill-inner w-full">
-                <button id="btn-plus-menu" type="button" title="Attach Photo, Video, Files, Studio, Screen Vision" aria-label="Attach or Open Tools" class="shark-orb-btn shrink-0 w-9 h-9 rounded-full flex items-center justify-center">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <button id="btn-plus-menu" type="button" title="Attach Photo, Video, Files, Studio, Screen Vision" aria-label="Attach or Open Tools" class="shark-orb-btn shrink-0 w-10 h-10 rounded-full flex items-center justify-center mt-0.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
 
-                <div class="flex-1 min-w-0 px-1.5 flex flex-col justify-start text-left">
-                  <textarea id="chat-input" rows="1" maxlength="10000" placeholder="Ask Shark" class="w-full min-h-[28px] max-h-52 bg-transparent text-sm sm:text-[15.5px] resize-none pt-0.5 pb-1 text-left focus:outline-none leading-relaxed transition-all duration-150"></textarea>
-                  <div id="char-counter-bar" class="hidden text-[10px] text-cyan-300 font-mono text-left pr-1 pb-0.5">0 words • 0 / 10,000 chars</div>
+                <button id="btn-next-line" type="button" title="Next Line" aria-label="Next Line" class="shark-orb-btn shrink-0 w-10 h-10 rounded-full flex items-center justify-center mt-0.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M9 10l-5 5 5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
+                </button>
+
+                <div class="flex-1 min-w-0 px-1.5 flex flex-col items-start justify-start">
+                  <textarea id="chat-input" rows="1" maxlength="10000" placeholder="Ask Shark" class="w-full min-h-[28px] max-h-52 bg-transparent text-sm sm:text-[15.5px] resize-none pt-0 pb-1 focus:outline-none leading-relaxed transition-all duration-150"></textarea>
+                  <div id="char-counter-bar" class="hidden w-full text-[10px] text-cyan-300 font-mono text-right pr-1 pb-0.5">0 words • 0 / 10,000 chars</div>
                 </div>
 
-                <button id="btn-next-line" type="button" title="Insert New Line (Shift+Enter)" aria-label="Insert New Line" class="shark-orb-btn shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold">
-                  ↵
-                </button>
-
-                <button id="btn-voice-mic" type="button" title="Voice Input (Speech-to-Text)" aria-label="Voice Input" class="shark-orb-btn relative shrink-0 w-9 h-9 rounded-full flex items-center justify-center">
+                <button id="btn-voice-mic" type="button" title="Voice Input (Speech-to-Text)" aria-label="Voice Input" class="shark-orb-btn relative shrink-0 w-10 h-10 rounded-full flex items-center justify-center mt-0.5">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
                     <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -1179,15 +1086,15 @@
                   </svg>
                 </button>
 
-                <button id="btn-inline-videocall" type="button" title="Start Live Video Call" aria-label="Start Live Video Call" class="shark-orb-btn relative shrink-0 w-9 h-9 rounded-full flex items-center justify-center">
+                <button id="btn-inline-videocall" type="button" title="Start Live Video Call" aria-label="Start Live Video Call" class="shark-orb-btn relative shrink-0 w-10 h-10 rounded-full flex items-center justify-center mt-0.5">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <polygon points="23 7 16 12 23 17 23 7"/>
                     <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
                   </svg>
                 </button>
 
-                <button id="btn-send" type="button" title="Send Message" aria-label="Send Message" class="shark-send-orb shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition active:scale-95">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <button id="btn-send" type="button" title="Send Message" aria-label="Send Message" class="shark-send-orb shrink-0 w-10 h-10 rounded-full flex items-center justify-center mt-0.5 transition active:scale-95">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <line x1="7" y1="17" x2="17" y2="7" />
                     <polyline points="7 7 17 7 17 17" />
                   </svg>
@@ -1198,7 +1105,7 @@
         </div>
       </div>
 
-      <!-- VIEW 3: SETTINGS & MEMORY (CLEANED: NO 1900 LAYOUTS / NO VOICE CONTROL TOGGLE) -->
+      <!-- VIEW 3: SETTINGS & MEMORY (1900 DYNAMIC LAYOUT & VOICE CONTROL REMOVED) -->
       <div id="view-settings" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
         <div class="max-w-3xl mx-auto space-y-4 pb-12">
           <div class="flex items-center justify-between gap-3">
@@ -1223,7 +1130,7 @@
                   <p id="settings-profile-email" class="text-xs text-slate-400 truncate">demo@shark.ai</p>
                 </div>
               </div>
-              <span class="shark-status-badge badge-success shrink-0">Verified</span>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-bold text-emerald-300 shrink-0">Verified</span>
             </div>
           </div>
 
@@ -1275,18 +1182,18 @@
 
           <div class="pt-1 space-y-3">
             <div class="px-1 flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">SHARK UI LAYOUT LIBRARY, RULES &amp; VOICE</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">WORKSPACE, AI RULES &amp; VOICE</span>
               <span id="memory-count-badge" class="px-3 py-1 rounded-full bg-[#0e182e] text-cyan-300 border border-slate-700/80 text-[11px] font-semibold">0 Memories</span>
             </div>
 
-            <button type="button" data-setting-screen="layout-library" class="open-setting-screen-btn w-full shark-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400 transition">
+            <button type="button" data-setting-screen="layouts" class="open-setting-screen-btn w-full shark-glass-card rounded-2xl px-4 py-3.5 flex items-center justify-between text-left hover:border-cyan-400 transition">
               <div class="flex items-center gap-3.5 min-w-0">
                 <span class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                 </span>
                 <div class="min-w-0">
-                  <span class="block text-sm font-bold text-white">Shark UI Layout Library (10 Categories)</span>
-                  <span id="active-layout-label" class="block text-xs text-slate-400 truncate">Active: Default (No Card)</span>
+                  <span class="block text-sm font-bold text-white">Shark UI Layout Library</span>
+                  <span id="active-layout-label" class="block text-xs text-slate-400 truncate">Active: Bubble Stack Layout</span>
                 </div>
               </div>
               <span class="text-cyan-300 text-lg font-bold">›</span>
@@ -1687,80 +1594,86 @@
       const AUTO_FILE_WORD_THRESHOLD = 2000;
       const MAX_UPLOAD_MB = 25;
       const GROQ_MODEL_ID = 'openai/gpt-oss-120b';
-      const SPLASH_DURATION_MS = 5000;
+      const SPLASH_DURATION_MS = 2600;
 
+      // Complete Shark AI UI Layout Library (All 10 Categories)
       const SHARK_UI_LAYOUT_LIBRARY = [
-        {
-          id: '01. Executive Brief Card',
-          category: '01 • Executive Summary',
-          title: 'Executive Brief Card',
-          badge: 'Summary',
-          description: 'High-level takeaway, key highlights, and immediate next action.'
-        },
-        {
-          id: '02. Step-by-Step Guide',
-          category: '02 • Procedural Flow',
-          title: 'Step-by-Step Guide',
-          badge: 'Steps',
-          description: 'Ordered implementation steps with clear checkpoints.'
-        },
-        {
-          id: '03. Comparison Matrix',
-          category: '03 • Decision & Comparison',
-          title: 'Comparison Matrix',
-          badge: 'Compare',
-          description: 'Side-by-side comparison of options, trade-offs, and fit.'
-        },
-        {
-          id: '04. Code & Architecture Spec',
-          category: '04 • Technical & Engineering',
-          title: 'Code & Architecture Spec',
-          badge: 'Technical',
-          description: 'System components, data flow, and technical notes.'
-        },
-        {
-          id: '05. Action Checklist',
-          category: '05 • Execution & Tasks',
-          title: 'Action Checklist',
-          badge: 'Checklist',
-          description: 'Actionable items ready to execute and verify.'
-        },
-        {
-          id: '06. Pros & Cons Breakdown',
-          category: '06 • Evaluation',
-          title: 'Pros & Cons Breakdown',
-          badge: 'Balanced',
-          description: 'Strengths, limitations, and risk mitigations.'
-        },
-        {
-          id: '07. Timeline & Roadmap',
-          category: '07 • Planning & Milestones',
-          title: 'Timeline & Roadmap',
-          badge: 'Roadmap',
-          description: 'Phased schedule from foundation to rollout.'
-        },
-        {
-          id: '08. Q&A Summary Sheet',
-          category: '08 • Knowledge & Study',
-          title: 'Q&A Summary Sheet',
-          badge: 'Study',
-          description: 'Core questions, direct answers, and quick recall.'
-        },
-        {
-          id: '09. Data & Metrics Snapshot',
-          category: '09 • Analytics & KPIs',
-          title: 'Data & Metrics Snapshot',
-          badge: 'Metrics',
-          description: 'Key indicators, thresholds, and performance signals.'
-        },
-        {
-          id: '10. Creative Prompt Canvas',
-          category: '10 • Creative & Ideation',
-          title: 'Creative Prompt Canvas',
-          badge: 'Creative',
-          description: 'Concept angle, visual/tone direction, and variations.'
-        }
+        // 1. MESSAGE LAYOUT
+        'Bubble Stack Layout', 'Split Conversation Layout', 'Message Timeline Layout',
+        'Threaded Reply Layout', 'Grouped Conversation Layout', 'Compact Chat Layout',
+        'Expanded Chat Layout', 'Side-Aligned Chat Layout', 'Centered Conversation Layout',
+        'Nested Message Layout', 'Quoted Reply Layout', 'Multi-Message Layout',
+        'Conversation Feed Layout', 'Pinned Message Layout', 'Message Stream Layout',
+        // 2. CODE LAYOUT
+        'Editor Panel Layout', 'Dual Pane Code Layout', 'Triple Pane Code Layout',
+        'Code Tab Layout', 'File Tree Layout', 'Code Preview Layout',
+        'Terminal Split Layout', 'Code Diff Layout', 'Line-by-Line Layout',
+        'Code Inspector Layout', 'Code Workspace Layout', 'Output Console Layout',
+        'Multi-File Layout', 'Code Documentation Layout', 'Debug Panel Layout',
+        // 3. CARD LAYOUT
+        'Grid Card Layout', 'Masonry Card Layout', 'Stacked Card Layout',
+        'Horizontal Card Layout', 'Vertical Card Layout', 'Flip Card Layout',
+        'Expandable Card Layout', 'Overlay Card Layout', 'Floating Card Layout',
+        'Carousel Card Layout', 'Profile Card Layout', 'Product Card Layout',
+        'Media Card Layout', 'Feature Card Layout', 'Comparison Card Layout',
+        // 4. DASHBOARD LAYOUT
+        'Admin Dashboard Layout', 'Analytics Dashboard Layout', 'Sidebar Dashboard Layout',
+        'Top Navigation Dashboard', 'Modular Dashboard Layout', 'Widget Dashboard Layout',
+        'Split Dashboard Layout', 'Executive Dashboard Layout', 'Monitoring Dashboard Layout',
+        'Statistics Dashboard Layout',
+        // 5. NEWS LAYOUT
+        'News Feed Layout', 'Breaking News Layout', 'Editorial Layout',
+        'Magazine Layout', 'Newspaper Layout', 'News Ticker Layout',
+        'Headline Grid Layout', 'Featured Story Layout', 'News Timeline Layout',
+        'Article Reader Layout',
+        // 6. IMAGE & GALLERY LAYOUT
+        'Image Grid Layout', 'Masonry Gallery Layout', 'Image Carousel Layout',
+        'Before-After Layout', 'Image Comparison Layout', 'Fullscreen Gallery Layout',
+        'Thumbnail Strip Layout', 'Image Detail Layout', 'Collage Layout',
+        'Portfolio Gallery Layout',
+        // 7. NAVIGATION LAYOUT
+        'Sidebar Navigation Layout', 'Bottom Navigation Layout', 'Top Bar Navigation Layout',
+        'Mega Menu Layout', 'Tab Navigation Layout', 'Breadcrumb Navigation Layout',
+        'Floating Navigation Layout', 'Rail Navigation Layout', 'Drawer Navigation Layout',
+        'Contextual Navigation Layout',
+        // 8. FORM LAYOUT
+        'Single Column Form Layout', 'Two Column Form Layout', 'Multi-Step Form Layout',
+        'Wizard Form Layout', 'Inline Form Layout', 'Floating Label Form Layout',
+        'Validation Form Layout', 'Accordion Form Layout', 'Registration Form Layout',
+        'Settings Form Layout',
+        // 9. MEDIA LAYOUT
+        'Video Player Layout', 'Audio Player Layout', 'Playlist Layout',
+        'Video Gallery Layout', 'Media Timeline Layout', 'Picture-in-Picture Layout',
+        'Split Screen Media Layout', 'Fullscreen Media Layout', 'Streaming Media Layout',
+        'Media Control Panel Layout',
+        // 10. OTHER UI LAYOUTS
+        'Modal Dialog Layout', 'Accordion Layout', 'Timeline Layout',
+        'Kanban Board Layout', 'Calendar Grid Layout', 'Table View Layout',
+        'List View Layout', 'Split View Layout', 'Master Detail Layout',
+        'Empty State Layout', 'Loading Skeleton Layout', 'Notification Center Layout',
+        'Activity Feed Layout', 'Command Palette Layout', 'Search Results Layout'
       ];
+
+      function getDefaultNormalColorForTheme() {
+        return state.settings.theme === 'light' ? '#090d16' : '#f8fafc';
+      }
+
+      function resolveAiReplyColor(promptText, replyText) {
+        const isLight = state.settings.theme === 'light';
+        const defaultCol = getDefaultNormalColorForTheme();
+        const combined = `${promptText || ''} ${replyText || ''}`.toLowerCase();
+
+        if (/\b(error|failed|failure|invalid|wrong|alert|warning|danger|urgent|caution|truti|galat|nahi hua)\b/.test(combined)) {
+          return isLight ? '#b91c1c' : '#f87171';
+        }
+        if (/\b(done|completed|success|successful|verified|approved|ready|ho gaya|safal|complete)\b/.test(combined)) {
+          return isLight ? '#15803d' : '#4ade80';
+        }
+        if (/\b(math|equation|calculate|answer|solution|solve|code|function|script|api|json|html|css|sql|bug|server|ganit|uttar)\b/.test(combined)) {
+          return isLight ? '#1d4ed8' : '#60a5fa';
+        }
+        return defaultCol;
+      }
 
       function normalizeBrandingText(str) {
         return String(str || '')
@@ -1781,6 +1694,88 @@
         if (kind === 'edit') return "Sorry, but I haven't edited it yet.";
         if (kind === 'image') return fallbackText || "Sorry, I couldn't create the Shark image right now.";
         return "Sorry, I couldn't complete this request right now.";
+      }
+
+      function buildDynamicSharkImageUrl(topicText, width = 800, height = 500, seedSalt = 0) {
+        const cleanTopic = String(topicText || 'clear educational diagram illustration').replace(/[^a-zA-Z0-9\s,-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'educational illustration';
+        const hash = Array.from(cleanTopic).reduce((acc, ch) => ((acc << 5) - acc) + ch.charCodeAt(0), 0) + seedSalt;
+        const seed = Math.abs(hash) % 999999;
+        return `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanTopic)}?width=${width}&height=${height}&seed=${seed}&nologo=true`;
+      }
+
+      function triggerWordThresholdAutoFile(text, sourceRole = 'ai') {
+        const cleanText = String(text || '');
+        const words = countWords(cleanText);
+        if (words <= AUTO_FILE_WORD_THRESHOLD) return null;
+        const filename = `shark-${sourceRole}-${words}-words-${Date.now()}.md`;
+        try {
+          const blob = new Blob([cleanText], { type: 'text/markdown;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } catch (e) {}
+        return { filename, words };
+      }
+
+      function renderSharkLayoutBlockHtml(layoutName, promptText, replyText) {
+        const activeName = layoutName || state.settings.activeLayout || 'Bubble Stack Layout';
+        const lower = activeName.toLowerCase();
+        const safePrompt = escapeHtml(String(promptText || 'Shark AI Response').slice(0, 140));
+        const safeExcerpt = escapeHtml(String(replyText || '').slice(0, 220));
+
+        let bodyMarkup = '';
+        if (lower.includes('code') || lower.includes('terminal') || lower.includes('diff') || lower.includes('inspector') || lower.includes('debug') || lower.includes('file tree')) {
+          bodyMarkup = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-950/90 border border-slate-800 font-mono text-cyan-200 overflow-x-auto">
+                // ${escapeHtml(activeName)}<br/>const target = "${safePrompt}";
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#101c34] border border-slate-800">
+                <div class="font-bold text-white mb-1">Layout Spec</div>
+                <div class="text-slate-300">Structured for ${escapeHtml(activeName)} with copy &amp; inspection controls.</div>
+              </div>
+            </div>
+          `;
+        } else if (lower.includes('dashboard') || lower.includes('analytics') || lower.includes('statistics') || lower.includes('grid') || lower.includes('kanban')) {
+          bodyMarkup = `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-[#101c34] border border-slate-800">
+                <div class="text-slate-400">Layout</div>
+                <div class="font-bold text-white mt-0.5 truncate">${escapeHtml(activeName)}</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#101c34] border border-slate-800">
+                <div class="text-slate-400">Topic</div>
+                <div class="font-bold text-cyan-300 mt-0.5 truncate">${safePrompt}</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#101c34] border border-slate-800">
+                <div class="text-slate-400">Status</div>
+                <div class="font-bold text-emerald-300 mt-0.5">Active</div>
+              </div>
+            </div>
+          `;
+        } else {
+          bodyMarkup = `
+            <div class="text-xs text-slate-200 space-y-1">
+              <div class="font-bold text-white">${escapeHtml(activeName)}</div>
+              <p class="text-slate-300">${safeExcerpt || safePrompt}</p>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="shark-ui-layout-card">
+            <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-slate-800/80 text-[11px]">
+              <span class="font-extrabold text-cyan-300 uppercase tracking-wider">${escapeHtml(activeName)}</span>
+              <span class="text-slate-400 font-mono">Shark UI Layout</span>
+            </div>
+            ${bodyMarkup}
+          </div>
+        `;
       }
 
       const UI_TRANSLATIONS = {
@@ -1983,7 +1978,7 @@
         callVolume: 1.0,
         saveHistory: true,
         theme: 'dark',
-        activeLayout: 'none',
+        activeLayout: 'Bubble Stack Layout',
         autoScroll: true,
         notifications: true,
         simpleLanguageMode: false,
@@ -2053,50 +2048,23 @@
 
       const $ = (id) => document.getElementById(id);
 
+      function populateHeaderLayoutPicker() {
+        const picker = $('header-layout-picker');
+        if (!picker) return;
+        picker.innerHTML = '';
+        SHARK_UI_LAYOUT_LIBRARY.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          picker.appendChild(opt);
+        });
+        picker.value = SHARK_UI_LAYOUT_LIBRARY.includes(state.settings.activeLayout)
+          ? state.settings.activeLayout
+          : 'Bubble Stack Layout';
+      }
+
       function countWords(text) {
         return String(text || '').trim().split(/\s+/).filter(Boolean).length;
-      }
-
-      function downloadMarkdownFile(filenameBase, contentText) {
-        const cleanText = normalizeBrandingText(String(contentText || ''));
-        const mdBody = [
-          `# ${filenameBase}`,
-          ``,
-          `Words: ${countWords(cleanText).toLocaleString()} | Characters: ${cleanText.length.toLocaleString()}`,
-          ``,
-          `---`,
-          ``,
-          cleanText
-        ].join('\n');
-        const blob = new Blob([mdBody], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const safeName = `${String(filenameBase || 'shark-export').toLowerCase().replace(/[^a-z0-9-_]+/g, '-').slice(0, 40) || 'shark-export'}-${Date.now()}.md`;
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = safeName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        return safeName;
-      }
-
-      function renderAutoMdStatusCardHtml(fileName, wordCount, sourceLabel = 'Content') {
-        if (!fileName || wordCount < AUTO_FILE_WORD_THRESHOLD) return '';
-        return `
-          <div class="shark-md-card animate-fade-up">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2">
-                <span class="shark-status-badge badge-success">✓ .MD Generated</span>
-                <span class="text-xs font-bold text-white">${escapeHtml(sourceLabel)}</span>
-              </div>
-              <span class="text-[11px] font-mono text-cyan-300">${wordCount.toLocaleString()} words</span>
-            </div>
-            <p class="text-xs text-slate-300 mt-1.5">
-              File <strong class="text-cyan-300 font-mono">${escapeHtml(fileName)}</strong> automatically generated &amp; downloaded.
-            </p>
-          </div>
-        `;
       }
 
       function unlockAudioEngine() {
@@ -2125,47 +2093,12 @@
       }
 
       function syncActiveLayoutBadge() {
-        const layoutId = state.settings.activeLayout || 'none';
-        const sel = $('header-layout-select');
-        if (sel && sel.value !== layoutId) sel.value = layoutId;
-
-        const lbl = $('active-layout-label');
-        if (lbl) {
-          lbl.textContent = layoutId === 'none'
-            ? 'Active: Default (No Card)'
-            : `Active: ${layoutId}`;
+        const layoutName = state.settings.activeLayout || 'Bubble Stack Layout';
+        if ($('active-layout-label')) $('active-layout-label').textContent = `Active: ${layoutName}`;
+        const picker = $('header-layout-picker');
+        if (picker && picker.value !== layoutName) {
+          picker.value = layoutName;
         }
-      }
-
-      function renderSharkLayoutCardHtml(layoutId, promptText = '', replyText = '') {
-        if (!layoutId || layoutId === 'none') return '';
-        const meta = SHARK_UI_LAYOUT_LIBRARY.find(l => l.id === layoutId) || {
-          id: layoutId,
-          category: 'Shark UI Layout Library',
-          title: layoutId,
-          badge: 'Structured',
-          description: 'Structured layout block rendered from Shark UI Layout Library.'
-        };
-
-        const summarySnippet = String(replyText || promptText || '')
-          .replace(/```[\s\S]*?```/g, '[Code Block]')
-          .replace(/[#*`>|]/g, '')
-          .trim()
-          .slice(0, 190);
-
-        return `
-          <div class="shark-layout-card animate-fade-up">
-            <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-slate-800">
-              <div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">${escapeHtml(meta.category)}</div>
-                <div class="text-sm font-extrabold text-white">${escapeHtml(meta.title)}</div>
-              </div>
-              <span class="shark-status-badge badge-info">${escapeHtml(meta.badge)}</span>
-            </div>
-            <p class="text-xs text-slate-300 mt-2">${escapeHtml(meta.description)}</p>
-            ${summarySnippet ? `<div class="mt-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-200 leading-relaxed">${escapeHtml(summarySnippet)}${summarySnippet.length >= 190 ? '...' : ''}</div>` : ''}
-          </div>
-        `;
       }
 
       function getCurrentUiDict() {
@@ -2716,13 +2649,9 @@ Refer to generated images as "Shark image" and never mention internal color pale
           ? `User Custom Instructions: ${state.settings.customInstructions}`
           : '';
 
-        const layoutRule = state.settings.activeLayout && state.settings.activeLayout !== 'none'
-          ? `Selected Shark UI Layout Library Category: ${state.settings.activeLayout}. Structure your response to fit this layout style.`
-          : '';
-
         return [
           SHARK_MASTER_SYSTEM_SPEC,
-          layoutRule,
+          `Active UI Layout: ${state.settings.activeLayout || 'Bubble Stack Layout'}.`,
           `Current Date: December 14, 2026.`,
           `Strict maximum response/code length is ${MAX_CODE_CHAR_LIMIT} characters.`,
           userName ? `Active User Name: "${userName}".` : '',
@@ -2775,6 +2704,9 @@ Refer to generated images as "Shark image" and never mention internal color pale
           const parsed = JSON.parse(scopedRaw);
           if (parsed.settings) state.settings = { ...defaultSettings, ...parsed.settings };
           if (state.settings.theme === 'premium') state.settings.theme = 'dark';
+          if (!SHARK_UI_LAYOUT_LIBRARY.includes(state.settings.activeLayout)) {
+            state.settings.activeLayout = 'Bubble Stack Layout';
+          }
           state.settings.groqModel = GROQ_MODEL_ID;
           if (Array.isArray(parsed.chats)) state.chats = parsed.chats;
           if (parsed.activeChatId) state.activeChatId = parsed.activeChatId;
@@ -3059,7 +2991,25 @@ Refer to generated images as "Shark image" and never mention internal color pale
         `;
       }
 
-      function renderFormattedText(rawText, userPromptRef = '', topicImages = [], isAiMessage = true, autoMdFile = '') {
+      function renderLongTextDownloadCardHtml(fullText) {
+        const clean = String(fullText || '');
+        const words = countWords(clean);
+        if (words <= AUTO_FILE_WORD_THRESHOLD && clean.length < 14000) return '';
+        const encoded = encodeURIComponent(clean);
+        return `
+          <div class="my-3 p-3.5 rounded-2xl bg-[#0e182e] border border-emerald-500/40 flex items-center justify-between gap-3 flex-wrap">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-emerald-300">Auto-Converted File (&gt; 2,000 Words)</div>
+              <div class="text-[11px] text-slate-300">${words.toLocaleString()} words converted into downloadable file.</div>
+            </div>
+            <button type="button" data-download-longtext="${encoded}" class="btn-download-longtext px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-95 text-xs font-bold text-white shadow shrink-0">
+              Download File (.MD)
+            </button>
+          </div>
+        `;
+      }
+
+      function renderFormattedText(rawText, userPromptRef = '', topicImages = [], isAiMessage = true, layoutName = '') {
         const text = enforceMaxCharLimit(normalizeBrandingText(String(rawText || '')));
         const lines = text.split('\n');
         let html = '';
@@ -3196,14 +3146,8 @@ Refer to generated images as "Shark image" and never mention internal color pale
         }
 
         if (isAiMessage) {
-          const activeLayout = state.settings.activeLayout || 'none';
-          if (activeLayout !== 'none') {
-            html += renderSharkLayoutCardHtml(activeLayout, userPromptRef, text);
-          }
-          const wc = countWords(text);
-          if (wc >= AUTO_FILE_WORD_THRESHOLD) {
-            html += renderAutoMdStatusCardHtml(autoMdFile || `shark-reply-${wc}w.md`, wc, 'AI Response');
-          }
+          html += renderSharkLayoutBlockHtml(layoutName || state.settings.activeLayout, userPromptRef, text);
+          html += renderLongTextDownloadCardHtml(text);
           html += renderTopicImagesHtml(topicImages, userPromptRef, text);
         }
         return html;
@@ -3326,39 +3270,30 @@ Refer to generated images as "Shark image" and never mention internal color pale
         const bodyEl = $('setting-detail-page-content');
         if (!titleEl || !bodyEl) return;
 
-        if (sectionKey === 'layout-library') {
-          titleEl.textContent = 'Shark UI Layout Library (10 Categories)';
-          const currentLayout = state.settings.activeLayout || 'none';
+        if (sectionKey === 'layouts') {
+          titleEl.textContent = 'Shark UI Layout Library';
+          const currentLayout = state.settings.activeLayout || 'Bubble Stack Layout';
           bodyEl.innerHTML = `
-            <p class="text-xs sm:text-sm text-slate-300">Select any of the <strong class="text-cyan-300">10 layout categories</strong> to render a structured layout card inside Shark replies.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <button type="button" data-pick-layout="none" class="pick-layout-library-btn p-3 rounded-2xl border text-left transition ${currentLayout === 'none' ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-cyan-500/40'}">
-                <div class="text-xs font-bold">Default (No Layout Card)</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Standard response without extra layout card.</div>
-              </button>
-              ${SHARK_UI_LAYOUT_LIBRARY.map(item => {
-                const active = currentLayout === item.id;
+            <p class="text-xs sm:text-sm text-slate-300">Select any layout from the Shark UI Layout Library (${SHARK_UI_LAYOUT_LIBRARY.length} layouts across 10 categories):</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 max-h-96 overflow-y-auto">
+              ${SHARK_UI_LAYOUT_LIBRARY.map((name, idx) => {
+                const active = currentLayout === name;
                 return `
-                  <button type="button" data-pick-layout="${escapeHtml(item.id)}" class="pick-layout-library-btn p-3 rounded-2xl border text-left transition ${active ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-cyan-500/40'}">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[10px] font-bold uppercase text-cyan-300">${escapeHtml(item.category)}</span>
-                      <span class="shark-status-badge badge-info">${escapeHtml(item.badge)}</span>
-                    </div>
-                    <div class="text-xs sm:text-sm font-bold mt-1">${escapeHtml(item.title)}</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.description)}</div>
+                  <button type="button" data-pick-layout="${escapeHtml(name)}" class="pick-layout-btn p-2.5 rounded-xl border text-left text-xs font-semibold transition ${active ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-cyan-500/40'}">
+                    <span class="font-mono text-cyan-300 mr-1.5">${idx + 1}.</span>${escapeHtml(name)}
                   </button>
                 `;
               }).join('')}
             </div>
           `;
-          bodyEl.querySelectorAll('.pick-layout-library-btn').forEach(btn => {
+          bodyEl.querySelectorAll('.pick-layout-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-              const chosen = btn.getAttribute('data-pick-layout') || 'none';
+              const chosen = btn.getAttribute('data-pick-layout') || 'Bubble Stack Layout';
               state.settings.activeLayout = chosen;
               saveState();
               syncActiveLayoutBadge();
-              openSettingDetailScreen('layout-library');
-              showToast(chosen === 'none' ? 'Default layout selected' : `Layout selected: ${chosen}`);
+              showToast(`Layout set to ${chosen}`);
+              openSettingDetailScreen('layouts');
             });
           });
           return;
@@ -3559,7 +3494,7 @@ Refer to generated images as "Shark image" and never mention internal color pale
           <div class="space-y-2 text-xs sm:text-sm text-slate-200">
             <p class="font-extrabold text-base text-white">Shark (Beta version)</p>
             <p class="text-cyan-300 font-semibold">Developed by DEVLOPER MRS</p>
-            <p class="text-slate-300 leading-relaxed">Intelligent workspace supporting Shark UI Layout Library (10 categories), multi-language chat, live vision &amp; voice calls, Shark image &amp; video creation/editing, 2000+ word auto-.md file export, and dynamic replies.</p>
+            <p class="text-slate-300 leading-relaxed">Intelligent workspace supporting the Shark UI Layout Library, multi-language chat, live vision &amp; voice calls, Shark image &amp; video creation/editing, document analysis, and dynamic replies.</p>
           </div>
         `;
       }
@@ -3595,6 +3530,7 @@ Refer to generated images as "Shark image" and never mention internal color pale
         $('login-screen')?.classList.add('hidden');
         $('app-screen')?.classList.remove('hidden');
 
+        populateHeaderLayoutPicker();
         applyTheme(state.settings.theme === 'light' ? 'light' : 'dark');
         applyAccessibilitySettings();
         applyGlobalAppLanguage(state.settings.appLanguage || 'Auto');
@@ -3716,9 +3652,9 @@ Refer to generated images as "Shark image" and never mention internal color pale
           const menuBtn = document.createElement('button');
           menuBtn.type = 'button';
           menuBtn.title = 'Chat Options';
-          menuBtn.aria-label = 'Chat Options';
-          menuBtn.className = 'p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 shrink-0 transition';
-          menuBtn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
+          menuBtn.ariaLabel = 'Chat Options';
+          menuBtn.className = 'p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 transition shrink-0';
+          menuBtn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>`;
           menuBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             openChatContextMenu(chat.id, menuBtn);
@@ -3738,10 +3674,8 @@ Refer to generated images as "Shark image" and never mention internal color pale
         if ($('ctx-pin-title')) $('ctx-pin-title').textContent = chat.pinned ? 'Unpin Chat' : 'Pin Chat';
         if ($('ctx-archive-title')) $('ctx-archive-title').textContent = chat.archived ? 'Unarchive Chat' : 'Archive Chat';
         const rect = anchorEl.getBoundingClientRect();
-        const top = Math.min(window.innerHeight - 230, Math.max(12, rect.bottom + 4));
-        const left = Math.min(window.innerWidth - 270, Math.max(12, rect.left - 180));
-        menu.style.top = `${top}px`;
-        menu.style.left = `${left}px`;
+        menu.style.top = `${Math.min(window.innerHeight - 210, Math.max(12, rect.top))}px`;
+        menu.style.left = `${Math.min(window.innerWidth - 270, Math.max(12, rect.right + 8))}px`;
         menu.classList.remove('hidden');
       }
 
@@ -3750,775 +3684,329 @@ Refer to generated images as "Shark image" and never mention internal color pale
         state.contextMenuChatId = null;
       }
 
-      function handleChatContextAction(action) {
-        const chatId = state.contextMenuChatId;
-        closeChatContextMenu();
-        if (!chatId) return;
-        const idx = state.chats.findIndex(c => c.id === chatId);
-        if (idx === -1) return;
-        const chat = state.chats[idx];
-
-        if (action === 'pin') {
-          chat.pinned = !chat.pinned;
-          chat.updatedAt = Date.now();
-          saveState();
-          renderSidebarChats();
-          showToast(chat.pinned ? 'Chat pinned to top' : 'Chat unpinned');
-        } else if (action === 'rename') {
-          const nextTitle = prompt('Enter new chat name:', chat.title || 'New Chat');
-          if (nextTitle && nextTitle.trim()) {
-            chat.title = nextTitle.trim().slice(0, 60);
-            chat.updatedAt = Date.now();
-            saveState();
-            renderSidebarChats();
-            showToast('Chat renamed');
-          }
-        } else if (action === 'archive') {
-          chat.archived = !chat.archived;
-          saveState();
-          renderSidebarChats();
-          if (chat.archived && state.activeChatId === chatId) {
-            const nextChat = state.chats.find(c => !c.archived);
-            if (nextChat) {
-              state.activeChatId = nextChat.id;
-              renderMessages(false);
-            } else {
-              createNewChat('New Chat', true);
-            }
-          }
-          showToast(chat.archived ? 'Chat archived' : 'Chat restored');
-        } else if (action === 'delete') {
-          state.chats.splice(idx, 1);
-          if (state.activeChatId === chatId) {
-            const nextChat = state.chats.find(c => !c.archived);
-            if (nextChat) {
-              state.activeChatId = nextChat.id;
-              renderMessages(false);
-            } else {
-              createNewChat('New Chat', true);
-              return;
-            }
-          }
-          saveState();
-          renderSidebarChats();
-          showToast('Chat deleted');
-        }
+      function openSidebar() {
+        if (!state.user) return;
+        $('sidebar')?.classList.remove('-translate-x-full');
+        $('sidebar-backdrop')?.classList.remove('hidden');
       }
 
-      function renderWelcomeHero(container) {
-        const dict = getCurrentUiDict();
-        const userName = (state.user?.name || state.settings.profileName || 'there').split(' ')[0];
-        const hero = document.createElement('div');
-        hero.className = 'max-w-3xl mx-auto pt-4 sm:pt-8 pb-6 px-1 text-center animate-fade-up';
-        hero.innerHTML = `
-          <div class="w-16 h-16 rounded-2xl overflow-hidden border border-cyan-400/35 shadow-lg shadow-cyan-950/60 mx-auto mb-4 splash-icon-anim bg-[#0c1a32]">
-            <img src="1000141558.jpg" alt="Shark" class="w-full h-full object-cover" />
-          </div>
-          <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">${escapeHtml(dict.hero_title)}, <span class="text-cyan-300">${escapeHtml(userName)}</span></h1>
-          <p class="text-sm sm:text-base font-semibold text-slate-300 mt-1.5">${escapeHtml(dict.hero_sub)}</p>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-lg mx-auto">${escapeHtml(dict.hero_desc)}</p>
+      function closeSidebar() {
+        $('sidebar')?.classList.add('-translate-x-full');
+        $('sidebar-backdrop')?.classList.add('hidden');
+      }
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-6 text-left">
-            <button type="button" data-starter="Write a clear, engaging message or plan for a product launch." class="starter-prompt p-3.5 rounded-2xl shark-glass-card hover:border-cyan-400 transition">
-              <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(dict.card_write_title)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_write_sub)}</div>
-            </button>
-            <button type="button" data-starter="Explain how asynchronous JavaScript and event loops work step by step." class="starter-prompt p-3.5 rounded-2xl shark-glass-card hover:border-cyan-400 transition">
-              <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(dict.card_learn_title)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_learn_sub)}</div>
-            </button>
-            <button type="button" data-starter="Create a structured weekly roadmap to build and launch a web app." class="starter-prompt p-3.5 rounded-2xl shark-glass-card hover:border-cyan-400 transition">
-              <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(dict.card_build_title)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_build_sub)}</div>
-            </button>
-            <button type="button" data-studio-starter="image-gen" class="starter-prompt p-3.5 rounded-2xl shark-glass-card hover:border-cyan-400 transition">
-              <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(dict.card_img_title)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_img_sub)}</div>
-            </button>
+      function renderWelcomeScreen(container) {
+        const dict = getCurrentUiDict();
+        const userName = state.user?.name || state.settings.profileName || 'there';
+        const firstName = userName.split(/\s+/)[0] || 'there';
+        container.innerHTML = `
+          <div class="max-w-3xl mx-auto pt-4 sm:pt-8 pb-6 flex flex-col items-center text-center animate-fade-up">
+            <div class="w-16 h-16 rounded-2xl overflow-hidden bg-[#0c1a32] border border-cyan-400/35 shadow-xl shadow-cyan-950/60 flex items-center justify-center mb-4 animate-float-orb">
+              <img src="1000141558.jpg" alt="Shark" class="w-full h-full object-cover" />
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">${escapeHtml(dict.hero_title)}, <span class="text-cyan-300">${escapeHtml(firstName)}</span></h1>
+            <p class="text-base sm:text-xl font-semibold text-slate-200 mt-1">${escapeHtml(dict.hero_sub)}</p>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-md mt-2 leading-relaxed">
+              ${escapeHtml(dict.hero_desc)}
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full mt-7 text-left">
+              <button type="button" data-prompt="Write a creative story and clear action plan for a modern startup." class="starter-prompt p-4 rounded-2xl shark-glass-card hover:border-cyan-400 transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-white group-hover:text-cyan-300 transition">${escapeHtml(dict.card_write_title)}</span>
+                  <span class="text-cyan-300 text-xs">↗</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${escapeHtml(dict.card_write_sub)}</p>
+              </button>
+
+              <button type="button" data-prompt="Explain how neural networks learn step by step with a simple example." class="starter-prompt p-4 rounded-2xl shark-glass-card hover:border-cyan-400 transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-white group-hover:text-cyan-300 transition">${escapeHtml(dict.card_learn_title)}</span>
+                  <span class="text-cyan-300 text-xs">↗</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${escapeHtml(dict.card_learn_sub)}</p>
+              </button>
+
+              <button type="button" data-prompt="Create a 7-day execution roadmap to launch a web app cleanly." class="starter-prompt p-4 rounded-2xl shark-glass-card hover:border-cyan-400 transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-white group-hover:text-cyan-300 transition">${escapeHtml(dict.card_build_title)}</span>
+                  <span class="text-cyan-300 text-xs">↗</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${escapeHtml(dict.card_build_sub)}</p>
+              </button>
+
+              <button type="button" data-open-studio="image-gen" class="starter-prompt p-4 rounded-2xl shark-glass-card hover:border-cyan-400 transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-white group-hover:text-cyan-300 transition">${escapeHtml(dict.card_img_title)}</span>
+                  <span class="text-cyan-300 text-xs">↗</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${escapeHtml(dict.card_img_sub)}</p>
+              </button>
+            </div>
           </div>
         `;
 
-        hero.querySelectorAll('[data-starter]').forEach(btn => {
+        container.querySelectorAll('.starter-prompt').forEach(btn => {
           btn.addEventListener('click', () => {
-            const prompt = btn.getAttribute('data-starter') || '';
-            const inp = $('chat-input');
-            if (inp) {
-              inp.value = prompt;
+            const studioTab = btn.getAttribute('data-open-studio');
+            if (studioTab) {
+              openStudioModal(studioTab);
+              return;
+            }
+            const prompt = btn.getAttribute('data-prompt');
+            if (prompt && $('chat-input')) {
+              $('chat-input').value = prompt;
               autoResizeComposer(true);
               sendMessage();
             }
           });
         });
-
-        hero.querySelectorAll('[data-studio-starter]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            openStudioModal(btn.getAttribute('data-studio-starter') || 'image-gen');
-          });
-        });
-
-        container.appendChild(hero);
       }
 
-      function createAssistantMessageDom(msg, prevUserPrompt = '') {
-        const dict = getCurrentUiDict();
-        const isStreamingNow = !!(state.isGenerating && msg.streaming);
-        const wrapper = document.createElement('div');
-        wrapper.className = `shark-ai-row flex items-start gap-2.5 sm:gap-3 max-w-3xl mx-auto w-full min-w-0 shark-reply-anim ${isStreamingNow ? 'is-ai-writing' : ''}`;
-        wrapper.dataset.msgId = msg.id;
-
-        const avatar = document.createElement('div');
-        avatar.className = 'shark-ai-avatar w-8 h-8 rounded-xl overflow-hidden border border-cyan-400/35 shrink-0 mt-0.5 bg-[#0c1a32]';
-        avatar.innerHTML = `<img src="1000141558.jpg" alt="Shark" class="w-full h-full object-cover" />`;
-
-        const contentCol = document.createElement('div');
-        contentCol.className = 'flex-1 min-w-0 max-w-full';
-
-        const bodyDiv = document.createElement('div');
-        bodyDiv.className = `shark-msg-body shark-ai-text-surface text-sm sm:text-[15px] ${msg.streaming ? 'streaming-caret' : ''}`;
-
-        let mediaHtml = '';
-        if (msg.imageUrl) {
-          const safeImg = sanitizeHttpsUrl(msg.imageUrl);
-          if (safeImg) {
-            mediaHtml += `
-              <div class="my-2.5">
-                <img src="${escapeHtml(safeImg)}" alt="Shark image" class="shark-media-clickable max-w-full sm:max-w-md rounded-2xl border border-slate-700/80 shadow-lg" data-fullscreen-src="${escapeHtml(safeImg)}" data-fullscreen-type="image" data-fullscreen-caption="Shark image" />
-              </div>
-            `;
-          }
+      function updateFastDownArrowVisibility() {
+        const container = $('chat-messages');
+        const arrowBtn = $('btn-fast-scroll-down');
+        if (!container || !arrowBtn) return;
+        const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+        if (distanceFromBottom > 120) {
+          arrowBtn.classList.remove('hidden');
+          clearTimeout(downArrowHideTimeout);
+          downArrowHideTimeout = setTimeout(() => {
+            const d = container.scrollHeight - container.scrollTop - container.clientHeight;
+            if (d <= 120) arrowBtn.classList.add('hidden');
+          }, 2500);
+        } else {
+          arrowBtn.classList.add('hidden');
         }
-        if (msg.videoUrl) {
-          const safeVid = sanitizeHttpsUrl(msg.videoUrl);
-          if (safeVid) {
-            mediaHtml += `
-              <div class="my-2.5">
-                <video src="${escapeHtml(safeVid)}" controls playsinline class="shark-media-clickable max-w-full sm:max-w-md rounded-2xl border border-slate-700/80 shadow-lg bg-black" data-fullscreen-src="${escapeHtml(safeVid)}" data-fullscreen-type="video" data-fullscreen-caption="Shark Video"></video>
-              </div>
-            `;
-          }
-        }
-
-        bodyDiv.innerHTML = mediaHtml + renderFormattedText(msg.text || '', prevUserPrompt, msg.topicImages || [], true, msg.autoMdFile || '');
-        renderMathAndDiagrams(bodyDiv);
-        contentCol.appendChild(bodyDiv);
-
-        if (!msg.streaming && (msg.text || msg.imageUrl || msg.videoUrl)) {
-          const actionsBar = document.createElement('div');
-          actionsBar.className = 'flex items-center gap-2 mt-2 flex-wrap';
-
-          const speakBtn = document.createElement('button');
-          speakBtn.type = 'button';
-          const isSpeakingThis = activeSpeakingMsgId === msg.id;
-          speakBtn.className = `shark-tts-btn ${isSpeakingThis ? 'is-speaking' : ''}`;
-          speakBtn.innerHTML = `<span>${isSpeakingThis ? 'Speaking...' : escapeHtml(dict.speak)}</span>`;
-          speakBtn.addEventListener('click', () => {
-            unlockAudioEngine();
-            if (activeSpeakingMsgId === msg.id) stopElevenLabsSpeech();
-            else speakTextWithElevenLabs(msg.text, msg.id);
-          });
-
-          const copyBtn = document.createElement('button');
-          copyBtn.type = 'button';
-          copyBtn.className = 'btn-copy-msg px-2.5 py-1 rounded-lg bg-[#0e182e] hover:bg-[#152444] border border-slate-700/80 text-[11.5px] font-semibold text-slate-200 transition';
-          copyBtn.textContent = 'Copy';
-          copyBtn.addEventListener('click', () => {
-            navigator.clipboard?.writeText(msg.text || '').catch(() => {});
-            showToast('Copied to clipboard');
-          });
-
-          const likeBtn = document.createElement('button');
-          likeBtn.type = 'button';
-          likeBtn.className = `btn-like-msg px-2.5 py-1 rounded-lg border text-[11.5px] font-semibold transition ${
-            msg.liked
-              ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
-              : 'bg-[#0e182e] hover:bg-[#152444] border-slate-700/80 text-slate-200'
-          }`;
-          likeBtn.textContent = msg.liked ? 'Liked ✓' : escapeHtml(dict.like);
-          likeBtn.addEventListener('click', () => {
-            msg.liked = !msg.liked;
-            saveState();
-            renderMessages(false);
-          });
-
-          const retryBtn = document.createElement('button');
-          retryBtn.type = 'button';
-          retryBtn.className = 'btn-retry-msg px-2.5 py-1 rounded-lg bg-[#0e182e] hover:bg-[#152444] border border-slate-700/80 text-[11.5px] font-semibold text-slate-200 transition';
-          retryBtn.textContent = 'Regenerate';
-          retryBtn.addEventListener('click', () => {
-            if (!state.isGenerating && prevUserPrompt) {
-              regenerateAssistantResponse(msg.id, prevUserPrompt);
-            }
-          });
-
-          actionsBar.appendChild(speakBtn);
-          actionsBar.appendChild(copyBtn);
-          actionsBar.appendChild(likeBtn);
-          if (prevUserPrompt) actionsBar.appendChild(retryBtn);
-          contentCol.appendChild(actionsBar);
-        }
-
-        wrapper.appendChild(avatar);
-        wrapper.appendChild(contentCol);
-        return wrapper;
       }
 
       function renderMessages(shouldScroll = true) {
         const container = $('chat-messages');
         if (!container) return;
         const chat = getActiveChat();
-        container.innerHTML = '';
-
-        if (!chat || !Array.isArray(chat.messages) || !chat.messages.length) {
-          renderWelcomeHero(container);
+        if (!chat || !chat.messages.length) {
+          renderWelcomeScreen(container);
+          $('btn-fast-scroll-down')?.classList.add('hidden');
           return;
         }
 
-        let lastUserPrompt = '';
-        chat.messages.forEach((msg) => {
+        container.classList.toggle('is-ai-writing', !!state.isGenerating);
+        container.innerHTML = '';
+        const dict = getCurrentUiDict();
+
+        chat.messages.forEach((msg, idx) => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'w-full max-w-3xl mx-auto animate-fade-up min-w-0';
+          if (msg.role === 'assistant' && msg.animateOnce) {
+            wrapper.classList.add('shark-reply-anim');
+            msg.animateOnce = false;
+          }
+
           if (msg.role === 'user') {
-            lastUserPrompt = msg.text || '';
-            const row = document.createElement('div');
-            row.className = 'flex justify-end max-w-3xl mx-auto w-full min-w-0 shark-reply-anim';
+            const mediaHtml = msg.attachmentDataUrl
+              ? (msg.attachmentType === 'video'
+                  ? `<video src="${escapeHtml(msg.attachmentDataUrl)}" controls playsinline class="max-h-56 rounded-xl mb-2 border border-white/20 bg-black"></video>`
+                  : `<img src="${escapeHtml(msg.attachmentDataUrl)}" alt="Attachment" class="max-h-56 rounded-xl mb-2 border border-white/20 object-contain shark-media-clickable" data-fullscreen-src="${escapeHtml(msg.attachmentDataUrl)}" data-fullscreen-type="image" data-fullscreen-caption="${escapeHtml(msg.attachmentName || 'Attachment')}" />`)
+              : (msg.attachmentName
+                  ? `<div class="text-xs opacity-90 mb-1.5 font-mono">📎 ${escapeHtml(msg.attachmentName)}</div>`
+                  : '');
 
-            const wrap = document.createElement('div');
-            wrap.className = 'user-chat-bubble-wrap max-w-[85%] sm:max-w-[75%]';
+            wrapper.innerHTML = `
+              <div class="flex justify-end">
+                <div class="user-chat-bubble-wrap max-w-[85%] sm:max-w-[75%]">
+                  <div class="user-chat-bubble text-sm sm:text-[15px] leading-relaxed break-words">
+                    ${mediaHtml}
+                    <div class="whitespace-pre-wrap">${escapeHtml(normalizeBrandingText(msg.text || ''))}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            const isSpeakingThis = activeSpeakingMsgId === msg.id;
+            const speakLabel = isSpeakingThis ? (ttsPaused ? dict.resume : dict.pause) : dict.speak;
+            const cleanTextForSpeech = stripEmojisForSpeech(msg.text || '');
 
-            const bubble = document.createElement('div');
-            bubble.className = 'user-chat-bubble text-sm sm:text-[15px] leading-relaxed break-words';
-
-            let attHtml = '';
-            if (msg.attachment?.type === 'image' && msg.attachment.dataUrl) {
-              const safeAtt = sanitizeHttpsUrl(msg.attachment.dataUrl);
-              if (safeAtt) {
-                attHtml += `<img src="${escapeHtml(safeAtt)}" alt="${escapeHtml(msg.attachment.name || 'Photo')}" class="shark-media-clickable max-h-56 rounded-xl mb-2 border border-white/15" data-fullscreen-src="${escapeHtml(safeAtt)}" data-fullscreen-type="image" data-fullscreen-caption="${escapeHtml(msg.attachment.name || 'Photo')}" />`;
-              }
-            } else if (msg.attachment?.name) {
-              attHtml += `<div class="text-xs font-mono px-2.5 py-1 rounded-lg bg-black/25 mb-1.5 inline-block">${escapeHtml(msg.attachment.name)}</div>`;
-            }
-
-            const userWords = countWords(msg.text || '');
-            const userMdCardHtml = userWords >= AUTO_FILE_WORD_THRESHOLD
-              ? renderAutoMdStatusCardHtml(msg.autoMdFile || `shark-prompt-${userWords}w.md`, userWords, 'Your Prompt')
+            const generatedImgHtml = msg.generatedImageUrl
+              ? `<div class="my-3">
+                   <img src="${escapeHtml(msg.generatedImageUrl)}" alt="Generated Shark image" class="max-w-full max-h-96 rounded-2xl border border-slate-700/80 shadow-xl object-contain shark-media-clickable" data-fullscreen-src="${escapeHtml(msg.generatedImageUrl)}" data-fullscreen-type="image" data-fullscreen-caption="Shark image" />
+                 </div>`
               : '';
 
-            bubble.innerHTML = `${attHtml}<div class="whitespace-pre-wrap">${escapeHtml(normalizeBrandingText(msg.text || ''))}</div>${userMdCardHtml}`;
-            wrap.appendChild(bubble);
-            row.appendChild(wrap);
-            container.appendChild(row);
-          } else if (msg.role === 'assistant') {
-            container.appendChild(createAssistantMessageDom(msg, lastUserPrompt));
+            const generatedVideoHtml = msg.generatedVideoUrl
+              ? `<div class="my-3 space-y-2">
+                   <video src="${escapeHtml(msg.generatedVideoUrl)}" controls autoplay loop playsinline class="w-full max-w-xl max-h-96 rounded-2xl border border-slate-700/80 shadow-xl bg-black shark-media-clickable" data-fullscreen-src="${escapeHtml(msg.generatedVideoUrl)}" data-fullscreen-type="video" data-fullscreen-caption="Generated Video"></video>
+                   <div>
+                     <a href="${escapeHtml(msg.generatedVideoUrl)}" download="shark-video-${Date.now()}.mp4" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#132038] hover:bg-[#1a2c4d] border border-slate-700 text-xs font-bold text-white">Download Video</a>
+                   </div>
+                 </div>`
+              : '';
+
+            const prevUserMsg = idx > 0 && chat.messages[idx - 1]?.role === 'user' ? chat.messages[idx - 1].text : '';
+            const userPromptRef = msg.userPromptRef || prevUserMsg || '';
+            const formattedBody = renderFormattedText(msg.text || '', userPromptRef, msg.topicImages || [], true, msg.layoutUsed || state.settings.activeLayout);
+            const aiColor = resolveAiReplyColor(userPromptRef, msg.text || '');
+            const isLight = state.settings.theme === 'light';
+            const aiAccent = isLight ? '#090d16' : '#f8fafc';
+
+            wrapper.innerHTML = `
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="shark-ai-avatar w-8 h-8 rounded-xl overflow-hidden bg-[#0c1a32] border border-cyan-400/35 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                  <img src="1000141558.jpg" alt="Shark" class="w-full h-full object-cover" />
+                </div>
+                <div class="flex-1 min-w-0 space-y-2">
+                  <div class="shark-msg-body shark-ai-text-surface text-sm sm:text-[15px]" data-msg-id="${escapeHtml(msg.id)}" style="--shark-ai-color: ${aiColor}; --shark-ai-accent: ${aiAccent}; color: ${aiColor};">
+                    ${formattedBody}
+                  </div>
+                  ${generatedImgHtml}
+                  ${generatedVideoHtml}
+                  <div class="flex items-center gap-2 pt-1 flex-wrap">
+                    <button type="button" data-speak-text="${escapeHtml(cleanTextForSpeech)}" data-msg-id="${escapeHtml(msg.id)}" class="shark-tts-btn ${isSpeakingThis ? 'is-speaking' : ''}">
+                      <span>${isSpeakingThis ? (ttsPaused ? '▶' : '❚❚') : '🔊'}</span>
+                      <span>${escapeHtml(speakLabel)}</span>
+                    </button>
+
+                    <button type="button" data-copy-msg="${escapeHtml(msg.text || '')}" class="btn-copy-msg px-2.5 py-1 rounded-lg bg-[#0e182e] hover:bg-[#14223f] text-slate-200 border border-slate-700/80 text-xs font-medium transition">Copy</button>
+
+                    <button type="button" data-like-msg="${escapeHtml(msg.id)}" class="btn-like-msg px-2.5 py-1 rounded-lg ${msg.liked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50' : 'bg-[#0e182e] hover:bg-[#14223f] text-slate-200 border border-slate-700/80'} text-xs font-medium transition">${msg.liked ? 'Liked' : dict.like}</button>
+
+                    ${idx === chat.messages.length - 1 && !state.isGenerating ? `<button type="button" data-retry-index="${idx}" class="btn-retry-msg px-2.5 py-1 rounded-lg bg-[#0e182e] hover:bg-[#14223f] text-slate-200 border border-slate-700/80 text-xs font-medium transition">Regenerate</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
           }
+
+          container.appendChild(wrapper);
+          renderMathAndDiagrams(wrapper);
+        });
+
+        container.querySelectorAll('[data-speak-text]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const msgId = btn.getAttribute('data-msg-id');
+            const speechTxt = btn.getAttribute('data-speak-text') || '';
+            if (activeSpeakingMsgId === msgId) {
+              if (ttsPaused) resumeElevenLabsSpeech();
+              else pauseElevenLabsSpeech();
+            } else {
+              startElevenLabsSpeech(speechTxt, msgId);
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-copy-msg]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const txt = btn.getAttribute('data-copy-msg') || '';
+            navigator.clipboard?.writeText(txt).then(() => showToast('Copied to clipboard'));
+          });
+        });
+
+        container.querySelectorAll('.btn-copy-code').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const decoded = decodeURIComponent(btn.getAttribute('data-code') || '');
+            navigator.clipboard?.writeText(decoded).then(() => {
+              const orig = btn.textContent;
+              btn.textContent = 'Copied!';
+              setTimeout(() => { btn.textContent = orig; }, 1400);
+            });
+          });
+        });
+
+        container.querySelectorAll('.btn-copy-message-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const decoded = decodeURIComponent(btn.getAttribute('data-msg-body') || '');
+            navigator.clipboard?.writeText(decoded).then(() => {
+              const orig = btn.textContent;
+              btn.textContent = 'Copied!';
+              showToast('Message copied');
+              setTimeout(() => { btn.textContent = orig; }, 1400);
+            });
+          });
+        });
+
+        container.querySelectorAll('.btn-edit-message-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const decoded = decodeURIComponent(btn.getAttribute('data-msg-body') || '');
+            const inp = $('chat-input');
+            if (inp) {
+              inp.value = `Edit this message nicely:\n"${decoded}"`;
+              autoResizeComposer(true);
+              inp.focus();
+              showToast('Loaded message into composer to edit');
+            }
+          });
+        });
+
+        container.querySelectorAll('.btn-download-longtext').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const decoded = decodeURIComponent(btn.getAttribute('data-download-longtext') || '');
+            triggerWordThresholdAutoFile(decoded, 'manual');
+            showToast('File downloaded');
+          });
+        });
+
+        container.querySelectorAll('[data-like-msg]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const msgId = btn.getAttribute('data-like-msg');
+            const targetMsg = chat.messages.find(m => m.id === msgId);
+            if (targetMsg) {
+              targetMsg.liked = !targetMsg.liked;
+              saveState();
+              renderMessages(false);
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-retry-index]').forEach(btn => {
+          btn.addEventListener('click', () => regenerateLastResponse());
         });
 
         if (shouldScroll && state.settings.autoScroll) {
           container.scrollTop = container.scrollHeight;
         }
+        updateFastDownArrowVisibility();
       }
 
-      async function regenerateAssistantResponse(assistantMsgId, promptText) {
-        const chat = getActiveChat();
-        if (!chat || state.isGenerating) return;
-        const target = chat.messages.find(m => m.id === assistantMsgId);
-        if (!target) return;
-        target.text = '';
-        target.streaming = true;
-        target.topicImages = [];
-        target.autoMdFile = '';
-        renderMessages(true);
-
-        state.isGenerating = true;
-        generationAbort = new AbortController();
-        try {
-          const reply = await fetchGroqStreamReply(promptText, null, target, generationAbort.signal);
-          target.text = enforceMaxCharLimit(reply);
-          const wc = countWords(target.text);
-          if (wc >= AUTO_FILE_WORD_THRESHOLD) {
-            target.autoMdFile = downloadMarkdownFile(chat.title || 'shark-reply', target.text);
-          }
-        } catch (err) {
-          target.text = toPoliteEnglishError('chat');
-        } finally {
-          target.streaming = false;
-          state.isGenerating = false;
-          generationAbort = null;
-          chat.updatedAt = Date.now();
-          saveState();
-          renderMessages(true);
-        }
-      }
-
-      function showAttachmentPreview() {
-        const att = state.pendingAttachment;
-        const box = $('attachment-preview');
-        if (!att || !box) {
-          box?.classList.add('hidden');
-          return;
-        }
-        box.classList.remove('hidden');
-        const imgThumb = $('attachment-thumb');
-        const vidThumb = $('attachment-video-thumb');
-        const fileIcon = $('attachment-file-icon');
-
-        imgThumb?.classList.add('hidden');
-        vidThumb?.classList.add('hidden');
-        fileIcon?.classList.add('hidden');
-
-        if (att.type === 'image' && att.dataUrl && imgThumb) {
-          imgThumb.src = att.dataUrl;
-          imgThumb.classList.remove('hidden');
-        } else if (att.type === 'video' && att.previewUrl && vidThumb) {
-          vidThumb.src = att.previewUrl;
-          vidThumb.classList.remove('hidden');
-        } else if (fileIcon) {
-          fileIcon.classList.remove('hidden');
-        }
-
-        if ($('attachment-name')) $('attachment-name').textContent = att.name || 'Attachment';
-        if ($('attachment-size')) $('attachment-size').textContent = att.size || 'Ready to send';
-      }
-
-      function clearAttachment() {
-        state.pendingAttachment = null;
-        if ($('input-photo')) $('input-photo').value = '';
-        if ($('input-video')) $('input-video').value = '';
-        if ($('input-file')) $('input-file').value = '';
-        $('attachment-preview')?.classList.add('hidden');
-      }
-
-      async function extractTextFromUploadedFile(file) {
-        const lower = (file.name || '').toLowerCase();
-        if (lower.endsWith('.pdf') && window.pdfjsLib) {
-          const buf = await file.arrayBuffer();
-          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-          let fullText = '';
-          const maxPages = Math.min(pdf.numPages, 25);
-          for (let p = 1; p <= maxPages; p++) {
-            const page = await pdf.getPage(p);
-            const content = await page.getTextContent();
-            fullText += `\n--- Page ${p} ---\n` + content.items.map(it => it.str).join(' ');
-          }
-          return fullText.trim();
-        }
-        return await file.text();
-      }
-
-      async function fetchGroqStreamReply(userMessage, imageDataUrl, assistantMsgObj, signal) {
-        const chat = getActiveChat();
-        const history = buildManagedContextHistory(chat, 14);
-        const memories = recallRelevantMemories(userMessage, 12);
-        const sysPrompt = [
-          buildSystemBehaviorPrompt(userMessage),
-          memories.length ? `Relevant User Memories:\n- ${memories.join('\n- ')}` : ''
-        ].filter(Boolean).join('\n\n');
-
-        const messagesPayload = [{ role: 'system', content: sysPrompt }];
-        for (const h of history) {
-          if (h.content) messagesPayload.push({ role: h.role, content: h.content });
-        }
-
-        if (imageDataUrl) {
-          messagesPayload.push({
-            role: 'user',
-            content: [
-              { type: 'text', text: userMessage || 'Analyze this image clearly.' },
-              { type: 'image_url', image_url: { url: imageDataUrl } }
-            ]
-          });
-        } else {
-          messagesPayload.push({ role: 'user', content: userMessage });
-        }
-
-        const headers = { 'Content-Type': 'application/json' };
-        if (state.settings.groqApiKey) headers['x-groq-api-key'] = state.settings.groqApiKey;
-
-        const resp = await fetch('/api/chat/stream', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            model: GROQ_MODEL_ID,
-            temperature: 0.7,
-            max_tokens: 4096,
-            messages: messagesPayload,
-            userQuery: userMessage
-          }),
-          signal
-        });
-
-        if (!resp.ok) {
-          throw new Error(toPoliteEnglishError('chat'));
-        }
-
-        const contentType = resp.headers.get('content-type') || '';
-        if (!resp.body || !contentType.includes('text/event-stream')) {
-          const data = await resp.json().catch(() => ({}));
-          const rawReply = data.reply || data.content || data.text || '';
-          if (Array.isArray(data.topicImages) && data.topicImages.length && assistantMsgObj) {
-            assistantMsgObj.topicImages = data.topicImages.slice(0, 3);
-          }
-          const finalText = enforceHindiGenderGrammar(enforceMaxCharLimit(rawReply || toPoliteEnglishError('chat')));
-          if (assistantMsgObj) {
-            assistantMsgObj.text = finalText;
-            renderMessages(true);
-          }
-          return finalText;
-        }
-
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder();
-        let accumulated = '';
-        let buffer = '';
-        let lastRenderTime = 0;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const parts = buffer.split('\n\n');
-          buffer = parts.pop() || '';
-
-          for (const part of parts) {
-            const dataLines = part.split('\n').filter(l => l.startsWith('data:'));
-            for (const dl of dataLines) {
-              const payloadStr = dl.slice(5).trim();
-              if (!payloadStr || payloadStr === '[DONE]') continue;
-              try {
-                const parsed = JSON.parse(payloadStr);
-                if (Array.isArray(parsed.topicImages) && parsed.topicImages.length && assistantMsgObj) {
-                  assistantMsgObj.topicImages = parsed.topicImages.slice(0, 3);
-                }
-                const delta = parsed.delta ?? parsed.choices?.[0]?.delta?.content ?? parsed.text ?? '';
-                if (delta) {
-                  accumulated = enforceMaxCharLimit(accumulated + delta);
-                  const now = Date.now();
-                  if (assistantMsgObj && (now - lastRenderTime > 75)) {
-                    assistantMsgObj.text = enforceHindiGenderGrammar(accumulated);
-                    renderMessages(true);
-                    lastRenderTime = now;
-                  }
-                }
-              } catch (e) {}
+      function splitTextIntoSpeechChunks(text, maxChunkLen = 280) {
+        const cleaned = stripEmojisForSpeech(text);
+        if (!cleaned) return [];
+        const sentences = cleaned.match(/[^.!?।]+[.!?।]*\s*/g) || [cleaned];
+        const chunks = [];
+        let current = '';
+        for (const s of sentences) {
+          const part = s.trim();
+          if (!part) continue;
+          if ((current + ' ' + part).trim().length <= maxChunkLen) {
+            current = (current + ' ' + part).trim();
+          } else {
+            if (current) chunks.push(current);
+            if (part.length > maxChunkLen) {
+              for (let i = 0; i < part.length; i += maxChunkLen) chunks.push(part.slice(i, i + maxChunkLen));
+              current = '';
+            } else {
+              current = part;
             }
           }
         }
-
-        const finalText = enforceHindiGenderGrammar(enforceMaxCharLimit(accumulated || toPoliteEnglishError('chat')));
-        if (assistantMsgObj) {
-          assistantMsgObj.text = finalText;
-          renderMessages(true);
-        }
-        return finalText;
+        if (current) chunks.push(current);
+        return chunks;
       }
 
-      async function generateSharkImageFromPrompt(promptText, aspectRatio = '1:1') {
-        const cleanPrompt = normalizeBrandingText(String(promptText || '').trim());
-        if (!cleanPrompt) return;
-        const chat = getActiveChat() || createNewChat('New Chat', true);
-
-        const userMsg = {
-          id: 'msg_' + Date.now() + '_u',
-          role: 'user',
-          text: `Generate Shark image (${aspectRatio}): ${cleanPrompt}`,
-          ts: Date.now()
-        };
-        chat.messages.push(userMsg);
-        if (chat.title === 'New Chat') chat.title = cleanPrompt.slice(0, 42);
-        renderMessages(true);
-
-        const aiMsg = {
-          id: 'msg_' + Date.now() + '_a',
-          role: 'assistant',
-          text: '',
-          streaming: true,
-          ts: Date.now()
-        };
-        chat.messages.push(aiMsg);
-        state.isGenerating = true;
-        generationAbort = new AbortController();
-        showInChatMediaLoadingCard('create-image', 'Creating Shark image...', 'Rendering visual...', 25);
-
-        try {
-          const res = await fetch('/api/image/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: cleanPrompt, aspectRatio }),
-            signal: generationAbort.signal
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || (!data.imageUrl && !data.url)) {
-            throw new Error(toPoliteEnglishError('image', data.error || ''));
-          }
-          const imgUrl = data.imageUrl || data.url;
-          aiMsg.imageUrl = imgUrl;
-          aiMsg.text = `Shark image generated for: **${escapeHtml(cleanPrompt)}**`;
-        } catch (err) {
-          aiMsg.text = toPoliteEnglishError('image', err?.message || '');
-        } finally {
-          clearInChatMediaLoadingCard();
-          aiMsg.streaming = false;
-          state.isGenerating = false;
-          generationAbort = null;
-          chat.updatedAt = Date.now();
-          saveState();
-          renderSidebarChats();
-          renderMessages(true);
-        }
-      }
-
-      async function editSharkImageWithPrompt(baseImageDataUrl, editPrompt, mode = 'edit') {
-        const cleanPrompt = normalizeBrandingText(String(editPrompt || '').trim()) || 'Enhance image clarity and lighting';
-        if (!baseImageDataUrl) {
-          showToast('Please select an image first.');
+      function updateElevenLabsPlayerBar() {
+        const bar = $('elevenlabs-player-bar');
+        if (!bar) return;
+        if (!activeSpeakingMsgId) {
+          bar.classList.add('hidden');
           return;
         }
-        const chat = getActiveChat() || createNewChat('New Chat', true);
-        chat.messages.push({
-          id: 'msg_' + Date.now() + '_u',
-          role: 'user',
-          text: `Edit Shark image (${mode}): ${cleanPrompt}`,
-          attachment: { type: 'image', name: 'base-image.png', dataUrl: baseImageDataUrl },
-          ts: Date.now()
-        });
-
-        const aiMsg = {
-          id: 'msg_' + Date.now() + '_a',
-          role: 'assistant',
-          text: '',
-          streaming: true,
-          ts: Date.now()
-        };
-        chat.messages.push(aiMsg);
-        renderMessages(true);
-
-        state.isGenerating = true;
-        generationAbort = new AbortController();
-        showInChatMediaLoadingCard('edit-image', 'Editing Shark image...', 'Processing edit...', 30);
-
-        try {
-          const res = await fetch('/api/image/edit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ imageUrl: baseImageDataUrl, prompt: cleanPrompt, mode }),
-            signal: generationAbort.signal
-          });
-          const data = await res.json().catch(() => ({}));
-          if (data.jobId) {
-            const doneJob = await pollBackendMediaJob(data.jobId, 'edit-image', 'Editing Shark image...', 'Finalizing...', generationAbort.signal);
-            aiMsg.imageUrl = doneJob.imageUrl || doneJob.resultUrl || '';
-          } else if (data.imageUrl || data.url) {
-            aiMsg.imageUrl = data.imageUrl || data.url;
-          } else {
-            throw new Error(toPoliteEnglishError('edit'));
-          }
-          aiMsg.text = `Shark image edited: **${escapeHtml(cleanPrompt)}**`;
-        } catch (err) {
-          aiMsg.text = toPoliteEnglishError('edit');
-        } finally {
-          clearInChatMediaLoadingCard();
-          aiMsg.streaming = false;
-          state.isGenerating = false;
-          generationAbort = null;
-          chat.updatedAt = Date.now();
-          saveState();
-          renderMessages(true);
+        const preset = getActiveVoicePreset();
+        bar.classList.remove('hidden');
+        if ($('el-player-voice-title')) $('el-player-voice-title').textContent = `Speak ${preset.name} • Active`;
+        if ($('el-player-status-sub')) {
+          $('el-player-status-sub').textContent = ttsPaused
+            ? 'Paused'
+            : `Speaking part ${Math.min(ttsQueueIndex + 1, Math.max(1, ttsQueue.length))} of ${Math.max(1, ttsQueue.length)}...`;
         }
-      }
-
-      async function generateOrEditSharkVideo(promptText, aspectRatio = '16:9', refImageUrl = '') {
-        const cleanPrompt = normalizeBrandingText(String(promptText || '').trim());
-        if (!cleanPrompt && !refImageUrl) {
-          showToast('Enter a video prompt or upload a reference image.');
-          return;
-        }
-        const chat = getActiveChat() || createNewChat('New Chat', true);
-        chat.messages.push({
-          id: 'msg_' + Date.now() + '_u',
-          role: 'user',
-          text: `Generate Video (${aspectRatio}): ${cleanPrompt || 'Cinematic motion clip'}`,
-          ts: Date.now()
-        });
-
-        const aiMsg = {
-          id: 'msg_' + Date.now() + '_a',
-          role: 'assistant',
-          text: '',
-          streaming: true,
-          ts: Date.now()
-        };
-        chat.messages.push(aiMsg);
-        renderMessages(true);
-
-        state.isGenerating = true;
-        generationAbort = new AbortController();
-        showInChatMediaLoadingCard('create-video', 'Generating Shark video...', 'Rendering frames...', 20);
-
-        try {
-          const res = await fetch('/api/video/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: cleanPrompt || 'Cinematic motion clip', aspectRatio, imageUrl: refImageUrl || undefined }),
-            signal: generationAbort.signal
-          });
-          const data = await res.json().catch(() => ({}));
-          if (data.jobId) {
-            const doneJob = await pollBackendMediaJob(data.jobId, 'create-video', 'Generating Shark video...', 'Rendering...', generationAbort.signal);
-            aiMsg.videoUrl = doneJob.videoUrl || doneJob.resultUrl || '';
-          } else if (data.videoUrl || data.url) {
-            aiMsg.videoUrl = data.videoUrl || data.url;
-          } else {
-            throw new Error(toPoliteEnglishError('video'));
-          }
-          if (!aiMsg.videoUrl) throw new Error(toPoliteEnglishError('video'));
-          aiMsg.text = `Video generated for: **${escapeHtml(cleanPrompt || 'Cinematic motion clip')}**`;
-        } catch (err) {
-          aiMsg.text = toPoliteEnglishError('video');
-        } finally {
-          clearInChatMediaLoadingCard();
-          aiMsg.streaming = false;
-          state.isGenerating = false;
-          generationAbort = null;
-          chat.updatedAt = Date.now();
-          saveState();
-          renderMessages(true);
-        }
-      }
-
-      async function sendMessage(overrideText = null, silentFromCall = false) {
-        unlockAudioEngine();
-
-        if (state.isGenerating && !silentFromCall) {
-          if (generationAbort) generationAbort.abort();
-          return;
-        }
-
-        const inputEl = $('chat-input');
-        let rawText = overrideText !== null ? String(overrideText) : String(inputEl?.value || '');
-        rawText = rawText.trim().slice(0, MAX_COMPOSER_CHARS);
-
-        const att = state.pendingAttachment;
-        if (!rawText && !att) return;
-
-        autoMatchVoiceToText(rawText);
-
-        let effectivePrompt = rawText;
-        let visionImageUrl = null;
-
-        if (screenVisionActive && !att) {
-          const screenFrame = captureLiveScreenFrameDataUrl();
-          if (screenFrame) {
-            visionImageUrl = screenFrame;
-            effectivePrompt = `${rawText || 'Inspect what is on my shared screen.'}\n[Live screen frame attached]`;
-          }
-        }
-
-        if (att?.type === 'image' && att.dataUrl) {
-          visionImageUrl = att.dataUrl;
-          if (!effectivePrompt) effectivePrompt = 'Inspect this image clearly and explain what you see.';
-        } else if (att?.type === 'video' && att.file) {
-          try {
-            const extracted = await extractFramesAcrossVideoFile(att.file, 4);
-            if (extracted.frames.length) {
-              visionImageUrl = extracted.frames[0].dataUrl;
-              const frameNotes = extracted.frames.map(f => `- [${f.timestampLabel}] sampled frame`).join('\n');
-              effectivePrompt = `${rawText || 'Inspect this video clip clearly.'}\nVideo duration: ${formatSecondsTimestamp(extracted.durationSec)}\n${frameNotes}`;
-            }
-          } catch (e) {}
-        } else if (att?.type === 'file' && att.file) {
-          try {
-            const docText = await extractTextFromUploadedFile(att.file);
-            const snippet = String(docText || '').slice(0, 7000);
-            effectivePrompt = `${rawText || 'Summarize and analyze this file clearly.'}\n\nFile: ${att.name}\n\`\`\`\n${snippet}\n\`\`\``;
-          } catch (e) {
-            effectivePrompt = `${rawText || 'Inspect this uploaded file.'} [File: ${att.name}]`;
-          }
-        }
-
-        if (!silentFromCall && inputEl) {
-          inputEl.value = '';
-          autoResizeComposer(false);
-        }
-        clearAttachment();
-
-        const chat = getActiveChat() || createNewChat('New Chat', true);
-        if (chat.title === 'New Chat' && rawText) {
-          chat.title = rawText.replace(/\s+/g, ' ').slice(0, 44);
-        }
-
-        const userWordCount = countWords(rawText);
-        let userAutoMdFile = '';
-        if (userWordCount >= AUTO_FILE_WORD_THRESHOLD) {
-          userAutoMdFile = downloadMarkdownFile(chat.title || 'shark-prompt', rawText);
-        }
-
-        chat.messages.push({
-          id: 'msg_' + Date.now() + '_u',
-          role: 'user',
-          text: rawText || (att ? `[Attached: ${att.name}]` : ''),
-          autoMdFile: userAutoMdFile,
-          attachment: att ? { type: att.type, name: att.name, size: att.size, dataUrl: att.dataUrl || '' } : null,
-          ts: Date.now()
-        });
-
-        extractImportantMemoriesFromTurn(rawText);
-
-        const aiMsg = {
-          id: 'msg_' + Date.now() + '_a',
-          role: 'assistant',
-          text: '',
-          streaming: true,
-          topicImages: [],
-          autoMdFile: '',
-          ts: Date.now()
-        };
-        chat.messages.push(aiMsg);
-        chat.updatedAt = Date.now();
-        saveState();
-        renderSidebarChats();
-        renderMessages(true);
-
-        state.isGenerating = true;
-        generationAbort = new AbortController();
-        updateSendButtonState(true);
-
-        try {
-          const reply = await fetchGroqStreamReply(effectivePrompt, visionImageUrl, aiMsg, generationAbort.signal);
-          aiMsg.text = enforceMaxCharLimit(reply);
-          const aiWordCount = countWords(aiMsg.text);
-          if (aiWordCount >= AUTO_FILE_WORD_THRESHOLD) {
-            aiMsg.autoMdFile = downloadMarkdownFile(chat.title || 'shark-reply', aiMsg.text);
-          }
-        } catch (err) {
-          if (err?.name === 'AbortError') {
-            aiMsg.text = aiMsg.text || 'Response stopped.';
-          } else {
-            aiMsg.text = toPoliteEnglishError('chat');
-          }
-        } finally {
-          aiMsg.streaming = false;
-          state.isGenerating = false;
-          generationAbort = null;
-          updateSendButtonState(false);
-          chat.updatedAt = Date.now();
-          saveState();
-          renderMessages(true);
-
-          if (silentFromCall && aiMsg.text) {
-            speakCallReply(aiMsg.text);
-          }
-        }
-      }
-
-      function updateSendButtonState(generating) {
-        const btn = $('btn-send');
-        if (!btn) return;
-        if (generating) {
-          btn.classList.add('btn-stop-blink');
-          btn.title = 'Stop Response';
-          btn.innerHTML = `<svg class="w-4 h-4 text-rose-100" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
-        } else {
-          btn.classList.remove('btn-stop-blink');
-          btn.title = 'Send Message';
-          btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>`;
-        }
+        if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = ttsPaused ? 'Resume' : 'Pause';
       }
 
       function stopElevenLabsSpeech() {
@@ -4534,196 +4022,935 @@ Refer to generated images as "Shark image" and never mention internal color pale
           try { activeAudioElement.pause(); activeAudioElement.src = ''; } catch (e) {}
           activeAudioElement = null;
         }
-        if ('speechSynthesis' in window) {
+        if (window.speechSynthesis) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
-        $('elevenlabs-player-bar')?.classList.add('hidden');
+        updateElevenLabsPlayerBar();
         renderMessages(false);
       }
 
-      function splitTextForSpeech(rawText) {
-        const plain = stripEmojisForSpeech(
-          String(rawText || '')
-            .replace(/```[\s\S]*?```/g, ' Code block omitted. ')
-            .replace(/[#*_`>|]/g, ' ')
-        );
-        if (!plain) return [];
-        const chunks = [];
-        const sentences = plain.match(/[^.!?।]+[.!?।]*\s*/g) || [plain];
-        let buf = '';
-        for (const s of sentences) {
-          if ((buf + s).length > 320 && buf.trim()) {
-            chunks.push(buf.trim());
-            buf = s;
-          } else {
-            buf += s;
-          }
+      function pauseElevenLabsSpeech() {
+        if (!activeSpeakingMsgId) return;
+        ttsPaused = true;
+        if (activeAudioElement && !activeAudioElement.paused) {
+          try { activeAudioElement.pause(); } catch (e) {}
         }
-        if (buf.trim()) chunks.push(buf.trim());
-        return chunks;
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          try { window.speechSynthesis.pause(); } catch (e) {}
+        }
+        updateElevenLabsPlayerBar();
+        renderMessages(false);
       }
 
-      async function speakTextWithElevenLabs(text, msgId = null) {
-        stopElevenLabsSpeech();
-        const chunks = splitTextForSpeech(text);
-        if (!chunks.length) return;
-
-        ttsQueue = chunks;
-        ttsQueueIndex = 0;
+      function resumeElevenLabsSpeech() {
+        if (!activeSpeakingMsgId) return;
         ttsPaused = false;
-        activeSpeakingMsgId = msgId;
-
-        const preset = getActiveVoicePreset();
-        $('elevenlabs-player-bar')?.classList.remove('hidden');
-        if ($('el-player-voice-title')) $('el-player-voice-title').textContent = `${preset.name} • Active`;
-        if ($('el-player-status-sub')) $('el-player-status-sub').textContent = 'Reading response aloud...';
-        renderMessages(false);
-
+        if (activeAudioElement && activeAudioElement.paused && activeAudioElement.src) {
+          activeAudioElement.play().catch(() => playNextTtsChunk());
+          updateElevenLabsPlayerBar();
+          renderMessages(false);
+          return;
+        }
+        if (window.speechSynthesis && window.speechSynthesis.paused) {
+          try { window.speechSynthesis.resume(); } catch (e) {}
+          updateElevenLabsPlayerBar();
+          renderMessages(false);
+          return;
+        }
         playNextTtsChunk();
       }
 
+      function speakChunkWithBrowserFallback(chunkText, preset, onDone) {
+        if (!window.speechSynthesis) return onDone();
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(chunkText);
+          utter.lang = preset.lang || 'hi-IN';
+          utter.rate = state.settings.ttsSpeed || 1.0;
+          utter.onend = () => onDone();
+          utter.onerror = () => onDone();
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          onDone();
+        }
+      }
+
       async function playNextTtsChunk() {
-        if (ttsPaused || ttsQueueIndex >= ttsQueue.length) {
-          if (ttsQueueIndex >= ttsQueue.length) stopElevenLabsSpeech();
+        if (!activeSpeakingMsgId || ttsPaused) {
+          updateElevenLabsPlayerBar();
           return;
         }
+        if (ttsQueueIndex >= ttsQueue.length) {
+          stopElevenLabsSpeech();
+          return;
+        }
+
         const chunkText = ttsQueue[ttsQueueIndex];
         const preset = getActiveVoicePreset();
+        updateElevenLabsPlayerBar();
+
+        if (ttsAbortController) {
+          try { ttsAbortController.abort(); } catch (e) {}
+        }
         ttsAbortController = new AbortController();
 
         try {
           const res = await fetch('/api/tts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: ttsAbortController.signal,
             body: JSON.stringify({
               text: chunkText,
               voiceId: preset.voiceId,
+              voiceName: preset.name,
               speed: state.settings.ttsSpeed || 1.0,
-              stability: state.settings.voiceStability ?? 0.5,
-              similarity: state.settings.voiceSimilarity ?? 0.85
-            }),
-            signal: ttsAbortController.signal
+              stability: state.settings.voiceStability || 0.5,
+              similarity: state.settings.voiceSimilarity || 0.85
+            })
+          });
+          if (!res.ok) throw new Error('TTS failed');
+          const blob = await res.blob();
+          const audioUrl = URL.createObjectURL(blob);
+
+          if (!activeSpeakingMsgId) {
+            URL.revokeObjectURL(audioUrl);
+            return;
+          }
+
+          if (activeAudioElement) {
+            try { activeAudioElement.pause(); } catch (e) {}
+          }
+          const audio = new Audio(audioUrl);
+          activeAudioElement = audio;
+          audio.volume = 1.0;
+          audio.playbackRate = state.settings.ttsSpeed || 1.0;
+
+          audio.onended = () => {
+            URL.revokeObjectURL(audioUrl);
+            if (!activeSpeakingMsgId) return;
+            ttsQueueIndex += 1;
+            if (!ttsPaused) playNextTtsChunk();
+          };
+          audio.onerror = () => {
+            URL.revokeObjectURL(audioUrl);
+            speakChunkWithBrowserFallback(chunkText, preset, () => {
+              ttsQueueIndex += 1;
+              if (!ttsPaused) playNextTtsChunk();
+            });
+          };
+
+          await audio.play();
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+          speakChunkWithBrowserFallback(chunkText, preset, () => {
+            if (!activeSpeakingMsgId) return;
+            ttsQueueIndex += 1;
+            if (!ttsPaused) playNextTtsChunk();
+          });
+        }
+      }
+
+      function startElevenLabsSpeech(text, msgId = 'live') {
+        const chunks = splitTextIntoSpeechChunks(text);
+        if (!chunks.length) {
+          showToast('Nothing to speak');
+          return;
+        }
+        unlockAudioEngine();
+        stopElevenLabsSpeech();
+        ttsQueue = chunks;
+        ttsQueueIndex = 0;
+        ttsPaused = false;
+        activeSpeakingMsgId = msgId;
+        updateElevenLabsPlayerBar();
+        renderMessages(false);
+        playNextTtsChunk();
+      }
+
+      function showAttachmentPreview() {
+        const att = state.pendingAttachment;
+        const box = $('attachment-preview');
+        if (!att || !box) {
+          box?.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        if ($('attachment-name')) $('attachment-name').textContent = att.name || 'file';
+        if ($('attachment-size')) $('attachment-size').textContent = att.size || 'Ready';
+
+        const imgThumb = $('attachment-thumb');
+        const vidThumb = $('attachment-video-thumb');
+        const fileIcon = $('attachment-file-icon');
+
+        imgThumb?.classList.add('hidden');
+        vidThumb?.classList.add('hidden');
+        fileIcon?.classList.add('hidden');
+
+        if (att.type === 'image' && att.dataUrl && imgThumb) {
+          imgThumb.src = att.dataUrl;
+          imgThumb.classList.remove('hidden');
+        } else if (att.type === 'video' && (att.previewUrl || att.dataUrl) && vidThumb) {
+          vidThumb.src = att.previewUrl || att.dataUrl;
+          vidThumb.classList.remove('hidden');
+        } else if (fileIcon) {
+          fileIcon.classList.remove('hidden');
+        }
+      }
+
+      async function extractTextFromFile(file) {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (ext === 'pdf' && window.pdfjsLib) {
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          let fullText = '';
+          const maxPages = Math.min(pdf.numPages, 25);
+          for (let p = 1; p <= maxPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            fullText += content.items.map(it => it.str).join(' ') + '\n\n';
+          }
+          return fullText.trim() || `[PDF "${file.name}" has ${pdf.numPages} pages]`;
+        }
+        return await file.text();
+      }
+
+      async function handleFileSelection(file, kind) {
+        if (!file) return;
+        const sizeMb = file.size / (1024 * 1024);
+        if (sizeMb > MAX_UPLOAD_MB) {
+          showToast(`File exceeds ${MAX_UPLOAD_MB}MB limit`);
+          return;
+        }
+
+        if (kind === 'image') {
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.pendingAttachment = {
+              type: 'image',
+              name: file.name,
+              size: `${sizeMb.toFixed(1)} MB`,
+              dataUrl: reader.result
+            };
+            showAttachmentPreview();
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        if (kind === 'video') {
+          const previewUrl = URL.createObjectURL(file);
+          state.pendingAttachment = {
+            type: 'video',
+            name: file.name,
+            size: `${sizeMb.toFixed(1)} MB`,
+            file,
+            previewUrl
+          };
+          showAttachmentPreview();
+          return;
+        }
+
+        try {
+          const extractedText = await extractTextFromFile(file);
+          state.pendingAttachment = {
+            type: 'file',
+            name: file.name,
+            size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+            extractedText: extractedText.slice(0, 24000)
+          };
+          showAttachmentPreview();
+        } catch (err) {
+          showToast('Could not read file');
+        }
+      }
+
+      function appendMessageToActiveChat(role, text, extra = {}) {
+        const chat = getActiveChat();
+        if (!chat) return null;
+        if (!state.settings.saveHistory && role === 'user') return null;
+
+        const cleanText = enforceMaxCharLimit(normalizeBrandingText(String(text || '')));
+        const msg = {
+          id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          role,
+          text: cleanText,
+          liked: false,
+          animateOnce: role === 'assistant',
+          layoutUsed: state.settings.activeLayout || 'Bubble Stack Layout',
+          timestamp: Date.now(),
+          ...extra
+        };
+        chat.messages.push(msg);
+
+        if (role === 'user' && (!chat.title || chat.title === 'New Chat')) {
+          const baseTitle = cleanText.trim() || extra.attachmentName || 'New Chat';
+          chat.title = baseTitle.slice(0, 36) + (baseTitle.length > 36 ? '...' : '');
+        }
+        chat.updatedAt = Date.now();
+        saveState();
+        renderSidebarChats();
+        return msg;
+      }
+
+      function setGeneratingState(generating) {
+        state.isGenerating = generating;
+        $('chat-messages')?.classList.toggle('is-ai-writing', !!generating);
+        const sendBtn = $('btn-send');
+        if (!sendBtn) return;
+
+        if (generating) {
+          sendBtn.title = 'Stop Generating';
+          sendBtn.ariaLabel = 'Stop Generating';
+          sendBtn.classList.remove('shark-send-orb');
+          sendBtn.classList.add('bg-rose-600', 'text-white', 'btn-stop-blink');
+          sendBtn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
+        } else {
+          sendBtn.title = 'Send Message';
+          sendBtn.ariaLabel = 'Send Message';
+          sendBtn.classList.remove('bg-rose-600', 'text-white', 'btn-stop-blink');
+          sendBtn.classList.add('shark-send-orb');
+          sendBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>`;
+        }
+      }
+
+      function detectExplicitMediaAction(text) {
+        const t = String(text || '').trim();
+        if (!t) return null;
+
+        const isVideoExplicit = /\b(create\s+video|generate\s+video|make\s+video|video\s+banao|video\s+banaye|video\s+generate|video\s+edit|edit\s+video)\b/i.test(t);
+        if (isVideoExplicit) {
+          return { mode: 'create-video', prompt: t };
+        }
+
+        const isEditExplicit = /\b(edit\s*(this|the|my|photo|image|pic|picture|shark\s*image)|photo\s*edit|image\s*edit|pic\s*edit|remove\s*background|background\s*(change|badlo|hatao)|enhance\s*(photo|image|pic)|photo\s*(ko\s*)?(edit|badlo|sudharo)|image\s*(ko\s*)?(edit|badlo|sudharo))\b/i.test(t);
+        if (isEditExplicit) {
+          return { mode: 'edit-image', prompt: t };
+        }
+
+        const isImageExplicit = /\b(create\s*(a|an|this|the|my)?\s*(photo|image|pic|picture|shark\s*image|draw|drawing|illustration|poster|logo|wallpaper)|generate\s*(a|an|this|the|my)?\s*(photo|image|pic|picture|shark\s*image)|make\s*(a|an|this|the|my)?\s*(photo|image|pic|picture|shark\s*image)|photo\s*banao|image\s*banao|pic\s*banao|tasveer\s*banao|chitra\s*banao|draw\s+.+|image\s+of\s+.+|photo\s+of\s+.+|pic\s+of\s+.+)\b/i.test(t);
+        if (isImageExplicit) {
+          return { mode: 'create-image', prompt: t };
+        }
+
+        return null;
+      }
+
+      async function runSharkImageGeneration(promptText, aspectRatio = '1:1', signal = null) {
+        const cleanPrompt = normalizeBrandingText(String(promptText || '').trim());
+        showInChatMediaLoadingCard('create-image', 'Generating Shark image', 'Creating your Shark image...', 22);
+
+        try {
+          const res = await fetch('/api/image/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal,
+            body: JSON.stringify({ prompt: cleanPrompt, aspectRatio })
           });
 
           if (res.ok) {
-            const blob = await res.blob();
-            if (blob.size > 100) {
-              const url = URL.createObjectURL(blob);
-              const audio = new Audio(url);
-              audio.volume = Math.min(1, Math.max(0, state.settings.callVolume ?? 1.0));
-              activeAudioElement = audio;
-              audio.onended = () => {
-                URL.revokeObjectURL(url);
-                ttsQueueIndex += 1;
-                playNextTtsChunk();
-              };
-              audio.onerror = () => {
-                URL.revokeObjectURL(url);
-                ttsQueueIndex += 1;
-                playNextTtsChunk();
-              };
-              await audio.play();
-              return;
+            const data = await res.json();
+            const imgUrl = sanitizeHttpsUrl(data.imageUrl || data.url || data.image || '');
+            if (imgUrl) {
+              showInChatMediaLoadingCard('create-image', 'Generating Shark image', 'Completed', 100);
+              await new Promise(r => setTimeout(r, 220));
+              clearInChatMediaLoadingCard();
+              return { imageUrl: imgUrl, caption: normalizeBrandingText(data.reply || `Shark image generated for: ${cleanPrompt}`) };
             }
           }
         } catch (e) {
-          if (e?.name === 'AbortError') return;
+          if (e?.name === 'AbortError') throw e;
         }
 
-        if ('speechSynthesis' in window) {
-          const utter = new SpeechSynthesisUtterance(chunkText);
-          utter.rate = state.settings.ttsSpeed || 1.0;
-          utter.lang = preset.lang || 'hi-IN';
-          utter.onend = () => {
-            ttsQueueIndex += 1;
-            playNextTtsChunk();
-          };
-          utter.onerror = () => {
-            ttsQueueIndex += 1;
-            playNextTtsChunk();
-          };
-          window.speechSynthesis.speak(utter);
-        } else {
-          ttsQueueIndex += 1;
-          playNextTtsChunk();
-        }
+        let w = 800, h = 800;
+        if (aspectRatio === '16:9') { w = 1024; h = 576; }
+        else if (aspectRatio === '9:16') { w = 576; h = 1024; }
+        else if (aspectRatio === '4:3') { w = 896; h = 672; }
+
+        const fallbackUrl = buildDynamicSharkImageUrl(cleanPrompt, w, h, Date.now() % 1000);
+        showInChatMediaLoadingCard('create-image', 'Generating Shark image', 'Completed', 100);
+        await new Promise(r => setTimeout(r, 220));
+        clearInChatMediaLoadingCard();
+        return { imageUrl: fallbackUrl, caption: `Shark image generated for: ${cleanPrompt}` };
       }
 
-      function setRobotSpeakingState(speaking, spokenSnippet = '') {
-        const wrap = $('call-cute-robot-wrap');
-        const ticker = $('robot-word-ticker');
-        if (wrap) wrap.classList.toggle('robot-speaking-active', !!speaking);
-        if (ticker && spokenSnippet) {
-          ticker.textContent = stripEmojisForSpeech(spokenSnippet).slice(0, 72) || 'Speaking...';
+      async function runSharkImageEdit(promptText, baseImageDataUrl, editMode = 'edit', signal = null) {
+        const cleanPrompt = normalizeBrandingText(String(promptText || '').trim());
+        if (!baseImageDataUrl) {
+          throw new Error(toPoliteEnglishError('edit'));
         }
-      }
-
-      async function speakCallReply(replyText) {
-        const clean = stripEmojisForSpeech(replyText).slice(0, 500);
-        if (!clean) return;
-        isAiSpeakingInCall = true;
-        setRobotSpeakingState(true, clean);
-        if ($('call-caption')) $('call-caption').textContent = clean;
+        showInChatMediaLoadingCard('edit-image', 'Editing Shark image', 'Applying edits to your Shark image...', 25);
 
         try {
-          const preset = getActiveVoicePreset();
-          const res = await fetch('/api/tts', {
+          const res = await fetch('/api/image/edit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal,
+            body: JSON.stringify({ prompt: cleanPrompt, imageDataUrl: baseImageDataUrl, mode: editMode })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.jobId) {
+              const job = await pollBackendMediaJob(data.jobId, 'edit-image', 'Editing Shark image', 'Applying edits...', signal);
+              const outUrl = sanitizeHttpsUrl(job.resultUrl || job.imageUrl || job.url || '');
+              clearInChatMediaLoadingCard();
+              if (outUrl) {
+                return { imageUrl: outUrl, caption: normalizeBrandingText(job.reply || `Edited Shark image: ${cleanPrompt}`) };
+              }
+            }
+            const directUrl = sanitizeHttpsUrl(data.imageUrl || data.url || data.image || '');
+            if (directUrl) {
+              showInChatMediaLoadingCard('edit-image', 'Editing Shark image', 'Completed', 100);
+              await new Promise(r => setTimeout(r, 200));
+              clearInChatMediaLoadingCard();
+              return { imageUrl: directUrl, caption: normalizeBrandingText(data.reply || `Edited Shark image: ${cleanPrompt}`) };
+            }
+          }
+        } catch (e) {
+          if (e?.name === 'AbortError') throw e;
+        }
+
+        clearInChatMediaLoadingCard();
+        throw new Error(toPoliteEnglishError('edit'));
+      }
+
+      async function runSharkVideoCreateOrEdit({ promptText, refImageDataUrl = '', sourceVideoFile = null, aspectRatio = '16:9', signal = null }) {
+        const cleanPrompt = normalizeBrandingText(String(promptText || '').trim());
+        showInChatMediaLoadingCard('create-video', 'Creating Shark Video', 'Rendering video frames...', 18);
+
+        let framesPayload = [];
+        if (sourceVideoFile) {
+          try {
+            const extracted = await extractFramesAcrossVideoFile(sourceVideoFile, 3);
+            framesPayload = extracted.frames.map(f => f.dataUrl);
+          } catch (e) {}
+        }
+
+        try {
+          const res = await fetch('/api/video/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal,
+            body: JSON.stringify({
+              prompt: cleanPrompt,
+              imageDataUrl: refImageDataUrl || '',
+              frames: framesPayload,
+              aspectRatio
+            })
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            if (data.jobId) {
+              const job = await pollBackendMediaJob(data.jobId, 'create-video', 'Creating Shark Video', 'Rendering video...', signal);
+              const vidUrl = sanitizeHttpsUrl(job.videoUrl || job.resultUrl || job.url || '');
+              clearInChatMediaLoadingCard();
+              if (vidUrl) {
+                return { videoUrl: vidUrl, caption: normalizeBrandingText(job.reply || `Video ready for: ${cleanPrompt}`) };
+              }
+            }
+            const directVid = sanitizeHttpsUrl(data.videoUrl || data.url || '');
+            if (directVid) {
+              showInChatMediaLoadingCard('create-video', 'Creating Shark Video', 'Completed', 100);
+              await new Promise(r => setTimeout(r, 200));
+              clearInChatMediaLoadingCard();
+              return { videoUrl: directVid, caption: normalizeBrandingText(data.reply || `Video ready for: ${cleanPrompt}`) };
+            }
+          }
+        } catch (e) {
+          if (e?.name === 'AbortError') throw e;
+        }
+
+        clearInChatMediaLoadingCard();
+        throw new Error(toPoliteEnglishError('video'));
+      }
+
+      function findLatestImageInActiveChat() {
+        const chat = getActiveChat();
+        if (!chat || !Array.isArray(chat.messages)) return '';
+        for (let i = chat.messages.length - 1; i >= 0; i--) {
+          const m = chat.messages[i];
+          if (m.generatedImageUrl) return m.generatedImageUrl;
+          if (m.attachmentType === 'image' && m.attachmentDataUrl) return m.attachmentDataUrl;
+        }
+        return '';
+      }
+
+      async function sendMessage(overrideText = null) {
+        if (!state.user) return;
+        const inputEl = $('chat-input');
+
+        if (state.isGenerating) {
+          if (generationAbort) generationAbort.abort();
+          setGeneratingState(false);
+          clearInChatMediaLoadingCard();
+          return;
+        }
+
+        const rawText = (overrideText !== null ? overrideText : inputEl?.value || '').trim().slice(0, MAX_COMPOSER_CHARS);
+        const att = state.pendingAttachment;
+
+        if (!rawText && !att && !screenVisionActive) {
+          showToast('Please enter a message or attach media');
+          return;
+        }
+
+        const userAutoFile = triggerWordThresholdAutoFile(rawText, 'user');
+        const effectivePrompt = rawText || (att ? `Please inspect this ${att.type}: ${att.name}` : 'What is currently on my screen?');
+        autoMatchVoiceToText(effectivePrompt);
+
+        let screenFrameDataUrl = null;
+        if (!att && screenVisionActive) {
+          screenFrameDataUrl = captureLiveScreenFrameDataUrl();
+        }
+
+        let videoFrames = [];
+        let videoDurationSec = 0;
+        if (att && att.type === 'video' && att.file) {
+          try {
+            showInChatMediaLoadingCard('analyze-video', 'Inspecting Video Clip', 'Sampling frames from video...', 20);
+            const extracted = await extractFramesAcrossVideoFile(att.file, 4);
+            videoFrames = extracted.frames;
+            videoDurationSec = extracted.durationSec;
+            clearInChatMediaLoadingCard();
+          } catch (e) {
+            clearInChatMediaLoadingCard();
+          }
+        }
+
+        const attachmentDataUrlForMsg = att?.type === 'image'
+          ? att.dataUrl
+          : (att?.type === 'video' ? (att.previewUrl || '') : (screenFrameDataUrl || ''));
+
+        if (state.settings.saveHistory) {
+          appendMessageToActiveChat('user', rawText || (att ? `[${att.type.toUpperCase()}: ${att.name}]` : '[Screen Vision]'), {
+            attachmentName: att?.name || (screenFrameDataUrl ? 'Live Screen Frame' : ''),
+            attachmentType: att?.type || (screenFrameDataUrl ? 'image' : ''),
+            attachmentDataUrl: attachmentDataUrlForMsg
+          });
+        }
+
+        if (userAutoFile) {
+          appendMessageToActiveChat('assistant', `Your input had **${userAutoFile.words.toLocaleString()} words** (over 2,000 words), so I automatically created and downloaded **${userAutoFile.filename}**.`, {
+            userPromptRef: effectivePrompt
+          });
+        }
+
+        extractImportantMemoriesFromTurn(effectivePrompt);
+
+        if (overrideText === null && inputEl) {
+          inputEl.value = '';
+          autoResizeComposer(false);
+        }
+        state.pendingAttachment = null;
+        $('attachment-preview')?.classList.add('hidden');
+        renderMessages(true);
+
+        setGeneratingState(true);
+        generationAbort = new AbortController();
+
+        try {
+          const mediaAction = detectExplicitMediaAction(effectivePrompt);
+
+          if (mediaAction?.mode === 'create-video') {
+            const refImg = att?.type === 'image' ? att.dataUrl : (screenFrameDataUrl || findLatestImageInActiveChat());
+            const vidResult = await runSharkVideoCreateOrEdit({
+              promptText: effectivePrompt,
+              refImageDataUrl: refImg,
+              sourceVideoFile: att?.type === 'video' ? att.file : null,
+              aspectRatio: $('studio-video-aspect')?.value || '16:9',
+              signal: generationAbort.signal
+            });
+            const finalCaption = enforceMaxCharLimit(enforceHindiGenderGrammar(vidResult.caption));
+            appendMessageToActiveChat('assistant', finalCaption, {
+              generatedVideoUrl: vidResult.videoUrl,
+              userPromptRef: effectivePrompt
+            });
+            setGeneratingState(false);
+            renderMessages(true);
+            return;
+          }
+
+          if (mediaAction?.mode === 'edit-image') {
+            const baseImg = att?.type === 'image' ? att.dataUrl : (screenFrameDataUrl || findLatestImageInActiveChat());
+            if (!baseImg) {
+              clearInChatMediaLoadingCard();
+              appendMessageToActiveChat('assistant', toPoliteEnglishError('edit'), { userPromptRef: effectivePrompt });
+              setGeneratingState(false);
+              renderMessages(true);
+              return;
+            }
+            const editResult = await runSharkImageEdit(effectivePrompt, baseImg, $('studio-edit-mode')?.value || 'edit', generationAbort.signal);
+            const finalCaption = enforceMaxCharLimit(enforceHindiGenderGrammar(editResult.caption));
+            appendMessageToActiveChat('assistant', finalCaption, {
+              generatedImageUrl: editResult.imageUrl,
+              userPromptRef: effectivePrompt
+            });
+            setGeneratingState(false);
+            renderMessages(true);
+            return;
+          }
+
+          if (mediaAction?.mode === 'create-image') {
+            const imgResult = await runSharkImageGeneration(effectivePrompt, $('studio-image-aspect')?.value || '1:1', generationAbort.signal);
+            const finalCaption = enforceMaxCharLimit(enforceHindiGenderGrammar(imgResult.caption));
+            appendMessageToActiveChat('assistant', finalCaption, {
+              generatedImageUrl: imgResult.imageUrl,
+              userPromptRef: effectivePrompt
+            });
+            setGeneratingState(false);
+            renderMessages(true);
+            return;
+          }
+
+          const chat = getActiveChat();
+          const history = buildManagedContextHistory(chat, 16);
+          const relevantMemories = recallRelevantMemories(effectivePrompt, 15);
+          let sysPrompt = buildSystemBehaviorPrompt(effectivePrompt);
+
+          if (relevantMemories.length) {
+            sysPrompt += `\n\nSaved User Memories:\n${relevantMemories.map(m => `- ${m}`).join('\n')}`;
+          }
+          if (att?.type === 'file' && att.extractedText) {
+            sysPrompt += `\n\nAttached File "${att.name}" Content:\n${att.extractedText.slice(0, 12000)}`;
+          }
+          if (videoFrames.length) {
+            sysPrompt += `\n\nAttached Video "${att.name}" (duration ${videoDurationSec.toFixed(1)}s) sampled at ${videoFrames.map(f => f.timestampLabel).join(', ')}.`;
+          }
+
+          const imageForVision = att?.type === 'image'
+            ? att.dataUrl
+            : (videoFrames[0]?.dataUrl || screenFrameDataUrl || '');
+
+          const container = $('chat-messages');
+          const liveMsgId = 'msg_live_' + Date.now();
+          let streamDiv = null;
+          let streamedReplyText = '';
+          let streamTopicImages = [];
+
+          if (container) {
+            const wrap = document.createElement('div');
+            wrap.className = 'w-full max-w-3xl mx-auto animate-fade-up min-w-0';
+            const aiColor = resolveAiReplyColor(effectivePrompt, '');
+            const isLight = state.settings.theme === 'light';
+            const aiAccent = isLight ? '#090d16' : '#f8fafc';
+
+            wrap.innerHTML = `
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="shark-ai-avatar w-8 h-8 rounded-xl overflow-hidden bg-[#0c1a32] border border-cyan-400/35 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                  <img src="1000141558.jpg" alt="Shark" class="w-full h-full object-cover" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div id="live-stream-body" class="shark-msg-body shark-ai-text-surface streaming-caret text-sm sm:text-[15px]" style="--shark-ai-color: ${aiColor}; --shark-ai-accent: ${aiAccent}; color: ${aiColor};"></div>
+                </div>
+              </div>
+            `;
+            container.appendChild(wrap);
+            streamDiv = $('live-stream-body');
+            if (state.settings.autoScroll) container.scrollTop = container.scrollHeight;
+          }
+
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: generationAbort.signal,
+            body: JSON.stringify({
+              message: effectivePrompt,
+              systemPrompt: sysPrompt,
+              history,
+              imageDataUrl: imageForVision || undefined,
+              model: GROQ_MODEL_ID,
+              apiKey: state.settings.groqApiKey || ''
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error(toPoliteEnglishError('general'));
+          }
+
+          const contentType = res.headers.get('content-type') || '';
+          if (res.body && !contentType.includes('application/json')) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop() || '';
+
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+                if (trimmed.startsWith('data:')) {
+                  const payloadStr = trimmed.slice(5).trim();
+                  if (payloadStr === '[DONE]') continue;
+                  try {
+                    const parsed = JSON.parse(payloadStr);
+                    const delta = parsed.delta || parsed.text || parsed.content || parsed.choices?.[0]?.delta?.content || '';
+                    if (delta) {
+                      streamedReplyText = enforceMaxCharLimit(streamedReplyText + delta);
+                    }
+                    if (Array.isArray(parsed.topicImages)) streamTopicImages = parsed.topicImages;
+                  } catch (e) {
+                    streamedReplyText = enforceMaxCharLimit(streamedReplyText + payloadStr);
+                  }
+                } else {
+                  streamedReplyText = enforceMaxCharLimit(streamedReplyText + trimmed);
+                }
+
+                if (streamDiv) {
+                  streamDiv.innerHTML = renderFormattedText(streamedReplyText, effectivePrompt, streamTopicImages, true, state.settings.activeLayout);
+                  if (state.settings.autoScroll && container) container.scrollTop = container.scrollHeight;
+                }
+              }
+            }
+          } else {
+            const data = await res.json();
+            streamedReplyText = enforceMaxCharLimit(data.reply || data.text || data.content || toPoliteEnglishError('general'));
+            if (Array.isArray(data.topicImages)) streamTopicImages = data.topicImages;
+          }
+
+          const finalReply = enforceMaxCharLimit(enforceHindiGenderGrammar(streamedReplyText || toPoliteEnglishError('general')));
+          const aiAutoFile = triggerWordThresholdAutoFile(finalReply, 'ai');
+          const savedMsg = appendMessageToActiveChat('assistant', finalReply, {
+            id: liveMsgId,
+            topicImages: streamTopicImages,
+            userPromptRef: effectivePrompt
+          });
+
+          if (aiAutoFile && savedMsg) {
+            savedMsg.text = enforceMaxCharLimit(`${finalReply}\n\n---\n📄 **Auto-File Created (> 2,000 Words):** Downloaded **${aiAutoFile.filename}** (${aiAutoFile.words.toLocaleString()} words).`);
+            saveState();
+          }
+
+          setGeneratingState(false);
+          renderMessages(true);
+        } catch (err) {
+          clearInChatMediaLoadingCard();
+          setGeneratingState(false);
+          if (err?.name === 'AbortError') {
+            renderMessages(true);
+            return;
+          }
+          appendMessageToActiveChat('assistant', toPoliteEnglishError('general'), { userPromptRef: effectivePrompt });
+          renderMessages(true);
+        }
+      }
+
+      async function regenerateLastResponse() {
+        if (!state.user || state.isGenerating) return;
+        const chat = getActiveChat();
+        if (!chat || !chat.messages.length) return;
+        const lastMsg = chat.messages[chat.messages.length - 1];
+        if (lastMsg.role !== 'assistant') return;
+        let lastUserPrompt = '';
+        for (let i = chat.messages.length - 2; i >= 0; i--) {
+          if (chat.messages[i].role === 'user') {
+            lastUserPrompt = chat.messages[i].text;
+            break;
+          }
+        }
+        chat.messages.pop();
+        saveState();
+        renderMessages(true);
+        await sendMessage(lastUserPrompt || 'Please answer again clearly.');
+      }
+
+      function autoResizeComposer(shouldAnimateShift = false) {
+        const inp = $('chat-input');
+        const pill = $('shark-pill-composer');
+        if (!inp) return;
+
+        inp.style.height = 'auto';
+        const nextH = Math.min(208, Math.max(28, inp.scrollHeight));
+        inp.style.height = `${nextH}px`;
+
+        if (pill) {
+          const isMulti = nextH > 40 || inp.value.includes('\n');
+          pill.classList.toggle('multiline-mode', isMulti);
+        }
+
+        if (shouldAnimateShift) {
+          inp.classList.remove('composer-line-shift');
+          void inp.offsetWidth;
+          inp.classList.add('composer-line-shift');
+        }
+
+        const bar = $('char-counter-bar');
+        const len = inp.value.length;
+        const words = countWords(inp.value);
+        if (bar) {
+          if (len > 0) {
+            bar.classList.remove('hidden');
+            bar.textContent = `${words.toLocaleString()} words • ${len.toLocaleString()} / ${MAX_COMPOSER_CHARS.toLocaleString()} chars`;
+          } else {
+            bar.classList.add('hidden');
+          }
+        }
+      }
+
+      function insertComposerNextLine() {
+        const inp = $('chat-input');
+        if (!inp) return;
+        const start = inp.selectionStart ?? inp.value.length;
+        const end = inp.selectionEnd ?? inp.value.length;
+        const current = inp.value;
+        const nextVal = `${current.slice(0, start)}\n${current.slice(end)}`.slice(0, MAX_COMPOSER_CHARS);
+        inp.value = nextVal;
+        const caretPos = Math.min(start + 1, nextVal.length);
+        inp.setSelectionRange(caretPos, caretPos);
+        autoResizeComposer(true);
+        inp.focus();
+      }
+
+      function setCallRobotSpeaking(speaking, spokenWordsText = '') {
+        isAiSpeakingInCall = !!speaking;
+        const wrap = $('call-cute-robot-wrap');
+        const svg = $('shark-live-robot-svg');
+        const ticker = $('robot-word-ticker');
+        if (wrap) wrap.classList.toggle('robot-speaking-active', !!speaking);
+        if (svg) svg.style.transform = speaking ? 'scale(1.06)' : 'scale(1)';
+        if (ticker && spokenWordsText) {
+          ticker.textContent = speaking
+            ? `Shark: "${spokenWordsText.slice(0, 75)}"`
+            : 'Watching Camera & Listening Automatically (Speaker ON)';
+        }
+      }
+
+      async function speakInLiveCall(replyText) {
+        const cleanSpeech = stripEmojisForSpeech(replyText).slice(0, 420);
+        if (!cleanSpeech) return;
+        const preset = getActiveVoicePreset();
+        setCallRobotSpeaking(true, cleanSpeech);
+
+        return new Promise((resolve) => {
+          fetch('/api/tts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              text: clean,
+              text: cleanSpeech,
               voiceId: preset.voiceId,
+              voiceName: preset.name,
               speed: state.settings.ttsSpeed || 1.0,
-              stability: state.settings.voiceStability ?? 0.5,
-              similarity: state.settings.voiceSimilarity ?? 0.85
+              stability: state.settings.voiceStability || 0.5,
+              similarity: state.settings.voiceSimilarity || 0.85
             })
-          });
-          if (res.ok) {
-            const blob = await res.blob();
-            if (blob.size > 100) {
+          })
+            .then(res => {
+              if (!res.ok) throw new Error('Call TTS failed');
+              return res.blob();
+            })
+            .then(blob => {
               const url = URL.createObjectURL(blob);
-              const aud = new Audio(url);
-              aud.volume = Math.min(1, Math.max(0, state.settings.callVolume ?? 1.0));
-              await new Promise((resolve) => {
-                aud.onended = () => { URL.revokeObjectURL(url); resolve(); };
-                aud.onerror = () => { URL.revokeObjectURL(url); resolve(); };
-                aud.play().catch(() => resolve());
+              const audio = new Audio(url);
+              audio.volume = state.settings.callVolume ?? 1.0;
+              audio.onended = () => {
+                URL.revokeObjectURL(url);
+                setCallRobotSpeaking(false);
+                resolve();
+              };
+              audio.onerror = () => {
+                URL.revokeObjectURL(url);
+                setCallRobotSpeaking(false);
+                resolve();
+              };
+              audio.play().catch(() => {
+                setCallRobotSpeaking(false);
+                resolve();
               });
-              isAiSpeakingInCall = false;
-              setRobotSpeakingState(false, 'Listening...');
-              return;
-            }
-          }
-        } catch (e) {}
-
-        if ('speechSynthesis' in window) {
-          await new Promise((resolve) => {
-            const u = new SpeechSynthesisUtterance(clean);
-            u.onend = resolve;
-            u.onerror = resolve;
-            window.speechSynthesis.speak(u);
-          });
-        }
-        isAiSpeakingInCall = false;
-        setRobotSpeakingState(false, 'Listening...');
+            })
+            .catch(() => {
+              setCallRobotSpeaking(false);
+              resolve();
+            });
+        });
       }
 
-      function captureCallFrameDataUrl() {
+      function captureCallCameraFrame() {
         const vid = $('call-pip-video');
         const canvas = $('call-vision-canvas');
         if (!vid || !canvas || !vid.videoWidth) return null;
         canvas.width = 480;
         canvas.height = 360;
-        canvas.getContext('2d').drawImage(vid, 0, 0, canvas.width, canvas.height);
+        canvas.getContext('2d').drawImage(vid, 0, 0, 480, 360);
         return canvas.toDataURL('image/jpeg', 0.72);
+      }
+
+      async function handleCallVoiceTurn(spokenText) {
+        const clean = String(spokenText || '').trim();
+        if (!clean || callChatInFlight) return;
+        callChatInFlight = true;
+        if ($('call-caption')) $('call-caption').textContent = `You: "${clean}"`;
+
+        try {
+          const frameUrl = captureCallCameraFrame();
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: clean,
+              systemPrompt: buildSystemBehaviorPrompt(clean) + '\nKeep live voice call answers concise, warm, and natural.',
+              imageDataUrl: frameUrl || undefined,
+              model: GROQ_MODEL_ID,
+              apiKey: state.settings.groqApiKey || ''
+            })
+          });
+          const data = await res.json();
+          const reply = enforceMaxCharLimit(enforceHindiGenderGrammar(data.reply || data.text || 'Ji, bataiye.'));
+          if ($('call-caption')) $('call-caption').textContent = `Shark: ${reply}`;
+          await speakInLiveCall(reply);
+        } catch (e) {
+          setCallRobotSpeaking(false);
+        } finally {
+          callChatInFlight = false;
+        }
+      }
+
+      function startCallVoiceRecognition() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec || callMicMuted) return;
+        if (callRecognition) {
+          try { callRecognition.stop(); } catch (e) {}
+          callRecognition = null;
+        }
+        callRecognition = new SpeechRec();
+        callRecognition.continuous = true;
+        callRecognition.interimResults = false;
+        callRecognition.lang = getActiveVoicePreset().lang || 'hi-IN';
+
+        callRecognition.onresult = (event) => {
+          if (callMicMuted || isAiSpeakingInCall || callChatInFlight) return;
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+              const phrase = event.results[i][0].transcript.trim();
+              if (phrase) handleCallVoiceTurn(phrase);
+            }
+          }
+        };
+        callRecognition.onend = () => {
+          if (!$('videocall-modal')?.classList.contains('hidden') && !callMicMuted) {
+            setTimeout(() => {
+              try { callRecognition?.start(); } catch (e) {}
+            }, 250);
+          }
+        };
+        try { callRecognition.start(); } catch (e) {}
       }
 
       async function startLiveVideoCall() {
         unlockAudioEngine();
-        stopElevenLabsSpeech();
         $('videocall-modal')?.classList.remove('hidden');
+        updateVoiceChangerBadge();
         callSeconds = 0;
-        callMicMuted = false;
+        clearInterval(callInterval);
+        callInterval = setInterval(() => {
+          callSeconds += 1;
+          const mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const ss = String(callSeconds % 60).padStart(2, '0');
+          if ($('call-timer')) $('call-timer').textContent = `${mm}:${ss} • Hands-Free Vision & Voice`;
+        }, 1000);
 
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           try {
@@ -4734,49 +4961,43 @@ Refer to generated images as "Shark image" and never mention internal color pale
             });
             const pip = $('call-pip-video');
             if (pip) pip.srcObject = callStream;
+            if ($('call-camera-mode-badge')) {
+              $('call-camera-mode-badge').textContent = callFacingMode === 'user' ? 'Front Camera' : 'Back Camera';
+            }
           } catch (e) {}
         }
+        startCallVoiceRecognition();
+      }
 
-        clearInterval(callInterval);
-        callInterval = setInterval(() => {
-          callSeconds += 1;
-          const mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-          const ss = String(callSeconds % 60).padStart(2, '0');
-          if ($('call-timer')) $('call-timer').textContent = `${mm}:${ss} • Hands-Free Vision & Voice`;
-        }, 1000);
+      function flipCallCamera() {
+        callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
+        startLiveVideoCall();
+      }
 
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRec) {
-          callRecognition = new SpeechRec();
-          callRecognition.continuous = true;
-          callRecognition.interimResults = false;
-          callRecognition.lang = getActiveVoicePreset().lang || 'hi-IN';
-          callRecognition.onresult = async (ev) => {
-            if (callMicMuted || isAiSpeakingInCall || callChatInFlight) return;
-            const last = ev.results[ev.results.length - 1];
-            const spoken = String(last?.[0]?.transcript || '').trim();
-            if (!spoken) return;
-            callChatInFlight = true;
-            setRobotSpeakingState(false, `You: ${spoken}`);
-            const frame = captureCallFrameDataUrl();
-            if (frame) {
-              state.pendingAttachment = { type: 'image', name: 'call-frame.jpg', size: 'Call Frame', dataUrl: frame };
-            }
-            await sendMessage(spoken, true);
-            callChatInFlight = false;
-          };
-          callRecognition.onend = () => {
-            if (!$('videocall-modal')?.classList.contains('hidden') && !callMicMuted) {
-              try { callRecognition.start(); } catch (e) {}
-            }
-          };
-          try { callRecognition.start(); } catch (e) {}
+      function toggleCallMute() {
+        callMicMuted = !callMicMuted;
+        if (callStream) {
+          callStream.getAudioTracks().forEach(t => { t.enabled = !callMicMuted; });
+        }
+        const btn = $('btn-call-mute');
+        if (btn) {
+          btn.classList.toggle('text-rose-400', callMicMuted);
+          btn.classList.toggle('border-rose-400/50', callMicMuted);
+          btn.classList.toggle('text-emerald-300', !callMicMuted);
+          btn.classList.toggle('border-emerald-400/50', !callMicMuted);
+        }
+        if ($('call-audio-track-badge')) {
+          $('call-audio-track-badge').textContent = callMicMuted ? 'Mic Muted' : 'Audio & Mic ON';
+        }
+        if (!callMicMuted) startCallVoiceRecognition();
+        else if (callRecognition) {
+          try { callRecognition.stop(); } catch (e) {}
         }
       }
 
       function endLiveVideoCall() {
         clearInterval(callInterval);
-        callInterval = null;
+        setCallRobotSpeaking(false);
         if (callRecognition) {
           try { callRecognition.stop(); } catch (e) {}
           callRecognition = null;
@@ -4790,84 +5011,101 @@ Refer to generated images as "Shark image" and never mention internal color pale
         $('videocall-modal')?.classList.add('hidden');
       }
 
-      function openSidebar() {
-        $('sidebar')?.classList.remove('-translate-x-full');
-        $('sidebar-backdrop')?.classList.remove('hidden');
-      }
+      function bindAllEvents() {
+        $('splash-screen')?.addEventListener('click', dismissSplashToLogin);
+        setTimeout(dismissSplashToLogin, SPLASH_DURATION_MS);
 
-      function closeSidebar() {
-        $('sidebar')?.classList.add('-translate-x-full');
-        $('sidebar-backdrop')?.classList.add('hidden');
-      }
-
-      function autoResizeComposer(isUserTyping = false) {
-        const el = $('chat-input');
-        const counter = $('char-counter-bar');
-        if (!el) return;
-        el.style.height = 'auto';
-        const nextHeight = Math.min(208, Math.max(28, el.scrollHeight));
-        el.style.height = `${nextHeight}px`;
-
-        const val = el.value || '';
-        const words = countWords(val);
-        if (counter) {
-          if (val.length > 0) {
-            counter.classList.remove('hidden');
-            counter.textContent = `${words.toLocaleString()} words • ${val.length.toLocaleString()} / ${MAX_COMPOSER_CHARS.toLocaleString()} chars`;
+        $('tab-signin')?.addEventListener('click', () => setAuthMode('signin'));
+        $('tab-signup')?.addEventListener('click', () => setAuthMode('signup'));
+        $('btn-toggle-pw')?.addEventListener('click', () => {
+          const pw = $('auth-password');
+          if (pw) pw.type = pw.type === 'password' ? 'text' : 'password';
+        });
+        $('btn-forgot-pw')?.addEventListener('click', async () => {
+          const email = ($('auth-email')?.value || '').trim();
+          if (!email) return showAuthError('Enter your email address first.');
+          if (firebaseReady && firebaseAuth) {
+            try {
+              await firebaseAuth.sendPasswordResetEmail(email);
+              showToast('Password reset email sent');
+            } catch (e) {
+              showAuthError('Unable to send reset email.');
+            }
           } else {
-            counter.classList.add('hidden');
+            showToast('Password reset link requested');
           }
-        }
+        });
 
-        if (isUserTyping && val.length > 0) {
-          el.classList.remove('is-typing-pulse');
-          void el.offsetWidth;
-          el.classList.add('is-typing-pulse');
-        }
-      }
+        $('auth-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          $('auth-error')?.classList.add('hidden');
+          const name = ($('auth-name')?.value || '').trim();
+          const email = ($('auth-email')?.value || '').trim();
+          const pass = ($('auth-password')?.value || '').trim();
+          if (!email || !email.includes('@')) return showAuthError('Please enter a valid email address.');
+          if (!pass || pass.length < 4) return showAuthError('Password must be at least 4 characters.');
 
-      function insertNextLineSmoothly() {
-        const el = $('chat-input');
-        if (!el) return;
-        const start = el.selectionStart ?? el.value.length;
-        const end = el.selectionEnd ?? el.value.length;
-        el.value = el.value.slice(0, start) + '\n' + el.value.slice(end);
-        el.selectionStart = el.selectionEnd = start + 1;
-        el.classList.remove('composer-line-shift');
-        void el.offsetWidth;
-        el.classList.add('composer-line-shift');
-        autoResizeComposer(true);
-        el.scrollTop = el.scrollHeight;
-        el.focus();
-      }
+          if (firebaseReady && firebaseAuth) {
+            try {
+              if (state.authMode === 'signup') {
+                const cred = await firebaseAuth.createUserWithEmailAndPassword(email, pass);
+                if (name && cred.user) await cred.user.updateProfile({ displayName: name });
+                completeLogin(name || email.split('@')[0], email, '', cred.user?.uid || '');
+              } else {
+                const cred = await firebaseAuth.signInWithEmailAndPassword(email, pass);
+                completeLogin(cred.user?.displayName || name || email.split('@')[0], email, cred.user?.photoURL || '', cred.user?.uid || '');
+              }
+              return;
+            } catch (err) {
+              showAuthError('Authentication failed. Check credentials or try Quick Demo.');
+              return;
+            }
+          }
+          demoSession = true;
+          completeLogin(name || email.split('@')[0], email, '', '');
+        });
 
-      function bindEvents() {
+        $('btn-google-login')?.addEventListener('click', () => {
+          $('google-auth-modal-error')?.classList.add('hidden');
+          $('google-picker-modal')?.classList.remove('hidden');
+        });
+        $('btn-close-google-picker')?.addEventListener('click', () => $('google-picker-modal')?.classList.add('hidden'));
+        $('btn-firebase-google-auth')?.addEventListener('click', async () => {
+          $('google-picker-modal')?.classList.add('hidden');
+          await triggerGoogleSignInFlow();
+        });
+
+        $('btn-guest-login')?.addEventListener('click', () => {
+          demoSession = true;
+          completeLogin('Shark Demo User', 'demo@shark.ai', '', 'demo_user_01');
+        });
+
         $('btn-open-sidebar')?.addEventListener('click', openSidebar);
         $('btn-close-sidebar')?.addEventListener('click', closeSidebar);
         $('sidebar-backdrop')?.addEventListener('click', closeSidebar);
+        $('sidebar-chat-search')?.addEventListener('input', (e) => {
+          state.chatSearchFilter = e.target.value || '';
+          renderSidebarChats();
+        });
 
         $('btn-new-chat')?.addEventListener('click', () => createNewChat('New Chat', true));
         $('btn-new-page')?.addEventListener('click', () => createNewChat('New Chat', true));
         $('btn-header-websearch')?.addEventListener('click', () => {
           const inp = $('chat-input');
           if (inp) {
-            inp.value = 'Latest news and updates today';
+            inp.value = 'Latest news & search updates for today';
             autoResizeComposer(true);
             sendMessage();
           }
         });
 
-        $('header-layout-select')?.addEventListener('change', (e) => {
-          state.settings.activeLayout = e.target.value || 'none';
+        $('header-layout-picker')?.addEventListener('change', (e) => {
+          const chosen = e.target.value || 'Bubble Stack Layout';
+          state.settings.activeLayout = chosen;
           saveState();
           syncActiveLayoutBadge();
           renderMessages(false);
-          showToast(state.settings.activeLayout === 'none' ? 'Default layout selected' : `UI Layout: ${state.settings.activeLayout}`);
-        });
-
-        $('sidebar-chat-search')?.addEventListener('input', (e) => {
-          state.chatSearchFilter = e.target.value || '';
-          renderSidebarChats();
+          showToast(`Layout: ${chosen}`);
         });
 
         $('nav-settings')?.addEventListener('click', () => switchView('settings'));
@@ -4879,8 +5117,7 @@ Refer to generated images as "Shark image" and never mention internal color pale
 
         document.querySelectorAll('.open-setting-screen-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            const key = btn.getAttribute('data-setting-screen');
-            if (key) openSettingDetailScreen(key);
+            openSettingDetailScreen(btn.getAttribute('data-setting-screen') || 'about');
           });
         });
 
@@ -4889,390 +5126,20 @@ Refer to generated images as "Shark image" and never mention internal color pale
 
         $('toggle-autoscroll')?.addEventListener('click', () => {
           state.settings.autoScroll = !state.settings.autoScroll;
-          applyAccessibilitySettings();
+          setToggleSwitchVisual($('toggle-autoscroll'), state.settings.autoScroll);
           saveState();
         });
+
         $('toggle-simple-lang')?.addEventListener('click', () => {
           state.settings.simpleLanguageMode = !state.settings.simpleLanguageMode;
-          applyAccessibilitySettings();
+          setToggleSwitchVisual($('toggle-simple-lang'), state.settings.simpleLanguageMode);
           saveState();
         });
+
         $('toggle-accessible-font')?.addEventListener('click', () => {
           state.settings.accessibleFont = !state.settings.accessibleFont;
-          applyAccessibilitySettings();
+          setToggleSwitchVisual($('toggle-accessible-font'), state.settings.accessibleFont);
           saveState();
-        });
-
-        $('btn-send')?.addEventListener('click', () => sendMessage());
-        $('btn-next-line')?.addEventListener('click', () => insertNextLineSmoothly());
-
-        $('chat-input')?.addEventListener('input', () => autoResizeComposer(true));
-        $('chat-input')?.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            if (e.shiftKey) {
-              e.preventDefault();
-              insertNextLineSmoothly();
-            } else {
-              e.preventDefault();
-              sendMessage();
-            }
-          }
-        });
-
-        $('btn-plus-menu')?.addEventListener('click', (e) => {
-          e.stopPropagation();
-          $('plus-menu')?.classList.toggle('hidden');
-        });
-
-        document.addEventListener('click', (e) => {
-          if (!e.target.closest('#plus-menu') && !e.target.closest('#btn-plus-menu')) {
-            $('plus-menu')?.classList.add('hidden');
-          }
-          if (!e.target.closest('#chat-context-menu') && !e.target.closest('[title="Chat Options"]')) {
-            closeChatContextMenu();
-          }
-        });
-
-        document.querySelectorAll('[data-chat-action]').forEach(btn => {
-          btn.addEventListener('click', () => handleChatContextAction(btn.getAttribute('data-chat-action')));
-        });
-
-        $('menu-screen-vision')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          if (screenVisionActive) stopLiveScreenVision();
-          else startLiveScreenVision();
-        });
-        $('btn-stop-screen-vision')?.addEventListener('click', stopLiveScreenVision);
-
-        $('menu-photo-studio')?.addEventListener('click', () => openStudioModal('image-gen'));
-        $('btn-close-studio')?.addEventListener('click', closeStudioModal);
-
-        document.querySelectorAll('.studio-tab-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchStudioTab(btn.getAttribute('data-studio-tab')));
-        });
-        document.querySelectorAll('.vfx-preset-chip').forEach(chip => {
-          chip.addEventListener('click', () => {
-            const ta = $('studio-imggen-prompt');
-            if (ta) {
-              const extra = chip.getAttribute('data-vfx-chip') || '';
-              ta.value = ta.value.trim() ? `${ta.value.trim()}, ${extra}` : extra;
-            }
-          });
-        });
-
-        $('btn-run-studio-imggen')?.addEventListener('click', () => {
-          const prompt = ($('studio-imggen-prompt')?.value || '').trim();
-          const aspect = $('studio-image-aspect')?.value || '1:1';
-          if (!prompt) return showToast('Enter a Shark image prompt first.');
-          closeStudioModal();
-          generateSharkImageFromPrompt(prompt, aspect);
-        });
-
-        $('studio-photo-file')?.addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          if ($('studio-photo-filename')) $('studio-photo-filename').textContent = file.name;
-          const reader = new FileReader();
-          reader.onload = () => {
-            studioPhotoDataUrl = String(reader.result || '');
-            const prev = $('studio-photo-preview');
-            if (prev && studioPhotoDataUrl) {
-              prev.src = studioPhotoDataUrl;
-              prev.classList.remove('hidden');
-            }
-          };
-          reader.readAsDataURL(file);
-        });
-
-        $('btn-run-studio-photoedit')?.addEventListener('click', () => {
-          const prompt = ($('studio-photo-prompt')?.value || '').trim();
-          const mode = $('studio-edit-mode')?.value || 'edit';
-          if (!studioPhotoDataUrl) return showToast('Upload an image to edit first.');
-          closeStudioModal();
-          editSharkImageWithPrompt(studioPhotoDataUrl, prompt, mode);
-        });
-
-        $('studio-vidref-file')?.addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          if ($('studio-vidref-filename')) $('studio-vidref-filename').textContent = file.name;
-          const reader = new FileReader();
-          reader.onload = () => { studioVideoRefDataUrl = String(reader.result || ''); };
-          reader.readAsDataURL(file);
-        });
-
-        $('studio-video-file')?.addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          studioVideoFile = file;
-          if ($('studio-video-filename')) $('studio-video-filename').textContent = file.name;
-        });
-
-        $('btn-run-video-gen')?.addEventListener('click', () => {
-          const prompt = ($('studio-video-prompt')?.value || '').trim();
-          const aspect = $('studio-video-aspect')?.value || '16:9';
-          closeStudioModal();
-          generateOrEditSharkVideo(prompt, aspect, studioVideoRefDataUrl);
-        });
-
-        $('btn-run-video-analyze')?.addEventListener('click', async () => {
-          if (!studioVideoFile) return showToast('Select a video clip first.');
-          closeStudioModal();
-          state.pendingAttachment = {
-            type: 'video',
-            name: studioVideoFile.name,
-            size: `${(studioVideoFile.size / (1024 * 1024)).toFixed(1)} MB`,
-            previewUrl: URL.createObjectURL(studioVideoFile),
-            file: studioVideoFile
-          };
-          await sendMessage(($('studio-video-prompt')?.value || '').trim() || 'Inspect this video clip and summarize key moments.');
-        });
-
-        $('menu-send-photo')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          $('input-photo')?.click();
-        });
-        $('input-photo')?.addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return showToast(`File exceeds ${MAX_UPLOAD_MB} MB.`);
-          const reader = new FileReader();
-          reader.onload = () => {
-            state.pendingAttachment = {
-              type: 'image',
-              name: file.name,
-              size: `${(file.size / 1024).toFixed(0)} KB`,
-              dataUrl: String(reader.result || '')
-            };
-            showAttachmentPreview();
-          };
-          reader.readAsDataURL(file);
-        });
-
-        $('menu-send-video')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          $('input-video')?.click();
-        });
-        $('input-video')?.addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return showToast(`File exceeds ${MAX_UPLOAD_MB} MB.`);
-          state.pendingAttachment = {
-            type: 'video',
-            name: file.name,
-            size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-            previewUrl: URL.createObjectURL(file),
-            file
-          };
-          showAttachmentPreview();
-        });
-
-        $('menu-send-file')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
-          $('input-file')?.click();
-        });
-        $('input-file')?.addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return showToast(`File exceeds ${MAX_UPLOAD_MB} MB.`);
-          state.pendingAttachment = {
-            type: 'file',
-            name: file.name,
-            size: `${(file.size / 1024).toFixed(0)} KB`,
-            file
-          };
-          showAttachmentPreview();
-        });
-
-        $('btn-remove-attachment')?.addEventListener('click', clearAttachment);
-
-        $('menu-open-camera')?.addEventListener('click', openLiveCameraModal);
-        $('btn-close-camera')?.addEventListener('click', closeLiveCameraModal);
-        $('btn-camera-capture')?.addEventListener('click', captureFromLiveCameraModal);
-        $('btn-camera-flip-main')?.addEventListener('click', () => {
-          liveCameraFacingMode = liveCameraFacingMode === 'user' ? 'environment' : 'user';
-          openLiveCameraModal();
-        });
-
-        $('menu-deep-think')?.addEventListener('click', () => {
-          state.deepThink = !state.deepThink;
-          if ($('deep-think-status')) {
-            $('deep-think-status').textContent = state.deepThink ? 'On — Deep Reasoning' : 'Off — Fast Mode';
-          }
-          $('plus-menu')?.classList.add('hidden');
-          showToast(state.deepThink ? 'Deep Think Mode ON' : 'Deep Think Mode OFF');
-        });
-
-        $('btn-voice-mic')?.addEventListener('click', toggleVoiceDictation);
-        $('btn-inline-videocall')?.addEventListener('click', startLiveVideoCall);
-        $('btn-end-call')?.addEventListener('click', endLiveVideoCall);
-        $('btn-call-mute')?.addEventListener('click', () => {
-          callMicMuted = !callMicMuted;
-          if (callStream) callStream.getAudioTracks().forEach(t => { t.enabled = !callMicMuted; });
-          showToast(callMicMuted ? 'Microphone muted' : 'Microphone unmuted');
-        });
-        $('btn-call-flip')?.addEventListener('click', async () => {
-          callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
-          if (callStream) {
-            callStream.getTracks().forEach(t => t.stop());
-            try {
-              callStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: callFacingMode }, audio: true });
-              const pip = $('call-pip-video');
-              if (pip) pip.srcObject = callStream;
-            } catch (e) {}
-          }
-          if ($('call-camera-mode-badge')) {
-            $('call-camera-mode-badge').textContent = callFacingMode === 'user' ? 'Front Camera' : 'Back Camera';
-          }
-        });
-        $('btn-call-voices')?.addEventListener('click', () => {
-          const idx = VOICE_CHANGER_PRESETS.findIndex(v => v.id === state.settings.voiceChangerId);
-          const next = VOICE_CHANGER_PRESETS[(idx + 1) % VOICE_CHANGER_PRESETS.length];
-          state.settings.voiceChangerId = next.id;
-          saveState();
-          updateVoiceChangerBadge();
-          showToast(`Call voice: ${next.name}`);
-        });
-
-        $('btn-el-pause-resume')?.addEventListener('click', () => {
-          ttsPaused = !ttsPaused;
-          if ($('btn-el-pause-resume')) {
-            $('btn-el-pause-resume').textContent = ttsPaused ? 'Resume' : 'Pause';
-          }
-          if (ttsPaused) {
-            try { activeAudioElement?.pause(); } catch (e) {}
-            try { window.speechSynthesis?.pause(); } catch (e) {}
-          } else {
-            try { activeAudioElement?.play(); } catch (e) {}
-            try { window.speechSynthesis?.resume(); } catch (e) {}
-            playNextTtsChunk();
-          }
-        });
-        $('btn-el-stop')?.addEventListener('click', stopElevenLabsSpeech);
-
-        $('btn-close-fullscreen-media')?.addEventListener('click', closeFullscreenMedia);
-        $('fullscreen-media-modal')?.addEventListener('click', (e) => {
-          if (e.target === $('fullscreen-media-modal')) closeFullscreenMedia();
-        });
-
-        document.addEventListener('click', (e) => {
-          const mediaTarget = e.target.closest('[data-fullscreen-src]');
-          if (mediaTarget) {
-            const src = mediaTarget.getAttribute('data-fullscreen-src');
-            const mType = mediaTarget.getAttribute('data-fullscreen-type') || 'image';
-            const cap = mediaTarget.getAttribute('data-fullscreen-caption') || 'Media Preview';
-            if (src) openFullscreenMedia(src, mType, cap);
-            return;
-          }
-
-          const copyCodeBtn = e.target.closest('.btn-copy-code');
-          if (copyCodeBtn) {
-            const code = decodeURIComponent(copyCodeBtn.getAttribute('data-code') || '');
-            navigator.clipboard?.writeText(code).catch(() => {});
-            showToast('Code copied');
-            return;
-          }
-
-          const copyMsgBtn = e.target.closest('.btn-copy-message-card');
-          if (copyMsgBtn) {
-            const body = decodeURIComponent(copyMsgBtn.getAttribute('data-msg-body') || '');
-            navigator.clipboard?.writeText(body).catch(() => {});
-            showToast('Message copied');
-            return;
-          }
-
-          const editMsgBtn = e.target.closest('.btn-edit-message-card');
-          if (editMsgBtn) {
-            const body = decodeURIComponent(editMsgBtn.getAttribute('data-msg-body') || '');
-            const inp = $('chat-input');
-            if (inp) {
-              inp.value = body.slice(0, MAX_COMPOSER_CHARS);
-              autoResizeComposer(true);
-              inp.focus();
-            }
-          }
-        });
-
-        const msgBox = $('chat-messages');
-        const fabDown = $('btn-fast-scroll-down');
-        msgBox?.addEventListener('scroll', () => {
-          if (!msgBox || !fabDown) return;
-          const distFromBottom = msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight;
-          if (distFromBottom > 180) {
-            fabDown.classList.remove('hidden');
-            clearTimeout(downArrowHideTimeout);
-            downArrowHideTimeout = setTimeout(() => fabDown.classList.add('hidden'), 2400);
-          } else {
-            fabDown.classList.add('hidden');
-          }
-        });
-        fabDown?.addEventListener('click', () => {
-          if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
-          fabDown.classList.add('hidden');
-        });
-
-        $('tab-signin')?.addEventListener('click', () => setAuthMode('signin'));
-        $('tab-signup')?.addEventListener('click', () => setAuthMode('signup'));
-        $('btn-toggle-pw')?.addEventListener('click', () => {
-          const pw = $('auth-password');
-          if (pw) pw.type = pw.type === 'password' ? 'text' : 'password';
-        });
-
-        $('auth-form')?.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          $('auth-error')?.classList.add('hidden');
-          const nameInput = ($('auth-name')?.value || '').trim();
-          const emailInput = ($('auth-email')?.value || '').trim();
-          const pwInput = ($('auth-password')?.value || '').trim();
-          if (!emailInput || !emailInput.includes('@')) return showAuthError('Please enter a valid email address.');
-          if (!pwInput || pwInput.length < 4) return showAuthError('Please enter your password.');
-
-          if (firebaseReady && firebaseAuth) {
-            try {
-              if (state.authMode === 'signup') {
-                const cred = await firebaseAuth.createUserWithEmailAndPassword(emailInput, pwInput);
-                if (nameInput && cred.user) await cred.user.updateProfile({ displayName: nameInput });
-              } else {
-                await firebaseAuth.signInWithEmailAndPassword(emailInput, pwInput);
-              }
-              return;
-            } catch (err) {
-              return showAuthError('Unable to sign in with those credentials.');
-            }
-          }
-          demoSession = true;
-          completeLogin(nameInput || emailInput.split('@')[0], emailInput);
-        });
-
-        $('btn-forgot-pw')?.addEventListener('click', async () => {
-          const emailInput = ($('auth-email')?.value || '').trim();
-          if (!emailInput) return showAuthError('Enter your email address first to reset password.');
-          if (firebaseReady && firebaseAuth) {
-            try {
-              await firebaseAuth.sendPasswordResetEmail(emailInput);
-              showToast('Password reset email sent');
-            } catch (e) {
-              showAuthError('Could not send reset email right now.');
-            }
-          } else {
-            showToast('Password reset link sent');
-          }
-        });
-
-        $('btn-google-login')?.addEventListener('click', () => {
-          $('google-picker-modal')?.classList.remove('hidden');
-        });
-        $('btn-close-google-picker')?.addEventListener('click', () => {
-          $('google-picker-modal')?.classList.add('hidden');
-        });
-        $('btn-firebase-google-auth')?.addEventListener('click', async () => {
-          $('google-picker-modal')?.classList.add('hidden');
-          await triggerGoogleSignInFlow();
-        });
-
-        $('btn-guest-login')?.addEventListener('click', () => {
-          demoSession = true;
-          completeLogin('Shark Demo User', 'demo@shark.ai');
         });
 
         $('btn-logout')?.addEventListener('click', async () => {
@@ -5287,20 +5154,361 @@ Refer to generated images as "Shark image" and never mention internal color pale
           $('app-screen')?.classList.add('hidden');
           $('login-screen')?.classList.remove('hidden');
         });
+
+        document.querySelectorAll('[data-chat-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-chat-action');
+            const chatId = state.contextMenuChatId;
+            const chat = state.chats.find(c => c.id === chatId);
+            closeChatContextMenu();
+            if (!chat) return;
+
+            if (action === 'pin') {
+              chat.pinned = !chat.pinned;
+              saveState();
+              renderSidebarChats();
+              showToast(chat.pinned ? 'Chat pinned' : 'Chat unpinned');
+            } else if (action === 'rename') {
+              const nextName = prompt('Rename chat:', chat.title || 'New Chat');
+              if (nextName && nextName.trim()) {
+                chat.title = nextName.trim().slice(0, 60);
+                saveState();
+                renderSidebarChats();
+                showToast('Chat renamed');
+              }
+            } else if (action === 'archive') {
+              chat.archived = !chat.archived;
+              saveState();
+              renderSidebarChats();
+              renderMessages(false);
+              showToast(chat.archived ? 'Chat archived' : 'Chat restored');
+            } else if (action === 'delete') {
+              state.chats = state.chats.filter(c => c.id !== chatId);
+              if (state.activeChatId === chatId) {
+                state.activeChatId = state.chats[0]?.id || null;
+              }
+              saveState();
+              renderSidebarChats();
+              renderMessages(true);
+              showToast('Chat deleted');
+            }
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          const menu = $('chat-context-menu');
+          if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !e.target.closest('[title="Chat Options"]')) {
+            closeChatContextMenu();
+          }
+          const plusMenu = $('plus-menu');
+          if (plusMenu && !plusMenu.classList.contains('hidden') && !plusMenu.contains(e.target) && !e.target.closest('#btn-plus-menu')) {
+            plusMenu.classList.add('hidden');
+          }
+        });
+
+        $('btn-plus-menu')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          $('plus-menu')?.classList.toggle('hidden');
+        });
+
+        $('btn-next-line')?.addEventListener('click', insertComposerNextLine);
+
+        $('menu-screen-vision')?.addEventListener('click', () => {
+          $('plus-menu')?.classList.add('hidden');
+          startLiveScreenVision();
+        });
+        $('btn-stop-screen-vision')?.addEventListener('click', stopLiveScreenVision);
+
+        $('menu-photo-studio')?.addEventListener('click', () => openStudioModal('image-gen'));
+        $('btn-close-studio')?.addEventListener('click', closeStudioModal);
+
+        document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchStudioTab(btn.getAttribute('data-studio-tab') || 'image-gen'));
+        });
+
+        document.querySelectorAll('.vfx-preset-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const add = chip.getAttribute('data-vfx-chip') || '';
+            const ta = $('studio-imggen-prompt');
+            if (ta && add) {
+              ta.value = ta.value ? `${ta.value}, ${add}` : add;
+            }
+          });
+        });
+
+        $('btn-run-studio-imggen')?.addEventListener('click', async () => {
+          const promptVal = ($('studio-imggen-prompt')?.value || '').trim();
+          if (!promptVal) return showToast('Enter a Shark image prompt first');
+          const aspect = $('studio-image-aspect')?.value || '1:1';
+          closeStudioModal();
+          setGeneratingState(true);
+          generationAbort = new AbortController();
+          try {
+            if (state.settings.saveHistory) appendMessageToActiveChat('user', promptVal);
+            renderMessages(true);
+            const res = await runSharkImageGeneration(promptVal, aspect, generationAbort.signal);
+            appendMessageToActiveChat('assistant', enforceHindiGenderGrammar(res.caption), {
+              generatedImageUrl: res.imageUrl,
+              userPromptRef: promptVal
+            });
+          } catch (e) {
+            appendMessageToActiveChat('assistant', toPoliteEnglishError('image'), { userPromptRef: promptVal });
+          } finally {
+            clearInChatMediaLoadingCard();
+            setGeneratingState(false);
+            renderMessages(true);
+          }
+        });
+
+        $('studio-photo-file')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          if ($('studio-photo-filename')) $('studio-photo-filename').textContent = f.name;
+          const reader = new FileReader();
+          reader.onload = () => {
+            studioPhotoDataUrl = reader.result;
+            const prev = $('studio-photo-preview');
+            if (prev) {
+              prev.src = studioPhotoDataUrl;
+              prev.classList.remove('hidden');
+            }
+          };
+          reader.readAsDataURL(f);
+        });
+
+        $('btn-run-studio-photoedit')?.addEventListener('click', async () => {
+          const promptVal = ($('studio-photo-prompt')?.value || '').trim() || 'Enhance image';
+          const baseImg = studioPhotoDataUrl || findLatestImageInActiveChat();
+          closeStudioModal();
+          setGeneratingState(true);
+          generationAbort = new AbortController();
+          try {
+            if (state.settings.saveHistory) appendMessageToActiveChat('user', promptVal, {
+              attachmentName: 'Base Shark image',
+              attachmentType: 'image',
+              attachmentDataUrl: baseImg
+            });
+            renderMessages(true);
+            const res = await runSharkImageEdit(promptVal, baseImg, $('studio-edit-mode')?.value || 'edit', generationAbort.signal);
+            appendMessageToActiveChat('assistant', enforceHindiGenderGrammar(res.caption), {
+              generatedImageUrl: res.imageUrl,
+              userPromptRef: promptVal
+            });
+          } catch (e) {
+            appendMessageToActiveChat('assistant', toPoliteEnglishError('edit'), { userPromptRef: promptVal });
+          } finally {
+            clearInChatMediaLoadingCard();
+            setGeneratingState(false);
+            renderMessages(true);
+          }
+        });
+
+        $('studio-vidref-file')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          if ($('studio-vidref-filename')) $('studio-vidref-filename').textContent = f.name;
+          const reader = new FileReader();
+          reader.onload = () => { studioVideoRefDataUrl = reader.result; };
+          reader.readAsDataURL(f);
+        });
+
+        $('studio-video-file')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          studioVideoFile = f;
+          if ($('studio-video-filename')) $('studio-video-filename').textContent = f.name;
+        });
+
+        $('btn-run-video-analyze')?.addEventListener('click', async () => {
+          if (!studioVideoFile) return showToast('Select a source video clip first');
+          const promptVal = ($('studio-video-prompt')?.value || '').trim() || 'Inspect this video clip';
+          closeStudioModal();
+          setGeneratingState(true);
+          generationAbort = new AbortController();
+          try {
+            showInChatMediaLoadingCard('analyze-video', 'Inspecting Video Clip', 'Extracting video frames...', 25);
+            const extracted = await extractFramesAcrossVideoFile(studioVideoFile, 4);
+            clearInChatMediaLoadingCard();
+            const sys = buildSystemBehaviorPrompt(promptVal) + `\nVideo duration: ${extracted.durationSec.toFixed(1)}s. Frames at: ${extracted.frames.map(f => f.timestampLabel).join(', ')}.`;
+            const apiRes = await fetch('/api/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: generationAbort.signal,
+              body: JSON.stringify({
+                message: promptVal,
+                systemPrompt: sys,
+                imageDataUrl: extracted.frames[0]?.dataUrl,
+                model: GROQ_MODEL_ID,
+                apiKey: state.settings.groqApiKey || ''
+              })
+            });
+            const data = await apiRes.json();
+            appendMessageToActiveChat('assistant', enforceHindiGenderGrammar(data.reply || data.text || 'Video inspected.'), { userPromptRef: promptVal });
+          } catch (e) {
+            clearInChatMediaLoadingCard();
+            appendMessageToActiveChat('assistant', toPoliteEnglishError('video'), { userPromptRef: promptVal });
+          } finally {
+            setGeneratingState(false);
+            renderMessages(true);
+          }
+        });
+
+        $('btn-run-video-gen')?.addEventListener('click', async () => {
+          const promptVal = ($('studio-video-prompt')?.value || '').trim() || 'Generate cinematic video';
+          closeStudioModal();
+          setGeneratingState(true);
+          generationAbort = new AbortController();
+          try {
+            if (state.settings.saveHistory) appendMessageToActiveChat('user', promptVal);
+            renderMessages(true);
+            const res = await runSharkVideoCreateOrEdit({
+              promptText: promptVal,
+              refImageDataUrl: studioVideoRefDataUrl || findLatestImageInActiveChat(),
+              sourceVideoFile: studioVideoFile,
+              aspectRatio: $('studio-video-aspect')?.value || '16:9',
+              signal: generationAbort.signal
+            });
+            appendMessageToActiveChat('assistant', enforceHindiGenderGrammar(res.caption), {
+              generatedVideoUrl: res.videoUrl,
+              userPromptRef: promptVal
+            });
+          } catch (e) {
+            appendMessageToActiveChat('assistant', toPoliteEnglishError('video'), { userPromptRef: promptVal });
+          } finally {
+            clearInChatMediaLoadingCard();
+            setGeneratingState(false);
+            renderMessages(true);
+          }
+        });
+
+        $('menu-send-photo')?.addEventListener('click', () => {
+          $('plus-menu')?.classList.add('hidden');
+          $('input-photo')?.click();
+        });
+        $('input-photo')?.addEventListener('change', (e) => {
+          handleFileSelection(e.target.files?.[0], 'image');
+          e.target.value = '';
+        });
+
+        $('menu-send-video')?.addEventListener('click', () => {
+          $('plus-menu')?.classList.add('hidden');
+          $('input-video')?.click();
+        });
+        $('input-video')?.addEventListener('change', (e) => {
+          handleFileSelection(e.target.files?.[0], 'video');
+          e.target.value = '';
+        });
+
+        $('menu-send-file')?.addEventListener('click', () => {
+          $('plus-menu')?.classList.add('hidden');
+          $('input-file')?.click();
+        });
+        $('input-file')?.addEventListener('change', (e) => {
+          handleFileSelection(e.target.files?.[0], 'file');
+          e.target.value = '';
+        });
+
+        $('btn-remove-attachment')?.addEventListener('click', () => {
+          state.pendingAttachment = null;
+          $('attachment-preview')?.classList.add('hidden');
+        });
+
+        $('menu-open-camera')?.addEventListener('click', openLiveCameraModal);
+        $('btn-camera-flip-main')?.addEventListener('click', () => {
+          liveCameraFacingMode = liveCameraFacingMode === 'environment' ? 'user' : 'environment';
+          openLiveCameraModal();
+        });
+        $('btn-camera-capture')?.addEventListener('click', captureFromLiveCameraModal);
+        $('btn-close-camera')?.addEventListener('click', closeLiveCameraModal);
+
+        $('menu-deep-think')?.addEventListener('click', () => {
+          state.deepThink = !state.deepThink;
+          $('plus-menu')?.classList.add('hidden');
+          if ($('deep-think-status')) {
+            $('deep-think-status').textContent = state.deepThink ? 'On — Deep Reasoning' : 'Off — Fast Mode';
+          }
+          showToast(state.deepThink ? 'Deep Think Mode ON' : 'Fast Mode ON');
+        });
+
+        $('btn-voice-mic')?.addEventListener('click', toggleVoiceDictation);
+        $('btn-inline-videocall')?.addEventListener('click', startLiveVideoCall);
+        $('btn-call-mute')?.addEventListener('click', toggleCallMute);
+        $('btn-call-flip')?.addEventListener('click', flipCallCamera);
+        $('btn-end-call')?.addEventListener('click', endLiveVideoCall);
+        $('btn-call-voices')?.addEventListener('click', () => {
+          const idx = VOICE_CHANGER_PRESETS.findIndex(v => v.id === state.settings.voiceChangerId);
+          const next = VOICE_CHANGER_PRESETS[(idx + 1) % VOICE_CHANGER_PRESETS.length];
+          state.settings.voiceChangerId = next.id;
+          saveState();
+          updateVoiceChangerBadge();
+          showToast(`Call voice: ${next.name}`);
+        });
+
+        $('btn-el-pause-resume')?.addEventListener('click', () => {
+          if (ttsPaused) resumeElevenLabsSpeech();
+          else pauseElevenLabsSpeech();
+        });
+        $('btn-el-stop')?.addEventListener('click', stopElevenLabsSpeech);
+
+        $('chat-input')?.addEventListener('input', () => {
+          const inp = $('chat-input');
+          autoResizeComposer(false);
+          if (inp) {
+            inp.classList.remove('composer-typing-anim');
+            void inp.offsetWidth;
+            inp.classList.add('composer-typing-anim');
+          }
+        });
+
+        $('chat-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          } else if (e.key === 'Enter' && e.shiftKey) {
+            setTimeout(() => autoResizeComposer(true), 0);
+          }
+        });
+
+        $('btn-send')?.addEventListener('click', () => sendMessage());
+
+        $('chat-messages')?.addEventListener('scroll', updateFastDownArrowVisibility);
+        $('btn-fast-scroll-down')?.addEventListener('click', () => {
+          const c = $('chat-messages');
+          if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' });
+        });
+
+        document.addEventListener('click', (e) => {
+          const mediaTrigger = e.target.closest('[data-fullscreen-src]');
+          if (mediaTrigger && !e.target.closest('a')) {
+            openFullscreenMedia(
+              mediaTrigger.getAttribute('data-fullscreen-src'),
+              mediaTrigger.getAttribute('data-fullscreen-type') || 'image',
+              mediaTrigger.getAttribute('data-fullscreen-caption') || 'Media Preview'
+            );
+          }
+        });
+
+        $('btn-close-fullscreen-media')?.addEventListener('click', closeFullscreenMedia);
+        $('fullscreen-media-modal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'fullscreen-media-modal') closeFullscreenMedia();
+        });
       }
 
-      function init() {
-        bindEvents();
+      function initApp() {
+        setAuthMode('signin');
+        populateHeaderLayoutPicker();
+        applyTheme(state.settings.theme);
+        applyAccessibilitySettings();
+        updateVoiceChangerBadge();
+        syncActiveLayoutBadge();
+        bindAllEvents();
         initializeFirebaseAuth();
-        setTimeout(() => {
-          dismissSplashToLogin();
-        }, SPLASH_DURATION_MS);
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', initApp);
       } else {
-        init();
+        initApp();
       }
     })();
   </script>
