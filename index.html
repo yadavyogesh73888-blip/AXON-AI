@@ -23,7 +23,7 @@
       --accent-cyan: #22d3ee;
       --accent-indigo: #6366f1;
       --axora-orb-size: clamp(64px, 17vw, 76px);
-      --axora-orb-bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+      --axora-orb-bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
     }
     * {
       box-sizing: border-box;
@@ -303,6 +303,7 @@
       color: #ffffff !important;
     }
 
+    /* ================= 3D FLOATING ORB (ORANGE INACTIVE / ELECTRIC-BLUE ACTIVE) ================= */
     .axora-orb-wrap {
       position: fixed;
       left: 50%;
@@ -331,22 +332,38 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .axora-orb:active {
-      transform: scale(0.94);
+    .axora-orb:focus-visible {
+      box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.65);
     }
 
+    .axora-orb.is-active:focus-visible {
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.75);
+    }
+
+    .axora-orb:active {
+      transform: scale(0.93);
+    }
+
+    /* Outer glowing halo */
     .axora-orb::before {
       content: "";
       position: absolute;
-      inset: -20%;
+      inset: -24%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 122, 24, 0.5) 0%, rgba(255, 122, 24, 0.16) 48%, transparent 72%);
-      filter: blur(12px);
+      background: radial-gradient(
+        circle,
+        rgba(249, 115, 22, 0.58) 0%,
+        rgba(234, 88, 12, 0.24) 48%,
+        transparent 74%
+      );
+      filter: blur(11px);
       animation: axoraPulse 2.8s ease-in-out infinite;
-      transition: background 0.4s ease;
+      transition: background 0.45s ease;
       z-index: 0;
+      pointer-events: none;
     }
 
+    /* 3D spherical body */
     .axora-orb-core {
       position: relative;
       width: 100%;
@@ -354,58 +371,101 @@
       border-radius: 50%;
       overflow: hidden;
       z-index: 1;
-      background: #000;
+      background:
+        radial-gradient(circle at 30% 24%, #ffedd5 0%, #fb923c 26%, #ea580c 58%, #9a3412 84%, #431407 100%);
       box-shadow:
-        0 10px 26px rgba(255, 106, 0, 0.48),
-        0 0 20px rgba(255, 136, 26, 0.38),
-        inset 0 0 10px rgba(255, 170, 60, 0.45);
-      transition: box-shadow 0.45s ease;
+        0 12px 28px rgba(234, 88, 12, 0.58),
+        0 0 22px rgba(251, 146, 60, 0.45),
+        inset -8px -10px 18px rgba(67, 20, 7, 0.72),
+        inset 6px 6px 14px rgba(255, 237, 213, 0.55);
+      transition: background 0.45s ease, box-shadow 0.45s ease;
     }
 
-    .axora-orb-img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-      transform: scale(1.06);
-      filter: brightness(1.05) saturate(1.1);
-      transition: filter 0.45s ease, transform 0.45s ease;
-      animation: axoraSlowSpin 18s linear infinite;
+    /* Subtle internal 3D energy swirl */
+    .axora-orb-surface {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 68% 72%, rgba(254, 215, 170, 0.22), transparent 52%),
+        conic-gradient(
+          from 0deg at 50% 50%,
+          rgba(255, 255, 255, 0.14),
+          rgba(251, 146, 60, 0.04),
+          rgba(124, 45, 18, 0.24),
+          rgba(255, 255, 255, 0.14)
+        );
+      mix-blend-mode: overlay;
+      animation: axoraSlowSpin 14s linear infinite;
+      pointer-events: none;
     }
 
+    /* Crisp top-left glass highlight */
     .axora-orb-gloss {
       position: absolute;
-      top: 8%;
+      top: 10%;
       left: 16%;
       width: 44%;
       height: 22%;
       border-radius: 50%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.04) 100%);
-      transform: rotate(-24deg);
-      filter: blur(1px);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.05) 100%);
+      transform: rotate(-26deg);
+      filter: blur(0.8px);
       z-index: 2;
       pointer-events: none;
     }
 
+    /* Subtle bottom bounce reflection */
+    .axora-orb-rim {
+      position: absolute;
+      inset: 4%;
+      border-radius: 50%;
+      box-shadow: inset 0 -6px 12px rgba(253, 186, 116, 0.28);
+      z-index: 2;
+      pointer-events: none;
+      transition: box-shadow 0.45s ease;
+    }
+
+    /* ACTIVE STATE: ELECTRIC BLUE */
     .axora-orb.is-active {
-      animation: axoraFloatActive 2.6s ease-in-out infinite;
+      animation: axoraFloatActive 2.5s ease-in-out infinite;
     }
 
     .axora-orb.is-active::before {
-      background: radial-gradient(circle, rgba(0, 195, 255, 0.62) 0%, rgba(30, 110, 255, 0.24) 50%, transparent 74%);
+      background: radial-gradient(
+        circle,
+        rgba(14, 165, 233, 0.72) 0%,
+        rgba(37, 99, 235, 0.32) 50%,
+        transparent 75%
+      );
       animation: axoraPulseActive 1.8s ease-in-out infinite;
     }
 
     .axora-orb.is-active .axora-orb-core {
+      background:
+        radial-gradient(circle at 30% 24%, #e0f2fe 0%, #38bdf8 28%, #0284c7 60%, #1d4ed8 85%, #082f49 100%);
       box-shadow:
-        0 12px 30px rgba(0, 150, 255, 0.62),
-        0 0 26px rgba(56, 205, 255, 0.55),
-        inset 0 0 12px rgba(100, 225, 255, 0.55);
+        0 14px 32px rgba(2, 132, 199, 0.68),
+        0 0 28px rgba(56, 189, 248, 0.62),
+        inset -8px -10px 18px rgba(8, 47, 73, 0.78),
+        inset 6px 6px 15px rgba(224, 242, 254, 0.65);
     }
 
-    .axora-orb.is-active .axora-orb-img {
-      filter: hue-rotate(190deg) saturate(1.45) brightness(1.15);
-      animation-duration: 7s;
+    .axora-orb.is-active .axora-orb-surface {
+      background:
+        radial-gradient(circle at 68% 72%, rgba(186, 230, 253, 0.28), transparent 52%),
+        conic-gradient(
+          from 0deg at 50% 50%,
+          rgba(255, 255, 255, 0.22),
+          rgba(56, 189, 248, 0.08),
+          rgba(29, 78, 216, 0.28),
+          rgba(255, 255, 255, 0.22)
+        );
+      animation-duration: 6.5s;
+    }
+
+    .axora-orb.is-active .axora-orb-rim {
+      box-shadow: inset 0 -6px 14px rgba(125, 211, 252, 0.38);
     }
 
     @keyframes axoraFloat {
@@ -420,23 +480,23 @@
 
     @keyframes axoraPulse {
       0%, 100% { transform: scale(0.95); opacity: 0.78; }
-      50% { transform: scale(1.12); opacity: 1; }
+      50% { transform: scale(1.14); opacity: 1; }
     }
 
     @keyframes axoraPulseActive {
       0%, 100% { transform: scale(1); opacity: 0.85; }
-      50% { transform: scale(1.22); opacity: 1; }
+      50% { transform: scale(1.24); opacity: 1; }
     }
 
     @keyframes axoraSlowSpin {
-      from { transform: scale(1.06) rotate(0deg); }
-      to { transform: scale(1.06) rotate(360deg); }
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     @media (max-width: 380px) {
       :root {
         --axora-orb-size: 60px;
-        --axora-orb-bottom: calc(env(safe-area-inset-bottom, 0px) + 70px);
+        --axora-orb-bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
       }
     }
 
@@ -875,7 +935,7 @@
   <!-- ==================== 0. SPLASH SCREEN ==================== -->
   <section id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 bg-[#070d19]">
     <div id="splash-floating-icon" class="w-28 h-28 rounded-3xl overflow-hidden bg-[#0c1a32] border border-cyan-400/35 shadow-2xl shadow-cyan-950/80 flex items-center justify-center mb-6 animate-float-orb">
-      <img src="1000141851.jpg" alt="Axora ai Icon" class="w-full h-full object-cover" />
+      <img src="1000141851.jpg" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-wide text-center">AXORA AI</h1>
     <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-slate-400 mt-2 text-center">
@@ -893,7 +953,7 @@
     <div id="login-card" class="w-full max-w-md rounded-3xl p-6 sm:p-7 bg-[#0c1426] border border-slate-800/90 shadow-2xl animate-fade-up">
       <div class="flex flex-col items-center text-center mb-5">
         <div class="w-16 h-16 rounded-2xl overflow-hidden border border-cyan-400/35 shadow-lg shadow-cyan-950/70 flex items-center justify-center mb-4 animate-float-orb bg-[#0c1a32]">
-          <img src="1000141851.jpg" alt="Axora ai Icon" class="w-full h-full object-cover" />
+          <img src="1000141851.jpg" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
         </div>
         <h2 class="text-2xl font-extrabold text-white tracking-tight">Welcome to Axora ai</h2>
         <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed max-w-xs">
@@ -979,7 +1039,7 @@
       <div class="px-4 py-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl overflow-hidden border border-cyan-400/35 shadow-md flex items-center justify-center shrink-0 bg-[#0c1a32]">
-            <img src="1000141851.jpg" alt="Axora ai" class="w-full h-full object-cover" />
+            <img src="1000141851.jpg" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
           </div>
           <div>
             <span class="font-extrabold text-white tracking-tight text-base block leading-tight">AXORA AI</span>
@@ -1075,7 +1135,7 @@
             <button id="btn-open-sidebar" type="button" aria-label="Open Menu" class="axora-integrated-icon-btn lg:hidden w-9 h-9 rounded-full flex items-center justify-center">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
             </button>
-            <img src="1000141851.jpg" alt="Axora ai" class="w-7 h-7 rounded-lg object-cover border border-cyan-400/35 shrink-0" />
+            <img src="1000141851.jpg" alt="" onerror="this.style.display='none'" class="w-7 h-7 rounded-lg object-cover border border-cyan-400/35 shrink-0" />
             <span class="font-extrabold text-sm sm:text-base tracking-tight text-white select-none">AXORA AI</span>
             <span id="gender-persona-pill" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0e1930] border border-slate-700/80 text-[10px] font-bold text-cyan-300">
               <span>Speak Lily</span>
@@ -1132,25 +1192,23 @@
           </svg>
         </button>
 
-        <div id="chat-messages" class="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full px-3 sm:px-6 pt-3 pb-36 space-y-6 scroll-smooth"></div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full px-3 sm:px-6 pt-3 pb-44 space-y-6 scroll-smooth"></div>
 
-        <!-- FLOATING ORB -->
+        <!-- FLOATING 3D ORB -->
         <div class="axora-orb-wrap" aria-label="AXORA AI Assistant Orb">
           <button
             type="button"
             id="axoraFloatingOrb"
             class="axora-orb"
             aria-pressed="false"
+            aria-label="AXORA AI Orb"
             title="AXORA AI Orb"
           >
-            <span class="axora-orb-core">
-              <img
-                src="1000141851.jpg"
-                alt="AXORA AI Logo Orb"
-                class="axora-orb-img"
-              />
+            <span class="axora-orb-core" aria-hidden="true">
+              <span class="axora-orb-surface"></span>
             </span>
-            <span class="axora-orb-gloss"></span>
+            <span class="axora-orb-gloss" aria-hidden="true"></span>
+            <span class="axora-orb-rim" aria-hidden="true"></span>
           </button>
         </div>
 
@@ -1159,7 +1217,7 @@
           <div class="w-full max-w-3xl mx-auto relative">
             <div id="attachment-preview" class="hidden mb-2 p-2.5 rounded-2xl glass-panel flex items-center justify-between gap-3 animate-fade-up">
               <div class="flex items-center gap-3 min-w-0">
-                <img id="attachment-thumb" src="" alt="Preview" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-700" />
+                <img id="attachment-thumb" src="" alt="" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-700" />
                 <video id="attachment-video-thumb" src="" muted playsinline class="hidden w-14 h-12 rounded-xl object-cover border border-slate-700 bg-slate-950"></video>
                 <div id="attachment-file-icon" class="hidden w-10 h-10 rounded-xl bg-[#111d36] border border-slate-700 flex items-center justify-center text-cyan-300 shrink-0">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -1494,7 +1552,7 @@
       </div>
     </div>
     <div class="flex-1 flex items-center justify-center overflow-hidden my-3">
-      <img id="fullscreen-media-img" src="" alt="Fullscreen Axora ai image" class="hidden max-w-full max-h-full object-contain rounded-2xl shadow-2xl" />
+      <img id="fullscreen-media-img" src="" alt="" class="hidden max-w-full max-h-full object-contain rounded-2xl shadow-2xl" />
       <video id="fullscreen-media-video" src="" controls autoplay playsinline class="hidden max-w-full max-h-full rounded-2xl shadow-2xl bg-black"></video>
     </div>
     <div class="text-center text-[11px] text-slate-400">Tap close or outside media to exit full-screen mode</div>
@@ -1505,7 +1563,7 @@
     <div class="w-full max-w-2xl rounded-3xl bg-[#0c1426] border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-up">
       <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-[#070d19]">
         <div class="flex items-center gap-2.5">
-          <img src="1000141851.jpg" alt="Axora ai" class="w-8 h-8 rounded-xl object-cover border border-cyan-400/35" />
+          <img src="1000141851.jpg" alt="" onerror="this.style.display='none'" class="w-8 h-8 rounded-xl object-cover border border-cyan-400/35" />
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-white">Axora ai image &amp; Video Studio</h3>
             <p class="text-[11px] text-slate-400">Axora ai image Gen • Axora ai image Edit • Video Studio</p>
@@ -1556,7 +1614,7 @@
               <input id="studio-photo-file" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
-          <img id="studio-photo-preview" src="" alt="Studio Preview" class="hidden max-h-48 rounded-xl border border-slate-700 mx-auto object-contain bg-black" />
+          <img id="studio-photo-preview" src="" alt="" class="hidden max-h-48 rounded-xl border border-slate-700 mx-auto object-contain bg-black" />
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <label class="block text-xs font-bold text-cyan-300">Edit Instruction</label>
             <select id="studio-edit-mode" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none">
@@ -2177,6 +2235,13 @@
       let sharedAudioCtx = null;
 
       const $ = (id) => document.getElementById(id);
+
+      function syncFloatingOrbVisualState(isActive) {
+        const orb = $('axoraFloatingOrb');
+        if (!orb) return;
+        orb.classList.toggle('is-active', !!isActive);
+        orb.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      }
 
       function populateHeaderLayoutPicker() {
         const picker = $('header-layout-picker');
@@ -3618,10 +3683,9 @@ Refer to generated images as "Axora ai image" and never mention internal color p
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `axora-ai-export-${Date.now()}.json`;
+            a.download = `axora-ai-workspace-${Date.now()}.json`;
             a.click();
-            URL.revokeObjectURL(url);
-            showToast('Workspace exported');
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
           });
           $('btn-clear-all-chats-data')?.addEventListener('click', () => {
             state.chats = [];
@@ -3636,195 +3700,158 @@ Refer to generated images as "Axora ai image" and never mention internal color p
 
         titleEl.textContent = 'About Axora ai';
         bodyEl.innerHTML = `
-          <div class="space-y-2 text-xs sm:text-sm text-slate-200">
-            <p class="font-extrabold text-base text-white">Axora ai (Beta version)</p>
-            <p class="text-cyan-300 font-semibold">Developed by DEVLOPER MRS</p>
-            <p class="text-slate-300 leading-relaxed">Intelligent workspace supporting the Axora ai UI Layout Library, multi-language chat, live vision &amp; voice calls, Axora ai image &amp; video creation/editing, document analysis, and dynamic replies.</p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-300">
+            <p class="font-bold text-white text-base">AXORA AI — Intelligent Workspace</p>
+            <p>Built by <span class="font-bold text-cyan-300">DEVLOPER MRS</span>.</p>
+            <p>Includes conversational chat, live search &amp; news, Axora ai image generation &amp; editing, video inspection &amp; generation, screen vision, and live video call support.</p>
           </div>
         `;
       }
 
-      function completeLogin(name, email, photo = '', uid = '') {
-        const cleanName = (name || (email ? email.split('@')[0] : 'Axora ai User')).trim();
-        const cleanEmail = (email || 'user@axora.ai').trim();
-        state.user = { name: cleanName, email: cleanEmail, photo: photo || '', uid: uid || '' };
+      function completeLogin(name, email, photoUrl = '', uid = '') {
+        state.user = {
+          name: (name || 'Axora ai User').trim(),
+          email: (email || 'user@axora.ai').trim(),
+          photoUrl: photoUrl || '',
+          uid: uid || ''
+        };
         loadStateForCurrentUser();
-
-        if (!state.settings.profileName || state.settings.profileName === 'Axora ai Demo User') {
-          state.settings.profileName = cleanName;
-        }
-        if (!state.settings.profileEmail || state.settings.profileEmail === 'demo@axora.ai') {
-          state.settings.profileEmail = cleanEmail;
-        }
-        if (photo && !state.settings.profilePhoto) state.settings.profilePhoto = photo;
-
-        const initials = cleanName.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'AX';
-        const activePhoto = state.settings.profilePhoto || state.user.photo || '';
-        const avatarHtml = activePhoto
-          ? `<img src="${escapeHtml(activePhoto)}" alt="${escapeHtml(cleanName)}" class="w-full h-full object-cover" />`
-          : initials;
-
-        if ($('user-display-name')) $('user-display-name').textContent = state.settings.profileName || cleanName;
-        if ($('user-display-email')) $('user-display-email').textContent = state.settings.profileEmail || cleanEmail;
-        if ($('user-avatar')) $('user-avatar').innerHTML = avatarHtml;
-        if ($('settings-profile-name')) $('settings-profile-name').textContent = state.settings.profileName || cleanName;
-        if ($('settings-profile-email')) $('settings-profile-email').textContent = state.settings.profileEmail || cleanEmail;
-        if ($('settings-profile-avatar')) $('settings-profile-avatar').innerHTML = avatarHtml;
+        state.settings.profileName = state.user.name;
+        state.settings.profileEmail = state.user.email;
+        if (photoUrl) state.settings.profilePhoto = photoUrl;
+        saveState();
 
         $('splash-screen')?.classList.add('hidden');
         $('login-screen')?.classList.add('hidden');
         $('app-screen')?.classList.remove('hidden');
 
+        const initials = (state.user.name || 'A').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        const setAvatarContent = (el) => {
+          if (!el) return;
+          if (state.settings.profilePhoto) {
+            el.innerHTML = `<img src="${escapeHtml(state.settings.profilePhoto)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />`;
+          } else {
+            el.textContent = initials;
+          }
+        };
+        setAvatarContent($('user-avatar'));
+        setAvatarContent($('settings-profile-avatar'));
+
+        if ($('user-display-name')) $('user-display-name').textContent = state.user.name;
+        if ($('user-display-email')) $('user-display-email').textContent = state.user.email;
+        if ($('settings-profile-name')) $('settings-profile-name').textContent = state.user.name;
+        if ($('settings-profile-email')) $('settings-profile-email').textContent = state.user.email;
+
         populateHeaderLayoutPicker();
-        applyTheme(state.settings.theme === 'light' ? 'light' : 'dark');
+        applyTheme(state.settings.theme || 'dark');
         applyAccessibilitySettings();
-        applyGlobalAppLanguage(state.settings.appLanguage || 'Auto');
         applyToneStyle(state.settings.toneStyle || 'balanced');
         updateVoiceChangerBadge();
         syncActiveLayoutBadge();
+        applyGlobalAppLanguage(state.settings.appLanguage || 'Auto');
 
-        if (!state.chats.length) createNewChat('New Chat', false);
-        else if (!state.activeChatId || !state.chats.some(c => c.id === state.activeChatId)) {
-          state.activeChatId = state.chats[0].id;
-        }
-
-        renderSidebarChats();
-        switchView('chat');
-        showToast(`Welcome, ${state.settings.profileName || cleanName}`);
-      }
-
-      function setAuthMode(mode) {
-        state.authMode = mode;
-        const isSignup = mode === 'signup';
-        $('name-field-wrap')?.classList.toggle('hidden', !isSignup);
-        if ($('btn-auth-submit')) {
-          $('btn-auth-submit').textContent = isSignup ? 'Create Axora ai Account' : 'Sign In to Axora ai';
-        }
-        $('auth-error')?.classList.add('hidden');
-        const tabSignIn = $('tab-signin');
-        const tabSignUp = $('tab-signup');
-        if (tabSignIn && tabSignUp) {
-          tabSignIn.className = !isSignup
-            ? 'active-auth-tab py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#142038] text-white border border-slate-700/80 shadow transition'
-            : 'py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
-          tabSignUp.className = isSignup
-            ? 'active-auth-tab py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#142038] text-white border border-slate-700/80 shadow transition'
-            : 'py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
-        }
-      }
-
-      async function handleAuthSubmit(e) {
-        e.preventDefault();
-        $('auth-error')?.classList.add('hidden');
-        const name = ($('auth-name')?.value || '').trim();
-        const email = ($('auth-email')?.value || '').trim();
-        const password = ($('auth-password')?.value || '').trim();
-        if (!email || !email.includes('@')) return showAuthError('Please enter a valid email address.');
-        if (!password || password.length < 4) return showAuthError('Password must be at least 4 characters.');
-        if (state.authMode === 'signup' && !name) return showAuthError('Please enter your full name.');
-
-        if (firebaseReady && firebaseAuth) {
-          try {
-            if (state.authMode === 'signup') {
-              const cred = await firebaseAuth.createUserWithEmailAndPassword(email, password);
-              if (cred.user && name) await cred.user.updateProfile({ displayName: name });
-              demoSession = false;
-              completeLogin(name || email.split('@')[0], email, '', cred.user?.uid || '');
-            } else {
-              const cred = await firebaseAuth.signInWithEmailAndPassword(email, password);
-              demoSession = false;
-              completeLogin(cred.user?.displayName || email.split('@')[0], email, cred.user?.photoURL || '', cred.user?.uid || '');
-            }
-          } catch (err) {
-            showAuthError('Unable to sign in with these credentials.');
+        if (!state.chats.length) createNewChat(false);
+        else {
+          if (!state.activeChatId || !state.chats.some(c => c.id === state.activeChatId)) {
+            state.activeChatId = state.chats[0].id;
           }
-          return;
+          renderSidebarChats();
+          renderMessages(true);
         }
-        demoSession = true;
-        completeLogin(name || email.split('@')[0], email);
+        switchView('chat');
       }
 
-      function createNewChat(title = 'New Chat', shouldRender = true) {
-        const id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-        const chat = { id, title, pinned: false, archived: false, messages: [], updatedAt: Date.now() };
-        state.chats.unshift(chat);
-        state.activeChatId = id;
-        saveState();
-        if (shouldRender) {
-          renderSidebarChats();
-          renderMessages(false);
-          closeSidebar();
-          $('chat-input')?.focus();
-        }
-        return chat;
+      function handleLogout() {
+        stopSpeaking(true);
+        stopLiveScreenVision();
+        closeLiveCameraModal();
+        demoSession = false;
+        if (firebaseReady && firebaseAuth) firebaseAuth.signOut().catch(() => {});
+        state.user = null;
+        state.chats = [];
+        state.activeChatId = null;
+        state.memories = [];
+        $('app-screen')?.classList.add('hidden');
+        $('login-screen')?.classList.remove('hidden');
+        showToast('Signed out');
       }
 
       function getActiveChat() {
-        let chat = state.chats.find(c => c.id === state.activeChatId);
-        if (!chat) {
-          if (state.chats.length > 0) {
-            chat = state.chats[0];
-            state.activeChatId = chat.id;
-          } else {
-            chat = createNewChat('New Chat', false);
-          }
+        return state.chats.find(c => c.id === state.activeChatId) || null;
+      }
+
+      function createNewChat(switchToChat = true) {
+        const newChat = {
+          id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: 'New Chat',
+          pinned: false,
+          archived: false,
+          createdAt: new Date().toISOString(),
+          messages: []
+        };
+        if (state.settings.saveHistory) {
+          state.chats.unshift(newChat);
+        } else {
+          state.chats = [newChat];
         }
-        return chat;
+        state.activeChatId = newChat.id;
+        saveState();
+        renderSidebarChats();
+        renderMessages(false);
+        if (switchToChat) switchView('chat');
+        return newChat;
       }
 
-      function openSidebar() {
-        $('sidebar')?.classList.remove('-translate-x-full');
-        $('sidebar-backdrop')?.classList.remove('hidden');
-      }
-
-      function closeSidebar() {
-        $('sidebar')?.classList.add('-translate-x-full');
-        $('sidebar-backdrop')?.classList.add('hidden');
+      function getVisibleChats() {
+        const q = (state.chatSearchFilter || '').trim().toLowerCase();
+        return state.chats
+          .filter(c => !c.archived)
+          .filter(c => {
+            if (!q) return true;
+            const titleMatch = (c.title || '').toLowerCase().includes(q);
+            const msgMatch = Array.isArray(c.messages) && c.messages.some(m => (m.text || '').toLowerCase().includes(q));
+            return titleMatch || msgMatch;
+          })
+          .sort((a, b) => {
+            if (a.pinned && !b.pinned) return -1;
+            if (!a.pinned && b.pinned) return 1;
+            return 0;
+          });
       }
 
       function renderSidebarChats() {
         const list = $('sidebar-chat-list');
         if (!list) return;
         const memCount = state.memories.length;
-        if ($('memory-count-badge')) $('memory-count-badge').textContent = `${memCount} ${memCount === 1 ? 'Memory' : 'Memories'}`;
-        if ($('sidebar-memory-pill')) $('sidebar-memory-pill').textContent = `${memCount} ${memCount === 1 ? 'Memory' : 'Memories'}`;
+        const badge = $('memory-count-badge');
+        const pill = $('sidebar-memory-pill');
+        if (badge) badge.textContent = `${memCount} ${memCount === 1 ? 'Memory' : 'Memories'}`;
+        if (pill) pill.textContent = `${memCount} ${memCount === 1 ? 'Memory' : 'Memories'}`;
 
-        const q = String(state.chatSearchFilter || '').trim().toLowerCase();
-        const visibleChats = state.chats.filter(c => {
-          if (c.archived) return false;
-          if (!q) return true;
-          const titleMatch = String(c.title || '').toLowerCase().includes(q);
-          const msgMatch = Array.isArray(c.messages) && c.messages.some(m => String(m.text || '').toLowerCase().includes(q));
-          return titleMatch || msgMatch;
-        });
-
-        const sorted = [...visibleChats].sort((a, b) => {
-          if (a.pinned && !b.pinned) return -1;
-          if (!a.pinned && b.pinned) return 1;
-          return (b.updatedAt || 0) - (a.updatedAt || 0);
-        });
-
+        const visibleChats = getVisibleChats();
         list.innerHTML = '';
-        if (!sorted.length) {
-          list.innerHTML = `<p class="text-xs text-slate-400 px-2 py-3">${q ? 'No matching chats found.' : 'No recent chats yet.'}</p>`;
+
+        if (!visibleChats.length) {
+          list.innerHTML = `<p class="text-xs text-slate-400 px-2 py-4 text-center">${state.chatSearchFilter ? 'No matching chats.' : 'No recent chats yet.'}</p>`;
           return;
         }
 
-        sorted.forEach(chat => {
+        visibleChats.forEach(chat => {
           const isActive = chat.id === state.activeChatId;
           const row = document.createElement('div');
-          row.className = `group relative flex items-center justify-between gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition ${
-            isActive ? 'bg-[#132038] text-white font-semibold border border-cyan-500/35' : 'text-slate-300 hover:bg-[#101a2f] hover:text-white'
+          row.className = `group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl cursor-pointer transition ${
+            isActive ? 'bg-[#142038] text-white border border-cyan-500/30' : 'text-slate-300 hover:bg-[#101a2e] hover:text-white'
           }`;
 
           const titleBtn = document.createElement('button');
           titleBtn.type = 'button';
-          titleBtn.className = 'flex-1 text-left truncate flex items-center gap-1.5 min-w-0';
-          titleBtn.innerHTML = `${chat.pinned ? '<span class="text-amber-300 text-xs shrink-0">📌</span>' : ''}<span class="truncate">${escapeHtml(chat.title || 'New Chat')}</span>`;
+          titleBtn.className = 'flex-1 text-left text-xs sm:text-sm font-medium truncate flex items-center gap-1.5 min-w-0';
+          titleBtn.innerHTML = `${chat.pinned ? '<span class="text-cyan-300 text-xs">📌</span>' : ''}<span class="truncate">${escapeHtml(chat.title || 'New Chat')}</span>`;
           titleBtn.addEventListener('click', () => {
             state.activeChatId = chat.id;
             saveState();
             renderSidebarChats();
+            renderMessages(true);
             switchView('chat');
           });
 
@@ -3832,7 +3859,7 @@ Refer to generated images as "Axora ai image" and never mention internal color p
           moreBtn.type = 'button';
           moreBtn.title = 'Chat Options';
           moreBtn.ariaLabel = 'Chat Options';
-          moreBtn.className = 'p-1 rounded-lg text-slate-400 hover:text-white hover:bg-[#1a2b4a] shrink-0 transition';
+          moreBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#192847] transition shrink-0';
           moreBtn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
           moreBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -3851,12 +3878,11 @@ Refer to generated images as "Axora ai image" and never mention internal color p
         if (!menu || !chat) return;
         state.contextMenuChatId = chatId;
         if ($('ctx-pin-title')) $('ctx-pin-title').textContent = chat.pinned ? 'Unpin Chat' : 'Pin Chat';
-        if ($('ctx-rename-title')) $('ctx-rename-title').textContent = 'Rename Chat';
         if ($('ctx-archive-title')) $('ctx-archive-title').textContent = chat.archived ? 'Unarchive Chat' : 'Archive Chat';
 
         const rect = anchorEl.getBoundingClientRect();
-        const menuW = 256;
-        const left = Math.min(window.innerWidth - menuW - 12, Math.max(12, rect.right - menuW));
+        const menuWidth = 256;
+        const left = Math.min(window.innerWidth - menuWidth - 12, Math.max(12, rect.left - menuWidth + 28));
         const top = Math.min(window.innerHeight - 230, Math.max(12, rect.bottom + 6));
         menu.style.left = `${left}px`;
         menu.style.top = `${top}px`;
@@ -3877,24 +3903,23 @@ Refer to generated images as "Axora ai image" and never mention internal color p
 
         if (action === 'pin') {
           chat.pinned = !chat.pinned;
-          chat.updatedAt = Date.now();
           saveState();
           renderSidebarChats();
           showToast(chat.pinned ? 'Chat pinned to top' : 'Chat unpinned');
         } else if (action === 'rename') {
-          const nextTitle = prompt('Rename chat:', chat.title || 'New Chat');
+          const nextTitle = prompt('Enter new chat name:', chat.title || 'New Chat');
           if (nextTitle && nextTitle.trim()) {
-            chat.title = nextTitle.trim().slice(0, 80);
-            chat.updatedAt = Date.now();
+            chat.title = nextTitle.trim().slice(0, 60);
             saveState();
             renderSidebarChats();
             showToast('Chat renamed');
           }
         } else if (action === 'archive') {
           chat.archived = !chat.archived;
-          if (chat.archived && state.activeChatId === chatId) {
+          if (chat.archived && state.activeChatId === chat.id) {
             const nextChat = state.chats.find(c => !c.archived);
-            state.activeChatId = nextChat ? nextChat.id : createNewChat('New Chat', false).id;
+            if (nextChat) state.activeChatId = nextChat.id;
+            else createNewChat(false);
           }
           saveState();
           renderSidebarChats();
@@ -3903,7 +3928,9 @@ Refer to generated images as "Axora ai image" and never mention internal color p
         } else if (action === 'delete') {
           state.chats = state.chats.filter(c => c.id !== chatId);
           if (state.activeChatId === chatId) {
-            state.activeChatId = state.chats[0]?.id || createNewChat('New Chat', false).id;
+            const nextChat = state.chats.find(c => !c.archived);
+            if (nextChat) state.activeChatId = nextChat.id;
+            else createNewChat(false);
           }
           saveState();
           renderSidebarChats();
@@ -3912,1133 +3939,1225 @@ Refer to generated images as "Axora ai image" and never mention internal color p
         }
       }
 
-      function renderEmptyStarterState(container) {
-        const dict = getCurrentUiDict();
-        const wrap = document.createElement('div');
-        wrap.className = 'min-h-full flex flex-col items-center justify-center text-center px-3 py-6 select-none animate-fade-up';
-        wrap.innerHTML = `
-          <div class="w-16 h-16 rounded-2xl overflow-hidden bg-[#0c1a32] border border-cyan-400/35 shadow-xl shadow-cyan-950/60 flex items-center justify-center mb-4 animate-float-orb">
-            <img src="1000141851.jpg" alt="Axora ai" class="w-full h-full object-cover" />
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${escapeHtml(dict.hero_title)}</h2>
-          <p class="text-base sm:text-xl font-bold text-cyan-300 mt-1">${escapeHtml(dict.hero_sub)}</p>
-          <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-md">${escapeHtml(dict.hero_desc)}</p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl mt-6 text-left">
-            <button type="button" data-prompt="Write a clear and engaging message or story idea" class="starter-prompt p-3.5 rounded-2xl bg-[#0c1528] hover:bg-[#121f3a] border border-slate-800 hover:border-cyan-400/50 transition">
-              <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(dict.card_write_title)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_write_sub)}</div>
-            </button>
-            <button type="button" data-prompt="Explain how neural networks work step by step" class="starter-prompt p-3.5 rounded-2xl bg-[#0c1528] hover:bg-[#121f3a] border border-slate-800 hover:border-cyan-400/50 transition">
-              <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(dict.card_learn_title)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_learn_sub)}</div>
-            </button>
-            <button type="button" data-prompt="Create a clean plan to build and launch a web app" class="starter-prompt p-3.5 rounded-2xl bg-[#0c1528] hover:bg-[#121f3a] border border-slate-800 hover:border-cyan-400/50 transition">
-              <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(dict.card_build_title)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_build_sub)}</div>
-            </button>
-            <button type="button" data-open-studio="image-gen" class="starter-prompt p-3.5 rounded-2xl bg-[#0c1528] hover:bg-[#121f3a] border border-slate-800 hover:border-cyan-400/50 transition">
-              <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(dict.card_img_title)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(dict.card_img_sub)}</div>
-            </button>
-          </div>
-        `;
-
-        wrap.querySelectorAll('.starter-prompt').forEach(btn => {
-          btn.addEventListener('click', () => {
-            if (btn.hasAttribute('data-open-studio')) {
-              openStudioModal('image-gen');
-              return;
-            }
-            const p = btn.getAttribute('data-prompt') || '';
-            if ($('chat-input')) {
-              $('chat-input').value = p;
-              autoResizeComposer(true);
-              sendMessage();
-            }
-          });
-        });
-
-        container.appendChild(wrap);
-      }
-
-      function createAssistantMessageDom(msg, chat, isStreaming = false, isLatestAi = false) {
-        const row = document.createElement('div');
-        row.className = 'flex items-start gap-2.5 sm:gap-3.5 w-full max-w-full min-w-0 animate-fade-up is-ai-writing';
-        row.dataset.msgId = msg.id;
-
-        const bodyWrap = document.createElement('div');
-        bodyWrap.className = 'flex-1 min-w-0 max-w-full space-y-2.5';
-
-        const contentDiv = document.createElement('div');
-        const resolvedColor = resolveAiReplyColor(msg.statusLevel || '', msg.text || '');
-        contentDiv.style.setProperty('--axora-ai-color', resolvedColor);
-        contentDiv.style.setProperty('--axora-ai-accent', resolvedColor);
-        contentDiv.className = `axora-msg-body axora-ai-text-surface text-sm sm:text-[15px] max-w-none ${
-          isLatestAi && !isStreaming ? 'axora-reply-anim' : ''
-        } ${isStreaming ? 'streaming-caret' : ''}`;
-
-        const idx = chat.messages.findIndex(m => m.id === msg.id);
-        const prevUserMsg = idx > 0 && chat.messages[idx - 1]?.role === 'user' ? chat.messages[idx - 1].text : '';
-
-        contentDiv.innerHTML = renderFormattedText(
-          msg.text || '',
-          prevUserMsg,
-          msg.topicImages || [],
-          true,
-          msg.layoutName || state.settings.activeLayout
-        );
-        renderMathAndDiagrams(contentDiv);
-        bodyWrap.appendChild(contentDiv);
-
-        if (msg.imageUrl) {
-          const safeImg = sanitizeHttpsUrl(msg.imageUrl);
-          if (safeImg) {
-            const imgBox = document.createElement('div');
-            imgBox.className = 'mt-2 max-w-md rounded-2xl overflow-hidden border border-slate-700/80 shadow-lg bg-slate-950';
-            imgBox.innerHTML = `
-              <img src="${escapeHtml(safeImg)}" alt="Generated Axora ai image" class="w-full h-auto object-cover axora-media-clickable" data-fullscreen-src="${escapeHtml(safeImg)}" data-fullscreen-type="image" data-fullscreen-caption="Axora ai image" />
-            `;
-            bodyWrap.appendChild(imgBox);
-          }
-        }
-
-        if (msg.videoUrl) {
-          const safeVid = sanitizeHttpsUrl(msg.videoUrl);
-          if (safeVid) {
-            const vidBox = document.createElement('div');
-            vidBox.className = 'mt-2 max-w-md rounded-2xl overflow-hidden border border-slate-700/80 shadow-lg bg-slate-950';
-            vidBox.innerHTML = `
-              <video src="${escapeHtml(safeVid)}" controls playsinline class="w-full h-auto rounded-t-2xl bg-black axora-media-clickable" data-fullscreen-src="${escapeHtml(safeVid)}" data-fullscreen-type="video" data-fullscreen-caption="Generated Video"></video>
-              <div class="px-3 py-2 flex items-center justify-between bg-[#0d172c] text-[11px]">
-                <span class="text-slate-300 font-semibold">Video Ready</span>
-                <button type="button" class="text-cyan-300 font-bold hover:underline" data-fullscreen-src="${escapeHtml(safeVid)}" data-fullscreen-type="video" data-fullscreen-caption="Generated Video">Fullscreen ↗</button>
-              </div>
-            `;
-            bodyWrap.appendChild(vidBox);
-          }
-        }
-
-        if (!isStreaming) {
-          const dict = getCurrentUiDict();
-          const actions = document.createElement('div');
-          actions.className = 'flex items-center gap-2 pt-1 flex-wrap';
-
-          const isCurrentlySpeaking = activeSpeakingMsgId === msg.id;
-          const speakBtn = document.createElement('button');
-          speakBtn.type = 'button';
-          speakBtn.className = `axora-tts-btn ${isCurrentlySpeaking ? 'is-speaking' : ''}`;
-          speakBtn.dataset.ttsBtnFor = msg.id;
-          speakBtn.innerHTML = `
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            <span>${isCurrentlySpeaking ? (ttsPaused ? dict.resume : dict.stop) : dict.speak}</span>
-          `;
-          speakBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (activeSpeakingMsgId === msg.id) stopSpeakingElevenLabs();
-            else speakTextWithElevenLabs(msg.text, msg.id);
-          });
-
-          const copyBtn = document.createElement('button');
-          copyBtn.type = 'button';
-          copyBtn.className = 'btn-copy-msg px-2.5 py-1 rounded-lg bg-[#0e182e] hover:bg-[#152444] text-slate-200 border border-slate-700/80 text-[11px] font-semibold transition';
-          copyBtn.textContent = 'Copy';
-          copyBtn.addEventListener('click', () => {
-            navigator.clipboard?.writeText(msg.text || '').catch(() => {});
-            copyBtn.textContent = 'Copied';
-            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
-          });
-
-          const retryBtn = document.createElement('button');
-          retryBtn.type = 'button';
-          retryBtn.className = 'btn-retry-msg px-2.5 py-1 rounded-lg bg-[#0e182e] hover:bg-[#152444] text-slate-200 border border-slate-700/80 text-[11px] font-semibold transition';
-          retryBtn.textContent = 'Retry';
-          retryBtn.addEventListener('click', () => retryAssistantMessage(msg.id));
-
-          const likeBtn = document.createElement('button');
-          likeBtn.type = 'button';
-          likeBtn.className = `btn-like-msg px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition ${
-            msg.liked ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50' : 'bg-[#0e182e] hover:bg-[#152444] text-slate-200 border-slate-700/80'
-          }`;
-          likeBtn.textContent = msg.liked ? `★ ${dict.like}` : dict.like;
-          likeBtn.addEventListener('click', () => {
-            msg.liked = !msg.liked;
-            saveState();
-            renderMessages(false);
-          });
-
-          actions.appendChild(speakBtn);
-          actions.appendChild(copyBtn);
-          actions.appendChild(retryBtn);
-          actions.appendChild(likeBtn);
-          bodyWrap.appendChild(actions);
-        }
-
-        row.appendChild(bodyWrap);
-        return row;
-      }
-
-      function renderMessages(shouldScroll = true) {
+      function renderMessages(animateLatestAi = false) {
         const container = $('chat-messages');
         if (!container) return;
         const chat = getActiveChat();
+        const dict = getCurrentUiDict();
         container.innerHTML = '';
 
-        if (!chat.messages || chat.messages.length === 0) {
-          renderEmptyStarterState(container);
+        if (!chat || !chat.messages.length) {
+          container.innerHTML = `
+            <div class="min-h-full flex flex-col items-center justify-center text-center px-3 py-6 animate-fade-up">
+              <div class="w-16 h-16 rounded-2xl overflow-hidden bg-[#0c1a32] border border-cyan-400/35 shadow-lg shadow-cyan-950/70 flex items-center justify-center mb-4 animate-float-orb">
+                <img src="1000141851.jpg" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">${escapeHtml(dict.hero_title || 'Hello')}</h2>
+              <p class="text-lg sm:text-xl font-bold mt-1 text-cyan-300">${escapeHtml(dict.hero_sub || 'How can I help you Today')}</p>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 max-w-md leading-relaxed">${escapeHtml(dict.hero_desc || 'Your intelligent Axora ai workspace. One place. Endless possibilities.')}</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6 w-full max-w-xl text-left">
+                <button type="button" data-prompt="Write a short, inspiring message and a creative idea for today." class="starter-prompt p-4 rounded-2xl axora-glass-card hover:border-cyan-400 transition group">
+                  <span class="block text-sm font-bold text-white group-hover:text-cyan-300">${escapeHtml(dict.card_write_title || 'Write anything')}</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">${escapeHtml(dict.card_write_sub || 'Ideas, stories and messages')}</span>
+                </button>
+                <button type="button" data-prompt="Explain how neural networks learn step by step in simple terms." class="starter-prompt p-4 rounded-2xl axora-glass-card hover:border-cyan-400 transition group">
+                  <span class="block text-sm font-bold text-white group-hover:text-cyan-300">${escapeHtml(dict.card_learn_title || 'Learn something')}</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">${escapeHtml(dict.card_learn_sub || 'Clear answers, step by step')}</span>
+                </button>
+                <button type="button" data-prompt="Give me a clear action plan to build and launch a modern web app." class="starter-prompt p-4 rounded-2xl axora-glass-card hover:border-cyan-400 transition group">
+                  <span class="block text-sm font-bold text-white group-hover:text-cyan-300">${escapeHtml(dict.card_build_title || 'Build an idea')}</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">${escapeHtml(dict.card_build_sub || 'Plan, create and explore')}</span>
+                </button>
+                <button type="button" id="starter-open-studio-btn" class="p-4 rounded-2xl axora-glass-card axora-featured-card hover:border-cyan-400 transition group text-left">
+                  <span class="block text-sm font-bold text-white group-hover:text-cyan-300">${escapeHtml(dict.card_img_title || 'Axora ai image Studio')}</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">${escapeHtml(dict.card_img_sub || 'Generate & edit Axora ai image')}</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          container.querySelectorAll('.starter-prompt').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const p = btn.getAttribute('data-prompt') || '';
+              if ($('chat-input')) {
+                $('chat-input').value = p;
+                autoResizeComposer(true);
+                sendMessage();
+              }
+            });
+          });
+          $('starter-open-studio-btn')?.addEventListener('click', () => openStudioModal('image-gen'));
           return;
         }
 
-        let lastAiIndex = -1;
-        for (let i = chat.messages.length - 1; i >= 0; i--) {
-          if (chat.messages[i].role === 'assistant') {
-            lastAiIndex = i;
-            break;
+        const lastAiIndex = (() => {
+          for (let i = chat.messages.length - 1; i >= 0; i--) {
+            if (chat.messages[i].role === 'assistant') return i;
           }
-        }
+          return -1;
+        })();
 
         chat.messages.forEach((msg, idx) => {
-          if (msg.role === 'user') {
-            const row = document.createElement('div');
-            row.className = 'flex justify-end w-full max-w-full min-w-0 animate-fade-up';
-            const wrap = document.createElement('div');
-            wrap.className = 'user-chat-bubble-wrap max-w-[88%] sm:max-w-[74%]';
-            const bubble = document.createElement('div');
-            bubble.className = 'user-chat-bubble text-sm sm:text-[15px] leading-relaxed break-words';
+          const isUser = msg.role === 'user';
+          const wrapper = document.createElement('div');
+          wrapper.className = `flex flex-col w-full max-w-full min-w-0 ${isUser ? 'items-end' : 'items-start'} animate-fade-up`;
+          wrapper.dataset.msgId = msg.id;
 
-            if (msg.imageData) {
-              const safeSrc = sanitizeHttpsUrl(msg.imageData);
-              if (safeSrc) {
-                const img = document.createElement('img');
-                img.src = safeSrc;
-                img.alt = 'Attached image';
-                img.className = 'max-h-52 rounded-xl mb-2 object-cover border border-white/15 axora-media-clickable';
-                img.setAttribute('data-fullscreen-src', safeSrc);
-                img.setAttribute('data-fullscreen-type', 'image');
-                img.setAttribute('data-fullscreen-caption', msg.attachmentName || 'Attached Photo');
-                bubble.appendChild(img);
-              }
+          if (isUser) {
+            let mediaHtml = '';
+            const safeImg = sanitizeHttpsUrl(msg.image);
+            const safeVid = sanitizeHttpsUrl(msg.video);
+            if (safeImg) {
+              const safeTitle = escapeHtml(msg.fileName || 'Uploaded Axora ai image');
+              mediaHtml += `<img src="${escapeHtml(safeImg)}" alt="" class="axora-media-clickable max-w-xs max-h-60 rounded-xl mb-2 object-cover border border-white/20" data-fullscreen-src="${escapeHtml(safeImg)}" data-fullscreen-type="image" data-fullscreen-caption="${safeTitle}" onerror="this.style.display='none'" />`;
             }
-            if (msg.attachmentName && !msg.imageData) {
-              const badge = document.createElement('div');
-              badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-black/25 mb-1.5 inline-block';
-              badge.textContent = `📎 ${msg.attachmentName}`;
-              bubble.appendChild(badge);
+            if (safeVid) {
+              const safeVidTitle = escapeHtml(msg.fileName || 'Uploaded Video');
+              mediaHtml += `<video src="${escapeHtml(safeVid)}" controls playsinline class="max-w-xs max-h-60 rounded-xl mb-2 border border-white/20 bg-black"></video><div class="mb-2"><button type="button" class="axora-media-clickable px-3 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300" data-fullscreen-src="${escapeHtml(safeVid)}" data-fullscreen-type="video" data-fullscreen-caption="${safeVidTitle}">Fullscreen Video ↗</button></div>`;
             }
-            if (msg.text) {
-              const textEl = document.createElement('div');
-              textEl.className = 'whitespace-pre-wrap break-words';
-              textEl.textContent = normalizeBrandingText(msg.text);
-              bubble.appendChild(textEl);
+            if (msg.fileName && !safeImg && !safeVid) {
+              mediaHtml += `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 text-xs font-medium mb-1.5"><span>📎 ${escapeHtml(msg.fileName)}</span></div>`;
             }
-            wrap.appendChild(bubble);
-            row.appendChild(wrap);
-            container.appendChild(row);
+            wrapper.innerHTML = `
+              <div class="user-chat-bubble-wrap max-w-[88%] sm:max-w-[75%]">
+                <div class="user-chat-bubble text-sm leading-relaxed break-words">
+                  ${mediaHtml}
+                  <div class="whitespace-pre-wrap">${escapeHtml(normalizeBrandingText(msg.text || ''))}</div>
+                </div>
+              </div>
+            `;
           } else {
-            container.appendChild(createAssistantMessageDom(msg, chat, false, idx === lastAiIndex));
+            const isSpeakingThis = activeSpeakingMsgId === msg.id;
+            const shouldAnimate = animateLatestAi && idx === lastAiIndex;
+            const animClass = shouldAnimate ? 'axora-reply-anim' : '';
+            const replyColor = resolveAiReplyColor(msg.statusLevel, msg.text);
+            const replyAccent = state.settings.theme === 'light' ? '#090d16' : '#ffffff';
+
+            let generatedMediaHtml = '';
+            const safeGenImg = sanitizeHttpsUrl(msg.generatedImage);
+            const safeGenVid = sanitizeHttpsUrl(msg.generatedVideo);
+            if (safeGenImg) {
+              const imgCap = escapeHtml(normalizeBrandingText(msg.generatedImageCaption || 'Axora ai image'));
+              generatedMediaHtml += `
+                <div class="my-3 rounded-2xl overflow-hidden border border-cyan-500/30 bg-[#0a1222] max-w-md shadow-xl">
+                  <img src="${escapeHtml(safeGenImg)}" alt="" class="axora-media-clickable w-full max-h-96 object-cover" data-fullscreen-src="${escapeHtml(safeGenImg)}" data-fullscreen-type="image" data-fullscreen-caption="${imgCap}" onerror="this.closest('.my-3').style.display='none'" />
+                  <div class="px-3.5 py-2 flex items-center justify-between text-[11px] text-slate-300 bg-[#0d182e]">
+                    <span class="font-semibold text-cyan-300">Axora ai image</span>
+                    <div class="flex items-center gap-3">
+                      <button type="button" class="axora-media-clickable text-cyan-300 hover:underline font-semibold" data-fullscreen-src="${escapeHtml(safeGenImg)}" data-fullscreen-type="image" data-fullscreen-caption="${imgCap}">Fullscreen ↗</button>
+                      <a href="${escapeHtml(safeGenImg)}" download="axora-ai-image-${Date.now()}.png" class="text-cyan-300 hover:underline font-semibold">Download ↓</a>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+            if (safeGenVid) {
+              const vidCap = escapeHtml(normalizeBrandingText(msg.generatedVideoCaption || 'Axora ai Video'));
+              generatedMediaHtml += `
+                <div class="my-3 rounded-2xl overflow-hidden border border-cyan-500/30 bg-[#0a1222] max-w-md shadow-xl">
+                  <video src="${escapeHtml(safeGenVid)}" controls autoplay loop playsinline class="w-full max-h-96 bg-black"></video>
+                  <div class="px-3.5 py-2 flex items-center justify-between text-[11px] text-slate-300 bg-[#0d182e]">
+                    <span class="font-semibold text-cyan-300">Axora ai Video</span>
+                    <div class="flex items-center gap-3">
+                      <button type="button" class="axora-media-clickable text-cyan-300 hover:underline font-semibold" data-fullscreen-src="${escapeHtml(safeGenVid)}" data-fullscreen-type="video" data-fullscreen-caption="${vidCap}">Fullscreen ↗</button>
+                      <a href="${escapeHtml(safeGenVid)}" download="axora-ai-video-${Date.now()}.mp4" class="text-cyan-300 hover:underline font-semibold">Download ↓</a>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+
+            const formattedHtml = renderFormattedText(
+              msg.text || '',
+              msg.promptRef || '',
+              msg.topicImages || [],
+              true,
+              msg.layoutName || state.settings.activeLayout
+            );
+
+            wrapper.innerHTML = `
+              <div class="w-full max-w-full min-w-0 px-1 py-1 ${animClass}">
+                <div class="axora-msg-body axora-ai-text-surface text-sm sm:text-[15px]" style="--axora-ai-color:${replyColor};--axora-ai-accent:${replyAccent};color:${replyColor};">${formattedHtml}</div>
+                ${generatedMediaHtml}
+                <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                  <button type="button" class="axora-tts-btn ${isSpeakingThis ? 'is-speaking' : ''}" data-msg-id="${msg.id}">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <span>${isSpeakingThis ? (ttsPaused ? (dict.resume || 'Resume') : (dict.stop || 'Stop')) : (dict.speak || 'Speak')}</span>
+                  </button>
+                  <button type="button" class="btn-copy-msg px-2.5 py-1 rounded-lg bg-[#0e182e] hover:bg-[#152444] text-xs font-medium text-slate-200 border border-slate-700/70 transition">Copy</button>
+                  <button type="button" class="btn-retry-msg px-2.5 py-1 rounded-lg bg-[#0e182e] hover:bg-[#152444] text-xs font-medium text-slate-200 border border-slate-700/70 transition">Retry</button>
+                  <button type="button" class="btn-like-msg px-2.5 py-1 rounded-lg bg-[#0e182e] hover:bg-[#152444] text-xs font-medium ${msg.liked ? 'text-cyan-300 border-cyan-500/40' : 'text-slate-200 border-slate-700/70'} border transition">${msg.liked ? 'Liked' : (dict.like || 'Like')}</button>
+                </div>
+              </div>
+            `;
+
+            const speakBtn = wrapper.querySelector('.axora-tts-btn');
+            speakBtn?.addEventListener('click', () => {
+              unlockAudioEngine();
+              if (activeSpeakingMsgId === msg.id) {
+                if (ttsPaused) resumeSpeaking();
+                else stopSpeaking(true);
+              } else {
+                startSpeakingMessage(msg.id, msg.text || '');
+              }
+            });
+
+            wrapper.querySelector('.btn-copy-msg')?.addEventListener('click', () => {
+              navigator.clipboard?.writeText(msg.text || '').catch(() => {});
+              showToast('Copied to clipboard');
+            });
+
+            wrapper.querySelector('.btn-retry-msg')?.addEventListener('click', () => {
+              if (state.isGenerating) return;
+              const prevUserMsg = [...chat.messages].slice(0, idx).reverse().find(m => m.role === 'user');
+              if (prevUserMsg) {
+                chat.messages.splice(idx, 1);
+                saveState();
+                renderMessages(false);
+                executePromptTurn(prevUserMsg.text || '', prevUserMsg.image ? { type: 'image', dataUrl: prevUserMsg.image, name: prevUserMsg.fileName || 'image.jpg' } : null, true);
+              }
+            });
+
+            wrapper.querySelector('.btn-like-msg')?.addEventListener('click', () => {
+              msg.liked = !msg.liked;
+              saveState();
+              renderMessages(false);
+            });
           }
+
+          container.appendChild(wrapper);
+          renderMathAndDiagrams(wrapper);
         });
 
-        if (shouldScroll && state.settings.autoScroll) {
+        container.querySelectorAll('.btn-copy-code').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rawCode = decodeURIComponent(btn.getAttribute('data-code') || '');
+            navigator.clipboard?.writeText(rawCode).catch(() => {});
+            showToast('Code copied');
+          });
+        });
+
+        container.querySelectorAll('.btn-copy-message-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const body = decodeURIComponent(btn.getAttribute('data-msg-body') || '');
+            navigator.clipboard?.writeText(body).catch(() => {});
+            showToast('Message copied');
+          });
+        });
+
+        container.querySelectorAll('.btn-edit-message-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const body = decodeURIComponent(btn.getAttribute('data-msg-body') || '');
+            const inp = $('chat-input');
+            if (inp) {
+              inp.value = body.slice(0, MAX_COMPOSER_CHARS);
+              autoResizeComposer(true);
+              inp.focus();
+              showToast('Loaded into message box to edit');
+            }
+          });
+        });
+
+        container.querySelectorAll('.btn-download-longtext').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const full = decodeURIComponent(btn.getAttribute('data-download-longtext') || '');
+            const blob = new Blob([full], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `axora-ai-response-${Date.now()}.md`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          });
+        });
+
+        container.querySelectorAll('.axora-media-clickable').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const src = el.getAttribute('data-fullscreen-src') || el.getAttribute('src') || '';
+            const type = el.getAttribute('data-fullscreen-type') || (el.tagName === 'VIDEO' ? 'video' : 'image');
+            const cap = el.getAttribute('data-fullscreen-caption') || el.getAttribute('alt') || 'Media Viewer';
+            if (src) openFullscreenMedia(src, type, cap);
+          });
+        });
+
+        if (state.settings.autoScroll) {
           container.scrollTop = container.scrollHeight;
         }
       }
 
-      function updateComposerLineAnimation() {
-        const ta = $('chat-input');
+      function splitTextForSpeech(cleanText) {
+        const normalized = String(cleanText || '').replace(/\s+/g, ' ').trim();
+        if (!normalized) return [];
+        const chunks = [];
+        let rest = normalized;
+        while (rest.length > 0) {
+          if (rest.length <= 240) { chunks.push(rest); break; }
+          let cut = rest.lastIndexOf('.', 240);
+          if (cut < 70) cut = rest.lastIndexOf('!', 240);
+          if (cut < 70) cut = rest.lastIndexOf('?', 240);
+          if (cut < 70) cut = rest.lastIndexOf('।', 240);
+          if (cut < 70) cut = rest.lastIndexOf(' ', 240);
+          if (cut < 40) cut = 240;
+          chunks.push(rest.slice(0, cut + 1).trim());
+          rest = rest.slice(cut + 1).trim();
+        }
+        return chunks.filter(Boolean);
+      }
+
+      function stopSpeaking(clearMsgHighlight = true) {
+        ttsPaused = false;
+        if (ttsAbortController) { try { ttsAbortController.abort(); } catch (e) {} ttsAbortController = null; }
+        if (activeAudioElement) { try { activeAudioElement.pause(); activeAudioElement.src = ''; } catch (e) {} activeAudioElement = null; }
+        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        ttsQueue = [];
+        ttsQueueIndex = 0;
+        if (clearMsgHighlight) activeSpeakingMsgId = null;
+        $('elevenlabs-player-bar')?.classList.add('hidden');
+        renderMessages(false);
+      }
+
+      function pauseSpeaking() {
+        ttsPaused = true;
+        if (activeAudioElement && !activeAudioElement.paused) activeAudioElement.pause();
+        if ('speechSynthesis' in window && window.speechSynthesis.speaking) { try { window.speechSynthesis.pause(); } catch (e) {} }
+        if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = getCurrentUiDict().resume || 'Resume';
+        if ($('el-player-status-sub')) $('el-player-status-sub').textContent = 'Paused';
+        renderMessages(false);
+      }
+
+      function resumeSpeaking() {
+        ttsPaused = false;
+        if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = getCurrentUiDict().pause || 'Pause';
+        if ($('el-player-status-sub')) $('el-player-status-sub').textContent = 'Streaming voice audio...';
+        if (activeAudioElement && activeAudioElement.paused && activeAudioElement.src) {
+          activeAudioElement.play().catch(() => playNextSpeechChunk());
+          renderMessages(false);
+          return;
+        }
+        if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+          try { window.speechSynthesis.resume(); } catch (e) {}
+          renderMessages(false);
+          return;
+        }
+        playNextSpeechChunk();
+        renderMessages(false);
+      }
+
+      function speakWithBrowserFallback(chunkText, onDone) {
+        if (!('speechSynthesis' in window)) return onDone();
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(chunkText);
+          const preset = getActiveVoicePreset();
+          utter.lang = preset.lang || 'hi-IN';
+          utter.rate = state.settings.ttsSpeed || 1.0;
+          utter.volume = state.settings.callVolume ?? 1.0;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const matched = voices.find(v => preset.gender === 'female' ? /female|zira|heera|lekha|priya|google हिन्दी|lily/i.test(v.name) : /male|ravi|hemant|prabhat|david/i.test(v.name)) || voices[0];
+          if (matched) utter.voice = matched;
+          utter.onend = () => onDone();
+          utter.onerror = () => onDone();
+          window.speechSynthesis.speak(utter);
+        } catch (e) { onDone(); }
+      }
+
+      async function playNextSpeechChunk() {
+        if (ttsPaused) return;
+        if (ttsQueueIndex >= ttsQueue.length) {
+          stopSpeaking(true);
+          return;
+        }
+        const chunk = ttsQueue[ttsQueueIndex++];
+        const preset = getActiveVoicePreset();
+        if ($('el-player-voice-title')) $('el-player-voice-title').textContent = `Speak ${preset.name} • Active`;
+        if ($('el-player-status-sub')) $('el-player-status-sub').textContent = `Part ${ttsQueueIndex}/${ttsQueue.length}`;
+
+        try {
+          ttsAbortController = new AbortController();
+          const resp = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: ttsAbortController.signal,
+            body: JSON.stringify({
+              text: chunk,
+              voiceId: preset.voiceId,
+              stability: state.settings.voiceStability,
+              similarityBoost: state.settings.voiceSimilarity,
+              speed: state.settings.ttsSpeed
+            })
+          });
+          if (!resp.ok) throw new Error('Audio stream unavailable');
+          const contentType = resp.headers.get('content-type') || '';
+          if (contentType.includes('application/json')) throw new Error('Audio stream unavailable');
+          const audioBlob = await resp.blob();
+          if (!audioBlob || audioBlob.size < 100) throw new Error('Empty audio stream');
+
+          const blobUrl = URL.createObjectURL(audioBlob);
+          const audio = new Audio(blobUrl);
+          activeAudioElement = audio;
+          audio.volume = state.settings.callVolume ?? 1.0;
+          audio.onended = () => { URL.revokeObjectURL(blobUrl); activeAudioElement = null; playNextSpeechChunk(); };
+          audio.onerror = () => { URL.revokeObjectURL(blobUrl); activeAudioElement = null; speakWithBrowserFallback(chunk, playNextSpeechChunk); };
+          await audio.play();
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+          speakWithBrowserFallback(chunk, playNextSpeechChunk);
+        }
+      }
+
+      function startSpeakingMessage(msgId, rawText) {
+        const cleaned = stripEmojisForSpeech(rawText);
+        if (!cleaned) return;
+        stopSpeaking(false);
+        activeSpeakingMsgId = msgId;
+        ttsQueue = splitTextForSpeech(cleaned);
+        ttsQueueIndex = 0;
+        ttsPaused = false;
+        $('elevenlabs-player-bar')?.classList.remove('hidden');
+        if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = getCurrentUiDict().pause || 'Pause';
+        renderMessages(false);
+        playNextSpeechChunk();
+      }
+
+      function autoResizeComposer(pulse = false) {
+        const inp = $('chat-input');
         const pill = $('axora-pill-composer');
-        const counterEl = $('char-counter-bar');
-        if (!ta) return;
+        const counterBar = $('char-counter-bar');
+        if (!inp) return;
+        if (inp.value.length > MAX_COMPOSER_CHARS) {
+          inp.value = inp.value.slice(0, MAX_COMPOSER_CHARS);
+        }
+        inp.style.height = 'auto';
+        const nextHeight = Math.min(208, Math.max(28, inp.scrollHeight));
+        inp.style.height = `${nextHeight}px`;
 
-        const val = ta.value || '';
-        const len = val.length;
-        const words = countWords(val);
-        const lineCount = val ? val.split('\n').length : 1;
-        const isMulti = lineCount > 1 || ta.scrollHeight > 44 || len > 52;
-
+        const isMulti = nextHeight > 44 || inp.value.includes('\n') || inp.value.length > 52;
         if (pill) pill.classList.toggle('multiline-mode', isMulti);
-        if (counterEl) {
-          if (len > 0) {
-            counterEl.classList.remove('hidden');
-            counterEl.textContent = `${words.toLocaleString()} words • ${len.toLocaleString()} / ${MAX_COMPOSER_CHARS.toLocaleString()} chars`;
+        if (counterBar) {
+          if (inp.value.length > 0) {
+            counterBar.classList.remove('hidden');
+            counterBar.textContent = `${countWords(inp.value)} words • ${inp.value.length.toLocaleString()} / 10,000 chars`;
           } else {
-            counterEl.classList.add('hidden');
+            counterBar.classList.add('hidden');
           }
         }
-      }
-
-      function autoResizeComposer(animateLine = false) {
-        const ta = $('chat-input');
-        if (!ta) return;
-        if (ta.value.length > MAX_COMPOSER_CHARS) {
-          ta.value = ta.value.slice(0, MAX_COMPOSER_CHARS);
-        }
-        ta.style.height = 'auto';
-        const nextHeight = Math.min(ta.scrollHeight, 208);
-        ta.style.height = `${Math.max(28, nextHeight)}px`;
-        if (animateLine) {
-          ta.classList.remove('composer-typing-anim');
-          void ta.offsetWidth;
-          ta.classList.add('composer-typing-anim');
-        }
-        updateComposerLineAnimation();
-      }
-
-      function updateSendButtonMode() {
-        const btn = $('btn-send');
-        if (!btn) return;
-        if (state.isGenerating) {
-          btn.className = 'btn-stop-blink shrink-0 w-10 h-10 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center mt-0.5 transition active:scale-95';
-          btn.title = 'Stop Generating';
-          btn.setAttribute('aria-label', 'Stop Generating');
-          btn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
-        } else {
-          btn.className = 'axora-send-orb shrink-0 w-10 h-10 rounded-full flex items-center justify-center mt-0.5 transition active:scale-95';
-          btn.title = 'Send Message';
-          btn.setAttribute('aria-label', 'Send Message');
-          btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>`;
+        if (pulse) {
+          inp.classList.remove('composer-typing-anim');
+          void inp.offsetWidth;
+          inp.classList.add('composer-typing-anim');
         }
       }
 
-      function stopActiveGeneration() {
-        if (generationAbort) {
-          try { generationAbort.abort(); } catch (e) {}
-          generationAbort = null;
-        }
-        clearInChatMediaLoadingCard();
-        state.isGenerating = false;
-        updateSendButtonMode();
-        showToast('Stopped');
-      }
-
-      function showAttachmentPreview() {
-        const att = state.pendingAttachment;
-        const box = $('attachment-preview');
-        if (!box) return;
-        if (!att) {
-          box.classList.add('hidden');
-          if ($('attachment-video-thumb')) {
-            $('attachment-video-thumb').pause();
-            $('attachment-video-thumb').src = '';
-            $('attachment-video-thumb').classList.add('hidden');
-          }
-          return;
-        }
-        box.classList.remove('hidden');
-        if ($('attachment-name')) $('attachment-name').textContent = att.name || 'Attachment';
-        if ($('attachment-size')) $('attachment-size').textContent = att.size || 'Ready';
-
-        const img = $('attachment-thumb');
-        const vid = $('attachment-video-thumb');
-        const icon = $('attachment-file-icon');
-        img?.classList.add('hidden');
-        vid?.classList.add('hidden');
-        icon?.classList.add('hidden');
-
-        if (att.type === 'image' && att.dataUrl && img) {
-          img.src = att.dataUrl;
-          img.classList.remove('hidden');
-        } else if (att.type === 'video' && att.previewUrl && vid) {
-          vid.src = att.previewUrl;
-          vid.classList.remove('hidden');
-        } else if (icon) {
-          icon.classList.remove('hidden');
-        }
-      }
-
-      async function extractTextFromPdfFile(file) {
-        if (!window.pdfjsLib) return '';
-        const buf = await file.arrayBuffer();
-        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-        let out = '';
-        const maxPages = Math.min(pdf.numPages, 15);
-        for (let p = 1; p <= maxPages; p++) {
-          const page = await pdf.getPage(p);
-          const content = await page.getTextContent();
-          out += `\n--- Page ${p} ---\n` + content.items.map(i => i.str).join(' ');
-        }
-        return out.trim().slice(0, 12000);
-      }
-
-      async function handleFileSelected(file, kind) {
+      function handleFileSelection(file, forcedType = null) {
         if (!file) return;
-        const sizeMb = file.size / (1024 * 1024);
-        if (sizeMb > MAX_UPLOAD_MB) {
-          showToast(`File exceeds ${MAX_UPLOAD_MB}MB limit.`);
-          return;
+        if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+          return showToast(`File exceeds ${MAX_UPLOAD_MB}MB limit.`);
         }
-        const sizeLabel = `${sizeMb.toFixed(2)} MB`;
+        const isImage = forcedType === 'image' || file.type.startsWith('image/');
+        const isVideo = forcedType === 'video' || file.type.startsWith('video/');
 
-        if (kind === 'image') {
-          const reader = new FileReader();
-          reader.onload = () => {
-            state.pendingAttachment = { type: 'image', name: file.name, size: sizeLabel, dataUrl: reader.result };
-            showAttachmentPreview();
+        if (isVideo) {
+          const blobUrl = URL.createObjectURL(file);
+          state.pendingAttachment = {
+            type: 'video',
+            name: file.name,
+            size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
+            videoUrl: blobUrl,
+            fileRef: file
           };
-          reader.readAsDataURL(file);
-          return;
-        }
-
-        if (kind === 'video') {
-          const previewUrl = URL.createObjectURL(file);
-          state.pendingAttachment = { type: 'video', name: file.name, size: sizeLabel, previewUrl, fileRef: file };
           studioVideoFile = file;
           if ($('studio-video-filename')) $('studio-video-filename').textContent = file.name;
           showAttachmentPreview();
           return;
         }
 
-        let extractedText = '';
-        try {
-          if (file.name.toLowerCase().endsWith('.pdf')) extractedText = await extractTextFromPdfFile(file);
-          else extractedText = (await file.text()).slice(0, 12000);
-        } catch (e) {
-          extractedText = '';
-        }
-        state.pendingAttachment = { type: 'file', name: file.name, size: sizeLabel, extractedText };
-        showAttachmentPreview();
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUrl = reader.result;
+          if (isImage) {
+            state.pendingAttachment = {
+              type: 'image',
+              name: file.name,
+              size: `${(file.size / 1024).toFixed(1)} KB`,
+              dataUrl
+            };
+            studioPhotoDataUrl = dataUrl;
+            if ($('studio-photo-filename')) $('studio-photo-filename').textContent = file.name;
+            const prev = $('studio-photo-preview');
+            if (prev) {
+              prev.src = dataUrl;
+              prev.classList.remove('hidden');
+            }
+          } else {
+            let extractedText = '';
+            const lowerName = file.name.toLowerCase();
+            if (lowerName.endsWith('.pdf') && window.pdfjsLib) {
+              try {
+                const typedArray = new Uint8Array(await file.arrayBuffer());
+                const pdf = await window.pdfjsLib.getDocument({ data: typedArray }).promise;
+                const pagesToRead = Math.min(pdf.numPages, 12);
+                for (let p = 1; p <= pagesToRead; p++) {
+                  const page = await pdf.getPage(p);
+                  const content = await page.getTextContent();
+                  extractedText += `\n--- Page ${p} ---\n` + content.items.map(it => it.str).join(' ');
+                }
+              } catch (e) {
+                extractedText = '[PDF text extraction fallback]';
+              }
+            } else {
+              extractedText = await file.text().catch(() => '');
+            }
+            state.pendingAttachment = {
+              type: 'file',
+              name: file.name,
+              size: `${(file.size / 1024).toFixed(1)} KB`,
+              extractedText: extractedText.slice(0, 12000)
+            };
+          }
+          showAttachmentPreview();
+        };
+        if (isImage) reader.readAsDataURL(file);
+        else reader.readAsArrayBuffer(file);
       }
 
-      async function askBackendAi({ prompt, history = [], imageDataUrl = '', imageDataUrls = [], memories = [], systemPrompt = '', signal = null }) {
-        const imagesList = Array.isArray(imageDataUrls) && imageDataUrls.length
-          ? imageDataUrls.filter(Boolean)
-          : (imageDataUrl ? [imageDataUrl] : []);
+      function showAttachmentPreview() {
+        const att = state.pendingAttachment;
+        const box = $('attachment-preview');
+        if (!att || !box) return box?.classList.add('hidden');
+        box.classList.remove('hidden');
+        if ($('attachment-name')) $('attachment-name').textContent = att.name;
+        if ($('attachment-size')) $('attachment-size').textContent = att.size || 'Ready';
 
-        const payload = {
-          message: prompt,
-          history,
-          imageDataUrl: imagesList[0] || '',
-          imageDataUrls: imagesList,
-          memories,
-          systemPrompt,
-          model: GROQ_MODEL_ID,
-          deepThink: !!state.deepThink,
-          apiKey: state.settings.groqApiKey || ''
-        };
+        const imgThumb = $('attachment-thumb');
+        const vidThumb = $('attachment-video-thumb');
+        const fileIcon = $('attachment-file-icon');
+        imgThumb?.classList.add('hidden');
+        vidThumb?.classList.add('hidden');
+        fileIcon?.classList.add('hidden');
+
+        if (att.type === 'image' && imgThumb) {
+          imgThumb.src = att.dataUrl;
+          imgThumb.classList.remove('hidden');
+        } else if (att.type === 'video' && vidThumb) {
+          vidThumb.src = att.videoUrl || '';
+          vidThumb.classList.remove('hidden');
+        } else if (fileIcon) {
+          fileIcon.classList.remove('hidden');
+        }
+      }
+
+      function clearAttachment() {
+        if (state.pendingAttachment?.videoUrl) {
+          try { URL.revokeObjectURL(state.pendingAttachment.videoUrl); } catch (e) {}
+        }
+        state.pendingAttachment = null;
+        if ($('input-photo')) $('input-photo').value = '';
+        if ($('input-video')) $('input-video').value = '';
+        if ($('input-file')) $('input-file').value = '';
+        $('attachment-preview')?.classList.add('hidden');
+      }
+
+      function isExplicitImageGenerationRequest(text) {
+        const t = String(text || '').trim().toLowerCase();
+        if (!t) return false;
+        if (/\b(video|animate|clip|reel|movie)\b/i.test(t) && !/\b(image|photo|pic|picture|poster|logo|drawing|illustration)\b/i.test(t)) return false;
+        return /\b(generate|create|make|draw|paint|design|render)\b.{0,35}\b(image|photo|picture|pic|poster|banner|logo|illustration|artwork|wallpaper|avatar|sketch|diagram)\b/i.test(t)
+          || /\b(photo|image|pic|picture|poster|logo|wallpaper)\b.{0,25}\b(banao|banana|dikhao|generate karo|create karo)\b/i.test(t);
+      }
+
+      function isExplicitImageEditRequest(text, hasImage) {
+        if (!hasImage) return false;
+        const t = String(text || '').trim().toLowerCase();
+        return /\b(edit|change|remove|replace|add|background|bg|color|colour|enhance|retouch|filter|convert|style|make it|badlo|hatao|lagao)\b/i.test(t);
+      }
+
+      function isExplicitVideoGenerationRequest(text) {
+        const t = String(text || '').trim().toLowerCase();
+        if (!t) return false;
+        return /\b(generate|create|make|animate|render)\b.{0,35}\b(video|clip|reel|animation|movie)\b/i.test(t)
+          || /\bvideo\s*(banao|banana|generate karo|create karo)\b/i.test(t);
+      }
+
+      function isExplicitVideoAnalysisRequest(text, hasVideo) {
+        if (!hasVideo) return false;
+        const t = String(text || '').trim().toLowerCase();
+        return !isExplicitVideoGenerationRequest(t) || /\b(analyze|analyse|inspect|summary|summarize|what is in|kya hai|batao|explain|frames|scene)\b/i.test(t);
+      }
+
+      function isRealTimeInfoRequest(text) {
+        return /\b(weather|temperature|forecast|news|khabar|samachar|breaking|headlines|stock|price|crypto|bitcoin|score|match|live|today|aaj|current|latest|2025|2026)\b/i.test(String(text || ''));
+      }
+
+      async function fetchWebAndNewsContext(queryText) {
+        try {
+          const res = await fetch('/api/websearch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: queryText })
+          });
+          if (!res.ok) return { contextText: '', topicImages: [] };
+          const data = await res.json();
+          const lines = [];
+          if (data.answer) lines.push(`Summary: ${data.answer}`);
+          if (Array.isArray(data.results)) {
+            data.results.slice(0, 5).forEach((r, idx) => {
+              lines.push(`${idx + 1}. ${r.title || 'Result'}: ${r.snippet || ''} (${r.url || ''})`);
+            });
+          }
+          const topicImages = Array.isArray(data.images) ? data.images.slice(0, 3) : [];
+          return { contextText: lines.join('\n'), topicImages };
+        } catch (e) {
+          return { contextText: '', topicImages: [] };
+        }
+      }
+
+      async function callGroqChatCompletion(messagesPayload, signal, forceDeepThink = false) {
+        const useDeep = forceDeepThink || state.deepThink;
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.settings.groqApiKey) headers['x-groq-api-key'] = state.settings.groqApiKey;
 
         const res = await fetch('/api/chat', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal
+          headers,
+          signal,
+          body: JSON.stringify({
+            model: state.settings.groqModel || GROQ_MODEL_ID,
+            messages: messagesPayload,
+            temperature: useDeep ? 0.55 : 0.72,
+            max_tokens: useDeep ? 2400 : 1600
+          })
         });
+        if (!res.ok) {
+          let errMsg = '';
+          try { const j = await res.json(); errMsg = j.error || j.message || ''; } catch (e) {}
+          throw new Error(errMsg || toPoliteEnglishError('chat'));
+        }
+        const data = await res.json();
+        const rawContent = data.reply || data.choices?.[0]?.message?.content || '';
+        return enforceHindiGenderGrammar(enforceMaxCharLimit(rawContent));
+      }
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(normalizeBrandingText(data.error || toPoliteEnglishError('chat')));
-
-        const cleanReply = enforceMaxCharLimit(enforceHindiGenderGrammar(data.reply || toPoliteEnglishError('chat')));
+      async function generateImageWithAxoraEngine(promptText, aspectRatio = '1:1', signal = null) {
+        const res = await fetch('/api/image/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal,
+          body: JSON.stringify({ prompt: promptText, aspectRatio })
+        });
+        if (!res.ok) {
+          throw new Error(toPoliteEnglishError('image'));
+        }
+        const data = await res.json();
+        const imgUrl = sanitizeHttpsUrl(data.imageUrl || data.url || data.image || '');
+        if (!imgUrl) throw new Error(toPoliteEnglishError('image'));
         return {
-          reply: cleanReply,
-          topicImages: Array.isArray(data.topicImages) ? data.topicImages.slice(0, 3) : []
+          imageUrl: imgUrl,
+          caption: normalizeBrandingText(data.caption || promptText)
         };
       }
 
-      async function handleStudioImageGen() {
-        const prompt = ($('studio-imggen-prompt')?.value || '').trim();
-        const aspectRatio = $('studio-image-aspect')?.value || '1:1';
-        if (!prompt) return showToast('Please enter an Axora ai image prompt.');
-        closeStudioModal();
+      async function editImageWithAxoraEngine(baseImageDataUrl, instructionText, mode = 'edit', signal = null) {
+        const res = await fetch('/api/image/edit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal,
+          body: JSON.stringify({
+            image: baseImageDataUrl,
+            prompt: instructionText,
+            mode
+          })
+        });
+        if (!res.ok) throw new Error(toPoliteEnglishError('edit'));
+        const data = await res.json();
+        if (data.jobId) {
+          const completed = await pollBackendMediaJob(data.jobId, 'edit-image', 'Editing Axora ai image', 'Applying edits...', signal);
+          const doneUrl = sanitizeHttpsUrl(completed.imageUrl || completed.resultUrl || completed.url || '');
+          if (!doneUrl) throw new Error(toPoliteEnglishError('edit'));
+          return { imageUrl: doneUrl, caption: normalizeBrandingText(completed.caption || instructionText) };
+        }
+        const imgUrl = sanitizeHttpsUrl(data.imageUrl || data.url || data.image || '');
+        if (!imgUrl) throw new Error(toPoliteEnglishError('edit'));
+        return { imageUrl: imgUrl, caption: normalizeBrandingText(data.caption || instructionText) };
+      }
 
-        const chat = getActiveChat();
-        chat.messages.push({ id: 'u_' + Date.now(), role: 'user', text: `Generate Axora ai image (${aspectRatio}): ${prompt}`, createdAt: Date.now() });
-        if (chat.title === 'New Chat') chat.title = prompt.slice(0, 42);
-        chat.updatedAt = Date.now();
-        saveState();
-        renderMessages(true);
-        renderSidebarChats();
-
-        state.isGenerating = true;
-        updateSendButtonMode();
-        generationAbort = new AbortController();
-        const signal = generationAbort.signal;
-
-        showInChatMediaLoadingCard('create-image', 'Generating Axora ai image', 'Preparing your image...', 22);
-
-        try {
-          const res = await fetch('/api/studio/generate-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt, aspectRatio }),
-            signal
-          });
-          const data = await res.json().catch(() => ({}));
-          clearInChatMediaLoadingCard();
-
-          const finalImgUrl = sanitizeHttpsUrl(data.imageUrl || '') || buildDynamicAxoraImageUrl(prompt, 800, 800, 7);
-          const aiMsg = {
-            id: 'a_' + Date.now(),
-            role: 'assistant',
-            text: normalizeBrandingText(data.reply || `Here is your generated Axora ai image (${aspectRatio}).`),
-            imageUrl: finalImgUrl,
-            layoutName: state.settings.activeLayout,
-            createdAt: Date.now()
-          };
-          chat.messages.push(aiMsg);
-          chat.updatedAt = Date.now();
-          saveState();
-          renderMessages(true);
-          renderSidebarChats();
-        } catch (err) {
-          clearInChatMediaLoadingCard();
-          if (err?.name !== 'AbortError') {
-            const fallbackUrl = buildDynamicAxoraImageUrl(prompt, 800, 800, 11);
-            chat.messages.push({
-              id: 'a_' + Date.now(),
-              role: 'assistant',
-              text: `Here is your generated Axora ai image (${aspectRatio}).`,
-              imageUrl: fallbackUrl,
-              layoutName: state.settings.activeLayout,
-              createdAt: Date.now()
-            });
-            saveState();
-            renderMessages(true);
+      async function generateVideoWithAxoraEngine({ promptText, aspectRatio = '16:9', referenceImageDataUrl = '', sourceVideoFile = null, signal = null }) {
+        let videoBase64 = '';
+        if (sourceVideoFile) {
+          const extracted = await extractFramesAcrossVideoFile(sourceVideoFile, 3);
+          if (extracted.frames?.[0]?.dataUrl && !referenceImageDataUrl) {
+            referenceImageDataUrl = extracted.frames[0].dataUrl;
           }
-        } finally {
-          state.isGenerating = false;
+          try {
+            const buf = await sourceVideoFile.arrayBuffer();
+            if (buf.byteLength <= 12 * 1024 * 1024) {
+              const bytes = new Uint8Array(buf);
+              let bin = '';
+              for (let i = 0; i < bytes.length; i += 8192) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+              }
+              videoBase64 = `data:${sourceVideoFile.type || 'video/mp4'};base64,${btoa(bin)}`;
+            }
+          } catch (e) {}
+        }
+
+        const res = await fetch('/api/video/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal,
+          body: JSON.stringify({
+            prompt: promptText,
+            aspectRatio,
+            referenceImage: referenceImageDataUrl || '',
+            sourceVideo: videoBase64 || ''
+          })
+        });
+        if (!res.ok) throw new Error(toPoliteEnglishError('video'));
+        const data = await res.json();
+        if (data.jobId) {
+          const completed = await pollBackendMediaJob(data.jobId, 'create-video', 'Rendering Axora ai Video', 'Rendering video frames...', signal);
+          const vidUrl = sanitizeHttpsUrl(completed.videoUrl || completed.resultUrl || completed.url || '');
+          if (!vidUrl) throw new Error(toPoliteEnglishError('video'));
+          return { videoUrl: vidUrl, caption: normalizeBrandingText(completed.caption || promptText) };
+        }
+        const vidUrl = sanitizeHttpsUrl(data.videoUrl || data.url || data.video || '');
+        if (!vidUrl) throw new Error(toPoliteEnglishError('video'));
+        return { videoUrl: vidUrl, caption: normalizeBrandingText(data.caption || promptText) };
+      }
+
+      function setGeneratingUI(active) {
+        state.isGenerating = active;
+        const sendBtn = $('btn-send');
+        if (!sendBtn) return;
+        if (active) {
+          sendBtn.classList.remove('axora-send-orb');
+          sendBtn.classList.add('bg-rose-600', 'text-white', 'btn-stop-blink');
+          sendBtn.title = 'Stop Generation';
+          sendBtn.setAttribute('aria-label', 'Stop Generation');
+          sendBtn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
+        } else {
+          sendBtn.classList.remove('bg-rose-600', 'text-white', 'btn-stop-blink');
+          sendBtn.classList.add('axora-send-orb');
+          sendBtn.title = 'Send Message';
+          sendBtn.setAttribute('aria-label', 'Send Message');
+          sendBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>`;
+        }
+      }
+
+      function cancelActiveGeneration() {
+        if (generationAbort) {
+          try { generationAbort.abort(); } catch (e) {}
           generationAbort = null;
-          updateSendButtonMode();
         }
+        clearInChatMediaLoadingCard();
+        setGeneratingUI(false);
+        showToast('Stopped');
       }
 
-      async function handleStudioPhotoEdit() {
-        const prompt = ($('studio-photo-prompt')?.value || '').trim();
-        const editMode = $('studio-edit-mode')?.value || 'edit';
-        if (!studioPhotoDataUrl) return showToast('Please choose a base image first.');
-        if (!prompt) return showToast('Please describe how to edit the image.');
-        closeStudioModal();
+      async function executePromptTurn(rawPromptText, explicitAttachment = null, isRetry = false) {
+        if (state.isGenerating) {
+          cancelActiveGeneration();
+          return;
+        }
 
-        const chat = getActiveChat();
-        chat.messages.push({ id: 'u_' + Date.now(), role: 'user', text: `Edit Axora ai image [${editMode}]: ${prompt}`, imageData: studioPhotoDataUrl, createdAt: Date.now() });
-        chat.updatedAt = Date.now();
-        saveState();
-        renderMessages(true);
-        renderSidebarChats();
+        const activeChat = getActiveChat() || createNewChat(false);
+        const att = explicitAttachment || state.pendingAttachment;
+        const screenFrame = !att && screenVisionActive ? captureLiveScreenFrameDataUrl() : null;
+        const effectiveAttachment = att || (screenFrame ? { type: 'image', name: 'screen-capture.jpg', dataUrl: screenFrame } : null);
 
-        state.isGenerating = true;
-        updateSendButtonMode();
-        generationAbort = new AbortController();
-        const signal = generationAbort.signal;
+        const cleanText = String(rawPromptText || '').trim().slice(0, MAX_COMPOSER_CHARS);
+        if (!cleanText && !effectiveAttachment) return;
 
-        showInChatMediaLoadingCard('edit-image', 'Editing Axora ai image', 'Applying edits...', 25);
+        autoMatchVoiceToText(cleanText);
+        if (!isRetry) {
+          extractImportantMemoriesFromTurn(cleanText);
+        }
 
-        try {
-          const res = await fetch('/api/studio/edit-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt, editMode, imageDataUrl: studioPhotoDataUrl }),
-            signal
-          });
-          const data = await res.json().catch(() => ({}));
-          clearInChatMediaLoadingCard();
+        const userMsgId = 'msg_u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+        const userMsgObj = {
+          id: userMsgId,
+          role: 'user',
+          text: cleanText || (effectiveAttachment?.type === 'image' ? 'Analyze this Axora ai image.' : effectiveAttachment?.type === 'video' ? 'Analyze this video.' : 'Analyze this file.'),
+          image: effectiveAttachment?.type === 'image' ? effectiveAttachment.dataUrl : '',
+          video: effectiveAttachment?.type === 'video' ? effectiveAttachment.videoUrl : '',
+          fileName: effectiveAttachment?.name || ''
+        };
 
-          const editedUrl = sanitizeHttpsUrl(data.imageUrl || '') || buildDynamicAxoraImageUrl(`${editMode} ${prompt}`, 800, 800, 19);
-          chat.messages.push({
-            id: 'a_' + Date.now(),
-            role: 'assistant',
-            text: normalizeBrandingText(data.reply || 'Here is your edited Axora ai image.'),
-            imageUrl: editedUrl,
-            layoutName: state.settings.activeLayout,
-            createdAt: Date.now()
-          });
-          chat.updatedAt = Date.now();
+        if (!isRetry) {
+          activeChat.messages.push(userMsgObj);
+          if (activeChat.title === 'New Chat' && cleanText) {
+            activeChat.title = cleanText.slice(0, 42);
+          }
+          if (!explicitAttachment) clearAttachment();
+          if ($('chat-input')) {
+            $('chat-input').value = '';
+            autoResizeComposer(false);
+          }
           saveState();
-          renderMessages(true);
           renderSidebarChats();
-        } catch (err) {
-          clearInChatMediaLoadingCard();
-          if (err?.name !== 'AbortError') {
-            chat.messages.push({
-              id: 'a_' + Date.now(),
-              role: 'assistant',
-              text: toPoliteEnglishError('edit'),
-              statusLevel: 'error',
-              layoutName: state.settings.activeLayout,
-              createdAt: Date.now()
-            });
-            saveState();
-            renderMessages(true);
-          }
-        } finally {
-          state.isGenerating = false;
-          generationAbort = null;
-          updateSendButtonMode();
+          renderMessages(false);
         }
-      }
 
-      async function handleStudioVideoAnalyze() {
-        const prompt = ($('studio-video-prompt')?.value || '').trim() || 'Inspect this video clip and summarize what happens across key timestamps.';
-        if (!studioVideoFile) return showToast('Please select a source video clip first.');
-        closeStudioModal();
-
-        const chat = getActiveChat();
-        chat.messages.push({ id: 'u_' + Date.now(), role: 'user', text: `Inspect Video (${studioVideoFile.name}): ${prompt}`, createdAt: Date.now() });
-        chat.updatedAt = Date.now();
-        saveState();
-        renderMessages(true);
-        renderSidebarChats();
-
-        state.isGenerating = true;
-        updateSendButtonMode();
-        generationAbort = new AbortController();
-        const signal = generationAbort.signal;
-
-        showInChatMediaLoadingCard('video-analyze', 'Inspecting Video Clip', 'Sampling frames across timeline...', 20);
-
-        try {
-          const { durationSec, frames } = await extractFramesAcrossVideoFile(studioVideoFile, 4);
-          showInChatMediaLoadingCard('video-analyze', 'Inspecting Video Clip', 'Analyzing frames...', 65);
-          const frameSummary = frames.map(f => `[${f.timestampLabel}]`).join(', ');
-          const aiRes = await askBackendAi({
-            prompt: `Video "${studioVideoFile.name}" (${durationSec.toFixed(1)}s, frames at ${frameSummary}). User request: ${prompt}`,
-            imageDataUrls: frames.map(f => f.dataUrl),
-            memories: recallRelevantMemories(prompt, 10),
-            systemPrompt: buildSystemBehaviorPrompt(prompt),
-            signal
-          });
-          clearInChatMediaLoadingCard();
-          chat.messages.push({
-            id: 'a_' + Date.now(),
-            role: 'assistant',
-            text: aiRes.reply,
-            layoutName: state.settings.activeLayout,
-            createdAt: Date.now()
-          });
-          chat.updatedAt = Date.now();
-          saveState();
-          renderMessages(true);
-          renderSidebarChats();
-        } catch (err) {
-          clearInChatMediaLoadingCard();
-          if (err?.name !== 'AbortError') {
-            chat.messages.push({
-              id: 'a_' + Date.now(),
-              role: 'assistant',
-              text: toPoliteEnglishError('video'),
-              statusLevel: 'error',
-              layoutName: state.settings.activeLayout,
-              createdAt: Date.now()
-            });
-            saveState();
-            renderMessages(true);
-          }
-        } finally {
-          state.isGenerating = false;
-          generationAbort = null;
-          updateSendButtonMode();
-        }
-      }
-
-      async function handleStudioVideoGenerate() {
-        const prompt = ($('studio-video-prompt')?.value || '').trim();
-        const aspectRatio = $('studio-video-aspect')?.value || '16:9';
-        if (!prompt && !studioVideoRefDataUrl && !studioVideoFile) {
-          return showToast('Please enter a video prompt or upload an image/video.');
-        }
-        closeStudioModal();
-
-        const effectivePrompt = prompt || 'Create a smooth cinematic video scene';
-        const chat = getActiveChat();
-        chat.messages.push({ id: 'u_' + Date.now(), role: 'user', text: `Generate Video (${aspectRatio}): ${effectivePrompt}`, createdAt: Date.now() });
-        chat.updatedAt = Date.now();
-        saveState();
-        renderMessages(true);
-        renderSidebarChats();
-
-        state.isGenerating = true;
-        updateSendButtonMode();
-        generationAbort = new AbortController();
-        const signal = generationAbort.signal;
-
-        showInChatMediaLoadingCard('create-video', 'Generating Video', 'Rendering video...', 18);
-
-        try {
-          let sourceFrameDataUrl = studioVideoRefDataUrl || '';
-          if (!sourceFrameDataUrl && studioVideoFile) {
-            try {
-              const extracted = await extractFramesAcrossVideoFile(studioVideoFile, 1);
-              sourceFrameDataUrl = extracted.frames?.[0]?.dataUrl || '';
-            } catch (e) {}
-          }
-
-          const res = await fetch('/api/studio/generate-video', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: effectivePrompt, aspectRatio, imageDataUrl: sourceFrameDataUrl }),
-            signal
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(toPoliteEnglishError('video'));
-
-          let jobResult = data;
-          if (data.jobId && !data.videoUrl) {
-            jobResult = await pollBackendMediaJob(data.jobId, 'create-video', 'Generating Video', 'Rendering video...', signal);
-          }
-
-          clearInChatMediaLoadingCard();
-          const finalVideoUrl = sanitizeHttpsUrl(jobResult.videoUrl || data.videoUrl || '');
-          if (!finalVideoUrl) throw new Error(toPoliteEnglishError('video'));
-
-          chat.messages.push({
-            id: 'a_' + Date.now(),
-            role: 'assistant',
-            text: normalizeBrandingText(jobResult.reply || data.reply || `Your video (${aspectRatio}) is ready.`),
-            videoUrl: finalVideoUrl,
-            layoutName: state.settings.activeLayout,
-            createdAt: Date.now()
-          });
-          chat.updatedAt = Date.now();
-          saveState();
-          renderMessages(true);
-          renderSidebarChats();
-        } catch (err) {
-          clearInChatMediaLoadingCard();
-          if (err?.name !== 'AbortError') {
-            chat.messages.push({
-              id: 'a_' + Date.now(),
-              role: 'assistant',
-              text: toPoliteEnglishError('video'),
-              statusLevel: 'error',
-              layoutName: state.settings.activeLayout,
-              createdAt: Date.now()
-            });
-            saveState();
-            renderMessages(true);
-          }
-        } finally {
-          state.isGenerating = false;
-          generationAbort = null;
-          updateSendButtonMode();
-        }
-      }
-
-      async function retryAssistantMessage(assistantMsgId) {
-        if (state.isGenerating) return;
-        const chat = getActiveChat();
-        const idx = chat.messages.findIndex(m => m.id === assistantMsgId);
-        if (idx <= 0) return;
-        let userIdx = idx - 1;
-        while (userIdx >= 0 && chat.messages[userIdx].role !== 'user') userIdx--;
-        if (userIdx < 0) return;
-
-        const userPromptText = chat.messages[userIdx].text || '';
-        const userImageData = chat.messages[userIdx].imageData || '';
-        chat.messages.splice(idx, 1);
-        saveState();
-        renderMessages(true);
-
-        await executeAiReplyForTurn(chat, userPromptText, userImageData);
-      }
-
-      async function executeAiReplyForTurn(chat, promptText, imageDataUrl = '') {
-        state.isGenerating = true;
-        updateSendButtonMode();
-        generationAbort = new AbortController();
-        const signal = generationAbort.signal;
+        const abortController = new AbortController();
+        generationAbort = abortController;
+        setGeneratingUI(true);
 
         const container = $('chat-messages');
-        const aiMsg = {
-          id: 'a_' + Date.now(),
-          role: 'assistant',
-          text: '',
-          topicImages: [],
-          layoutName: state.settings.activeLayout,
-          createdAt: Date.now()
-        };
-        chat.messages.push(aiMsg);
-
-        const streamDom = createAssistantMessageDom(aiMsg, chat, true, true);
-        container?.appendChild(streamDom);
-        const contentEl = streamDom.querySelector('.axora-msg-body');
+        const typingRow = document.createElement('div');
+        typingRow.id = 'axora-typing-row';
+        typingRow.className = 'w-full max-w-full px-1 py-2 flex items-center gap-2 text-xs text-cyan-300 animate-fade-up';
+        typingRow.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span><span>Axora ai is thinking...</span>`;
+        container?.appendChild(typingRow);
         if (state.settings.autoScroll && container) container.scrollTop = container.scrollHeight;
 
         try {
-          const memories = recallRelevantMemories(promptText, 15);
-          const history = buildManagedContextHistory(chat.messages.slice(0, -2), 16);
-          const aiRes = await askBackendAi({
-            prompt: promptText,
-            history,
-            imageDataUrl,
-            memories,
-            systemPrompt: buildSystemBehaviorPrompt(promptText),
-            signal
-          });
+          let aiReplyText = '';
+          let statusLevel = 'normal';
+          let generatedImage = '';
+          let generatedImageCaption = '';
+          let generatedVideo = '';
+          let generatedVideoCaption = '';
+          let topicImages = [];
 
-          const fullText = enforceMaxCharLimit(aiRes.reply || toPoliteEnglishError('chat'));
-          aiMsg.topicImages = aiRes.topicImages || [];
-
-          const step = Math.max(8, Math.ceil(fullText.length / 26));
-          let cursor = 0;
-          while (cursor < fullText.length) {
-            if (signal.aborted) break;
-            cursor = Math.min(fullText.length, cursor + step);
-            aiMsg.text = fullText.slice(0, cursor);
-            if (contentEl) {
-              const resolvedColor = resolveAiReplyColor(aiMsg.statusLevel || '', aiMsg.text);
-              contentEl.style.setProperty('--axora-ai-color', resolvedColor);
-              contentEl.style.setProperty('--axora-ai-accent', resolvedColor);
-              contentEl.innerHTML = renderFormattedText(aiMsg.text, promptText, [], true, aiMsg.layoutName);
-            }
-            if (state.settings.autoScroll && container) container.scrollTop = container.scrollHeight;
-            await new Promise(r => setTimeout(r, 14));
-          }
-
-          aiMsg.text = fullText;
-          aiMsg.statusLevel = resolveAiReplyColor('', fullText);
-          chat.updatedAt = Date.now();
-          saveState();
-          renderMessages(true);
-          renderSidebarChats();
-
-          const autoFileResult = triggerWordThresholdAutoFile(fullText, 'ai');
-          if (autoFileResult) {
-            showToast(`Reply (${autoFileResult.words} words) downloaded as ${autoFileResult.filename}`, 3400);
-          }
-        } catch (err) {
-          if (err?.name === 'AbortError') {
-            aiMsg.text = aiMsg.text || 'Stopped.';
+          if (effectiveAttachment?.type === 'video' && isExplicitVideoAnalysisRequest(cleanText, true) && effectiveAttachment.fileRef) {
+            showInChatMediaLoadingCard('video-analyze', 'Inspecting Video Frames', 'Extracting key frames...', 25);
+            const extracted = await extractFramesAcrossVideoFile(effectiveAttachment.fileRef, 4);
+            showInChatMediaLoadingCard('video-analyze', 'Inspecting Video Frames', 'Analyzing video scenes...', 70);
+            const sysPrompt = buildSystemBehaviorPrompt(cleanText);
+            const frameMsgs = [
+              { role: 'system', content: sysPrompt },
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: `${cleanText || 'Describe what happens in this video clip across timestamps.'}\nVideo duration: ${extracted.durationSec.toFixed(1)}s. Frames captured: ${extracted.frames.map(f => f.timestampLabel).join(', ')}.` },
+                  ...extracted.frames.map(f => ({ type: 'image_url', image_url: { url: f.dataUrl } }))
+                ]
+              }
+            ];
+            aiReplyText = await callGroqChatCompletion(frameMsgs, abortController.signal, true);
+            clearInChatMediaLoadingCard();
+          } else if (isExplicitVideoGenerationRequest(cleanText) || (effectiveAttachment?.type === 'video' && isExplicitVideoGenerationRequest(cleanText || 'generate video'))) {
+            const vidPrompt = cleanText || 'Dynamic cinematic motion scene with smooth camera movement';
+            const refImg = effectiveAttachment?.type === 'image' ? effectiveAttachment.dataUrl : (studioVideoRefDataUrl || '');
+            showInChatMediaLoadingCard('create-video', 'Creating Axora ai Video', 'Starting video generation...', 18);
+            const vidRes = await generateVideoWithAxoraEngine({
+              promptText: vidPrompt,
+              aspectRatio: $('studio-video-aspect')?.value || '16:9',
+              referenceImageDataUrl: refImg,
+              sourceVideoFile: effectiveAttachment?.type === 'video' ? effectiveAttachment.fileRef : studioVideoFile,
+              signal: abortController.signal
+            });
+            generatedVideo = vidRes.videoUrl;
+            generatedVideoCaption = vidRes.caption;
+            aiReplyText = `Here is your generated Axora ai video for: "${vidPrompt}".`;
+            statusLevel = 'success';
+            clearInChatMediaLoadingCard();
+          } else if (isExplicitImageEditRequest(cleanText, effectiveAttachment?.type === 'image')) {
+            showInChatMediaLoadingCard('edit-image', 'Editing Axora ai image', 'Applying requested changes...', 25);
+            const editRes = await editImageWithAxoraEngine(
+              effectiveAttachment.dataUrl,
+              cleanText || 'Enhance and edit this Axora ai image cleanly',
+              'edit',
+              abortController.signal
+            );
+            generatedImage = editRes.imageUrl;
+            generatedImageCaption = editRes.caption;
+            aiReplyText = `Here is your edited Axora ai image for: "${cleanText || 'requested edit'}".`;
+            statusLevel = 'success';
+            clearInChatMediaLoadingCard();
+          } else if (isExplicitImageGenerationRequest(cleanText)) {
+            showInChatMediaLoadingCard('gen-image', 'Generating Axora ai image', 'Rendering visual details...', 25);
+            const aspect = $('studio-image-aspect')?.value || '1:1';
+            const imgRes = await generateImageWithAxoraEngine(cleanText, aspect, abortController.signal);
+            generatedImage = imgRes.imageUrl;
+            generatedImageCaption = imgRes.caption;
+            aiReplyText = `Here is your generated Axora ai image for: "${cleanText}".`;
+            statusLevel = 'success';
+            clearInChatMediaLoadingCard();
           } else {
-            aiMsg.text = toPoliteEnglishError('chat');
-            aiMsg.statusLevel = 'error';
+            let webContextBlock = '';
+            if (isRealTimeInfoRequest(cleanText)) {
+              const webData = await fetchWebAndNewsContext(cleanText);
+              if (webData.contextText) {
+                webContextBlock = `\n\n[Live Search Context]\n${webData.contextText}`;
+              }
+              if (Array.isArray(webData.topicImages) && webData.topicImages.length) {
+                topicImages = webData.topicImages;
+              }
+            }
+
+            const memories = recallRelevantMemories(cleanText, 12);
+            const memoryBlock = memories.length
+              ? `\n\n[Remembered User Notes]\n- ${memories.join('\n- ')}`
+              : '';
+
+            const sysPrompt = buildSystemBehaviorPrompt(cleanText) + memoryBlock + webContextBlock;
+            const historyMsgs = buildManagedContextHistory(activeChat, 14);
+
+            let finalUserContent = cleanText;
+            if (effectiveAttachment?.type === 'file' && effectiveAttachment.extractedText) {
+              finalUserContent = `${cleanText || 'Please analyze this file.'}\n\n[Attached File: ${effectiveAttachment.name}]\n${effectiveAttachment.extractedText.slice(0, 8000)}`;
+            }
+
+            const apiMessages = [{ role: 'system', content: sysPrompt }, ...historyMsgs];
+            if (effectiveAttachment?.type === 'image' && effectiveAttachment.dataUrl) {
+              if (apiMessages.length > 1 && apiMessages[apiMessages.length - 1].role === 'user') {
+                apiMessages.pop();
+              }
+              apiMessages.push({
+                role: 'user',
+                content: [
+                  { type: 'text', text: finalUserContent || 'Describe and analyze this image.' },
+                  { type: 'image_url', image_url: { url: effectiveAttachment.dataUrl } }
+                ]
+              });
+            } else {
+              if (apiMessages.length > 1 && apiMessages[apiMessages.length - 1].role === 'user') {
+                apiMessages[apiMessages.length - 1] = { role: 'user', content: finalUserContent };
+              } else {
+                apiMessages.push({ role: 'user', content: finalUserContent });
+              }
+            }
+
+            aiReplyText = await callGroqChatCompletion(apiMessages, abortController.signal, state.deepThink);
           }
-          chat.updatedAt = Date.now();
+
+          typingRow?.remove();
+          clearInChatMediaLoadingCard();
+
+          const aiMsgId = 'msg_a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          const aiMsgObj = {
+            id: aiMsgId,
+            role: 'assistant',
+            text: aiReplyText,
+            statusLevel,
+            promptRef: cleanText,
+            topicImages,
+            generatedImage,
+            generatedImageCaption,
+            generatedVideo,
+            generatedVideoCaption,
+            layoutName: state.settings.activeLayout,
+            liked: false
+          };
+
+          activeChat.messages.push(aiMsgObj);
+          saveState();
+          renderSidebarChats();
+          renderMessages(true);
+          triggerWordThresholdAutoFile(aiReplyText, 'assistant');
+        } catch (err) {
+          typingRow?.remove();
+          clearInChatMediaLoadingCard();
+          if (err?.name === 'AbortError') {
+            setGeneratingUI(false);
+            return;
+          }
+          const errText = toPoliteEnglishError('chat', err?.message || '');
+          activeChat.messages.push({
+            id: 'msg_e_' + Date.now(),
+            role: 'assistant',
+            text: errText,
+            statusLevel: 'error',
+            promptRef: cleanText,
+            layoutName: state.settings.activeLayout
+          });
           saveState();
           renderMessages(true);
         } finally {
-          state.isGenerating = false;
           generationAbort = null;
-          updateSendButtonMode();
+          setGeneratingUI(false);
         }
       }
 
-      async function sendMessage() {
-        if (state.isGenerating) {
-          stopActiveGeneration();
+      function sendMessage() {
+        const inp = $('chat-input');
+        const val = inp ? inp.value : '';
+        if (!val.trim() && !state.pendingAttachment && !screenVisionActive) {
+          showToast('Type a message or attach media first.');
           return;
         }
         unlockAudioEngine();
-
-        const inp = $('chat-input');
-        let rawText = (inp?.value || '').trim().slice(0, MAX_COMPOSER_CHARS);
-        const att = state.pendingAttachment;
-
-        if (screenVisionActive && !rawText) {
-          rawText = 'What do you see on my shared screen right now?';
-        }
-        if (!rawText && !att) return;
-
-        autoMatchVoiceToText(rawText);
-
-        let imageDataUrl = '';
-        let attachmentName = '';
-        if (att) {
-          attachmentName = att.name || 'Attachment';
-          if (att.type === 'image' && att.dataUrl) {
-            imageDataUrl = att.dataUrl;
-          } else if (att.type === 'video' && att.fileRef) {
-            try {
-              const extracted = await extractFramesAcrossVideoFile(att.fileRef, 3);
-              imageDataUrl = extracted.frames?.[0]?.dataUrl || '';
-            } catch (e) {}
-          } else if (att.type === 'file' && att.extractedText) {
-            rawText = `${rawText || 'Analyze this attached file:'}\n\n[File: ${att.name}]\n${att.extractedText}`;
-          }
-        }
-
-        if (!imageDataUrl && screenVisionActive) {
-          const screenFrame = captureLiveScreenFrameDataUrl();
-          if (screenFrame) imageDataUrl = screenFrame;
-        }
-
-        if (inp) {
-          inp.value = '';
-          autoResizeComposer(false);
-        }
-        state.pendingAttachment = null;
-        showAttachmentPreview();
-
-        const userAutoFile = triggerWordThresholdAutoFile(rawText, 'user');
-        if (userAutoFile) {
-          showToast(`Long input (${userAutoFile.words} words) saved as ${userAutoFile.filename}`, 3400);
-        }
-
-        const chat = getActiveChat();
-        const userMsg = {
-          id: 'u_' + Date.now(),
-          role: 'user',
-          text: rawText || (attachmentName ? `Sent ${attachmentName}` : ''),
-          imageData: imageDataUrl || '',
-          attachmentName,
-          createdAt: Date.now()
-        };
-        chat.messages.push(userMsg);
-        if (chat.title === 'New Chat' && rawText) {
-          chat.title = rawText.slice(0, 42);
-        }
-        chat.updatedAt = Date.now();
-        extractImportantMemoriesFromTurn(rawText);
-        saveState();
-        renderMessages(true);
-        renderSidebarChats();
-
-        await executeAiReplyForTurn(chat, userMsg.text, imageDataUrl);
+        executePromptTurn(val, null, false);
       }
 
-      function stopSpeakingElevenLabs() {
-        if (ttsAbortController) {
-          try { ttsAbortController.abort(); } catch (e) {}
-          ttsAbortController = null;
-        }
-        if (activeAudioElement) {
-          try { activeAudioElement.pause(); activeAudioElement.src = ''; } catch (e) {}
-          activeAudioElement = null;
-        }
-        try { window.speechSynthesis?.cancel(); } catch (e) {}
-        ttsQueue = [];
-        ttsQueueIndex = 0;
-        ttsPaused = false;
-        activeSpeakingMsgId = null;
-        $('elevenlabs-player-bar')?.classList.add('hidden');
-        document.querySelectorAll('[data-tts-btn-for]').forEach(btn => {
-          btn.classList.remove('is-speaking');
-          const span = btn.querySelector('span');
-          if (span) span.textContent = getCurrentUiDict().speak;
-        });
+      function updateCallTimerDisplay() {
+        const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const secs = String(callSeconds % 60).padStart(2, '0');
+        if ($('call-timer')) $('call-timer').textContent = `${mins}:${secs} • Hands-Free Vision & Voice`;
       }
 
-      async function speakTextWithElevenLabs(rawText, msgId = null) {
-        const cleanSpoken = stripEmojisForSpeech(rawText).slice(0, 1200);
-        if (!cleanSpoken) return;
-        stopSpeakingElevenLabs();
-        unlockAudioEngine();
-
-        const preset = getActiveVoicePreset();
-        activeSpeakingMsgId = msgId;
-        ttsPaused = false;
-        $('elevenlabs-player-bar')?.classList.remove('hidden');
-        if ($('el-player-voice-title')) $('el-player-voice-title').textContent = `Speak ${preset.name} • Active`;
-        if ($('el-player-status-sub')) $('el-player-status-sub').textContent = 'Generating voice...';
-
-        if (msgId) {
-          const btn = document.querySelector(`[data-tts-btn-for="${msgId}"]`);
-          if (btn) {
-            btn.classList.add('is-speaking');
-            const span = btn.querySelector('span');
-            if (span) span.textContent = getCurrentUiDict().stop;
-          }
-        }
-
-        ttsAbortController = new AbortController();
-        try {
-          const res = await fetch('/api/tts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              text: cleanSpoken,
-              voiceId: preset.voiceId,
-              speed: state.settings.ttsSpeed || 1.0,
-              stability: state.settings.voiceStability ?? 0.5,
-              similarityBoost: state.settings.voiceSimilarity ?? 0.85
-            }),
-            signal: ttsAbortController.signal
-          });
-
-          if (!res.ok) throw new Error('TTS fallback');
-          const blob = await res.blob();
-          const audioUrl = URL.createObjectURL(blob);
-          const audio = new Audio(audioUrl);
-          activeAudioElement = audio;
-          audio.volume = Math.max(0, Math.min(1, state.settings.callVolume ?? 1.0));
-          if ($('el-player-status-sub')) $('el-player-status-sub').textContent = `Speaking (${preset.name})`;
-
-          audio.onended = () => {
-            URL.revokeObjectURL(audioUrl);
-            stopSpeakingElevenLabs();
-          };
-          audio.onerror = () => {
-            URL.revokeObjectURL(audioUrl);
-            stopSpeakingElevenLabs();
-          };
-          await audio.play();
-        } catch (err) {
-          if (err?.name === 'AbortError') return;
-          if (window.speechSynthesis) {
-            const utter = new SpeechSynthesisUtterance(cleanSpoken);
-            utter.rate = state.settings.ttsSpeed || 1.0;
-            utter.onend = () => stopSpeakingElevenLabs();
-            utter.onerror = () => stopSpeakingElevenLabs();
-            window.speechSynthesis.speak(utter);
-          } else {
-            stopSpeakingElevenLabs();
-          }
-        }
-      }
-
-      function setRobotSpeakingState(speaking, labelText = '') {
+      function setCallRobotSpeakingVisual(speaking) {
         isAiSpeakingInCall = !!speaking;
         const wrap = $('call-cute-robot-wrap');
-        const ticker = $('robot-word-ticker');
         if (wrap) wrap.classList.toggle('robot-speaking-active', !!speaking);
-        if (ticker && labelText) ticker.textContent = labelText;
+        if ($('call-voice-status')) {
+          $('call-voice-status').textContent = speaking ? 'Axora ai Speaking...' : (callMicMuted ? 'Microphone Muted' : 'Two-Way Audio Active');
+        }
       }
 
-      function captureLiveCallFrameDataUrl() {
-        const video = $('call-pip-video');
-        const canvas = $('call-vision-canvas');
-        if (!video || !canvas || !video.videoWidth) return '';
-        const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
-        canvas.width = Math.max(200, Math.round(video.videoWidth * scale));
-        canvas.height = Math.max(150, Math.round(video.videoHeight * scale));
-        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL('image/jpeg', 0.72);
+      function speakInLiveCall(spokenText, onDone = null) {
+        const clean = stripEmojisForSpeech(spokenText);
+        if (!clean) {
+          if (onDone) onDone();
+          return;
+        }
+        setCallRobotSpeakingVisual(true);
+        const preset = getActiveVoicePreset();
+        const finish = () => {
+          setCallRobotSpeakingVisual(false);
+          if (onDone) onDone();
+        };
+
+        fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: clean.slice(0, 320),
+            voiceId: preset.voiceId,
+            stability: state.settings.voiceStability,
+            similarityBoost: state.settings.voiceSimilarity,
+            speed: state.settings.ttsSpeed
+          })
+        })
+          .then(r => {
+            if (!r.ok) throw new Error('TTS fallback');
+            const ct = r.headers.get('content-type') || '';
+            if (ct.includes('application/json')) throw new Error('TTS fallback');
+            return r.blob();
+          })
+          .then(blob => {
+            if (!blob || blob.size < 100) throw new Error('Empty audio');
+            const url = URL.createObjectURL(blob);
+            const audio = new Audio(url);
+            audio.volume = state.settings.callVolume ?? 1.0;
+            audio.onended = () => { URL.revokeObjectURL(url); finish(); };
+            audio.onerror = () => { URL.revokeObjectURL(url); speakWithBrowserFallback(clean, finish); };
+            audio.play().catch(() => speakWithBrowserFallback(clean, finish));
+          })
+          .catch(() => speakWithBrowserFallback(clean, finish));
       }
 
-      async function handleVoiceCallUserUtterance(spokenText) {
-        const clean = String(spokenText || '').trim();
-        if (!clean || callChatInFlight || isAiSpeakingInCall) return;
+      async function processCallVoiceTurn(heardText) {
+        if (callChatInFlight || !heardText || isAiSpeakingInCall) return;
         callChatInFlight = true;
-        if ($('call-caption')) $('call-caption').textContent = `You: "${clean}"`;
-        setRobotSpeakingState(false, 'Thinking...');
+        if ($('call-caption')) $('call-caption').textContent = `You: "${heardText}"`;
+
+        let frameUrl = '';
+        try {
+          const pipVid = $('call-pip-video');
+          const vCanvas = $('call-vision-canvas');
+          if (pipVid && vCanvas && pipVid.videoWidth) {
+            vCanvas.width = Math.min(640, pipVid.videoWidth);
+            vCanvas.height = Math.min(480, pipVid.videoHeight);
+            vCanvas.getContext('2d').drawImage(pipVid, 0, 0, vCanvas.width, vCanvas.height);
+            frameUrl = vCanvas.toDataURL('image/jpeg', 0.72);
+          }
+        } catch (e) {}
 
         try {
-          const frameDataUrl = captureLiveCallFrameDataUrl();
-          const aiRes = await askBackendAi({
-            prompt: clean,
-            imageDataUrl: frameDataUrl,
-            memories: recallRelevantMemories(clean, 8),
-            systemPrompt: buildSystemBehaviorPrompt(clean) + '\nKeep spoken call answers concise, natural, and conversational.'
+          const sysPrompt = buildSystemBehaviorPrompt(heardText) + '\nKeep live call responses concise, natural, and conversational.';
+          const userContent = frameUrl
+            ? [{ type: 'text', text: heardText }, { type: 'image_url', image_url: { url: frameUrl } }]
+            : heardText;
+          const reply = await callGroqChatCompletion([
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userContent }
+          ], null, false);
+          if ($('call-caption')) $('call-caption').textContent = reply;
+          speakInLiveCall(reply, () => {
+            callChatInFlight = false;
           });
-          const replyText = aiRes.reply || "Sorry, I couldn't complete this request right now.";
-          if ($('call-caption')) $('call-caption').textContent = replyText;
-          setRobotSpeakingState(true, 'Speaking...');
-          await speakTextWithElevenLabs(replyText);
         } catch (err) {
-          if ($('call-caption')) $('call-caption').textContent = "Sorry, I couldn't complete this request right now.";
-        } finally {
-          setRobotSpeakingState(false, 'Listening Automatically...');
           callChatInFlight = false;
+          if ($('call-caption')) $('call-caption').textContent = "Sorry, I couldn't complete this request right now.";
         }
       }
 
       function startCallSpeechRecognition() {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) return;
-        try { callRecognition?.stop(); } catch (e) {}
-        callRecognition = new SpeechRec();
-        callRecognition.continuous = true;
-        callRecognition.interimResults = false;
-        callRecognition.lang = getActiveVoicePreset().lang || 'hi-IN';
+        try {
+          if (callRecognition) {
+            try { callRecognition.stop(); } catch (e) {}
+            callRecognition = null;
+          }
+          callRecognition = new SpeechRec();
+          callRecognition.continuous = true;
+          callRecognition.interimResults = false;
+          callRecognition.lang = getActiveVoicePreset().lang || 'hi-IN';
 
-        callRecognition.onresult = (event) => {
-          if (callMicMuted || isAiSpeakingInCall) return;
-          const last = event.results[event.results.length - 1];
-          const transcript = last?.[0]?.transcript || '';
-          if (last?.isFinal && transcript.trim()) {
-            handleVoiceCallUserUtterance(transcript.trim());
-          }
-        };
-        callRecognition.onend = () => {
-          if (!$('videocall-modal')?.classList.contains('hidden') && !callMicMuted) {
-            try { callRecognition.start(); } catch (e) {}
-          }
-        };
-        try { callRecognition.start(); } catch (e) {}
+          callRecognition.onresult = (event) => {
+            if (callMicMuted || isAiSpeakingInCall || callChatInFlight) return;
+            const last = event.results[event.results.length - 1];
+            const transcript = last?.[0]?.transcript?.trim() || '';
+            if (transcript) processCallVoiceTurn(transcript);
+          };
+          callRecognition.onend = () => {
+            if (!$('videocall-modal')?.classList.contains('hidden') && !callMicMuted) {
+              try { callRecognition.start(); } catch (e) {}
+            }
+          };
+          callRecognition.start();
+        } catch (e) {}
       }
 
-      async function startLiveVideoCall() {
+      async function startLiveVideoCall(forceActiveOrb = true) {
         unlockAudioEngine();
+        if (forceActiveOrb) syncFloatingOrbVisualState(true);
         $('videocall-modal')?.classList.remove('hidden');
         callSeconds = 0;
         callMicMuted = false;
-        updateVoiceChangerBadge();
-
+        updateCallTimerDisplay();
         clearInterval(callInterval);
         callInterval = setInterval(() => {
           callSeconds += 1;
-          const mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-          const ss = String(callSeconds % 60).padStart(2, '0');
-          if ($('call-timer')) $('call-timer').textContent = `${mm}:${ss} • Hands-Free Vision & Voice`;
+          updateCallTimerDisplay();
         }, 1000);
 
-        if (navigator.mediaDevices?.getUserMedia) {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           try {
+            if (callStream) callStream.getTracks().forEach(t => t.stop());
             callStream = await navigator.mediaDevices.getUserMedia({
               video: { facingMode: callFacingMode },
               audio: true
             });
-            const pip = $('call-pip-video');
-            if (pip) pip.srcObject = callStream;
-          } catch (e) {}
-        }
-
-        if ($('call-camera-mode-badge')) {
-          $('call-camera-mode-badge').textContent = callFacingMode === 'user' ? 'Front Camera' : 'Back Camera';
+            const pipVid = $('call-pip-video');
+            if (pipVid) pipVid.srcObject = callStream;
+            if ($('call-camera-mode-badge')) {
+              $('call-camera-mode-badge').textContent = callFacingMode === 'user' ? 'Front Camera' : 'Back Camera';
+            }
+          } catch (err) {
+            if ($('call-camera-mode-badge')) $('call-camera-mode-badge').textContent = 'Voice Only';
+          }
         }
         startCallSpeechRecognition();
       }
 
-      async function flipLiveCallCamera() {
-        callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
-        if ($('call-camera-mode-badge')) {
-          $('call-camera-mode-badge').textContent = callFacingMode === 'user' ? 'Front Camera' : 'Back Camera';
-        }
-        if (callStream) {
-          callStream.getTracks().forEach(t => t.stop());
-          callStream = null;
-        }
-        if (navigator.mediaDevices?.getUserMedia) {
-          try {
-            callStream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: callFacingMode },
-              audio: !callMicMuted
-            });
-            const pip = $('call-pip-video');
-            if (pip) pip.srcObject = callStream;
-          } catch (e) {}
-        }
-      }
-
       function endLiveVideoCall() {
         clearInterval(callInterval);
-        callInterval = null;
-        try { callRecognition?.stop(); } catch (e) {}
-        callRecognition = null;
-        stopSpeakingElevenLabs();
+        if (callRecognition) {
+          try { callRecognition.stop(); } catch (e) {}
+          callRecognition = null;
+        }
         if (callStream) {
           callStream.getTracks().forEach(t => t.stop());
           callStream = null;
         }
-        const pip = $('call-pip-video');
-        if (pip) pip.srcObject = null;
+        const pipVid = $('call-pip-video');
+        if (pipVid) pipVid.srcObject = null;
+        setCallRobotSpeakingVisual(false);
+        stopSpeaking(true);
+        syncFloatingOrbVisualState(false);
         $('videocall-modal')?.classList.add('hidden');
       }
 
-      function bindEvents() {
-        $('splash-screen')?.addEventListener('click', dismissSplashToLogin);
-        setTimeout(dismissSplashToLogin, SPLASH_DURATION_MS);
+      function closeSidebar() {
+        $('sidebar')?.classList.add('-translate-x-full');
+        $('sidebar-backdrop')?.classList.add('hidden');
+      }
 
-        $('tab-signin')?.addEventListener('click', () => setAuthMode('signin'));
-        $('tab-signup')?.addEventListener('click', () => setAuthMode('signup'));
-        $('auth-form')?.addEventListener('submit', handleAuthSubmit);
+      function openSidebar() {
+        $('sidebar')?.classList.remove('-translate-x-full');
+        $('sidebar-backdrop')?.classList.remove('hidden');
+      }
+
+      function bindEvents() {
+        // Floating 3D Orb: toggles active electric-blue & inactive orange state + live call
+        const orbBtn = $('axoraFloatingOrb');
+        if (orbBtn) {
+          orbBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            unlockAudioEngine();
+            const isCurrentlyActive = orbBtn.classList.contains('is-active');
+            const nextActive = !isCurrentlyActive;
+            syncFloatingOrbVisualState(nextActive);
+            if (nextActive) {
+              showToast('AXORA AI Orb Active • Electric Blue');
+              startLiveVideoCall(false);
+            } else {
+              showToast('AXORA AI Orb Inactive • Orange Standby');
+              if (!$('videocall-modal')?.classList.contains('hidden')) {
+                endLiveVideoCall();
+              }
+            }
+          });
+        }
+
+        // Auth tabs & form
+        $('tab-signin')?.addEventListener('click', () => {
+          state.authMode = 'signin';
+          $('tab-signin')?.classList.add('bg-[#142038]', 'text-white', 'border', 'border-slate-700/80', 'shadow');
+          $('tab-signin')?.classList.remove('text-slate-400');
+          $('tab-signup')?.classList.remove('bg-[#142038]', 'text-white', 'border', 'border-slate-700/80', 'shadow');
+          $('tab-signup')?.classList.add('text-slate-400');
+          $('name-field-wrap')?.classList.add('hidden');
+          if ($('btn-auth-submit')) $('btn-auth-submit').textContent = 'Sign In to Axora ai';
+          $('auth-error')?.classList.add('hidden');
+        });
+
+        $('tab-signup')?.addEventListener('click', () => {
+          state.authMode = 'signup';
+          $('tab-signup')?.classList.add('bg-[#142038]', 'text-white', 'border', 'border-slate-700/80', 'shadow');
+          $('tab-signup')?.classList.remove('text-slate-400');
+          $('tab-signin')?.classList.remove('bg-[#142038]', 'text-white', 'border', 'border-slate-700/80', 'shadow');
+          $('tab-signin')?.classList.add('text-slate-400');
+          $('name-field-wrap')?.classList.remove('hidden');
+          if ($('btn-auth-submit')) $('btn-auth-submit').textContent = 'Create Axora ai Account';
+          $('auth-error')?.classList.add('hidden');
+        });
 
         $('btn-toggle-pw')?.addEventListener('click', () => {
           const pw = $('auth-password');
           if (pw) pw.type = pw.type === 'password' ? 'text' : 'password';
         });
 
-        $('btn-forgot-pw')?.addEventListener('click', async () => {
+        $('btn-forgot-pw')?.addEventListener('click', () => {
           const email = ($('auth-email')?.value || '').trim();
-          if (!email || !email.includes('@')) return showAuthError('Enter your email first to reset password.');
+          if (!email) return showAuthError('Enter your email address first.');
+          if (firebaseReady && firebaseAuth) {
+            firebaseAuth.sendPasswordResetEmail(email)
+              .then(() => showToast('Password reset email sent'))
+              .catch(() => showAuthError('Could not send password reset email.'));
+          } else {
+            showToast('Password reset link requested');
+          }
+        });
+
+        $('auth-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          $('auth-error')?.classList.add('hidden');
+          const email = ($('auth-email')?.value || '').trim();
+          const pass = ($('auth-password')?.value || '').trim();
+          const fullName = ($('auth-name')?.value || '').trim();
+
+          if (!email || !email.includes('@')) return showAuthError('Please enter a valid email address.');
+          if (!pass || pass.length < 4) return showAuthError('Please enter your password.');
+
           if (firebaseReady && firebaseAuth) {
             try {
-              await firebaseAuth.sendPasswordResetEmail(email);
-              showToast('Password reset link sent to your email.');
-            } catch (e) {
-              showAuthError('Unable to send reset link.');
+              if (state.authMode === 'signup') {
+                const cred = await firebaseAuth.createUserWithEmailAndPassword(email, pass);
+                if (fullName && cred.user) await cred.user.updateProfile({ displayName: fullName });
+                demoSession = false;
+                completeLogin(fullName || email.split('@')[0], email, '', cred.user?.uid || '');
+              } else {
+                const cred = await firebaseAuth.signInWithEmailAndPassword(email, pass);
+                demoSession = false;
+                const u = cred.user;
+                completeLogin(u?.displayName || email.split('@')[0], email, u?.photoURL || '', u?.uid || '');
+              }
+              return;
+            } catch (err) {
+              showAuthError('Unable to sign in with those credentials.');
+              return;
             }
-          } else {
-            showToast('Demo mode: password reset link simulated.');
           }
+
+          demoSession = true;
+          completeLogin(fullName || email.split('@')[0] || 'Axora ai User', email, '', '');
         });
 
         $('btn-google-login')?.addEventListener('click', () => {
@@ -5053,66 +5172,41 @@ Refer to generated images as "Axora ai image" and never mention internal color p
 
         $('btn-guest-login')?.addEventListener('click', () => {
           demoSession = true;
-          completeLogin('Axora ai Demo User', 'demo@axora.ai');
+          completeLogin('Axora ai Demo User', 'demo@axora.ai', '', '');
         });
 
-        $('btn-logout')?.addEventListener('click', async () => {
-          stopSpeakingElevenLabs();
-          stopLiveScreenVision();
-          demoSession = false;
-          if (firebaseReady && firebaseAuth) {
-            try { await firebaseAuth.signOut(); } catch (e) {}
-          }
-          state.user = null;
-          $('app-screen')?.classList.add('hidden');
-          $('login-screen')?.classList.remove('hidden');
-          showToast('Signed out');
-        });
-
+        // Sidebar & navigation
         $('btn-open-sidebar')?.addEventListener('click', openSidebar);
         $('btn-close-sidebar')?.addEventListener('click', closeSidebar);
         $('sidebar-backdrop')?.addEventListener('click', closeSidebar);
+        $('btn-new-chat')?.addEventListener('click', () => createNewChat(true));
+        $('btn-new-page')?.addEventListener('click', () => createNewChat(true));
+        $('nav-settings')?.addEventListener('click', () => switchView('settings'));
+        $('btn-settings-back')?.addEventListener('click', () => switchView('chat'));
+        $('btn-setting-detail-back')?.addEventListener('click', () => switchView('settings'));
+        $('btn-logout')?.addEventListener('click', handleLogout);
+
         $('sidebar-chat-search')?.addEventListener('input', (e) => {
           state.chatSearchFilter = e.target.value || '';
           renderSidebarChats();
         });
 
-        $('btn-new-chat')?.addEventListener('click', () => {
-          createNewChat('New Chat', true);
-          switchView('chat');
-        });
-        $('btn-new-page')?.addEventListener('click', () => {
-          createNewChat('New Chat', true);
-          switchView('chat');
-        });
-        $('btn-header-websearch')?.addEventListener('click', () => {
-          const inp = $('chat-input');
-          if (inp) {
-            inp.value = 'Latest news and search update on ';
-            autoResizeComposer(true);
-            inp.focus();
-          }
-        });
-
-        $('header-layout-picker')?.addEventListener('change', (e) => {
-          const chosen = e.target.value || 'Bubble Stack Layout';
-          state.settings.activeLayout = chosen;
-          saveState();
-          syncActiveLayoutBadge();
-          renderMessages(false);
-          showToast(`Layout: ${chosen}`);
-        });
-
-        document.querySelectorAll('#chat-context-menu [data-chat-action]').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            handleChatContextAction(btn.getAttribute('data-chat-action'));
+        document.querySelectorAll('.open-setting-screen-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sec = btn.getAttribute('data-setting-screen');
+            if (sec) openSettingDetailScreen(sec);
           });
         });
 
+        // Chat context menu
+        document.querySelectorAll('[data-chat-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            handleChatContextAction(btn.getAttribute('data-chat-action'));
+          });
+        });
         document.addEventListener('click', (e) => {
           const menu = $('chat-context-menu');
-          if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !e.target.closest('button[title="Chat Options"]')) {
+          if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !e.target.closest('[title="Chat Options"]')) {
             closeChatContextMenu();
           }
           const plusMenu = $('plus-menu');
@@ -5121,16 +5215,26 @@ Refer to generated images as "Axora ai image" and never mention internal color p
           }
         });
 
-        $('nav-settings')?.addEventListener('click', () => switchView('settings'));
-        $('btn-settings-back')?.addEventListener('click', () => switchView('chat'));
-        document.querySelectorAll('.open-setting-screen-btn').forEach(btn => {
-          btn.addEventListener('click', () => openSettingDetailScreen(btn.getAttribute('data-setting-screen')));
-        });
-        $('btn-setting-detail-back')?.addEventListener('click', () => {
-          $('view-setting-detail')?.classList.add('hidden');
-          $('view-settings')?.classList.remove('hidden');
+        // Header layout picker & web search
+        $('header-layout-picker')?.addEventListener('change', (e) => {
+          state.settings.activeLayout = e.target.value || 'Bubble Stack Layout';
+          saveState();
+          syncActiveLayoutBadge();
+          renderMessages(false);
+          showToast(`Layout: ${state.settings.activeLayout}`);
         });
 
+        $('btn-header-websearch')?.addEventListener('click', () => {
+          const inp = $('chat-input');
+          if (!inp) return;
+          if (!inp.value.trim()) {
+            inp.value = 'Latest news and updates today ';
+          }
+          autoResizeComposer(true);
+          inp.focus();
+        });
+
+        // Theme & accessibility toggles
         $('btn-theme-dark')?.addEventListener('click', () => applyTheme('dark'));
         $('btn-theme-light')?.addEventListener('click', () => applyTheme('light'));
 
@@ -5150,18 +5254,17 @@ Refer to generated images as "Axora ai image" and never mention internal color p
           saveState();
         });
 
+        // Composer & plus menu
         $('btn-plus-menu')?.addEventListener('click', (e) => {
           e.stopPropagation();
           $('plus-menu')?.classList.toggle('hidden');
         });
-
         $('menu-screen-vision')?.addEventListener('click', () => {
           $('plus-menu')?.classList.add('hidden');
           if (screenVisionActive) stopLiveScreenVision();
           else startLiveScreenVision();
         });
         $('btn-stop-screen-vision')?.addEventListener('click', stopLiveScreenVision);
-
         $('menu-photo-studio')?.addEventListener('click', () => openStudioModal('image-gen'));
         $('menu-send-photo')?.addEventListener('click', () => {
           $('plus-menu')?.classList.add('hidden');
@@ -5177,33 +5280,18 @@ Refer to generated images as "Axora ai image" and never mention internal color p
           $('input-file')?.click();
         });
         $('menu-deep-think')?.addEventListener('click', () => {
-          $('plus-menu')?.classList.add('hidden');
           state.deepThink = !state.deepThink;
           if ($('deep-think-status')) {
             $('deep-think-status').textContent = state.deepThink ? 'On — Deep Reasoning' : 'Off — Fast Mode';
           }
-          showToast(state.deepThink ? 'Deep Think Mode ON' : 'Deep Think Mode OFF');
+          $('plus-menu')?.classList.add('hidden');
+          showToast(state.deepThink ? 'Deep Think Mode ON' : 'Fast Mode ON');
         });
 
-        $('input-photo')?.addEventListener('change', (e) => {
-          const f = e.target.files?.[0];
-          if (f) handleFileSelected(f, 'image');
-          e.target.value = '';
-        });
-        $('input-video')?.addEventListener('change', (e) => {
-          const f = e.target.files?.[0];
-          if (f) handleFileSelected(f, 'video');
-          e.target.value = '';
-        });
-        $('input-file')?.addEventListener('change', (e) => {
-          const f = e.target.files?.[0];
-          if (f) handleFileSelected(f, 'file');
-          e.target.value = '';
-        });
-        $('btn-remove-attachment')?.addEventListener('click', () => {
-          state.pendingAttachment = null;
-          showAttachmentPreview();
-        });
+        $('input-photo')?.addEventListener('change', (e) => handleFileSelection(e.target.files?.[0], 'image'));
+        $('input-video')?.addEventListener('change', (e) => handleFileSelection(e.target.files?.[0], 'video'));
+        $('input-file')?.addEventListener('change', (e) => handleFileSelection(e.target.files?.[0], 'file'));
+        $('btn-remove-attachment')?.addEventListener('click', clearAttachment);
 
         $('chat-input')?.addEventListener('input', () => autoResizeComposer(true));
         $('chat-input')?.addEventListener('keydown', (e) => {
@@ -5214,69 +5302,101 @@ Refer to generated images as "Axora ai image" and never mention internal color p
         });
         $('btn-send')?.addEventListener('click', sendMessage);
         $('btn-voice-mic')?.addEventListener('click', toggleVoiceDictation);
-        $('btn-inline-videocall')?.addEventListener('click', startLiveVideoCall);
+        $('btn-inline-videocall')?.addEventListener('click', () => startLiveVideoCall(true));
 
-        $('axoraFloatingOrb')?.addEventListener('click', () => {
-          const orb = $('axoraFloatingOrb');
-          const nextActive = !orb?.classList.contains('is-active');
-          orb?.classList.toggle('is-active', nextActive);
-          orb?.setAttribute('aria-pressed', nextActive ? 'true' : 'false');
-          if (nextActive) startLiveVideoCall();
-          else endLiveVideoCall();
+        // TTS player controls
+        $('btn-el-pause-resume')?.addEventListener('click', () => {
+          if (ttsPaused) resumeSpeaking();
+          else pauseSpeaking();
+        });
+        $('btn-el-stop')?.addEventListener('click', () => stopSpeaking(true));
+
+        // Camera modal
+        $('btn-close-camera')?.addEventListener('click', closeLiveCameraModal);
+        $('btn-camera-capture')?.addEventListener('click', captureFromLiveCameraModal);
+        $('btn-camera-flip-main')?.addEventListener('click', () => {
+          liveCameraFacingMode = liveCameraFacingMode === 'environment' ? 'user' : 'environment';
+          openLiveCameraModal();
         });
 
-        $('btn-el-pause-resume')?.addEventListener('click', () => {
-          if (!activeAudioElement) return;
-          if (activeAudioElement.paused) {
-            activeAudioElement.play().catch(() => {});
-            ttsPaused = false;
-            if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = getCurrentUiDict().pause;
-          } else {
-            activeAudioElement.pause();
-            ttsPaused = true;
-            if ($('btn-el-pause-resume')) $('btn-el-pause-resume').textContent = getCurrentUiDict().resume;
+        // Live video call modal
+        $('btn-end-call')?.addEventListener('click', endLiveVideoCall);
+        $('btn-call-mute')?.addEventListener('click', () => {
+          callMicMuted = !callMicMuted;
+          if (callStream) {
+            callStream.getAudioTracks().forEach(t => { t.enabled = !callMicMuted; });
+          }
+          if ($('call-audio-track-badge')) {
+            $('call-audio-track-badge').textContent = callMicMuted ? 'Mic Muted' : 'Audio & Mic ON';
+          }
+          setCallRobotSpeakingVisual(false);
+        });
+        $('btn-call-flip')?.addEventListener('click', async () => {
+          callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            try {
+              if (callStream) callStream.getTracks().forEach(t => t.stop());
+              callStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: callFacingMode },
+                audio: !callMicMuted
+              });
+              const pipVid = $('call-pip-video');
+              if (pipVid) pipVid.srcObject = callStream;
+              if ($('call-camera-mode-badge')) {
+                $('call-camera-mode-badge').textContent = callFacingMode === 'user' ? 'Front Camera' : 'Back Camera';
+              }
+            } catch (e) {}
           }
         });
-        $('btn-el-stop')?.addEventListener('click', stopSpeakingElevenLabs);
+        $('btn-call-voices')?.addEventListener('click', () => {
+          const idx = VOICE_CHANGER_PRESETS.findIndex(v => v.id === state.settings.voiceChangerId);
+          const next = VOICE_CHANGER_PRESETS[(idx + 1) % VOICE_CHANGER_PRESETS.length];
+          state.settings.voiceChangerId = next.id;
+          saveState();
+          updateVoiceChangerBadge();
+          showToast(`Call Voice: ${next.name}`);
+        });
 
+        // Studio modal
         $('btn-close-studio')?.addEventListener('click', closeStudioModal);
         document.querySelectorAll('.studio-tab-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchStudioTab(btn.dataset.studioTab));
+          btn.addEventListener('click', () => {
+            const t = btn.getAttribute('data-studio-tab');
+            if (t) switchStudioTab(t);
+          });
         });
         document.querySelectorAll('.vfx-preset-chip').forEach(chip => {
           chip.addEventListener('click', () => {
-            const ta = $('studio-imggen-prompt');
-            if (!ta) return;
-            const add = chip.getAttribute('data-vfx-chip') || '';
-            ta.value = ta.value.trim() ? `${ta.value.trim()}, ${add}` : add;
+            const addon = chip.getAttribute('data-vfx-chip') || '';
+            const area = $('studio-imggen-prompt');
+            if (area && addon) {
+              area.value = area.value.trim() ? `${area.value.trim()}, ${addon}` : addon;
+            }
           });
         });
-
         $('studio-photo-file')?.addEventListener('change', (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
           if ($('studio-photo-filename')) $('studio-photo-filename').textContent = f.name;
-          const reader = new FileReader();
-          reader.onload = () => {
-            studioPhotoDataUrl = String(reader.result || '');
+          const r = new FileReader();
+          r.onload = () => {
+            studioPhotoDataUrl = r.result;
             const prev = $('studio-photo-preview');
-            if (prev && studioPhotoDataUrl) {
+            if (prev) {
               prev.src = studioPhotoDataUrl;
               prev.classList.remove('hidden');
             }
           };
-          reader.readAsDataURL(f);
+          r.readAsDataURL(f);
         });
-
         $('studio-vidref-file')?.addEventListener('change', (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
           if ($('studio-vidref-filename')) $('studio-vidref-filename').textContent = f.name;
-          const reader = new FileReader();
-          reader.onload = () => { studioVideoRefDataUrl = String(reader.result || ''); };
-          reader.readAsDataURL(f);
+          const r = new FileReader();
+          r.onload = () => { studioVideoRefDataUrl = r.result; };
+          r.readAsDataURL(f);
         });
-
         $('studio-video-file')?.addEventListener('change', (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
@@ -5284,101 +5404,69 @@ Refer to generated images as "Axora ai image" and never mention internal color p
           if ($('studio-video-filename')) $('studio-video-filename').textContent = f.name;
         });
 
-        $('btn-run-studio-imggen')?.addEventListener('click', handleStudioImageGen);
-        $('btn-run-studio-photoedit')?.addEventListener('click', handleStudioPhotoEdit);
-        $('btn-run-video-analyze')?.addEventListener('click', handleStudioVideoAnalyze);
-        $('btn-run-video-gen')?.addEventListener('click', handleStudioVideoGenerate);
-
-        $('btn-camera-flip-main')?.addEventListener('click', () => {
-          liveCameraFacingMode = liveCameraFacingMode === 'environment' ? 'user' : 'environment';
-          openLiveCameraModal();
+        $('btn-run-studio-imggen')?.addEventListener('click', () => {
+          const p = ($('studio-imggen-prompt')?.value || '').trim();
+          if (!p) return showToast('Enter an Axora ai image prompt first.');
+          closeStudioModal();
+          switchView('chat');
+          executePromptTurn(`Generate an Axora ai image: ${p}`, null, false);
         });
-        $('btn-camera-capture')?.addEventListener('click', captureFromLiveCameraModal);
-        $('btn-close-camera')?.addEventListener('click', closeLiveCameraModal);
 
-        $('btn-end-call')?.addEventListener('click', endLiveVideoCall);
-        $('btn-call-flip')?.addEventListener('click', flipLiveCallCamera);
-        $('btn-call-voices')?.addEventListener('click', () => {
-          const idx = VOICE_CHANGER_PRESETS.findIndex(v => v.id === state.settings.voiceChangerId);
-          const next = VOICE_CHANGER_PRESETS[(idx + 1) % VOICE_CHANGER_PRESETS.length];
-          state.settings.voiceChangerId = next.id;
-          saveState();
-          updateVoiceChangerBadge();
-          showToast(`Call voice: ${next.name}`);
+        $('btn-run-studio-photoedit')?.addEventListener('click', () => {
+          if (!studioPhotoDataUrl) return showToast('Choose a base image first.');
+          const p = ($('studio-photo-prompt')?.value || '').trim() || 'Enhance image quality';
+          closeStudioModal();
+          switchView('chat');
+          executePromptTurn(p, {
+            type: 'image',
+            name: $('studio-photo-filename')?.textContent || 'studio-photo.jpg',
+            dataUrl: studioPhotoDataUrl
+          }, false);
         });
-        $('btn-call-mute')?.addEventListener('click', () => {
-          callMicMuted = !callMicMuted;
-          callStream?.getAudioTracks().forEach(t => { t.enabled = !callMicMuted; });
-          if ($('call-audio-track-badge')) {
-            $('call-audio-track-badge').textContent = callMicMuted ? 'Mic Muted' : 'Audio & Mic ON';
+
+        $('btn-run-video-analyze')?.addEventListener('click', () => {
+          if (!studioVideoFile && !state.pendingAttachment?.fileRef) {
+            return showToast('Choose a video clip first.');
           }
-          if (!callMicMuted) startCallSpeechRecognition();
+          const vidFile = studioVideoFile || state.pendingAttachment.fileRef;
+          const p = ($('studio-video-prompt')?.value || '').trim() || 'Analyze this video clip scene by scene';
+          closeStudioModal();
+          switchView('chat');
+          executePromptTurn(p, {
+            type: 'video',
+            name: vidFile.name,
+            videoUrl: URL.createObjectURL(vidFile),
+            fileRef: vidFile
+          }, false);
         });
 
+        $('btn-run-video-gen')?.addEventListener('click', () => {
+          const p = ($('studio-video-prompt')?.value || '').trim();
+          if (!p && !studioVideoFile && !studioVideoRefDataUrl) {
+            return showToast('Enter a video prompt or select a reference.');
+          }
+          const refAtt = studioVideoFile
+            ? { type: 'video', name: studioVideoFile.name, videoUrl: URL.createObjectURL(studioVideoFile), fileRef: studioVideoFile }
+            : (studioVideoRefDataUrl ? { type: 'image', name: 'video-ref.jpg', dataUrl: studioVideoRefDataUrl } : null);
+          closeStudioModal();
+          switchView('chat');
+          executePromptTurn(p || 'Generate a smooth video clip', refAtt, false);
+        });
+
+        // Fullscreen media lightbox
         $('btn-close-fullscreen-media')?.addEventListener('click', closeFullscreenMedia);
         $('fullscreen-media-modal')?.addEventListener('click', (e) => {
           if (e.target === $('fullscreen-media-modal')) closeFullscreenMedia();
         });
-
-        document.addEventListener('click', (e) => {
-          const mediaTrigger = e.target.closest('[data-fullscreen-src]');
-          if (mediaTrigger) {
-            e.preventDefault();
-            e.stopPropagation();
-            const src = mediaTrigger.getAttribute('data-fullscreen-src');
-            const type = mediaTrigger.getAttribute('data-fullscreen-type') || 'image';
-            const cap = mediaTrigger.getAttribute('data-fullscreen-caption') || 'Media Preview';
-            openFullscreenMedia(src, type, cap);
-            return;
-          }
-
-          const copyCodeBtn = e.target.closest('.btn-copy-code');
-          if (copyCodeBtn) {
-            const encoded = copyCodeBtn.getAttribute('data-code') || '';
-            navigator.clipboard?.writeText(decodeURIComponent(encoded)).catch(() => {});
-            copyCodeBtn.textContent = 'Copied';
-            setTimeout(() => { copyCodeBtn.textContent = 'Copy'; }, 1400);
-            return;
-          }
-
-          const copyMsgBtn = e.target.closest('.btn-copy-message-card');
-          if (copyMsgBtn) {
-            const bodyText = decodeURIComponent(copyMsgBtn.getAttribute('data-msg-body') || '');
-            navigator.clipboard?.writeText(bodyText).catch(() => {});
-            copyMsgBtn.textContent = 'Copied';
-            setTimeout(() => { copyMsgBtn.textContent = 'Copy'; }, 1400);
-            return;
-          }
-
-          const editMsgBtn = e.target.closest('.btn-edit-message-card');
-          if (editMsgBtn) {
-            const bodyText = decodeURIComponent(editMsgBtn.getAttribute('data-msg-body') || '');
-            const inp = $('chat-input');
-            if (inp) {
-              inp.value = `Refine and improve this message:\n\n${bodyText}`.slice(0, MAX_COMPOSER_CHARS);
-              autoResizeComposer(true);
-              inp.focus();
-            }
-            return;
-          }
-
-          const dlLongBtn = e.target.closest('.btn-download-longtext');
-          if (dlLongBtn) {
-            const full = decodeURIComponent(dlLongBtn.getAttribute('data-download-longtext') || '');
-            if (full) {
-              const res = triggerWordThresholdAutoFile(full, 'ai');
-              showToast(res ? `Downloaded ${res.filename}` : 'Downloaded');
-            }
-          }
-        });
       }
 
       document.addEventListener('DOMContentLoaded', () => {
-        populateHeaderLayoutPicker();
+        syncFloatingOrbVisualState(false);
         initializeFirebaseAuth();
         bindEvents();
-        setAuthMode('signin');
-        autoResizeComposer(false);
+        setTimeout(() => {
+          if (!state.user) dismissSplashToLogin();
+        }, SPLASH_DURATION_MS);
       });
     })();
   </script>
