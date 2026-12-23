@@ -1,1641 +1,1071 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>DREAMSTORIES AI — Your Stories. Your World. Your Imagination.</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-primary: #060a14;
-      --bg-secondary: #0b1224;
-      --bg-elevated: #111b34;
-      --accent-red: #ef4444;
-      --accent-gold: #f59e0b;
-      --accent-cyan: #22d3ee;
-      --accent-purple: #a855f7;
-      --orb-size: clamp(58px, 15vw, 68px);
-      --orb-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; height: 100%; width: 100%; max-width: 100vw;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #060a14; color: #f8fafc; overflow: hidden; overscroll-behavior-x: none;
-    }
-    html.accessible-font .ds-msg-body { letter-spacing: 0.04em; word-spacing: 0.1em; line-height: 1.9; font-size: 16px; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>dreamstories. — Story &amp; Roleplay Studio</title>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Core pitch-black design tokens */
+        :root {
+            --bg-outer: #050507;
+            --bg-app: #0a0a0c;
+            --bg-surface: #141418;
+            --bg-card: #16161a;
+            --bg-elevated: #1c1c22;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #9a9aa6;
+            --accent-purple: #8b5cf6;
+            --accent-amber: #f59e0b;
+        }
 
-    .neon-shell {
-      background: radial-gradient(circle at 18% 12%, rgba(245, 158, 11, 0.12), transparent 36%),
-                  radial-gradient(circle at 82% 18%, rgba(239, 68, 68, 0.12), transparent 40%),
-                  #060a14;
-    }
-    .ds-card {
-      background: rgba(12, 16, 28, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.5);
-      transition: transform 0.18s ease, border-color 0.18s ease;
-    }
-    .ds-card:hover { border-color: rgba(245, 158, 11, 0.4); }
-    .ds-neon-border {
-      background: linear-gradient(125deg, rgba(245, 158, 11, 0.7), rgba(239, 68, 68, 0.65), rgba(168, 85, 247, 0.55));
-    }
-    .ds-btn-primary {
-      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-      color: #ffffff; font-weight: 800;
-    }
-    .ds-btn-gold {
-      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-      color: #090d16; font-weight: 800;
-    }
-    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-up { animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    @keyframes splashBar { 0% { width: 8%; } 60% { width: 76%; } 100% { width: 100%; } }
-    .splash-bar { animation: splashBar 2.1s ease-out forwards; }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    .ds-orb-wrap { position: fixed; right: 16px; bottom: var(--orb-bottom); z-index: 34; pointer-events: none; }
-    .ds-orb {
-      width: var(--orb-size); height: var(--orb-size); border-radius: 50%; border: 0; padding: 0;
-      cursor: pointer; pointer-events: auto; background: transparent;
-    }
-    .ds-orb-core {
-      width: 100%; height: 100%; border-radius: 50%; display: block;
-      background: radial-gradient(circle at 30% 25%, #fef3c7 0%, #f59e0b 40%, #dc2626 78%, #290808 100%);
-      box-shadow: 0 0 22px rgba(245, 158, 11, 0.45);
-    }
+        body {
+            margin: 0;
+            background-color: var(--bg-outer);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
 
-    .ds-bubble-user {
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(245, 158, 11, 0.18));
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      border-radius: 20px 20px 6px 20px;
-    }
-    .ds-bubble-ai {
-      background: rgba(24, 24, 28, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 20px 20px 20px 6px;
-    }
-    .ds-action-text { color: #9ca3af; font-style: italic; }
-    .ds-msg-body { line-height: 1.75; overflow-wrap: anywhere; }
+        .app-shell {
+            width: 100%;
+            max-width: 440px;
+            min-height: 100vh;
+            background-color: var(--bg-app);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
 
-    .onboard-option {
-      background: #141416;
-      border: 1.5px solid rgba(255, 255, 255, 0.1);
-      transition: all 0.16s ease;
-    }
-    .onboard-option.is-selected {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: #ef4444;
-    }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    html.light-theme, html.light-theme body, html.light-theme .neon-shell {
-      background: #f8fafc !important; color: #090d16 !important;
-    }
-    html.light-theme .ds-card, html.light-theme .ds-bubble-ai, html.light-theme aside {
-      background: #ffffff !important; color: #090d16 !important; border-color: #cbd5e1 !important;
-    }
-    html.light-theme .text-white { color: #090d16 !important; }
+        /* Login 3-column infinite vertical scroll */
+        @keyframes scrollUp {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+        @keyframes scrollDown {
+            0% { transform: translateY(-50%); }
+            100% { transform: translateY(0); }
+        }
+        .col-scroll-up { animation: scrollUp 28s linear infinite; }
+        .col-scroll-down { animation: scrollDown 32s linear infinite; }
+        .col-scroll-up-slow { animation: scrollUp 36s linear infinite; }
 
-    .typing-dot { width: 7px; height: 7px; border-radius: 9999px; background: #f59e0b; animation: dotBounce 1.1s infinite ease-in-out; }
-    .typing-dot:nth-child(2) { animation-delay: 0.18s; background: #ef4444; }
-    .typing-dot:nth-child(3) { animation-delay: 0.36s; background: #fbbf24; }
-    @keyframes dotBounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.45; } 40% { transform: translateY(-5px); opacity: 1; } }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
-  </style>
+        /* Floating bottom navigation pill */
+        .floating-nav {
+            background: rgba(18, 18, 22, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Active roleplay chat bubbles */
+        .bubble-user {
+            background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%);
+            color: #ffffff;
+            border-radius: 18px 18px 4px 18px;
+        }
+        .bubble-ai {
+            background-color: #16161a;
+            color: #f4f4f8;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        /* Dashed Play Guide card */
+        .play-guide-card {
+            background: rgba(28, 20, 12, 0.88);
+            border: 1.5px dashed rgba(245, 158, 11, 0.6);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        /* Photo fallback gradient */
+        .photo-wrap {
+            background: linear-gradient(145deg, #1d1b2d 0%, #111118 100%);
+        }
+
+        /* Typing indicator dots */
+        @keyframes typingPulse {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .typing-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #a78bfa;
+            animation: typingPulse 1.2s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Smooth fade transition */
+        .view-fade {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
-<body class="antialiased selection:bg-red-500/30 selection:text-white">
+<body>
+<div class="app-shell">
 
-  <!-- ==================== SPLASH SCREEN ==================== -->
-  <section id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 neon-shell">
-    <div class="w-24 h-24 rounded-3xl p-[2px] ds-neon-border mb-5">
-      <div class="w-full h-full rounded-[22px] bg-[#090b10] flex items-center justify-center">
-        <span class="text-4xl font-black text-amber-400">k</span>
-      </div>
-    </div>
-    <h1 class="text-3xl sm:text-5xl font-black tracking-wider text-white text-center">DREAMSTORIES AI</h1>
-    <p class="text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-amber-300/90 mt-2 text-center">
-      Your Stories. Your World. Your Imagination.
-    </p>
-    <div class="w-56 h-1.5 rounded-full bg-slate-800 overflow-hidden mt-7">
-      <div class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-red-500 splash-bar"></div>
-    </div>
-    <button id="btn-skip-splash" type="button" class="mt-5 text-xs font-semibold text-slate-400 hover:text-amber-300">
-      Enter workspace →
-    </button>
-  </section>
-
-  <!-- ==================== LOGIN SCREEN ==================== -->
-  <section id="login-screen" class="hidden fixed inset-0 z-40 overflow-y-auto px-4 py-6 flex items-center justify-center neon-shell">
-    <div class="w-full max-w-md rounded-3xl p-6 ds-card animate-fade-up">
-      <div class="flex flex-col items-center text-center mb-5">
-        <div class="w-16 h-16 rounded-2xl ds-btn-gold flex items-center justify-center text-2xl font-black mb-3">DS</div>
-        <h2 class="text-2xl font-extrabold text-white">DREAMSTORIES AI</h2>
-        <p class="text-xs text-slate-400 mt-1">Sign in to continue your story worlds</p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#090d16] border border-slate-800 mb-4">
-        <button id="tab-signin" type="button" class="py-2 text-xs font-bold rounded-lg bg-[#1c1f2b] text-white">Sign In</button>
-        <button id="tab-signup" type="button" class="py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white">Create Account</button>
-      </div>
-
-      <form id="auth-form" class="space-y-3.5" novalidate>
-        <div id="name-field-wrap" class="hidden">
-          <label for="auth-name" class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
-          <input id="auth-name" type="text" placeholder="Your Name" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b101d] border border-slate-800 text-sm text-white focus:outline-none focus:border-red-500" />
-        </div>
-        <div>
-          <label for="auth-email" class="block text-xs font-medium text-slate-300 mb-1">Email</label>
-          <input id="auth-email" type="email" placeholder="you@dreamstories.ai" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b101d] border border-slate-800 text-sm text-white focus:outline-none focus:border-red-500" />
-        </div>
-        <div>
-          <label for="auth-password" class="block text-xs font-medium text-slate-300 mb-1">Password</label>
-          <input id="auth-password" type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b101d] border border-slate-800 text-sm text-white focus:outline-none focus:border-red-500" />
-        </div>
-        <button id="btn-auth-submit" type="submit" class="w-full py-3 rounded-xl ds-btn-primary text-sm shadow-lg">Sign In</button>
-      </form>
-
-      <div class="grid grid-cols-2 gap-2.5 mt-4">
-        <button id="btn-google-login" type="button" class="py-2.5 px-3 rounded-xl bg-[#0b101d] border border-slate-800 text-xs font-bold text-white">Google</button>
-        <button id="btn-guest-login" type="button" class="py-2.5 px-3 rounded-xl bg-[#0b101d] border border-amber-400/40 text-xs font-bold text-amber-300">Quick Demo</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== ONBOARDING WIZARD (KAVANA 3-STEP FLOW) ==================== -->
-  <section id="onboarding-screen" class="hidden fixed inset-0 z-40 bg-black flex flex-col justify-between px-4 py-5 max-w-xl mx-auto">
-    <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <button id="btn-onboard-back" type="button" class="text-white text-xl font-bold px-2">←</button>
-        <h2 class="text-base font-extrabold text-white">Create your profile</h2>
-        <button id="btn-onboard-skip" type="button" class="text-sm font-semibold text-slate-300 hover:text-white">Skip →</button>
-      </div>
-
-      <!-- 3-step red progress bar -->
-      <div class="grid grid-cols-3 gap-2">
-        <div id="ob-bar-1" class="h-1.5 rounded-full bg-red-500"></div>
-        <div id="ob-bar-2" class="h-1.5 rounded-full bg-zinc-800"></div>
-        <div id="ob-bar-3" class="h-1.5 rounded-full bg-zinc-800"></div>
-      </div>
-
-      <!-- Step 1: Name -->
-      <div id="ob-step-1" class="space-y-5 pt-2">
-        <div>
-          <h3 class="text-2xl font-black text-white">What should I call you ?</h3>
-        </div>
-        <div class="relative rounded-2xl border border-zinc-700 px-4 pt-3 pb-2.5 bg-[#0a0a0c]">
-          <span class="absolute -top-2.5 left-3 bg-black px-1.5 text-xs text-zinc-400">Name</span>
-          <div class="flex items-center gap-2">
-            <input id="ob-name-input" type="text" maxlength="10" placeholder="Please enter your name" class="flex-1 bg-transparent text-base text-white placeholder-zinc-500 focus:outline-none" />
-            <span id="ob-name-count" class="text-xs text-zinc-400">0/10</span>
-            <button id="btn-ob-clear-name" type="button" class="w-6 h-6 rounded-full bg-zinc-800 text-zinc-300 text-xs font-bold">✕</button>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-2.5">
-          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=70" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-emerald-400/60" />
-          <div class="rounded-2xl rounded-tl-sm bg-zinc-800/95 px-4 py-3 text-sm text-zinc-100 leading-relaxed">
-            Hey <span id="ob-name-preview" class="px-1.5 py-0.5 rounded bg-amber-900/70 text-amber-200 font-bold">...</span>, jab hum chat karenge, toh main aapko is name se bulaungi.
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 2: Gender -->
-      <div id="ob-step-2" class="hidden space-y-4 pt-2">
-        <div>
-          <h3 class="text-2xl font-black text-white">What is your gender ?</h3>
-          <p class="text-sm text-zinc-400 mt-1">This helps us in finding best characters for you</p>
-        </div>
-        <div class="space-y-3" id="ob-gender-list">
-          <button type="button" data-gender="Male" class="ob-gender-btn onboard-option is-selected w-full rounded-2xl px-4 py-4 flex items-center gap-3.5 text-left">
-            <span class="w-6 h-6 rounded-full bg-red-500 text-white text-xs font-black flex items-center justify-center">✓</span>
-            <span class="text-base font-bold text-white">Male</span>
-          </button>
-          <button type="button" data-gender="Female" class="ob-gender-btn onboard-option w-full rounded-2xl px-4 py-4 flex items-center gap-3.5 text-left">
-            <span class="w-6 h-6 rounded-full border border-zinc-600"></span>
-            <span class="text-base font-bold text-white">Female</span>
-          </button>
-          <button type="button" data-gender="Other" class="ob-gender-btn onboard-option w-full rounded-2xl px-4 py-4 flex items-center gap-3.5 text-left">
-            <span class="w-6 h-6 rounded-full border border-zinc-600"></span>
-            <span class="text-base font-bold text-white">Other</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Step 3: Age -->
-      <div id="ob-step-3" class="hidden space-y-4 pt-2">
-        <div>
-          <h3 class="text-2xl font-black text-white">What is your Age ?</h3>
-          <p class="text-sm text-zinc-400 mt-1">This helps us in finding best characters for you</p>
-        </div>
-        <div class="space-y-3" id="ob-age-list">
-          <button type="button" data-age="16 to 18" class="ob-age-btn onboard-option w-full rounded-2xl px-4 py-4 flex items-center gap-3.5 text-left">
-            <span class="w-6 h-6 rounded-full border border-zinc-600"></span>
-            <span class="text-base font-bold text-white">16 to 18</span>
-          </button>
-          <button type="button" data-age="18 to 24" class="ob-age-btn onboard-option w-full rounded-2xl px-4 py-4 flex items-center gap-3.5 text-left">
-            <span class="w-6 h-6 rounded-full border border-zinc-600"></span>
-            <span class="text-base font-bold text-white">18 to 24</span>
-          </button>
-          <button type="button" data-age="25 to 34" class="ob-age-btn onboard-option w-full rounded-2xl px-4 py-4 flex items-center gap-3.5 text-left">
-            <span class="w-6 h-6 rounded-full border border-zinc-600"></span>
-            <span class="text-base font-bold text-white">25 to 34</span>
-          </button>
-          <button type="button" data-age="35 to 44" class="ob-age-btn onboard-option w-full rounded-2xl px-4 py-4 flex items-center gap-3.5 text-left">
-            <span class="w-6 h-6 rounded-full border border-zinc-600"></span>
-            <span class="text-base font-bold text-white">35 to 44</span>
-          </button>
-          <button type="button" data-age="Above 45+" class="ob-age-btn onboard-option w-full rounded-2xl px-4 py-4 flex items-center gap-3.5 text-left">
-            <span class="w-6 h-6 rounded-full border border-zinc-600"></span>
-            <span class="text-base font-bold text-white">Above 45+</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="space-y-3 pt-4">
-      <p id="ob-name-hint" class="text-center text-xs text-zinc-500">You can change name anytime in your profile.</p>
-      <div class="text-center text-sm text-zinc-400">
-        Have an invite code? <button id="btn-invite-code" type="button" class="text-white font-bold underline">Enter code</button>
-      </div>
-      <button id="btn-ob-next" type="button" class="w-full py-3.5 rounded-full bg-red-600 hover:bg-red-500 text-white font-extrabold text-base transition">
-        Next
-      </button>
-    </div>
-  </section>
-
-  <!-- ==================== MAIN APP ==================== -->
-  <div id="app-screen" class="hidden h-full w-full flex overflow-hidden neon-shell">
-    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"></div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#090c14] border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
-      <div class="px-4 py-4 flex items-center justify-between border-b border-slate-800/70">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl ds-btn-gold flex items-center justify-center text-base font-black">k</div>
-          <div>
-            <span class="block text-sm font-black tracking-wide text-white">DREAMSTORIES AI</span>
-            <span class="block text-[10px] text-amber-300 font-semibold">Story &amp; Roleplay Studio</span>
-          </div>
-        </div>
-        <button id="btn-close-sidebar" type="button" class="lg:hidden p-1.5 rounded-lg bg-slate-800 text-white">✕</button>
-      </div>
-
-      <nav class="p-3 space-y-1">
-        <button type="button" data-nav="home" class="ds-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left">Home</button>
-        <button type="button" data-nav="discover" class="ds-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left">Discover</button>
-        <button type="button" data-nav="create" class="ds-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left">Create Story</button>
-        <button type="button" data-nav="chat" class="ds-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left">Chat</button>
-        <button type="button" data-nav="library" class="ds-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left">Library</button>
-        <button type="button" data-nav="settings" class="ds-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left">Settings</button>
-      </nav>
-
-      <div class="px-4 pt-2 pb-1 flex items-center justify-between">
-        <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Active Story Threads</span>
-        <span id="sidebar-stats-pill" class="text-[10px] font-bold text-amber-300">0 Stories</span>
-      </div>
-      <div id="sidebar-threads-list" class="flex-1 overflow-y-auto px-3 py-1 space-y-1.5"></div>
-
-      <div class="p-3.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="user-avatar" class="w-9 h-9 rounded-full ds-btn-gold flex items-center justify-center text-xs font-black shrink-0">DS</div>
-          <div class="min-w-0">
-            <p id="user-display-name" class="text-xs font-bold text-white truncate">Storyteller</p>
-            <p id="user-display-email" class="text-[10px] text-slate-400 truncate">demo@dreamstories.ai</p>
-          </div>
-        </div>
-        <button id="btn-logout" type="button" title="Sign Out" class="p-2 rounded-lg text-slate-400 hover:text-rose-400">⎋</button>
-      </div>
-    </aside>
-
-    <!-- Main Column -->
-    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
-      <header class="h-14 px-3 sm:px-5 border-b border-slate-800/70 bg-[#070911]/90 backdrop-blur-md flex items-center justify-between gap-2 shrink-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button id="btn-open-sidebar" type="button" class="lg:hidden w-9 h-9 rounded-xl bg-slate-900 border border-slate-700/80 text-amber-300 font-bold">☰</button>
-          <span id="top-view-title" class="text-sm sm:text-base font-black tracking-wide text-white truncate">DREAMSTORIES AI</span>
-          <span id="active-context-badge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 border border-amber-400/35 text-amber-200 truncate max-w-[260px]"></span>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-header-coins" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-[11px] font-bold text-amber-300">🪙 <span id="header-coin-count">120</span></button>
-          <button id="btn-header-studio" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#111827] border border-slate-700 text-[11px] font-bold text-white">Studio</button>
-          <button id="btn-header-quick-create" type="button" class="px-2.5 py-1.5 rounded-xl ds-btn-primary text-[11px]">+ Story</button>
-        </div>
-      </header>
-
-      <main class="flex-1 overflow-hidden relative">
-        <!-- 1. HOME -->
-        <section id="view-home" class="h-full overflow-y-auto px-4 sm:px-6 py-5 pb-24 space-y-6">
-          <div class="rounded-3xl p-[1px] ds-neon-border">
-            <div class="rounded-[23px] bg-[#0c101b] p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="space-y-1.5 max-w-2xl">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30">Kavana-Inspired Flow</span>
-                <h2 class="text-2xl sm:text-3xl font-black text-white">Your Stories. Your World. Your Imagination.</h2>
-                <p id="home-profile-summary" class="text-xs sm:text-sm text-slate-300">Jump back into recently chatted characters, explore trending worlds, or craft a multi-character epic.</p>
-              </div>
-              <div class="flex flex-wrap gap-2 shrink-0">
-                <button type="button" data-nav="create" class="px-4 py-2.5 rounded-xl ds-btn-primary text-xs sm:text-sm">Create Story</button>
-                <button type="button" data-nav="chat" class="px-4 py-2.5 rounded-xl ds-btn-gold text-xs sm:text-sm">Open Chat</button>
-              </div>
+    <!-- ==================== 1. SPLASH SCREEN (5s, Tap to Skip) ==================== -->
+    <div id="splash-view" class="fixed inset-0 z-[100] flex justify-center bg-[#050507]">
+        <div class="relative w-full max-w-[440px] min-h-screen overflow-hidden flex flex-col justify-between bg-[#0a0a0c]">
+            <!-- Real Cinematic Moody Castle / Night Sky Photography -->
+            <div class="absolute inset-0 photo-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85"
+                    alt="dreamstories cinematic background"
+                    class="w-full h-full object-cover object-center opacity-80"
+                    onerror="this.style.display='none'"
+                >
             </div>
-          </div>
+            <!-- Soft Cinematic Dark Vignette -->
+            <div class="absolute inset-0 bg-gradient-to-b from-[#0a0a0c]/80 via-[#0a0a0c]/35 to-[#0a0a0c]/95 pointer-events-none"></div>
 
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <input id="home-search-input" type="text" placeholder="Search stories, worlds, or characters..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[#0e1320] border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400" />
-            <div id="home-category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm sm:text-base font-extrabold text-white">Continue Chat</h3>
-              <button type="button" data-nav="library" class="text-xs font-bold text-amber-300 hover:underline">View Library →</button>
-            </div>
-            <div id="home-recent-characters" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm sm:text-base font-extrabold text-white">Featured Characters</h3>
-              <button type="button" data-nav="discover" class="text-xs font-bold text-red-400 hover:underline">Explore All →</button>
-            </div>
-            <div id="home-featured-characters" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
-          </div>
-
-          <div>
-            <h3 class="text-sm sm:text-base font-extrabold text-white mb-3">Trending Stories</h3>
-            <div id="home-trending-stories" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-          </div>
-        </section>
-
-        <!-- 2. DISCOVER -->
-        <section id="view-discover" class="hidden h-full overflow-y-auto px-4 sm:px-6 py-5 pb-24 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-xl sm:text-2xl font-black text-white">Discover Worlds &amp; Casts</h2>
-              <p class="text-xs text-slate-400">Clone any story template into your workspace or start roleplaying immediately.</p>
-            </div>
-            <input id="discover-search-input" type="text" placeholder="Filter by genre or character..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-[#0e1320] border border-slate-800 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400" />
-          </div>
-          <div id="discover-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-        </section>
-
-        <!-- 3. CREATE -->
-        <section id="view-create" class="hidden h-full overflow-y-auto px-4 sm:px-6 py-5 pb-24">
-          <div class="max-w-4xl mx-auto space-y-5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 id="create-form-heading" class="text-xl sm:text-2xl font-black text-white">Create Story</h2>
-                <p class="text-xs text-slate-400">Each story keeps its own world, plot, cover, cast, and isolated memory.</p>
-              </div>
-              <button id="btn-reset-story-form" type="button" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">Reset Form</button>
+            <!-- Top/Center Branding -->
+            <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 text-center -mt-10">
+                <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center mb-5 shadow-2xl">
+                    <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                    </svg>
+                </div>
+                <h1 class="text-[40px] font-extrabold tracking-tight text-white drop-shadow-lg">
+                    dreamstories<span class="text-[#8b5cf6]">.</span>
+                </h1>
+                <p class="text-[13px] font-medium text-white/75 mt-1.5 tracking-wide">Story &amp; Roleplay Studio</p>
             </div>
 
-            <form id="story-editor-form" class="ds-card rounded-3xl p-5 space-y-4">
-              <input id="story-edit-id" type="hidden" />
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label class="block text-xs font-bold text-amber-300 mb-1">Story Title *</label>
-                  <input id="story-title" type="text" required placeholder="e.g. Neon Rain Over Kyoto" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 text-sm text-white focus:border-amber-400 focus:outline-none" />
+            <!-- Bottom Progress + Skip + Footer -->
+            <div class="relative z-10 pb-8 px-6 space-y-4">
+                <div class="flex flex-col items-center gap-2.5">
+                    <div class="w-full max-w-[260px] h-1 rounded-full bg-white/15 overflow-hidden">
+                        <div id="splash-bar" class="h-full rounded-full bg-gradient-to-r from-[#8b5cf6] via-[#a78bfa] to-white" style="width:0%;"></div>
+                    </div>
+                    <p id="splash-pct" class="text-[12px] font-semibold text-white/90">0%</p>
+                    <button type="button" id="skip-splash-btn" class="px-5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[12px] font-medium text-white hover:bg-white/20 transition">
+                        Tap to skip
+                    </button>
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-amber-300 mb-1">Genre / Category</label>
-                  <select id="story-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 text-sm text-white focus:border-amber-400 focus:outline-none">
-                    <option value="Romance">Romance</option>
-                    <option value="Cyberpunk">Cyberpunk</option>
-                    <option value="Dark Fantasy">Dark Fantasy</option>
-                    <option value="Mystery & Noir">Mystery &amp; Noir</option>
-                    <option value="Drama">Drama</option>
-                    <option value="Sci-Fi">Sci-Fi</option>
-                  </select>
+                <div class="flex items-center justify-between pt-1 px-1">
+                    <span class="w-16"></span>
+                    <p class="text-[12px] font-semibold text-white/90">Made in India 🇮🇳</p>
+                    <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white/90">Beta Testing</span>
                 </div>
-              </div>
+            </div>
+        </div>
+    </div>
 
-              <div>
-                <label class="block text-xs font-bold text-amber-300 mb-1">Cover Image URL or Upload</label>
-                <div class="flex flex-col sm:flex-row gap-2">
-                  <input id="story-cover-url" type="text" placeholder="https://... or upload below" class="flex-1 px-3.5 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs sm:text-sm text-white focus:border-amber-400 focus:outline-none" />
-                  <label class="px-3.5 py-2 rounded-xl bg-[#141c2f] border border-slate-700 text-xs font-bold text-amber-300 cursor-pointer text-center shrink-0">
-                    Upload Cover
-                    <input id="story-cover-file" type="file" accept="image/*" class="hidden" />
-                  </label>
-                </div>
-              </div>
+    <!-- ==================== 2. LOGIN SCREEN (3-Column Real Posters) ==================== -->
+    <div id="login-view" class="hidden fixed inset-0 z-[90] justify-center bg-[#050507]">
+        <div class="relative w-full max-w-[440px] min-h-screen overflow-hidden flex flex-col justify-end bg-[#0a0a0c]">
+            <!-- 3-Column Infinite Scrolling Real Photo Poster Grid -->
+            <div class="absolute inset-0 grid grid-cols-3 gap-2 px-1.5 -top-10 -bottom-10 overflow-hidden opacity-90">
+                <div id="login-col-1" class="col-scroll-up flex flex-col gap-2"></div>
+                <div id="login-col-2" class="col-scroll-down flex flex-col gap-2"></div>
+                <div id="login-col-3" class="col-scroll-up-slow flex flex-col gap-2"></div>
+            </div>
+            <!-- Smooth dark gradient vignette -->
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/75 to-[#0a0a0c]/20 pointer-events-none"></div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label class="block text-xs font-bold text-amber-300 mb-1">World &amp; Settings</label>
-                  <textarea id="story-world" rows="3" placeholder="Atmosphere, rules of the world, locations, era..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 text-xs sm:text-sm text-white focus:border-amber-400 focus:outline-none"></textarea>
+            <!-- Login Content -->
+            <div class="relative z-10 px-6 pb-9 pt-10 text-center space-y-4">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/90 mb-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    Last Login
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-amber-300 mb-1">Plot &amp; Current Arc</label>
-                  <textarea id="story-plot" rows="3" placeholder="Central conflict, stakes, opening scene..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 text-xs sm:text-sm text-white focus:border-amber-400 focus:outline-none"></textarea>
-                </div>
-              </div>
 
-              <div class="pt-3 border-t border-slate-800/80 space-y-3">
+                <h2 class="text-[38px] font-extrabold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(139,92,246,0.55)]">
+                    dreamstories<span class="text-[#8b5cf6]">.</span>
+                </h2>
+
+                <div class="space-y-3 pt-1">
+                    <button type="button" onclick="enterApp('Google')" class="w-full py-3.5 px-5 rounded-full bg-white text-[#0a0a0c] font-semibold text-[14.5px] flex items-center justify-center gap-2.5 active:scale-[0.98] transition shadow-xl">
+                        <!-- Crisp Google G SVG -->
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Continue with Google
+                    </button>
+
+                    <button type="button" onclick="enterApp('Phone')" class="w-full py-3.5 px-5 rounded-full bg-[#121216]/85 backdrop-blur-md border border-white/25 text-white font-semibold text-[14.5px] flex items-center justify-center gap-2.5 active:scale-[0.98] transition">
+                        <!-- Crisp Phone Icon SVG -->
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+                            <line x1="12" y1="18" x2="12.01" y2="18"/>
+                        </svg>
+                        Continue with Phone Number
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-[#9a9aa6] pt-1">
+                    By continuing you agree to our <span class="underline text-white/80">Terms</span> &amp; <span class="underline text-white/80">Privacy Policy</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. HOME SCREEN (NO COINS) ==================== -->
+    <div id="home-view" class="hidden flex-col min-h-screen view-fade">
+        <!-- Top Header (Clean, no coins pill) -->
+        <header class="sticky top-0 z-30 px-4 pt-4 pb-3 flex items-center justify-between bg-[#0a0a0c]/95 backdrop-blur-md">
+            <h1 class="text-[22px] font-extrabold tracking-tight text-white">
+                dreamstories<span class="text-[#8b5cf6]">.</span>
+            </h1>
+            <button type="button" onclick="switchTab('profile')" aria-label="Open profile" class="w-9 h-9 rounded-full overflow-hidden border border-white/20 shrink-0 active:scale-95 transition photo-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80"
+                    alt="Raj Malhotra"
+                    class="w-full h-full object-cover"
+                    onerror="this.style.display='none'"
+                >
+            </button>
+        </header>
+
+        <!-- Category Tabs -->
+        <div id="home-tabs" class="px-4 pb-3 flex items-center gap-5 overflow-x-auto no-scrollbar border-b border-white/[0.06]"></div>
+
+        <main class="flex-1 px-4 py-4 pb-28 space-y-6 overflow-y-auto no-scrollbar">
+            <!-- Hero Card: Midnight Academy -->
+            <section class="relative w-full h-[380px] rounded-[26px] overflow-hidden border border-white/10 cursor-pointer photo-wrap" onclick="openStory('midnight-academy')">
+                <img
+                    src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80"
+                    alt="Midnight Academy"
+                    class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                    onerror="this.style.display='none'"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"></div>
+                <div class="absolute bottom-0 left-0 right-0 p-5 flex items-end justify-between gap-3">
+                    <div>
+                        <h2 class="text-[28px] font-extrabold text-white leading-tight tracking-tight">Midnight Academy</h2>
+                        <p class="text-[13.5px] text-white/80 mt-1">A magic school mystery</p>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); openStory('midnight-academy');" class="px-6 py-2.5 rounded-full bg-white text-[#0a0a0c] text-[14px] font-bold shrink-0 shadow-lg active:scale-95 transition">
+                        Chat
+                    </button>
+                </div>
+            </section>
+
+            <!-- Continue chat horizontal row -->
+            <section class="space-y-3">
+                <h3 class="text-[17px] font-bold text-white">Continue chat</h3>
+                <div id="continue-chat-row" class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+            </section>
+
+            <!-- New release grid -->
+            <section class="space-y-3">
                 <div class="flex items-center justify-between">
-                  <h3 class="text-sm font-extrabold text-amber-300">Story Characters (Multiple Supported)</h3>
-                  <button id="btn-add-character-draft" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-200">+ Add Character</button>
+                    <h3 class="text-[17px] font-bold text-white">New release</h3>
+                    <button type="button" onclick="switchTab('search')" class="text-[12px] font-medium text-[#9a9aa6]">See all</button>
                 </div>
-                <div id="story-characters-draft-list" class="space-y-3"></div>
-              </div>
+                <div id="new-release-grid" class="grid grid-cols-2 gap-3.5"></div>
+            </section>
+        </main>
+    </div>
 
-              <div class="flex justify-end pt-2">
-                <button type="submit" class="px-5 py-2.5 rounded-xl ds-btn-primary text-sm">Save Story &amp; Cast</button>
-              </div>
+    <!-- ==================== 4. SEARCH SCREEN ==================== -->
+    <div id="search-view" class="hidden flex-col min-h-screen view-fade">
+        <header class="sticky top-0 z-30 px-4 pt-4 pb-3 bg-[#0a0a0c]/95 backdrop-blur-md space-y-3">
+            <h1 class="text-[22px] font-extrabold tracking-tight text-white">
+                dreamstories<span class="text-[#8b5cf6]">.</span>
+            </h1>
+            <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#16161a] border border-white/10 focus-within:border-[#8b5cf6]/60 transition">
+                <svg class="w-4 h-4 text-[#8e8e98] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+                </svg>
+                <input id="search-input" type="text" placeholder="Search for characters" oninput="handleSearch(this.value)" class="w-full bg-transparent text-[14px] text-white placeholder-[#7c7c88] focus:outline-none">
+            </div>
+        </header>
+
+        <main class="flex-1 px-4 py-3 pb-28 space-y-3 overflow-y-auto no-scrollbar">
+            <h3 class="text-[16px] font-bold text-white">Recommended</h3>
+            <div id="search-grid" class="grid grid-cols-2 gap-3.5"></div>
+            <p id="search-empty" class="hidden text-center text-[13px] text-[#8e8e98] py-10">No matching characters or stories found.</p>
+        </main>
+    </div>
+
+    <!-- ==================== 5. CHATS LIST SCREEN ==================== -->
+    <div id="chats-view" class="hidden flex-col min-h-screen view-fade">
+        <header class="sticky top-0 z-30 px-4 pt-4 pb-3 bg-[#0a0a0c]/95 backdrop-blur-md">
+            <h1 class="text-[22px] font-extrabold tracking-tight text-white">
+                dreamstories<span class="text-[#8b5cf6]">.</span>
+            </h1>
+        </header>
+        <main id="chats-list" class="flex-1 px-4 py-2 pb-28 divide-y divide-white/[0.06] overflow-y-auto no-scrollbar"></main>
+    </div>
+
+    <!-- ==================== 6. PROFILE & SETTINGS SCREEN ==================== -->
+    <div id="profile-view" class="hidden flex-col min-h-screen view-fade bg-[#0a0a0c]">
+        <header class="sticky top-0 z-30 px-4 pt-4 pb-3 flex items-center gap-3 bg-[#0a0a0c]/95 backdrop-blur-md border-b border-white/[0.05]">
+            <button type="button" onclick="switchTab('home')" aria-label="Back to home" class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/[0.06] transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+                </svg>
+            </button>
+            <h1 class="text-[19px] font-bold text-white">Profile</h1>
+        </header>
+
+        <main class="flex-1 px-4 py-5 pb-28 overflow-y-auto no-scrollbar">
+            <!-- User Info Row -->
+            <div class="flex items-center gap-4 mb-7">
+                <div class="w-16 h-16 rounded-full overflow-hidden border border-white/15 shrink-0 photo-wrap">
+                    <img
+                        src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80"
+                        alt="Raj Malhotra"
+                        class="w-full h-full object-cover"
+                        onerror="this.style.display='none'"
+                    >
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-[20px] font-extrabold text-white truncate">Raj Malhotra</h2>
+                        <button type="button" onclick="showToast('Edit profile name')" aria-label="Edit profile" class="w-7 h-7 rounded-full bg-white/[0.08] flex items-center justify-center text-white/80 hover:bg-white/15 transition shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-[13px] text-[#8e8e98] mt-0.5">@raj_dreamer</p>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <h3 class="text-[16px] font-bold text-white mb-2">Settings</h3>
+            <div id="settings-list" class="divide-y divide-white/[0.07] border-t border-white/[0.07]"></div>
+
+            <!-- Footer -->
+            <p class="text-center text-[12px] text-[#8e8e98] pt-8 pb-2">
+                Made with <span class="text-rose-500">❤️</span> in India
+            </p>
+        </main>
+    </div>
+
+    <!-- ==================== 7. ACTIVE ROLEPLAY CHAT (100% FREE, NO COINS BAR) ==================== -->
+    <div id="chat-room-view" class="hidden flex-col h-screen bg-[#0a0a0c]">
+        <!-- Clean Chat Header -->
+        <header class="shrink-0 px-3 py-3 flex items-center gap-2.5 bg-[#0a0a0c]/95 border-b border-white/[0.07]">
+            <button type="button" onclick="closeChatRoom()" aria-label="Back" class="w-9 h-9 rounded-full bg-[#18181d] border border-white/10 flex items-center justify-center text-white shrink-0 active:scale-95 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+                </svg>
+            </button>
+            <div class="flex-1 flex items-center gap-2.5 px-2.5 py-1.5 rounded-full bg-[#18181d] border border-white/10 min-w-0">
+                <div class="w-8 h-8 rounded-full overflow-hidden shrink-0 photo-wrap">
+                    <img id="room-avatar-img" src="" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                </div>
+                <div class="min-w-0">
+                    <h2 id="room-title" class="text-[13.5px] font-bold text-white truncate">Story</h2>
+                    <p id="room-subtitle" class="text-[10.5px] text-[#9a9aa6] truncate">Roleplay</p>
+                </div>
+            </div>
+            <button type="button" onclick="resetCurrentChat()" aria-label="Reset chat" title="Restart chat" class="w-9 h-9 rounded-full bg-[#18181d] border border-white/10 flex items-center justify-center text-white shrink-0 active:scale-95 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Messages Area -->
+        <div id="room-messages" class="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 no-scrollbar"></div>
+
+        <!-- Typing Indicator -->
+        <div id="room-typing" class="hidden px-4 pb-2">
+            <div class="inline-flex items-center gap-1.5 px-4 py-2.5 bubble-ai">
+                <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+                <span class="text-[11px] text-[#9a9aa6] ml-1">typing...</span>
+            </div>
+        </div>
+
+        <!-- Play Guide (auto-hides smoothly the instant user sends a message) -->
+        <div id="play-guide-slot" class="hidden px-3.5 pb-2.5"></div>
+
+        <!-- Clean Input Bar (Zero coins bar above it) -->
+        <div class="shrink-0 p-3 bg-[#0e0e13] border-t border-white/[0.08]">
+            <form onsubmit="handleSendMessage(event)" class="flex items-center gap-2">
+                <div class="flex-1 flex items-center bg-[#18181f] border border-white/10 rounded-full px-4 py-2.5 focus-within:border-[#8b5cf6]/60 transition">
+                    <input id="room-input" type="text" placeholder="Type your message" autocomplete="off" class="w-full bg-transparent text-[14px] text-white placeholder-[#7d7d8a] focus:outline-none">
+                </div>
+                <button type="submit" id="room-send-btn" aria-label="Send message" class="w-10 h-10 rounded-full bg-white text-[#0a0a0c] flex items-center justify-center shrink-0 active:scale-95 transition">
+                    <svg class="w-4 h-4 translate-x-[0.5px]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+                    </svg>
+                </button>
             </form>
-          </div>
-        </section>
-
-        <!-- 4. CHAT -->
-        <section id="view-chat" class="hidden h-full flex flex-col overflow-hidden">
-          <div class="px-3 sm:px-5 py-2 border-b border-slate-800/70 bg-[#090c14]/95 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
-            <div class="flex items-center gap-2 min-w-0">
-              <select id="chat-story-select" class="px-3 py-1.5 rounded-xl bg-[#111827] border border-slate-700 text-xs font-bold text-white focus:border-amber-400 focus:outline-none max-w-[190px]"></select>
-              <div id="chat-character-tabs" class="flex items-center gap-1.5"></div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="chat-emotion-pill" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-bold text-amber-200">Mood: Curious</span>
-              <button id="btn-chat-voice-call" type="button" class="px-2.5 py-1 rounded-xl bg-[#111827] border border-amber-400/35 text-[11px] font-bold text-amber-300">Call</button>
-              <button id="btn-clear-char-chat" type="button" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-semibold text-slate-300 hover:text-rose-300">Reset</button>
-            </div>
-          </div>
-
-          <div id="chat-error-banner" class="hidden mx-3 sm:mx-6 mt-2 px-4 py-2.5 rounded-2xl bg-rose-950/85 border border-rose-500/50 flex items-center justify-between gap-3 text-xs text-rose-100 shrink-0">
-            <span id="chat-error-banner-text" class="truncate"></span>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="btn-banner-retry" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/30 border border-rose-400/50 font-bold">Retry</button>
-              <button id="btn-banner-dismiss" type="button" class="text-rose-300 font-bold">✕</button>
-            </div>
-          </div>
-
-          <div id="chat-messages" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 pb-36 space-y-4"></div>
-
-          <div id="attachment-preview" class="hidden mx-3 sm:mx-6 mb-2 px-3.5 py-2 rounded-2xl ds-card flex items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <img id="attachment-thumb" src="" alt="" class="hidden w-10 h-10 rounded-lg object-cover" />
-              <video id="attachment-video-thumb" src="" muted playsinline class="hidden w-12 h-10 rounded-lg object-cover bg-black"></video>
-              <div class="min-w-0">
-                <p id="attachment-name" class="text-xs font-bold text-white truncate"></p>
-                <p id="attachment-size" class="text-[10px] text-slate-400"></p>
-              </div>
-            </div>
-            <button id="btn-remove-attachment" type="button" class="text-xs font-bold text-rose-400 px-2">Remove</button>
-          </div>
-
-          <div class="shrink-0 px-3 sm:px-6 pb-3 pt-1.5 bg-gradient-to-t from-[#060a14] via-[#060a14]/95 to-transparent relative">
-            <div id="plus-menu" class="hidden absolute bottom-20 left-4 z-30 w-64 ds-card rounded-2xl p-2 space-y-1">
-              <button id="menu-screen-vision" type="button" class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-emerald-300 hover:bg-emerald-500/10">Screen Vision (Live)</button>
-              <button id="menu-photo-studio" type="button" class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-amber-300 hover:bg-amber-500/10">Image &amp; Video Studio</button>
-              <button id="menu-send-photo" type="button" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-slate-800">Send Photo</button>
-              <button id="menu-send-video" type="button" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-slate-800">Send Video</button>
-              <button id="menu-send-file" type="button" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-slate-800">Send File (PDF/TXT/MD)</button>
-              <button id="menu-deep-think" type="button" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-amber-200 hover:bg-slate-800">Deep Think: <span id="deep-think-status">Off</span></button>
-            </div>
-            <input id="input-photo" type="file" accept="image/*" class="hidden" />
-            <input id="input-video" type="file" accept="video/*" class="hidden" />
-            <input id="input-file" type="file" accept=".pdf,.txt,.csv,.json,.md,.js,.py,.html" class="hidden" />
-
-            <div class="max-w-4xl mx-auto rounded-full bg-[#16171b] border border-zinc-700/80 px-2.5 py-1.5 flex items-end gap-2">
-              <button id="btn-plus-menu" type="button" class="w-9 h-9 rounded-full bg-zinc-800 text-amber-300 font-bold shrink-0">+</button>
-              <textarea id="chat-input" rows="1" maxlength="10000" placeholder="Type your message" class="flex-1 bg-transparent text-sm text-white placeholder-zinc-400 resize-none focus:outline-none py-2 max-h-40"></textarea>
-              <button id="btn-idea-prompt" type="button" title="Roleplay Idea" class="w-9 h-9 rounded-full bg-zinc-800 text-amber-300 shrink-0 text-sm">☀</button>
-              <button id="btn-voice-mic" type="button" title="Voice Input" class="w-9 h-9 rounded-full bg-zinc-800 text-white shrink-0 text-xs font-bold">🎙</button>
-              <button id="btn-send" type="button" class="px-4 h-9 rounded-full ds-btn-primary text-xs shrink-0">Send</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- 5. LIBRARY -->
-        <section id="view-library" class="hidden h-full overflow-y-auto px-4 sm:px-6 py-5 pb-24 space-y-5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-xl sm:text-2xl font-black text-white">Your Story Library</h2>
-              <p class="text-xs text-slate-400">Manage stories, edit casts, and export backups.</p>
-            </div>
-            <div class="flex gap-2">
-              <button id="btn-export-library" type="button" class="px-3 py-2 rounded-xl bg-[#111827] border border-slate-700 text-xs font-bold text-amber-300">Export JSON</button>
-              <button type="button" data-nav="create" class="px-3.5 py-2 rounded-xl ds-btn-primary text-xs">+ New Story</button>
-            </div>
-          </div>
-          <div id="library-stories-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- 6. SETTINGS -->
-        <section id="view-settings" class="hidden h-full overflow-y-auto px-4 sm:px-6 py-5 pb-24">
-          <div class="max-w-3xl mx-auto space-y-4">
-            <h2 class="text-xl sm:text-2xl font-black text-white">Settings &amp; AI Diagnostics</h2>
-
-            <div class="ds-card rounded-3xl p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="text-sm font-extrabold text-white">Profile Onboarding</h3>
-                  <p id="settings-profile-meta" class="text-xs text-slate-400">Name, Gender &amp; Age</p>
-                </div>
-                <button id="btn-reopen-onboarding" type="button" class="px-3.5 py-2 rounded-xl ds-btn-primary text-xs">Edit Profile</button>
-              </div>
-            </div>
-
-            <div class="ds-card rounded-3xl p-5 space-y-4">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">AI Provider &amp; Reliability</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Chat API Endpoint</label>
-                  <input id="setting-api-endpoint" type="text" class="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Model ID</label>
-                  <input id="setting-model-id" type="text" class="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white" />
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Request Timeout (ms)</label>
-                  <input id="setting-timeout-ms" type="number" min="5000" max="120000" step="1000" class="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Voice Persona</label>
-                  <select id="setting-voice-id" class="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"></select>
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center gap-2.5">
-                <button id="btn-save-ai-settings" type="button" class="px-4 py-2 rounded-xl ds-btn-primary text-xs">Save AI Settings</button>
-                <button id="btn-test-ai-connection" type="button" class="px-4 py-2 rounded-xl bg-[#111827] border border-amber-400/40 text-xs font-bold text-amber-300">Run Connection Diagnostic</button>
-              </div>
-              <pre id="ai-diagnostic-output" class="hidden p-3 rounded-2xl bg-[#060a14] border border-slate-800 text-[11px] font-mono text-amber-200 overflow-x-auto"></pre>
-            </div>
-
-            <div class="ds-card rounded-3xl p-5 space-y-3">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-red-400">Appearance &amp; Memory</h3>
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-white">Theme Mode</span>
-                <div class="flex gap-1.5">
-                  <button id="btn-theme-dark" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold">Dark</button>
-                  <button id="btn-theme-light" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Light</button>
-                </div>
-              </div>
-              <label class="flex items-center justify-between text-sm text-white">
-                <span>Dyslexia-Friendly Spacing</span>
-                <input id="toggle-accessible-font" type="checkbox" class="w-4 h-4 accent-red-500" />
-              </label>
-              <label class="flex items-center justify-between text-sm text-white">
-                <span>Persist Story &amp; Character Memory</span>
-                <input id="toggle-save-history" type="checkbox" class="w-4 h-4 accent-red-500" />
-              </label>
-              <div class="pt-2">
-                <button id="btn-clear-workspace" type="button" class="px-4 py-2 rounded-xl bg-rose-600/25 border border-rose-500/40 text-xs font-bold text-rose-200">Reset All Stories &amp; Data</button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <nav class="h-16 bg-[#070911]/95 backdrop-blur-md border-t border-slate-800/80 grid grid-cols-6 shrink-0 z-20">
-        <button type="button" data-nav="home" class="ds-bnav flex flex-col items-center justify-center text-[10px] font-bold"><span>Home</span></button>
-        <button type="button" data-nav="discover" class="ds-bnav flex flex-col items-center justify-center text-[10px] font-bold"><span>Discover</span></button>
-        <button type="button" data-nav="create" class="ds-bnav flex flex-col items-center justify-center text-[10px] font-bold"><span>Create</span></button>
-        <button type="button" data-nav="chat" class="ds-bnav flex flex-col items-center justify-center text-[10px] font-bold"><span>Chat</span></button>
-        <button type="button" data-nav="library" class="ds-bnav flex flex-col items-center justify-center text-[10px] font-bold"><span>Library</span></button>
-        <button type="button" data-nav="settings" class="ds-bnav flex flex-col items-center justify-center text-[10px] font-bold"><span>Settings</span></button>
-      </nav>
+        </div>
     </div>
-  </div>
 
-  <!-- Floating Orb -->
-  <div class="ds-orb-wrap">
-    <button id="dsFloatingOrb" type="button" class="ds-orb" aria-label="Toggle Voice Call Orb">
-      <span class="ds-orb-core"></span>
-    </button>
-  </div>
-
-  <!-- Studio Modal -->
-  <div id="studio-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-xl ds-card rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">DREAMSTORIES Image &amp; Video Studio</h3>
-        <button id="btn-close-studio" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-white">✕</button>
-      </div>
-      <textarea id="studio-prompt" rows="3" placeholder="Generate a story cover, character portrait, or motion clip..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 text-sm text-white"></textarea>
-      <div class="flex flex-wrap gap-2">
-        <button id="btn-studio-gen-image" type="button" class="px-4 py-2 rounded-xl ds-btn-primary text-xs">Generate Image</button>
-        <button id="btn-studio-gen-video" type="button" class="px-4 py-2 rounded-xl ds-btn-gold text-xs">Generate Video</button>
-      </div>
-      <div id="studio-output" class="rounded-2xl bg-[#060a14] border border-slate-800 p-3 min-h-[120px] flex items-center justify-center text-xs text-slate-400">Ready</div>
+    <!-- ==================== FLOATING BOTTOM NAVIGATION (Home, Search, Chats, Profile) ==================== -->
+    <div id="bottom-nav-wrap" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[90%] max-w-[360px]">
+        <nav class="floating-nav rounded-full p-1.5 grid grid-cols-4 items-center">
+            <button type="button" id="nav-home" onclick="switchTab('home')" class="flex flex-col items-center justify-center py-2 rounded-full bg-white/10 text-white transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>
+                </svg>
+                <span class="text-[10px] font-medium mt-0.5">Home</span>
+            </button>
+            <button type="button" id="nav-search" onclick="switchTab('search')" class="flex flex-col items-center justify-center py-2 rounded-full text-[#9a9aa6] transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+                </svg>
+                <span class="text-[10px] font-medium mt-0.5">Search</span>
+            </button>
+            <button type="button" id="nav-chats" onclick="switchTab('chats')" class="flex flex-col items-center justify-center py-2 rounded-full text-[#9a9aa6] transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                </svg>
+                <span class="text-[10px] font-medium mt-0.5">Chats</span>
+            </button>
+            <button type="button" id="nav-profile" onclick="switchTab('profile')" class="flex flex-col items-center justify-center py-2 rounded-full text-[#9a9aa6] transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span class="text-[10px] font-medium mt-0.5">Profile</span>
+            </button>
+        </nav>
     </div>
-  </div>
 
-  <!-- Live Call Modal -->
-  <div id="videocall-modal" class="hidden fixed inset-0 z-50 bg-[#060a14] flex flex-col justify-between p-5">
-    <div class="flex items-center justify-between">
-      <span id="call-status-label" class="text-sm font-bold text-amber-300">Character Voice Call Active</span>
-      <span id="call-timer" class="text-xs font-mono text-slate-400">00:00</span>
-    </div>
-    <div class="flex-1 flex flex-col items-center justify-center gap-3">
-      <video id="call-pip-video" autoplay playsinline muted class="w-40 h-52 rounded-2xl object-cover border border-amber-400/50 bg-slate-900"></video>
-      <p id="call-caption" class="text-sm text-center text-white max-w-lg">Speak naturally to your active story character.</p>
-    </div>
-    <div class="flex justify-center gap-4">
-      <button id="btn-call-mute" type="button" class="px-5 py-3 rounded-full bg-slate-800 text-xs font-bold text-white">Mute</button>
-      <button id="btn-end-call" type="button" class="px-6 py-3 rounded-full bg-rose-600 text-xs font-black text-white">End Call</button>
-    </div>
-  </div>
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2 rounded-full bg-[#1e1e26] border border-white/15 text-[12px] font-semibold text-white shadow-xl whitespace-nowrap"></div>
 
-  <!-- Screen Vision Bar -->
-  <div id="screen-vision-bar" class="hidden fixed top-16 right-4 z-40 ds-card rounded-2xl p-2.5 flex items-center gap-2.5">
-    <video id="screen-vision-video" autoplay playsinline muted class="w-20 h-12 rounded-lg object-cover bg-black"></video>
-    <span class="text-xs font-bold text-emerald-300">Screen Vision ON</span>
-    <button id="btn-stop-screen-vision" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-bold text-white">Stop</button>
-  </div>
+</div>
 
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl ds-card border-amber-400/50 text-xs font-bold text-white"></div>
-
-  <script>
-    (() => {
-      'use strict';
-
-      const STORAGE_PREFIX = 'dreamstories_ai_workspace_v2__';
-      const DEFAULT_MODEL = 'openai/gpt-oss-120b';
-      const DEFAULT_ENDPOINT = '/api/chat';
-      const DEFAULT_TIMEOUT_MS = 45000;
-      const MAX_CHARS = 10000;
-
-      const VOICE_PRESETS = [
-        { id: 'F01', label: 'Lily (Expressive Female)', lang: 'en-US' },
-        { id: 'F02', label: 'Kalpana (Warm Narrator)', lang: 'hi-IN' },
-        { id: 'M01', label: 'Reyansh (Dynamic Male)', lang: 'en-US' },
-        { id: 'M02', label: 'Samar (Deep Noir Male)', lang: 'hi-IN' }
-      ];
-
-      const STARTER_DISCOVER_STORIES = [
+<script>
+(function () {
+    // ============================================================
+    // 1. STORIES WITH REAL CINEMATIC UNSPLASH PHOTOGRAPHY
+    // ============================================================
+    const STORIES = [
         {
-          id: 'tpl_neon_kyoto',
-          title: 'Neon Rain Over Kyoto',
-          category: 'Cyberpunk',
-          coverImage: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=900&q=75',
-          world: 'Rain-soaked vertical megacity in 2089 where memory brokers trade stolen dreams.',
-          plot: 'A courier uncovers an encrypted voice log pointing to a vanished syndicate archivist.',
-          characters: [
-            {
-              id: 'char_kaede',
-              name: 'Kaede',
-              age: '26',
-              personality: 'Sharp, guarded, dryly witty, fiercely loyal once trust is earned.',
-              background: 'Former synth-courier turned underground archivist.',
-              speakingStyle: 'Short atmospheric sentences with *action* narration.',
-              emotionalBehavior: 'Shifts from skeptical to protective.',
-              relationship: 'Cautious Ally',
-              mood: 'Guarded',
-              avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=75'
-            }
-          ]
+            id: 'midnight-academy',
+            title: 'Midnight Academy',
+            shortTitle: 'Academy',
+            subtitle: 'A magic school mystery',
+            genre: 'Fantasy',
+            category: 'Fantasy',
+            image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
+            time: 'Today',
+            preview: 'Gate khul chuka hai. Jungle ya pahad?',
+            cast: ['Kaelen', 'Lyra'],
+            playGuide: 'Kaelen par bharosa badhao aur uske saath magic academy ke band darwaze ka raaz kholo.',
+            opening: 'Trust: 22/100 (+1)\n*Kaelen purana naksha table par phailata hai.*\nKaelen: "Gate khul chuka hai. Jungle ka raasta loge ya pahadon ka?"'
         },
         {
-          id: 'tpl_ashen_crown',
-          title: 'The Ashen Crown',
-          category: 'Dark Fantasy',
-          coverImage: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=75',
-          world: 'An eclipse-bound empire ruled by lantern-keepers and oath-bound wardens.',
-          plot: 'The royal seal fractures during the winter vigil.',
-          characters: [
-            {
-              id: 'char_seraphina',
-              name: 'Seraphina',
-              age: '29',
-              personality: 'Noble, haunted, poetic, quietly defiant.',
-              background: 'Last oath-warden of the Silver Spire.',
-              speakingStyle: 'Evocative dialogue with *action* beats.',
-              emotionalBehavior: 'Opens up deeply when acknowledged.',
-              relationship: 'Confidant',
-              mood: 'Melancholic',
-              avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=75'
-            }
-          ]
+            id: 'eldoria',
+            title: 'The Lost Kingdom',
+            shortTitle: 'Eldoria',
+            subtitle: 'Fantasy',
+            genre: 'Fantasy',
+            category: 'Fantasy',
+            image: 'https://images.unsplash.com/photo-1533154683836-84ea7a0bc310?auto=format&fit=crop&w=800&q=80',
+            time: 'Today',
+            preview: 'Rajya ka aakhiri dwar ab sirf tumhare liye khulega.',
+            cast: ['Kaelen', 'Aria'],
+            playGuide: 'Shahi mahal mein sab tumhari baaton par nazar rakh rahe hain. Savdhani se jawab do.',
+            opening: 'Trust: 40/100\n*Eldoria ke chamakte hue minaron ke neeche hawa tez ho jaati hai.*\nKaelen: "Agar aaj hum haar gaye, toh yeh rajya hamesha ke liye kho jayega."'
         },
         {
-          id: 'tpl_midnight_radio',
-          title: 'Midnight FM 94.3',
-          category: 'Romance',
-          coverImage: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=75',
-          world: 'A coastal late-night radio tower receiving callers from one hour in the future.',
-          plot: 'A caller begs you not to broadcast tonight’s weather alert.',
-          characters: [
-            {
-              id: 'char_nova',
-              name: 'Nova',
-              age: '24',
-              personality: 'Energetic, perceptive, empathetic, slightly reckless.',
-              background: 'Late-shift sound engineer and amateur cryptographer.',
-              speakingStyle: 'Warm, quick-witted Hinglish/English roleplay.',
-              emotionalBehavior: 'Intensely focused during anomalies.',
-              relationship: 'Partner',
-              mood: 'Curious',
-              avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=75'
+            id: 'shadow',
+            title: 'Who Is The Shadow?',
+            shortTitle: 'Shadow',
+            subtitle: 'Mystery',
+            genre: 'Mystery',
+            category: 'Mystery',
+            image: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=800&q=80',
+            time: 'Today',
+            preview: 'Who goes there...?',
+            cast: ['The Shadow', 'Maya'],
+            playGuide: 'The Shadow tumhari himmat ki pariksha le raha hai. Dar mat, seedha sawaal pucho.',
+            opening: 'Trust: 10/100\n*Andhere kone mein ek gehri awaaz goonjti hai.*\nThe Shadow: "Itni raat ko yahan kaun aaya hai? Sach bolna warna waqt khatam ho jayega."'
+        },
+        {
+            id: 'she-hates-me',
+            title: 'She Hates Me',
+            shortTitle: 'She Hates Me',
+            subtitle: 'Roleplay, Romance',
+            genre: 'Romance',
+            category: 'Romance',
+            image: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80',
+            time: 'Today',
+            preview: 'Teri himmat kaise hui Isha se aise baat karne ki?',
+            cast: ['Vivaan', 'Isha'],
+            playGuide: 'Vivaan gusse mein hai aur Isha tumhe test kar rahi hai. Shanti aur confidence se situation sambhalo.',
+            opening: 'Love: 0/100\nHate: 100/100\n*Isha ki aankhein hairani se phat jaati hain. Vivaan gusse mein aage badhta hai aur tumhara collar pakad leta hai.*\nVivaan: "Teri himmat kaise hui Isha se aise baat karne ki? Apni aukaat bhool gaya kya?"\n*Isha apna haath uthakar Vivaan ko rokti hai.*\nIsha: "Chhod use Vivaan. Lagta hai isse thoda discipline sikhana padega."'
+        },
+        {
+            id: 'broken-girl',
+            title: 'The Broken Girl',
+            shortTitle: 'Tanvi',
+            subtitle: 'Roleplay, Romance',
+            genre: 'Romance',
+            category: 'Romance',
+            image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80',
+            time: '1d',
+            preview: 'Sorry bolne ki aadat waise bhi chhoot chuki hai...',
+            cast: ['Tanvi', 'Kabir'],
+            playGuide: '💖 Tum naye flat neighbor ho. Tanvi ko samjhao, woh tooti hui ladki hai. Uske saath raho aur Kabir ko Tanvi se door rakho 💖',
+            opening: 'Trust: 18/100\n*Tanvi darwaze par khadi hoti hai, haath hoodie ki pocket mein ghusate hue.*\nTanvi: "Dekho, agar raat ke do baje mere rone se neend kharab hui ho toh seedha bol do."\n*Woh halka sa hasti hai, par nazrein sidhe milane se bach rahi hai.*\nTanvi: "Sorry bolne ki aadat waise bhi chhoot chuki hai meri... complaint karni hai toh neeche hi chale jao."'
+        },
+        {
+            id: 'first-love',
+            title: 'First Love',
+            shortTitle: 'First Love',
+            subtitle: 'School life',
+            genre: 'School Life',
+            category: 'School Life',
+            image: 'https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=800&q=80',
+            time: '1d',
+            preview: 'Did you finish the assignment?',
+            cast: ['Maya', 'Raj'],
+            playGuide: 'Maya class president hai. Uske saath dosti badhane ka yeh sabse achha mauka hai.',
+            opening: 'Trust: 55/100\n*Classroom ki ghanti bajne hi wali hai aur Maya apni notebook liye tumhari bench par aati hai.*\nMaya: "Suno, kal ka assignment complete kar liya? Sir abhi aane wale hain."'
+        },
+        {
+            id: 'campus-mafia',
+            title: 'Campus Mafia',
+            shortTitle: 'Campus Mafia',
+            subtitle: 'Action, Romance',
+            genre: 'Romance',
+            category: 'Top 50',
+            image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80',
+            time: '2d',
+            preview: 'College gate par sab chup ho gaye jab woh aaya...',
+            cast: ['Aarav', 'Rhea'],
+            playGuide: 'Aarav college ka sabse khatarnak ladka hai. Uski nazar ab tum par hai.',
+            opening: 'Trust: 15/100\n*Bike ki awaaz ke saath pure college campus mein sannata chha jaata hai.*\nAarav: "Is naye student ko bata do ki yahan kiske rules chalte hain."'
+        },
+        {
+            id: 'neon-tokyo',
+            title: 'Neon Tokyo',
+            shortTitle: 'Neon Tokyo',
+            subtitle: 'Cyberpunk',
+            genre: 'Mystery',
+            category: 'New',
+            image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80',
+            time: '3d',
+            preview: 'The city lights flicker...',
+            cast: ['Ryo', 'Sora'],
+            playGuide: 'Shehar ki bijli jaane wali hai. Ryo aur Sora ki madad se sahi signal pakdo.',
+            opening: 'Trust: 30/100\n*Baarish ki boondein neon sign par chamak rahi hain.*\nRyo: "Signal cut hone wala hai. Agar abhi nahi nikle toh phans jayenge."'
+        }
+    ];
+
+    const LOGIN_POSTERS = [
+        { title: 'Campus Mafia', img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80' },
+        { title: 'Midnight Academy', img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80' },
+        { title: 'She Hates Me', img: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80' },
+        { title: 'First Love', img: 'https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=500&q=80' },
+        { title: 'Neon Tokyo', img: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=500&q=80' },
+        { title: 'The Lost Kingdom', img: 'https://images.unsplash.com/photo-1533154683836-84ea7a0bc310?auto=format&fit=crop&w=500&q=80' },
+        { title: 'The Broken Girl', img: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80' },
+        { title: 'Who Is Shadow?', img: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=500&q=80' },
+        { title: 'Secret Crush', img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=500&q=80' }
+    ];
+
+    const HOME_TABS = ['For you', 'New', 'Top 50', 'Fantasy', 'Mystery', 'Romance', 'School Life'];
+    const CHAR_COLORS = {
+        kaelen: '#c084fc', lyra: '#60a5fa', aria: '#22d3ee', 'the shadow': '#f97316',
+        maya: '#34d399', vivaan: '#f87171', isha: '#f472b6', tanvi: '#fbbf24',
+        kabir: '#fb923c', ryo: '#38bdf8', sora: '#f472b6', raj: '#a5b4fc',
+        aarav: '#f87171', rhea: '#f472b6'
+    };
+
+    // Exact 13 Settings rows requested
+    const SETTINGS_ITEMS = [
+        { label: 'Profile details', icon: '<circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/>' },
+        { label: 'Referral', icon: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>' },
+        { label: 'Message history', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+        { label: 'Saved stories', icon: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>' },
+        { label: 'Language', icon: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>' },
+        { label: 'Rate us on Play Store', icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+        { label: 'Support', icon: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>' },
+        { label: 'FAQ', icon: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>' },
+        { label: 'Terms of service', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+        { label: 'Privacy policy', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>' },
+        { label: 'Share app', icon: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>' },
+        { label: 'Account setting', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>' },
+        { label: 'Log out', danger: true, icon: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>' }
+    ];
+
+    let state = {
+        activeHomeTab: 'For you',
+        currentStoryId: null,
+        chatHistories: {},
+        guideDismissed: {},
+        guideExpanded: {},
+        splashDone: false
+    };
+
+    // ============================================================
+    // 2. HELPERS
+    // ============================================================
+    function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function getStory(id) {
+        return STORIES.find(function (s) { return s.id === id; }) || STORIES[0];
+    }
+
+    let toastTimer = null;
+    window.showToast = function (msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2200);
+    };
+
+    // ============================================================
+    // 3. SPLASH -> LOGIN -> APP FLOW
+    // ============================================================
+    function finishSplash() {
+        if (state.splashDone) return;
+        state.splashDone = true;
+        document.getElementById('splash-view').classList.add('hidden');
+        const login = document.getElementById('login-view');
+        login.classList.remove('hidden');
+        login.classList.add('flex');
+    }
+
+    function initSplash() {
+        const bar = document.getElementById('splash-bar');
+        const pct = document.getElementById('splash-pct');
+        document.getElementById('skip-splash-btn').addEventListener('click', finishSplash);
+
+        const start = performance.now();
+        const dur = 5000;
+        function tick(now) {
+            if (state.splashDone) return;
+            const p = Math.min(100, Math.round(((now - start) / dur) * 100));
+            bar.style.width = p + '%';
+            pct.textContent = p + '%';
+            if (p < 100) requestAnimationFrame(tick);
+            else finishSplash();
+        }
+        requestAnimationFrame(tick);
+        setTimeout(finishSplash, 5200);
+    }
+
+    function renderLoginPosters() {
+        function buildCol(indices) {
+            const list = indices.concat(indices);
+            return list.map(function (i) {
+                const p = LOGIN_POSTERS[i % LOGIN_POSTERS.length];
+                return '<div class="relative h-48 rounded-2xl overflow-hidden border border-white/10 shrink-0 photo-wrap">' +
+                    '<img src="' + p.img + '" alt="' + esc(p.title) + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\'">' +
+                    '<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>' +
+                    '<span class="absolute bottom-2 left-2 right-2 text-[11px] font-bold text-white leading-tight drop-shadow">' + esc(p.title) + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+        document.getElementById('login-col-1').innerHTML = buildCol([0, 3, 6, 8]);
+        document.getElementById('login-col-2').innerHTML = buildCol([1, 4, 7, 2]);
+        document.getElementById('login-col-3').innerHTML = buildCol([2, 5, 0, 4]);
+    }
+
+    window.enterApp = function (method) {
+        const login = document.getElementById('login-view');
+        login.classList.add('hidden');
+        login.classList.remove('flex');
+        document.getElementById('bottom-nav-wrap').classList.remove('hidden');
+        switchTab('home');
+        showToast('Welcome back, Raj (' + method + ')');
+    };
+
+    window.logoutToLogin = function () {
+        ['home-view', 'search-view', 'chats-view', 'profile-view', 'chat-room-view', 'bottom-nav-wrap'].forEach(function (id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        });
+        const login = document.getElementById('login-view');
+        login.classList.remove('hidden');
+        login.classList.add('flex');
+        showToast('Logged out');
+    };
+
+    // ============================================================
+    // 4. NAVIGATION (Home, Search, Chats, Profile)
+    // ============================================================
+    window.switchTab = function (tab) {
+        ['home-view', 'search-view', 'chats-view', 'profile-view', 'chat-room-view'].forEach(function (id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        });
+        document.getElementById('bottom-nav-wrap').classList.remove('hidden');
+
+        const map = { home: 'home-view', search: 'search-view', chats: 'chats-view', profile: 'profile-view' };
+        const view = document.getElementById(map[tab] || 'home-view');
+        view.classList.remove('hidden');
+        view.classList.add('flex');
+
+        ['home', 'search', 'chats', 'profile'].forEach(function (n) {
+            const btn = document.getElementById('nav-' + n);
+            if (!btn) return;
+            if (n === tab) {
+                btn.className = 'flex flex-col items-center justify-center py-2 rounded-full bg-white/10 text-white transition';
+            } else {
+                btn.className = 'flex flex-col items-center justify-center py-2 rounded-full text-[#9a9aa6] transition';
             }
-          ]
-        }
-      ];
-
-      const $ = (id) => document.getElementById(id);
-
-      let state = {
-        user: null,
-        authMode: 'signin',
-        profile: { name: '', gender: 'Male', age: '', inviteCode: '', completed: false },
-        coins: 120,
-        activeView: 'home',
-        deepThink: false,
-        theme: 'dark',
-        accessibleFont: false,
-        saveHistory: true,
-        apiEndpoint: DEFAULT_ENDPOINT,
-        modelId: DEFAULT_MODEL,
-        timeoutMs: DEFAULT_TIMEOUT_MS,
-        voiceId: 'F01',
-        stories: [],
-        activeStoryId: null,
-        activeCharacterId: null,
-        threadHistories: {},
-        characterMemories: {},
-        recentCharacterKeys: [],
-        categoryFilter: 'All',
-        searchFilter: '',
-        pendingAttachment: null,
-        isGenerating: false,
-        lastFailedTurn: null
-      };
-
-      let obStep = 1;
-      let abortController = null;
-      let screenStream = null;
-      let callStream = null;
-      let callTimer = null;
-      let callSeconds = 0;
-      let callMuted = false;
-      let recognition = null;
-      let isDictating = false;
-      let draftCharacters = [];
-
-      function showToast(msg) {
-        const t = $('toast');
-        if (!t) return;
-        t.textContent = msg;
-        t.classList.remove('hidden');
-        clearTimeout(t._timer);
-        t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
-      }
-
-      function escapeHtml(s) {
-        return String(s || '')
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      }
-
-      function formatRoleplayText(raw) {
-        const safe = escapeHtml(raw || '');
-        return safe.replace(/\*([^*]+)\*/g, '<span class="ds-action-text">*$1*</span>');
-      }
-
-      function threadKey(storyId, charId) { return `${storyId}::${charId}`; }
-      function getScopeId() {
-        if (state.user?.email) return `email_${state.user.email.trim().toLowerCase()}`;
-        return 'guest_default';
-      }
-
-      function saveWorkspace() {
-        if (!state.saveHistory) return;
-        try {
-          localStorage.setItem(STORAGE_PREFIX + getScopeId(), JSON.stringify({
-            profile: state.profile,
-            coins: state.coins,
-            theme: state.theme,
-            accessibleFont: state.accessibleFont,
-            saveHistory: state.saveHistory,
-            apiEndpoint: state.apiEndpoint,
-            modelId: state.modelId,
-            timeoutMs: state.timeoutMs,
-            voiceId: state.voiceId,
-            stories: state.stories,
-            activeStoryId: state.activeStoryId,
-            activeCharacterId: state.activeCharacterId,
-            threadHistories: state.threadHistories,
-            characterMemories: state.characterMemories,
-            recentCharacterKeys: state.recentCharacterKeys
-          }));
-        } catch (e) {}
-      }
-
-      function loadWorkspace() {
-        const raw = localStorage.getItem(STORAGE_PREFIX + getScopeId());
-        if (raw) {
-          try {
-            const p = JSON.parse(raw);
-            Object.assign(state, {
-              profile: { name: '', gender: 'Male', age: '', inviteCode: '', completed: false, ...(p.profile || {}) },
-              coins: Number.isFinite(p.coins) ? p.coins : 120,
-              theme: p.theme || 'dark',
-              accessibleFont: !!p.accessibleFont,
-              saveHistory: p.saveHistory !== false,
-              apiEndpoint: p.apiEndpoint || DEFAULT_ENDPOINT,
-              modelId: p.modelId || DEFAULT_MODEL,
-              timeoutMs: Number(p.timeoutMs) || DEFAULT_TIMEOUT_MS,
-              voiceId: p.voiceId || 'F01',
-              stories: Array.isArray(p.stories) && p.stories.length ? p.stories : structuredClone(STARTER_DISCOVER_STORIES),
-              activeStoryId: p.activeStoryId || null,
-              activeCharacterId: p.activeCharacterId || null,
-              threadHistories: p.threadHistories || {},
-              characterMemories: p.characterMemories || {},
-              recentCharacterKeys: Array.isArray(p.recentCharacterKeys) ? p.recentCharacterKeys : []
-            });
-          } catch (e) {
-            state.stories = structuredClone(STARTER_DISCOVER_STORIES);
-          }
-        } else {
-          state.stories = structuredClone(STARTER_DISCOVER_STORIES);
-        }
-        const s = getActiveStory() || state.stories[0];
-        state.activeStoryId = s.id;
-        const c = s.characters.find(x => x.id === state.activeCharacterId) || s.characters[0];
-        state.activeCharacterId = c?.id || '';
-      }
-
-      function getActiveStory() { return state.stories.find(s => s.id === state.activeStoryId) || state.stories[0] || null; }
-      function getActiveCharacter() {
-        const s = getActiveStory();
-        return s?.characters?.find(c => c.id === state.activeCharacterId) || s?.characters?.[0] || null;
-      }
-      function getThreadMessages(sId, cId) {
-        const k = threadKey(sId, cId);
-        if (!Array.isArray(state.threadHistories[k])) state.threadHistories[k] = [];
-        return state.threadHistories[k];
-      }
-      function markRecentCharacter(sId, cId) {
-        const k = threadKey(sId, cId);
-        state.recentCharacterKeys = [k, ...state.recentCharacterKeys.filter(x => x !== k)].slice(0, 9);
-      }
-
-      // ==================== ONBOARDING ====================
-      function syncOnboardingUI() {
-        $('ob-step-1')?.classList.toggle('hidden', obStep !== 1);
-        $('ob-step-2')?.classList.toggle('hidden', obStep !== 2);
-        $('ob-step-3')?.classList.toggle('hidden', obStep !== 3);
-
-        $('ob-bar-1')?.classList.toggle('bg-red-500', obStep >= 1);
-        $('ob-bar-1')?.classList.toggle('bg-zinc-800', obStep < 1);
-        $('ob-bar-2')?.classList.toggle('bg-red-500', obStep >= 2);
-        $('ob-bar-2')?.classList.toggle('bg-zinc-800', obStep < 2);
-        $('ob-bar-3')?.classList.toggle('bg-red-500', obStep >= 3);
-        $('ob-bar-3')?.classList.toggle('bg-zinc-800', obStep < 3);
-
-        const name = ($('ob-name-input')?.value || '').trim();
-        if ($('ob-name-count')) $('ob-name-count').textContent = `${name.length}/10`;
-        if ($('ob-name-preview')) $('ob-name-preview').textContent = name || '...';
-        $('ob-name-hint')?.classList.toggle('hidden', obStep !== 1);
-
-        const nextBtn = $('btn-ob-next');
-        if (nextBtn) {
-          nextBtn.textContent = obStep === 3 ? 'Finish' : 'Next';
-          const canProceed = obStep !== 1 || name.length > 0;
-          nextBtn.disabled = !canProceed;
-          nextBtn.classList.toggle('opacity-50', !canProceed);
-          nextBtn.classList.toggle('bg-zinc-700', !canProceed);
-          nextBtn.classList.toggle('bg-red-600', canProceed);
-        }
-      }
-
-      function openOnboarding(step = 1) {
-        obStep = step;
-        $('login-screen')?.classList.add('hidden');
-        $('app-screen')?.classList.add('hidden');
-        $('onboarding-screen')?.classList.remove('hidden');
-        if ($('ob-name-input')) $('ob-name-input').value = state.profile.name || state.user?.name?.slice(0, 10) || '';
-        document.querySelectorAll('.ob-gender-btn').forEach(btn => {
-          const sel = btn.getAttribute('data-gender') === (state.profile.gender || 'Male');
-          btn.classList.toggle('is-selected', sel);
-          btn.querySelector('span:first-child').outerHTML = sel
-            ? '<span class="w-6 h-6 rounded-full bg-red-500 text-white text-xs font-black flex items-center justify-center">✓</span>'
-            : '<span class="w-6 h-6 rounded-full border border-zinc-600"></span>';
-        });
-        syncOnboardingUI();
-      }
-
-      function finishOnboarding() {
-        state.profile.name = ($('ob-name-input')?.value || state.user?.name || 'Storyteller').trim().slice(0, 10);
-        state.profile.completed = true;
-        if (state.user) state.user.name = state.profile.name;
-        saveWorkspace();
-        $('onboarding-screen')?.classList.add('hidden');
-        $('app-screen')?.classList.remove('hidden');
-        if ($('user-display-name')) $('user-display-name').textContent = state.profile.name;
-        if ($('user-avatar')) $('user-avatar').textContent = state.profile.name.slice(0, 2).toUpperCase();
-        navigateTo('home');
-      }
-
-      // ==================== NAVIGATION & RENDERERS ====================
-      function navigateTo(view) {
-        state.activeView = view;
-        ['home', 'discover', 'create', 'chat', 'library', 'settings'].forEach(v => {
-          $('view-' + v)?.classList.toggle('hidden', v !== view);
-        });
-        const titles = {
-          home: 'DREAMSTORIES AI', discover: 'Discover Worlds', create: 'Create Story & Cast',
-          chat: 'Roleplay Chat', library: 'Story Library', settings: 'Settings & Diagnostics'
-        };
-        if ($('top-view-title')) $('top-view-title').textContent = titles[view] || 'DREAMSTORIES AI';
-        if ($('header-coin-count')) $('header-coin-count').textContent = String(state.coins);
-
-        document.querySelectorAll('.ds-nav-item, .ds-bnav').forEach(el => {
-          const active = el.getAttribute('data-nav') === view;
-          el.classList.toggle('bg-amber-500/15', active);
-          el.classList.toggle('text-amber-300', active);
         });
 
-        $('sidebar')?.classList.add('-translate-x-full');
-        $('sidebar-backdrop')?.classList.add('hidden');
+        if (tab === 'chats') renderChatsList();
+    };
 
-        if (view === 'home') renderHome();
-        if (view === 'discover') renderDiscover();
-        if (view === 'create') renderDraftCharacters();
-        if (view === 'chat') { syncChatSelectors(); renderMessages(); }
-        if (view === 'library') renderLibrary();
-        if (view === 'settings') syncSettingsForm();
-        updateContextBadge();
-      }
+    // ============================================================
+    // 5. HOME, SEARCH, CHATS & PROFILE RENDERERS
+    // ============================================================
+    function renderHomeTabs() {
+        document.getElementById('home-tabs').innerHTML = HOME_TABS.map(function (t) {
+            const active = state.activeHomeTab === t;
+            return '<button type="button" onclick="setHomeTab(\'' + t + '\')" class="relative pb-2.5 text-[14px] font-semibold whitespace-nowrap transition ' + (active ? 'text-white' : 'text-[#8e8e98]') + '">' +
+                t + (active ? '<span class="absolute bottom-0 left-0 right-0 h-[3px] rounded-full bg-[#8b5cf6]"></span>' : '') +
+                '</button>';
+        }).join('');
+    }
 
-      function updateContextBadge() {
-        const s = getActiveStory(), c = getActiveCharacter();
-        const b = $('active-context-badge');
-        if (!b) return;
-        if (s && c) { b.textContent = `${s.title} • ${c.name}`; b.classList.remove('hidden'); }
-        else b.classList.add('hidden');
-      }
+    window.setHomeTab = function (tab) {
+        state.activeHomeTab = tab;
+        renderHomeTabs();
+        renderNewReleases();
+    };
 
-      function renderHome() {
-        if ($('home-profile-summary') && state.profile.name) {
-          $('home-profile-summary').textContent = `Welcome, ${state.profile.name} (${state.profile.gender || 'Member'}${state.profile.age ? ` • ${state.profile.age}` : ''}) — jump back into your story worlds.`;
+    function renderContinueRow() {
+        const ids = ['eldoria', 'shadow', 'midnight-academy', 'she-hates-me', 'broken-girl'];
+        document.getElementById('continue-chat-row').innerHTML = ids.map(function (id) {
+            const s = getStory(id);
+            return '<button type="button" onclick="openStory(\'' + s.id + '\')" class="relative w-[114px] h-[126px] rounded-2xl overflow-hidden border border-white/10 shrink-0 photo-wrap active:scale-95 transition">' +
+                '<img src="' + s.image + '" alt="' + esc(s.shortTitle) + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\'">' +
+                '<div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>' +
+                '<span class="absolute bottom-2 left-2.5 right-2 text-left text-[12px] font-bold text-white truncate">' + esc(s.shortTitle) + '</span>' +
+                '</button>';
+        }).join('');
+    }
+
+    function renderNewReleases() {
+        const list = STORIES.filter(function (s) {
+            if (state.activeHomeTab === 'For you' || state.activeHomeTab === 'Top 50' || state.activeHomeTab === 'New') return true;
+            return s.category === state.activeHomeTab;
+        });
+        document.getElementById('new-release-grid').innerHTML = list.map(function (s) {
+            return '<button type="button" onclick="openStory(\'' + s.id + '\')" class="text-left group active:scale-[0.98] transition">' +
+                '<div class="relative h-[185px] rounded-2xl overflow-hidden border border-white/10 photo-wrap">' +
+                '<img src="' + s.image + '" alt="' + esc(s.title) + '" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.style.display=\'none\'">' +
+                '<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>' +
+                '<span class="absolute bottom-2 left-2.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white/95 border border-white/15">' + esc(s.genre) + '</span>' +
+                '</div>' +
+                '<h4 class="text-[13.5px] font-bold text-white mt-2 truncate">' + esc(s.title) + '</h4>' +
+                '<p class="text-[11.5px] text-[#8e8e98] truncate">' + esc(s.subtitle) + '</p>' +
+                '</button>';
+        }).join('');
+    }
+
+    window.handleSearch = function (q) {
+        const query = (q || '').trim().toLowerCase();
+        const filtered = STORIES.filter(function (s) {
+            return !query || s.title.toLowerCase().indexOf(query) !== -1 || s.genre.toLowerCase().indexOf(query) !== -1 || s.cast.join(' ').toLowerCase().indexOf(query) !== -1;
+        });
+        const grid = document.getElementById('search-grid');
+        const empty = document.getElementById('search-empty');
+        if (!filtered.length) {
+            grid.innerHTML = '';
+            empty.classList.remove('hidden');
+            return;
         }
-        const cats = ['All', 'Romance', 'Cyberpunk', 'Dark Fantasy', 'Mystery & Noir', 'Drama', 'Sci-Fi'];
-        const pills = $('home-category-pills');
-        if (pills) {
-          pills.innerHTML = cats.map(cat => `<button type="button" data-cat="${escapeHtml(cat)}" class="ds-cat-pill px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${state.categoryFilter === cat ? 'ds-btn-primary border-transparent' : 'bg-[#0e1320] text-slate-300 border-slate-800'}">${escapeHtml(cat)}</button>`).join('');
-          pills.querySelectorAll('.ds-cat-pill').forEach(btn => btn.addEventListener('click', () => { state.categoryFilter = btn.getAttribute('data-cat'); renderHome(); }));
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(function (s) {
+            return '<button type="button" onclick="openStory(\'' + s.id + '\')" class="text-left active:scale-[0.98] transition">' +
+                '<div class="relative h-[190px] rounded-2xl overflow-hidden border border-white/10 photo-wrap">' +
+                '<img src="' + s.image + '" alt="' + esc(s.title) + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\'">' +
+                '<div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>' +
+                '</div>' +
+                '<h4 class="text-[14px] font-bold text-white mt-2 truncate">' + esc(s.title) + '</h4>' +
+                '<p class="text-[12px] text-[#8e8e98] truncate">' + esc(s.subtitle) + '</p>' +
+                '</button>';
+        }).join('');
+    };
+
+    function renderChatsList() {
+        document.getElementById('chats-list').innerHTML = STORIES.map(function (s) {
+            const hist = state.chatHistories[s.id];
+            const last = hist ? hist[hist.length - 1].text.replace(/\n/g, ' ').replace(/\*/g, '').slice(0, 44) : s.preview;
+            return '<button type="button" onclick="openStory(\'' + s.id + '\')" class="w-full py-3.5 flex items-center gap-3.5 text-left active:bg-white/[0.03] transition">' +
+                '<div class="w-12 h-12 rounded-full overflow-hidden border border-white/10 shrink-0 photo-wrap">' +
+                '<img src="' + s.image + '" alt="' + esc(s.title) + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\'">' +
+                '</div>' +
+                '<div class="flex-1 min-w-0">' +
+                '<h4 class="text-[15px] font-bold text-white truncate">' + esc(s.title) + '</h4>' +
+                '<p class="text-[13px] text-[#8e8e98] truncate mt-0.5">' + esc(last) + '</p>' +
+                '</div>' +
+                '<span class="text-[11.5px] text-[#7c7c88] shrink-0 self-start mt-1">' + s.time + '</span>' +
+                '</button>';
+        }).join('');
+    }
+
+    function renderSettings() {
+        document.getElementById('settings-list').innerHTML = SETTINGS_ITEMS.map(function (item) {
+            const colorClass = item.danger ? 'text-orange-500' : 'text-white/95';
+            const iconColor = item.danger ? 'text-orange-500' : 'text-white/75';
+            const action = item.danger ? 'logoutToLogin()' : 'showToast(\'' + item.label + '\')';
+            return '<button type="button" onclick="' + action + '" class="w-full py-3.5 flex items-center justify-between active:bg-white/[0.03] transition">' +
+                '<div class="flex items-center gap-3.5">' +
+                '<svg class="w-[18px] h-[18px] ' + iconColor + ' shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + item.icon + '</svg>' +
+                '<span class="text-[14.5px] font-medium ' + colorClass + '">' + esc(item.label) + '</span>' +
+                '</div>' +
+                (item.danger ? '' : '<svg class="w-4 h-4 text-[#6b6b76]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>') +
+                '</button>';
+        }).join('');
+    }
+
+    // ============================================================
+    // 6. ACTIVE ROLEPLAY CHAT & AUTO-HIDE PLAY GUIDE
+    // ============================================================
+    window.openStory = function (id) {
+        const story = getStory(id);
+        state.currentStoryId = story.id;
+        if (!state.chatHistories[story.id]) {
+            state.chatHistories[story.id] = [{ role: 'model', text: story.opening }];
         }
 
-        const q = (state.searchFilter || '').trim().toLowerCase();
-        const filtered = state.stories.filter(s => (state.categoryFilter === 'All' || s.category === state.categoryFilter) &&
-          (!q || s.title.toLowerCase().includes(q) || s.world.toLowerCase().includes(q) || (s.characters || []).some(c => c.name.toLowerCase().includes(q))));
+        const roomImg = document.getElementById('room-avatar-img');
+        roomImg.style.display = 'block';
+        roomImg.src = story.image;
+        document.getElementById('room-title').textContent = story.title;
+        document.getElementById('room-subtitle').textContent = story.subtitle;
 
-        const recentEl = $('home-recent-characters');
-        if (recentEl) {
-          const items = state.recentCharacterKeys.map(k => {
-            const [sId, cId] = k.split('::');
-            const story = state.stories.find(s => s.id === sId);
-            const char = story?.characters?.find(c => c.id === cId);
-            return story && char ? { story, char } : null;
-          }).filter(Boolean);
-          recentEl.innerHTML = items.length ? items.map(({ story, char }) => `
-            <button type="button" data-open-story="${story.id}" data-open-char="${char.id}" class="ds-open-thread ds-card rounded-2xl p-3 flex items-center gap-3 text-left">
-              <img src="${escapeHtml(char.avatar || story.coverImage)}" alt="" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-slate-900" />
-              <div class="min-w-0">
-                <p class="text-sm font-bold text-white truncate">${escapeHtml(char.name)}</p>
-                <p class="text-[11px] text-amber-300 truncate">${escapeHtml(story.title)}</p>
-                <p class="text-[10px] text-slate-400">${escapeHtml(char.mood || 'Ready')}</p>
-              </div>
-            </button>
-          `).join('') : `<div class="ds-card rounded-2xl p-4 text-xs text-slate-400 col-span-full">No recent chats yet. Pick any character below.</div>`;
+        ['home-view', 'search-view', 'chats-view', 'profile-view', 'bottom-nav-wrap'].forEach(function (elId) {
+            const el = document.getElementById(elId);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        });
+        const room = document.getElementById('chat-room-view');
+        room.classList.remove('hidden');
+        room.classList.add('flex');
+
+        renderRoomMessages();
+        renderPlayGuide();
+    };
+
+    window.closeChatRoom = function () {
+        state.currentStoryId = null;
+        switchTab('home');
+    };
+
+    window.resetCurrentChat = function () {
+        if (!state.currentStoryId) return;
+        const story = getStory(state.currentStoryId);
+        state.chatHistories[story.id] = [{ role: 'model', text: story.opening }];
+        state.guideDismissed[story.id] = false;
+        renderRoomMessages();
+        renderPlayGuide();
+        showToast('Chat restarted');
+    };
+
+    function renderPlayGuide() {
+        const slot = document.getElementById('play-guide-slot');
+        const story = getStory(state.currentStoryId);
+        const history = state.chatHistories[story.id] || [];
+        const hasUserMsg = history.some(function (m) { return m.role === 'user'; });
+
+        // CRITICAL: Hide permanently once user sends any message
+        if (!story.playGuide || state.guideDismissed[story.id] || hasUserMsg) {
+            slot.classList.add('hidden');
+            slot.innerHTML = '';
+            return;
         }
 
-        const featEl = $('home-featured-characters');
-        if (featEl) {
-          const cast = filtered.flatMap(s => (s.characters || []).map(c => ({ story: s, char: c }))).slice(0, 8);
-          featEl.innerHTML = cast.map(({ story, char }) => `
-            <button type="button" data-open-story="${story.id}" data-open-char="${char.id}" class="ds-open-thread ds-card rounded-2xl overflow-hidden text-left">
-              <div class="h-32 bg-slate-900 overflow-hidden">
-                <img src="${escapeHtml(char.avatar || story.coverImage)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-              </div>
-              <div class="p-3">
-                <p class="text-sm font-extrabold text-white truncate">${escapeHtml(char.name)}</p>
-                <p class="text-[11px] text-slate-400 line-clamp-2 mt-1">${escapeHtml(char.personality || '')}</p>
-              </div>
-            </button>
-          `).join('');
+        const open = Boolean(state.guideExpanded[story.id]);
+        slot.classList.remove('hidden');
+        slot.innerHTML = '<div id="play-guide-card" class="play-guide-card rounded-2xl p-3.5">' +
+            '<div class="flex items-center gap-1.5 text-[#f59e0b] text-[12.5px] font-bold mb-1">' +
+            '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>' +
+            '<span>Play Guide</span>' +
+            '</div>' +
+            '<p class="text-[12.5px] text-white/90 leading-relaxed ' + (open ? '' : 'line-clamp-2') + '">' + esc(story.playGuide) + '</p>' +
+            '<button type="button" onclick="togglePlayGuide()" class="mt-1.5 text-[11px] font-semibold text-[#fbbf24]">' +
+            (open ? 'Show Less ▲' : 'Show More ⌄') +
+            '</button></div>';
+    }
+
+    window.togglePlayGuide = function () {
+        if (!state.currentStoryId) return;
+        state.guideExpanded[state.currentStoryId] = !state.guideExpanded[state.currentStoryId];
+        renderPlayGuide();
+    };
+
+    function formatAiBubble(raw) {
+        const lines = String(raw).split('\n');
+        const stats = [];
+        const body = [];
+        for (let i = 0; i < lines.length; i++) {
+            const t = lines[i].trim();
+            if (/^\[?SCORE\]?\s*/i.test(t) || /^(trust|love|hate)\s*:\s*\d+/i.test(t)) {
+                stats.push(t.replace(/^\[?SCORE\]?\s*/i, ''));
+                continue;
+            }
+            body.push(t);
         }
 
-        const trendEl = $('home-trending-stories');
-        if (trendEl) {
-          trendEl.innerHTML = filtered.map(story => `
-            <div class="ds-card rounded-3xl overflow-hidden flex flex-col">
-              <div class="h-36 bg-slate-900 relative overflow-hidden">
-                <img src="${escapeHtml(story.coverImage || '')}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/70 border border-amber-400/40 text-[10px] font-bold text-amber-300">${escapeHtml(story.category || 'Story')}</span>
-              </div>
-              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                <div>
-                  <h4 class="text-base font-extrabold text-white">${escapeHtml(story.title)}</h4>
-                  <p class="text-xs text-slate-300 line-clamp-2 mt-1">${escapeHtml(story.plot || story.world || '')}</p>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] text-amber-300 font-semibold">${(story.characters || []).length} characters</span>
-                  <button type="button" data-open-story="${story.id}" data-open-char="${story.characters?.[0]?.id || ''}" class="ds-open-thread px-3.5 py-1.5 rounded-xl ds-btn-primary text-xs">Enter World</button>
-                </div>
-              </div>
-            </div>
-          `).join('');
+        let html = '';
+        if (stats.length) {
+            html += '<div class="mb-2.5 pb-2 border-b border-white/[0.08] flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-semibold text-white/95">' +
+                stats.map(function (st) {
+                    const icon = /love/i.test(st) ? '❤️ ' : (/hate/i.test(st) ? '💔 ' : '🛡️ ');
+                    return '<span>' + icon + esc(st) + '</span>';
+                }).join('') +
+                '</div>';
         }
-        bindThreadOpenButtons();
-        renderSidebarThreads();
-      }
 
-      function renderDiscover() {
-        const q = ($('discover-search-input')?.value || '').trim().toLowerCase();
-        const pool = [...STARTER_DISCOVER_STORIES, ...state.stories].filter(s => !q || s.title.toLowerCase().includes(q) || s.category.toLowerCase().includes(q));
-        $('discover-grid').innerHTML = pool.map(story => `
-          <div class="ds-card rounded-3xl overflow-hidden flex flex-col">
-            <img src="${escapeHtml(story.coverImage || '')}" alt="" onerror="this.style.display='none'" class="h-36 w-full object-cover bg-slate-900" />
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div>
-                <span class="text-[10px] font-extrabold uppercase text-amber-300">${escapeHtml(story.category)}</span>
-                <h4 class="text-base font-extrabold text-white">${escapeHtml(story.title)}</h4>
-                <p class="text-xs text-slate-400 line-clamp-2 mt-1">${escapeHtml(story.world)}</p>
-              </div>
-              <button type="button" data-clone-id="${story.id}" class="ds-clone-story w-full py-2 rounded-xl bg-[#141c2f] border border-amber-400/35 text-xs font-bold text-amber-200">Clone &amp; Start Roleplay</button>
-            </div>
-          </div>
-        `).join('');
-        document.querySelectorAll('.ds-clone-story').forEach(btn => btn.addEventListener('click', () => {
-          const src = [...STARTER_DISCOVER_STORIES, ...state.stories].find(s => s.id === btn.getAttribute('data-clone-id'));
-          if (!src) return;
-          const copy = structuredClone(src);
-          copy.id = 'story_' + Date.now();
-          copy.characters = (copy.characters || []).map((c, i) => ({ ...c, id: `char_${Date.now()}_${i}` }));
-          state.stories.unshift(copy);
-          state.activeStoryId = copy.id;
-          state.activeCharacterId = copy.characters[0]?.id || '';
-          markRecentCharacter(copy.id, state.activeCharacterId);
-          saveWorkspace();
-          navigateTo('chat');
-        }));
-      }
+        html += body.map(function (line) {
+            if (!line) return '<div class="h-1"></div>';
+            const safe = esc(line);
+            if (safe.charAt(0) === '*' && safe.charAt(safe.length - 1) === '*') {
+                return '<p class="italic text-[#a1a1aa] text-[13px] leading-relaxed my-1">' + safe.slice(1, -1) + '</p>';
+            }
+            const m = safe.match(/^([A-Za-z][A-Za-z\s]{1,20}):\s*(.*)$/);
+            if (m) {
+                const name = m[1].trim();
+                const col = CHAR_COLORS[name.toLowerCase()] || '#c084fc';
+                return '<p class="text-[14px] leading-relaxed my-1"><strong style="color:' + col + '">' + name + ':</strong> ' + m[2] + '</p>';
+            }
+            return '<p class="text-[14px] leading-relaxed my-1">' + safe + '</p>';
+        }).join('');
+        return html;
+    }
 
-      function renderDraftCharacters() {
-        const list = $('story-characters-draft-list');
-        if (!list) return;
-        if (!draftCharacters.length) {
-          draftCharacters = [{ id: 'char_' + Date.now(), name: '', age: '25', personality: '', background: '', speakingStyle: '', emotionalBehavior: '', relationship: 'Ally', mood: 'Curious', avatar: '' }];
-        }
-        list.innerHTML = draftCharacters.map((c, idx) => `
-          <div class="p-4 rounded-2xl bg-[#090d16] border border-slate-800 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-amber-300">Character #${idx + 1}</span>
-              ${draftCharacters.length > 1 ? `<button type="button" data-rm-char="${idx}" class="ds-rm-char text-xs font-bold text-rose-400">Remove</button>` : ''}
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input data-cfield="name" data-cidx="${idx}" value="${escapeHtml(c.name)}" placeholder="Name *" class="ds-cinput px-3 py-2 rounded-xl bg-[#0e1320] border border-slate-700 text-xs text-white" />
-              <input data-cfield="age" data-cidx="${idx}" value="${escapeHtml(c.age)}" placeholder="Age" class="ds-cinput px-3 py-2 rounded-xl bg-[#0e1320] border border-slate-700 text-xs text-white" />
-              <input data-cfield="relationship" data-cidx="${idx}" value="${escapeHtml(c.relationship)}" placeholder="Relationship" class="ds-cinput px-3 py-2 rounded-xl bg-[#0e1320] border border-slate-700 text-xs text-white" />
-            </div>
-            <input data-cfield="personality" data-cidx="${idx}" value="${escapeHtml(c.personality)}" placeholder="Personality & traits" class="ds-cinput w-full px-3 py-2 rounded-xl bg-[#0e1320] border border-slate-700 text-xs text-white" />
-            <input data-cfield="avatar" data-cidx="${idx}" value="${escapeHtml(c.avatar)}" placeholder="Avatar URL (optional)" class="ds-cinput w-full px-3 py-2 rounded-xl bg-[#0e1320] border border-slate-700 text-xs text-white" />
-          </div>
-        `).join('');
-        list.querySelectorAll('.ds-cinput').forEach(inp => inp.addEventListener('input', () => {
-          const idx = Number(inp.getAttribute('data-cidx'));
-          if (draftCharacters[idx]) draftCharacters[idx][inp.getAttribute('data-cfield')] = inp.value;
-        }));
-        list.querySelectorAll('.ds-rm-char').forEach(btn => btn.addEventListener('click', () => {
-          draftCharacters.splice(Number(btn.getAttribute('data-rm-char')), 1);
-          renderDraftCharacters();
-        }));
-      }
+    function renderRoomMessages() {
+        const story = getStory(state.currentStoryId);
+        const list = state.chatHistories[story.id] || [];
+        const box = document.getElementById('room-messages');
 
-      function renderLibrary() {
-        $('library-stories-list').innerHTML = state.stories.map(story => `
-          <div class="ds-card rounded-3xl p-4 space-y-3">
-            <div class="flex gap-3">
-              <img src="${escapeHtml(story.coverImage || '')}" alt="" onerror="this.style.display='none'" class="w-20 h-20 rounded-2xl object-cover shrink-0 bg-slate-900" />
-              <div class="min-w-0 flex-1">
-                <span class="text-[10px] font-bold text-amber-300 uppercase">${escapeHtml(story.category)}</span>
-                <h4 class="text-base font-extrabold text-white truncate">${escapeHtml(story.title)}</h4>
-                <p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(story.plot || story.world)}</p>
-              </div>
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-800/80">
-              <button type="button" data-open-story="${story.id}" data-open-char="${story.characters?.[0]?.id || ''}" class="ds-open-thread px-3 py-1.5 rounded-xl ds-btn-gold text-xs">Chat</button>
-              <button type="button" data-edit-story="${story.id}" class="ds-edit-story px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-white">Edit</button>
-              <button type="button" data-del-story="${story.id}" class="ds-del-story px-3 py-1.5 rounded-xl bg-rose-600/25 text-xs font-bold text-rose-300">Delete</button>
-            </div>
-          </div>
-        `).join('');
-        bindThreadOpenButtons();
-        document.querySelectorAll('.ds-edit-story').forEach(btn => btn.addEventListener('click', () => {
-          const s = state.stories.find(x => x.id === btn.getAttribute('data-edit-story'));
-          if (!s) return;
-          $('story-edit-id').value = s.id;
-          $('story-title').value = s.title || '';
-          $('story-category').value = s.category || 'Romance';
-          $('story-cover-url').value = s.coverImage || '';
-          $('story-world').value = s.world || '';
-          $('story-plot').value = s.plot || '';
-          draftCharacters = structuredClone(s.characters || []);
-          navigateTo('create');
-        }));
-        document.querySelectorAll('.ds-del-story').forEach(btn => btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-del-story');
-          if (state.stories.length <= 1) return showToast('Keep at least one story.');
-          state.stories = state.stories.filter(s => s.id !== id);
-          state.activeStoryId = state.stories[0].id;
-          state.activeCharacterId = state.stories[0].characters?.[0]?.id || '';
-          saveWorkspace(); renderLibrary(); renderSidebarThreads();
-        }));
-      }
-
-      function renderSidebarThreads() {
-        if ($('sidebar-stats-pill')) $('sidebar-stats-pill').textContent = `${state.stories.length} Stories`;
-        $('sidebar-threads-list').innerHTML = state.stories.map(s => `
-          <button type="button" data-open-story="${s.id}" data-open-char="${s.characters?.[0]?.id || ''}" class="ds-open-thread w-full px-3 py-2 rounded-xl text-left text-xs font-semibold ${s.id === state.activeStoryId ? 'bg-[#1c1f2b] text-amber-300 border border-amber-400/30' : 'text-slate-300 hover:bg-slate-900'} truncate">${escapeHtml(s.title)}</button>
-        `).join('');
-        bindThreadOpenButtons();
-      }
-
-      function bindThreadOpenButtons() {
-        document.querySelectorAll('.ds-open-thread').forEach(btn => btn.addEventListener('click', () => {
-          const s = state.stories.find(x => x.id === btn.getAttribute('data-open-story'));
-          if (!s) return;
-          state.activeStoryId = s.id;
-          state.activeCharacterId = btn.getAttribute('data-open-char') || s.characters?.[0]?.id || '';
-          markRecentCharacter(s.id, state.activeCharacterId);
-          saveWorkspace();
-          navigateTo('chat');
-        }));
-      }
-
-      function syncChatSelectors() {
-        const s = getActiveStory(), c = getActiveCharacter();
-        if ($('chat-story-select') && s) {
-          $('chat-story-select').innerHTML = state.stories.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${escapeHtml(x.title)}</option>`).join('');
-        }
-        if ($('chat-character-tabs') && s) {
-          $('chat-character-tabs').innerHTML = (s.characters || []).map(ch => `<button type="button" data-char-id="${ch.id}" class="ds-char-tab px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap border ${c && ch.id === c.id ? 'ds-btn-primary border-transparent' : 'bg-slate-900 text-slate-300 border-slate-700'}">${escapeHtml(ch.name)}</button>`).join('');
-          document.querySelectorAll('.ds-char-tab').forEach(btn => btn.addEventListener('click', () => {
-            state.activeCharacterId = btn.getAttribute('data-char-id');
-            markRecentCharacter(s.id, state.activeCharacterId);
-            saveWorkspace(); syncChatSelectors(); renderMessages();
-          }));
-        }
-        if ($('chat-emotion-pill') && c) $('chat-emotion-pill').textContent = `Mood: ${c.mood || 'Curious'} • ${c.relationship || 'Ally'}`;
-        updateContextBadge();
-      }
-
-      function renderMessages() {
-        const box = $('chat-messages'), s = getActiveStory(), c = getActiveCharacter();
-        if (!box || !s || !c) return;
-        const msgs = getThreadMessages(s.id, c.id);
-        if (!msgs.length) {
-          box.innerHTML = `<div class="max-w-2xl mx-auto ds-card rounded-3xl p-5 text-center space-y-2"><p class="text-xs font-extrabold uppercase text-amber-300">${escapeHtml(s.title)}</p><h3 class="text-xl font-black text-white">${escapeHtml(c.name)}</h3><p class="text-xs text-slate-300">${escapeHtml(c.personality || '')}</p></div>`;
-          return;
-        }
-        box.innerHTML = msgs.map((m, idx) => m.role === 'user'
-          ? `<div class="flex justify-end animate-fade-up"><div class="max-w-[82%] ds-bubble-user px-4 py-2.5 text-sm text-white whitespace-pre-wrap">${formatRoleplayText(m.text)}</div></div>`
-          : `<div class="flex items-start gap-2.5 animate-fade-up">
-              <img src="${escapeHtml(c.avatar || s.coverImage || '')}" alt="" onerror="this.style.display='none'" class="w-9 h-9 rounded-full object-cover shrink-0 border border-amber-400/40 bg-slate-900" />
-              <div class="flex-1 min-w-0 ds-bubble-ai px-4 py-3 space-y-2">
-                <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-amber-300">${escapeHtml(c.name)}</span><span class="text-[10px] text-zinc-400">${escapeHtml(m.mood || c.mood || '')}</span></div>
-                <div class="ds-msg-body text-sm text-slate-100 whitespace-pre-wrap">${formatRoleplayText(m.text)}</div>
-                <div class="flex items-center gap-2 pt-1">
-                  <button type="button" data-copy-idx="${idx}" class="ds-copy-msg px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-semibold text-zinc-200">Copy</button>
-                  <button type="button" data-retry-idx="${idx}" class="ds-retry-msg px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-semibold text-amber-300">Regenerate</button>
-                </div>
-              </div>
-            </div>`
-        ).join('');
-        document.querySelectorAll('.ds-copy-msg').forEach(b => b.addEventListener('click', () => { navigator.clipboard?.writeText(msgs[Number(b.getAttribute('data-copy-idx'))]?.text || '').catch(() => {}); showToast('Copied'); }));
-        document.querySelectorAll('.ds-retry-msg').forEach(b => b.addEventListener('click', () => {
-          const idx = Number(b.getAttribute('data-retry-idx'));
-          const prev = [...msgs.slice(0, idx)].reverse().find(x => x.role === 'user');
-          if (!prev || state.isGenerating) return;
-          msgs.splice(idx, 1); saveWorkspace(); renderMessages();
-          sendStoryTurn(prev.text, null, true);
-        }));
+        box.innerHTML = list.map(function (m) {
+            if (m.role === 'user') {
+                return '<div class="flex justify-end"><div class="max-w-[82%] px-4 py-2.5 text-[14px] leading-relaxed bubble-user">' + esc(m.text) + '</div></div>';
+            }
+            return '<div class="flex justify-start"><div class="max-w-[90%] px-4 py-3 bubble-ai">' + formatAiBubble(m.text) + '</div></div>';
+        }).join('');
         box.scrollTop = box.scrollHeight;
-      }
+    }
 
-      // ==================== AI ENGINE (400-PROOF PAYLOAD + ROBUST PARSER) ====================
-      function buildCharacterSystemPrompt(story, char) {
-        const mems = (state.characterMemories[threadKey(story.id, char.id)] || []).slice(-12);
-        const userCtx = state.profile.name ? `User Name: ${state.profile.name} (${state.profile.gender || 'Member'}${state.profile.age ? `, Age ${state.profile.age}` : ''}).` : '';
-        return [
-          `You are ${char.name} inside DREAMSTORIES AI story "${story.title}" (${story.category || 'Fiction'}).`,
-          userCtx,
-          `Relationship: ${char.relationship || 'Ally'}. Mood: ${char.mood || 'Curious'}.`,
-          `Personality: ${char.personality || 'Grounded and expressive.'}`,
-          `World: ${story.world || ''}. Plot: ${story.plot || ''}.`,
-          mems.length ? `Memory:\n- ${mems.join('\n- ')}` : '',
-          `Use *italic action beats* for narration and natural dialogue.`
-        ].filter(Boolean).join('\n');
-      }
+    async function fetchGeminiReply(story, history) {
+        const apiKey = ''; // Automatically injected by Canvas
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=' + apiKey;
+        const sysPrompt = 'You are an immersive multi-character Hinglish roleplay AI for "' + story.title + '" (' + story.genre + '). Characters: ' + story.cast.join(', ') + '.\n' +
+            'Rules:\n' +
+            '1. Start with one score line: "Trust: X/100" or "Love: Y/100" and "Hate: Z/100" based on user reply.\n' +
+            '2. Write short *italicized stage directions* in natural Hinglish.\n' +
+            '3. Write dialogue lines for the characters like: ' + story.cast.join(': "..." ') + ': "..."\n' +
+            '4. Sound completely natural, emotional, and realistic in Roman Hindi (Hinglish). Keep replies concise (4-6 lines max).';
 
-      function extractReplyFromBody(rawText) {
-        const trimmed = String(rawText || '').trim();
-        if (!trimmed) return '';
-        try {
-          const p = JSON.parse(trimmed);
-          const v = p.reply ?? p.response ?? p.message?.content ?? p.choices?.[0]?.message?.content ?? p.choices?.[0]?.delta?.content ?? p.output_text ?? '';
-          if (typeof v === 'string' && v.trim()) return v.trim();
-          if (Array.isArray(v)) return v.map(x => (typeof x === 'string' ? x : x?.text || '')).join('').trim();
-          if (p.error) return `__ERR__:${typeof p.error === 'string' ? p.error : JSON.stringify(p.error)}`;
-        } catch (e) {}
-        return trimmed;
-      }
+        const payload = {
+            contents: history.map(function (m) {
+                return { role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] };
+            }),
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            generationConfig: { temperature: 0.9, maxOutputTokens: 280 }
+        };
 
-      async function requestAI({ messages, signal, timeoutMs = state.timeoutMs || DEFAULT_TIMEOUT_MS, meta = {} }) {
-        const endpoint = (state.apiEndpoint || DEFAULT_ENDPOINT).trim();
-        const model = (state.modelId || DEFAULT_MODEL).trim();
-        const controller = new AbortController();
-        const timer = setTimeout(() => { try { controller.abort(new Error('TIMEOUT')); } catch (e) {} }, timeoutMs);
-        if (signal) signal.addEventListener('abort', () => controller.abort(), { once: true });
-
-        const lastUserMsg = [...messages].reverse().find(m => m.role === 'user')?.content || 'Continue the scene.';
-        const systemMsg = messages.find(m => m.role === 'system')?.content || '';
-
-        try {
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify({
-              model,
-              messages,
-              message: lastUserMsg,
-              prompt: lastUserMsg,
-              systemPrompt: systemMsg,
-              history: messages.filter(m => m.role !== 'system'),
-              characterName: meta.characterName || '',
-              storyTitle: meta.storyTitle || '',
-              userName: state.profile.name || 'Friend',
-              temperature: state.deepThink ? 0.65 : 0.82,
-              max_tokens: state.deepThink ? 2000 : 1100,
-              stream: false
-            })
-          });
-
-          const rawText = await res.text();
-          const parsedReply = extractReplyFromBody(rawText);
-
-          if (!res.ok) {
-            const cleanMsg = parsedReply.startsWith('__ERR__:') ? parsedReply.slice(8) : rawText.slice(0, 220);
-            throw new Error(`Request failed (${res.status}) on ${endpoint}: ${cleanMsg}`);
-          }
-          if (parsedReply.startsWith('__ERR__:')) {
-            throw new Error(parsedReply.slice(8));
-          }
-          if (!parsedReply) {
-            throw new Error(`Empty response payload from ${endpoint}.`);
-          }
-          return parsedReply.slice(0, MAX_CHARS);
-        } catch (err) {
-          if (err?.name === 'AbortError') throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s (${endpoint}).`);
-          if (err instanceof TypeError) throw new Error(`Network/CORS failure reaching ${endpoint}.`);
-          throw err;
-        } finally {
-          clearTimeout(timer);
+        const delays = [1000, 2000, 4000];
+        for (let i = 0; i <= delays.length; i++) {
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                if (text) return text.trim();
+                throw new Error('Empty');
+            } catch (err) {
+                if (i < delays.length) {
+                    await new Promise(function (r) { setTimeout(r, delays[i]); });
+                    continue;
+                }
+                const c1 = story.cast[0] || 'Kaelen';
+                const c2 = story.cast[1];
+                return 'Trust: 28/100 (+2)\n*' + c1 + ' ek pal ke liye rukta hai aur tumhari aankhon mein dekhta hai.*\n' +
+                    c1 + ': "Tumhari baat mein dum hai... lekin ab aage kya karne ka irada hai?"' +
+                    (c2 ? '\n' + c2 + ': "Savdhaan rehna, abhi asli imtihaan baaki hai."' : '');
+            }
         }
-      }
+    }
 
-      function showErrorBanner(msg) {
-        if ($('chat-error-banner-text')) $('chat-error-banner-text').textContent = msg;
-        $('chat-error-banner')?.classList.remove('hidden');
-      }
-      function hideErrorBanner() { $('chat-error-banner')?.classList.add('hidden'); }
-
-      async function sendStoryTurn(rawText, explicitAtt = null, isRetry = false) {
-        if (state.isGenerating) { abortController?.abort(); return; }
-        const story = getActiveStory(), char = getActiveCharacter();
-        if (!story || !char) return;
-
-        const att = explicitAtt || state.pendingAttachment;
-        const text = (String(rawText || '').trim() || (att ? `Roleplay reacting to attached ${att.type}: ${att.name}` : '')).slice(0, MAX_CHARS);
+    window.handleSendMessage = async function (e) {
+        e.preventDefault();
+        if (!state.currentStoryId) return;
+        const input = document.getElementById('room-input');
+        const btn = document.getElementById('room-send-btn');
+        const text = input.value.trim();
         if (!text) return;
 
-        hideErrorBanner();
-        const msgs = getThreadMessages(story.id, char.id);
-        const memKey = threadKey(story.id, char.id);
-        if (!state.characterMemories[memKey]) state.characterMemories[memKey] = [];
+        const story = getStory(state.currentStoryId);
+        const history = state.chatHistories[story.id];
 
-        if (!isRetry) {
-          msgs.push({ id: 'u_' + Date.now(), role: 'user', text: String(rawText || '').trim() || `[Attached ${att.name}]` });
-          state.characterMemories[memKey].push(`User: ${text.slice(0, 180)}`);
-          if ($('chat-input')) $('chat-input').value = '';
-          clearAttachment();
-        }
+        // Auto-hide Play Guide smoothly the instant user sends a message
+        state.guideDismissed[story.id] = true;
+        renderPlayGuide();
 
-        markRecentCharacter(story.id, char.id);
-        saveWorkspace();
-        renderMessages();
+        history.push({ role: 'user', text: text });
+        input.value = '';
+        renderRoomMessages();
 
-        const box = $('chat-messages');
-        const typingEl = document.createElement('div');
-        typingEl.className = 'flex items-center gap-2 px-3 py-2 text-xs text-amber-300';
-        typingEl.innerHTML = `<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span><span>${escapeHtml(char.name)} is writing...</span>`;
-        box?.appendChild(typingEl);
-        if (box) box.scrollTop = box.scrollHeight;
+        document.getElementById('room-typing').classList.remove('hidden');
+        btn.disabled = true;
+        const reply = await fetchGeminiReply(story, history);
+        document.getElementById('room-typing').classList.add('hidden');
+        btn.disabled = false;
 
-        state.isGenerating = true;
-        if ($('btn-send')) $('btn-send').textContent = 'Stop';
-        abortController = new AbortController();
+        history.push({ role: 'model', text: reply });
+        renderRoomMessages();
+    };
 
-        const payloadMessages = [
-          { role: 'system', content: buildCharacterSystemPrompt(story, char) },
-          ...msgs.slice(-14).filter(m => !m.text.startsWith('[Diagnostic]')).map(m => ({ role: m.role, content: m.text }))
-        ];
-
+    // ============================================================
+    // 7. SAFE INITIALIZATION
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function () {
         try {
-          const reply = await requestAI({
-            messages: payloadMessages,
-            signal: abortController.signal,
-            meta: { characterName: char.name, storyTitle: story.title }
-          });
-          state.characterMemories[memKey].push(`${char.name}: ${reply.slice(0, 180)}`);
-          char.mood = /\b(angry|betray|lie|threat)\b/i.test(text) ? 'Tense' : /\b(trust|save|smile|love)\b/i.test(text) ? 'Warm' : 'Engaged';
-          msgs.push({ id: 'a_' + Date.now(), role: 'assistant', text: reply, mood: char.mood });
-          state.lastFailedTurn = null;
-          saveWorkspace(); syncChatSelectors(); renderMessages();
+            renderLoginPosters();
+            renderHomeTabs();
+            renderContinueRow();
+            renderNewReleases();
+            renderSettings();
+            handleSearch('');
+            initSplash();
         } catch (err) {
-          const detail = err?.message || 'Request failed';
-          state.lastFailedTurn = { text, storyId: story.id, charId: char.id };
-          showErrorBanner(detail);
-          msgs.push({ id: 'e_' + Date.now(), role: 'assistant', text: `[Diagnostic] ${detail}`, mood: 'Interrupted' });
-          saveWorkspace(); renderMessages();
-        } finally {
-          typingEl?.remove();
-          state.isGenerating = false;
-          abortController = null;
-          if ($('btn-send')) $('btn-send').textContent = 'Send';
+            finishSplash();
         }
-      }
-
-      function clearAttachment() {
-        state.pendingAttachment = null;
-        $('attachment-preview')?.classList.add('hidden');
-        if ($('input-photo')) $('input-photo').value = '';
-        if ($('input-video')) $('input-video').value = '';
-        if ($('input-file')) $('input-file').value = '';
-      }
-
-      function handleAttachment(file, type) {
-        if (!file) return;
-        const att = { name: file.name, size: `${(file.size / 1024).toFixed(1)} KB`, type };
-        state.pendingAttachment = att;
-        $('attachment-preview')?.classList.remove('hidden');
-        if ($('attachment-name')) $('attachment-name').textContent = att.name;
-        if ($('attachment-size')) $('attachment-size').textContent = att.size;
-        $('attachment-thumb')?.classList.add('hidden');
-        $('attachment-video-thumb')?.classList.add('hidden');
-        if (type === 'image') {
-          const r = new FileReader();
-          r.onload = () => { att.dataUrl = r.result; if ($('attachment-thumb')) { $('attachment-thumb').src = r.result; $('attachment-thumb').classList.remove('hidden'); } };
-          r.readAsDataURL(file);
-        } else if (type === 'video') {
-          const url = URL.createObjectURL(file);
-          att.videoUrl = url;
-          if ($('attachment-video-thumb')) { $('attachment-video-thumb').src = url; $('attachment-video-thumb').classList.remove('hidden'); }
-        }
-      }
-
-      function syncSettingsForm() {
-        if ($('setting-api-endpoint')) $('setting-api-endpoint').value = state.apiEndpoint;
-        if ($('setting-model-id')) $('setting-model-id').value = state.modelId;
-        if ($('setting-timeout-ms')) $('setting-timeout-ms').value = state.timeoutMs;
-        if ($('toggle-accessible-font')) $('toggle-accessible-font').checked = !!state.accessibleFont;
-        if ($('toggle-save-history')) $('toggle-save-history').checked = !!state.saveHistory;
-        if ($('settings-profile-meta')) $('settings-profile-meta').textContent = `${state.profile.name || 'Not set'} • ${state.profile.gender || 'Male'} • ${state.profile.age || 'Any age'}`;
-        if ($('setting-voice-id')) $('setting-voice-id').innerHTML = VOICE_PRESETS.map(v => `<option value="${v.id}" ${v.id === state.voiceId ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('');
-      }
-
-      function applyTheme(theme) {
-        state.theme = theme === 'light' ? 'light' : 'dark';
-        document.documentElement.classList.toggle('light-theme', state.theme === 'light');
-        document.documentElement.classList.toggle('dark', state.theme === 'dark');
-        saveWorkspace();
-      }
-
-      function completeAuth(name, email) {
-        state.user = { name: name || 'Storyteller', email: email || 'demo@dreamstories.ai' };
-        loadWorkspace();
-        applyTheme(state.theme);
-        if ($('user-display-name')) $('user-display-name').textContent = state.profile.name || state.user.name;
-        if ($('user-display-email')) $('user-display-email').textContent = state.user.email;
-        if ($('user-avatar')) $('user-avatar').textContent = (state.profile.name || state.user.name).slice(0, 2).toUpperCase();
-        $('splash-screen')?.classList.add('hidden');
-        $('login-screen')?.classList.add('hidden');
-        if (!state.profile.completed) {
-          openOnboarding(1);
-        } else {
-          $('app-screen')?.classList.remove('hidden');
-          navigateTo('home');
-        }
-      }
-
-      function bindEvents() {
-        document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav'))));
-        $('btn-open-sidebar')?.addEventListener('click', () => { $('sidebar')?.classList.remove('-translate-x-full'); $('sidebar-backdrop')?.classList.remove('hidden'); });
-        $('btn-close-sidebar')?.addEventListener('click', () => { $('sidebar')?.classList.add('-translate-x-full'); $('sidebar-backdrop')?.classList.add('hidden'); });
-        $('sidebar-backdrop')?.addEventListener('click', () => { $('sidebar')?.classList.add('-translate-x-full'); $('sidebar-backdrop')?.classList.add('hidden'); });
-        $('btn-header-coins')?.addEventListener('click', () => { state.coins += 25; saveWorkspace(); if ($('header-coin-count')) $('header-coin-count').textContent = String(state.coins); showToast('+25 Free Coins claimed!'); });
-        $('btn-header-quick-create')?.addEventListener('click', () => { $('story-edit-id').value = ''; $('story-editor-form')?.reset(); draftCharacters = []; navigateTo('create'); });
-        $('home-search-input')?.addEventListener('input', (e) => { state.searchFilter = e.target.value || ''; renderHome(); });
-
-        // Onboarding bindings
-        $('ob-name-input')?.addEventListener('input', syncOnboardingUI);
-        $('btn-ob-clear-name')?.addEventListener('click', () => { if ($('ob-name-input')) $('ob-name-input').value = ''; syncOnboardingUI(); });
-        document.querySelectorAll('.ob-gender-btn').forEach(btn => btn.addEventListener('click', () => {
-          state.profile.gender = btn.getAttribute('data-gender');
-          document.querySelectorAll('.ob-gender-btn').forEach(b => {
-            const sel = b === btn;
-            b.classList.toggle('is-selected', sel);
-            b.querySelector('span:first-child').outerHTML = sel
-              ? '<span class="w-6 h-6 rounded-full bg-red-500 text-white text-xs font-black flex items-center justify-center">✓</span>'
-              : '<span class="w-6 h-6 rounded-full border border-zinc-600"></span>';
-          });
-        }));
-        document.querySelectorAll('.ob-age-btn').forEach(btn => btn.addEventListener('click', () => {
-          state.profile.age = btn.getAttribute('data-age');
-          document.querySelectorAll('.ob-age-btn').forEach(b => {
-            const sel = b === btn;
-            b.classList.toggle('is-selected', sel);
-            b.querySelector('span:first-child').outerHTML = sel
-              ? '<span class="w-6 h-6 rounded-full bg-red-500 text-white text-xs font-black flex items-center justify-center">✓</span>'
-              : '<span class="w-6 h-6 rounded-full border border-zinc-600"></span>';
-          });
-        }));
-        $('btn-onboard-back')?.addEventListener('click', () => {
-          if (obStep > 1) { obStep -= 1; syncOnboardingUI(); }
-          else { $('onboarding-screen')?.classList.add('hidden'); $('login-screen')?.classList.remove('hidden'); }
-        });
-        $('btn-onboard-skip')?.addEventListener('click', finishOnboarding);
-        $('btn-ob-next')?.addEventListener('click', () => {
-          if (obStep === 1 && !($('ob-name-input')?.value || '').trim()) return showToast('Please enter your name.');
-          if (obStep < 3) { obStep += 1; syncOnboardingUI(); }
-          else finishOnboarding();
-        });
-        $('btn-invite-code')?.addEventListener('click', () => {
-          const code = prompt('Enter invite code:');
-          if (code && code.trim()) { state.profile.inviteCode = code.trim(); state.coins += 50; saveWorkspace(); showToast('Invite applied (+50 coins)!'); }
-        });
-        $('btn-reopen-onboarding')?.addEventListener('click', () => openOnboarding(1));
-
-        // Story form
-        $('btn-add-character-draft')?.addEventListener('click', () => { draftCharacters.push({ id: 'char_' + Date.now(), name: '', age: '24', personality: '', background: '', speakingStyle: '', emotionalBehavior: '', relationship: 'Ally', mood: 'Curious', avatar: '' }); renderDraftCharacters(); });
-        $('story-cover-file')?.addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { if ($('story-cover-url')) $('story-cover-url').value = r.result; }; r.readAsDataURL(f); });
-        $('btn-reset-story-form')?.addEventListener('click', () => { $('story-edit-id').value = ''; $('story-editor-form')?.reset(); draftCharacters = []; renderDraftCharacters(); });
-        $('story-editor-form')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const title = ($('story-title')?.value || '').trim();
-          if (!title) return showToast('Enter a story title.');
-          const editId = $('story-edit-id')?.value || '';
-          const validChars = draftCharacters.filter(c => (c.name || '').trim()).map((c, i) => ({ ...c, id: c.id || `char_${Date.now()}_${i}`, name: c.name.trim(), mood: c.mood || 'Curious' }));
-          if (!validChars.length) validChars.push({ id: 'char_' + Date.now(), name: 'Narrator', age: '—', personality: 'Guide', relationship: 'Guide', mood: 'Curious', avatar: '' });
-          const rec = { id: editId || 'story_' + Date.now(), title, category: $('story-category')?.value || 'Romance', coverImage: ($('story-cover-url')?.value || '').trim() || STARTER_DISCOVER_STORIES[0].coverImage, world: ($('story-world')?.value || '').trim(), plot: ($('story-plot')?.value || '').trim(), characters: validChars };
-          const idx = state.stories.findIndex(s => s.id === rec.id);
-          if (idx >= 0) state.stories[idx] = rec; else state.stories.unshift(rec);
-          state.activeStoryId = rec.id; state.activeCharacterId = validChars[0].id;
-          markRecentCharacter(rec.id, validChars[0].id); saveWorkspace(); showToast('Story & cast saved'); navigateTo('chat');
-        });
-
-        // Chat bindings
-        $('chat-story-select')?.addEventListener('change', (e) => { const s = state.stories.find(x => x.id === e.target.value); if (!s) return; state.activeStoryId = s.id; state.activeCharacterId = s.characters?.[0]?.id || ''; saveWorkspace(); syncChatSelectors(); renderMessages(); });
-        $('btn-clear-char-chat')?.addEventListener('click', () => { const s = getActiveStory(), c = getActiveCharacter(); if (!s || !c) return; state.threadHistories[threadKey(s.id, c.id)] = []; saveWorkspace(); renderMessages(); });
-        $('btn-send')?.addEventListener('click', () => sendStoryTurn($('chat-input')?.value || ''));
-        $('chat-input')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendStoryTurn($('chat-input')?.value || ''); } });
-        $('btn-idea-prompt')?.addEventListener('click', () => { if ($('chat-input')) $('chat-input').value = '*Steps closer with a quiet smile* Tell me what you are really hiding.'; });
-        $('btn-plus-menu')?.addEventListener('click', (e) => { e.stopPropagation(); $('plus-menu')?.classList.toggle('hidden'); });
-        $('menu-send-photo')?.addEventListener('click', () => $('input-photo')?.click());
-        $('menu-send-video')?.addEventListener('click', () => $('input-video')?.click());
-        $('menu-send-file')?.addEventListener('click', () => $('input-file')?.click());
-        $('input-photo')?.addEventListener('change', (e) => handleAttachment(e.target.files?.[0], 'image'));
-        $('input-video')?.addEventListener('change', (e) => handleAttachment(e.target.files?.[0], 'video'));
-        $('input-file')?.addEventListener('change', (e) => handleAttachment(e.target.files?.[0], 'file'));
-        $('btn-remove-attachment')?.addEventListener('click', clearAttachment);
-        $('menu-deep-think')?.addEventListener('click', () => { state.deepThink = !state.deepThink; if ($('deep-think-status')) $('deep-think-status').textContent = state.deepThink ? 'On' : 'Off'; $('plus-menu')?.classList.add('hidden'); });
-        $('btn-banner-retry')?.addEventListener('click', () => {
-          if (!state.lastFailedTurn) return;
-          const msgs = getThreadMessages(state.lastFailedTurn.storyId, state.lastFailedTurn.charId);
-          if (msgs[msgs.length - 1]?.text?.startsWith('[Diagnostic]')) msgs.pop();
-          sendStoryTurn(state.lastFailedTurn.text, null, true);
-        });
-        $('btn-banner-dismiss')?.addEventListener('click', hideErrorBanner);
-
-        // Mic
-        $('btn-voice-mic')?.addEventListener('click', () => {
-          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) return showToast('Speech recognition unavailable.');
-          if (isDictating) { recognition?.stop(); isDictating = false; return; }
-          recognition = new SR();
-          recognition.onresult = (e) => { if ($('chat-input')) $('chat-input').value = Array.from(e.results).map(r => r[0].transcript).join(' '); };
-          recognition.onend = () => { isDictating = false; };
-          recognition.start(); isDictating = true; showToast('Listening...');
-        });
-
-        // Studio & Call
-        $('btn-header-studio')?.addEventListener('click', () => $('studio-modal')?.classList.remove('hidden'));
-        $('menu-photo-studio')?.addEventListener('click', () => { $('plus-menu')?.classList.add('hidden'); $('studio-modal')?.classList.remove('hidden'); });
-        $('btn-close-studio')?.addEventListener('click', () => $('studio-modal')?.classList.add('hidden'));
-        $('btn-studio-gen-image')?.addEventListener('click', async () => {
-          const p = ($('studio-prompt')?.value || '').trim(); if (!p) return;
-          $('studio-output').textContent = 'Generating image...';
-          try {
-            const r = await fetch('/api/image/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: p, aspectRatio: '16:9' }) });
-            const d = await r.json();
-            if (!r.ok || !d.imageUrl) throw new Error(d.error || `HTTP ${r.status}`);
-            $('studio-output').innerHTML = `<img src="${escapeHtml(d.imageUrl)}" class="max-h-60 rounded-xl object-cover" />`;
-          } catch (err) { $('studio-output').textContent = `Image error: ${err.message}`; }
-        });
-        $('btn-studio-gen-video')?.addEventListener('click', async () => {
-          const p = ($('studio-prompt')?.value || '').trim(); if (!p) return;
-          $('studio-output').textContent = 'Generating video...';
-          try {
-            const r = await fetch('/api/video/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: p, aspectRatio: '16:9' }) });
-            const d = await r.json();
-            if (!r.ok || !d.videoUrl) throw new Error(d.error || `HTTP ${r.status}`);
-            $('studio-output').innerHTML = `<video src="${escapeHtml(d.videoUrl)}" controls autoplay loop class="max-h-60 rounded-xl"></video>`;
-          } catch (err) { $('studio-output').textContent = `Video error: ${err.message}`; }
-        });
-
-        $('menu-screen-vision')?.addEventListener('click', async () => {
-          $('plus-menu')?.classList.add('hidden');
-          if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; $('screen-vision-bar')?.classList.add('hidden'); return; }
-          try { screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true }); if ($('screen-vision-video')) $('screen-vision-video').srcObject = screenStream; $('screen-vision-bar')?.classList.remove('hidden'); } catch (e) { showToast('Screen share blocked.'); }
-        });
-        $('btn-stop-screen-vision')?.addEventListener('click', () => { screenStream?.getTracks().forEach(t => t.stop()); screenStream = null; $('screen-vision-bar')?.classList.add('hidden'); });
-
-        const startCall = async () => {
-          $('videocall-modal')?.classList.remove('hidden');
-          callSeconds = 0; clearInterval(callTimer);
-          callTimer = setInterval(() => { callSeconds += 1; if ($('call-timer')) $('call-timer').textContent = `${String(Math.floor(callSeconds / 60)).padStart(2, '0')}:${String(callSeconds % 60).padStart(2, '0')}`; }, 1000);
-          try { callStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); if ($('call-pip-video')) $('call-pip-video').srcObject = callStream; } catch (e) {}
-        };
-        const endCall = () => { clearInterval(callTimer); callStream?.getTracks().forEach(t => t.stop()); callStream = null; $('videocall-modal')?.classList.add('hidden'); };
-        $('dsFloatingOrb')?.addEventListener('click', () => $('videocall-modal')?.classList.contains('hidden') ? startCall() : endCall());
-        $('btn-chat-voice-call')?.addEventListener('click', startCall);
-        $('btn-end-call')?.addEventListener('click', endCall);
-        $('btn-call-mute')?.addEventListener('click', () => { callMuted = !callMuted; callStream?.getAudioTracks().forEach(t => { t.enabled = !callMuted; }); if ($('btn-call-mute')) $('btn-call-mute').textContent = callMuted ? 'Unmute' : 'Mute'; });
-
-        // Settings
-        $('btn-save-ai-settings')?.addEventListener('click', () => {
-          state.apiEndpoint = ($('setting-api-endpoint')?.value || DEFAULT_ENDPOINT).trim();
-          state.modelId = ($('setting-model-id')?.value || DEFAULT_MODEL).trim();
-          state.timeoutMs = Math.max(5000, Number($('setting-timeout-ms')?.value) || DEFAULT_TIMEOUT_MS);
-          state.voiceId = $('setting-voice-id')?.value || 'F01';
-          saveWorkspace(); showToast('AI settings saved');
-        });
-        $('btn-test-ai-connection')?.addEventListener('click', async () => {
-          const out = $('ai-diagnostic-output'); out?.classList.remove('hidden');
-          if (out) out.textContent = `Testing ${state.apiEndpoint}...`;
-          const t0 = performance.now();
-          try {
-            const reply = await requestAI({ messages: [{ role: 'system', content: 'Reply briefly.' }, { role: 'user', content: 'Ping' }], timeoutMs: 15000 });
-            if (out) out.textContent = `OK (${Math.round(performance.now() - t0)}ms)\nReply: ${reply}`;
-          } catch (err) { if (out) out.textContent = `FAIL (${Math.round(performance.now() - t0)}ms)\n${err.message}`; }
-        });
-        $('btn-theme-dark')?.addEventListener('click', () => applyTheme('dark'));
-        $('btn-theme-light')?.addEventListener('click', () => applyTheme('light'));
-        $('toggle-accessible-font')?.addEventListener('change', (e) => { state.accessibleFont = !!e.target.checked; document.documentElement.classList.toggle('accessible-font', state.accessibleFont); saveWorkspace(); });
-        $('toggle-save-history')?.addEventListener('change', (e) => { state.saveHistory = !!e.target.checked; saveWorkspace(); });
-        $('btn-clear-workspace')?.addEventListener('click', () => { localStorage.removeItem(STORAGE_PREFIX + getScopeId()); loadWorkspace(); renderHome(); showToast('Workspace reset'); });
-        $('btn-export-library')?.addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify({ stories: state.stories, threadHistories: state.threadHistories, characterMemories: state.characterMemories }, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `dreamstories-ai-${Date.now()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-        });
-
-        // Auth
-        $('btn-skip-splash')?.addEventListener('click', () => { $('splash-screen')?.classList.add('hidden'); if (!state.user) $('login-screen')?.classList.remove('hidden'); });
-        $('tab-signin')?.addEventListener('click', () => { state.authMode = 'signin'; $('name-field-wrap')?.classList.add('hidden'); });
-        $('tab-signup')?.addEventListener('click', () => { state.authMode = 'signup'; $('name-field-wrap')?.classList.remove('hidden'); });
-        $('btn-guest-login')?.addEventListener('click', () => completeAuth('Yogesh', 'demo@dreamstories.ai'));
-        $('btn-google-login')?.addEventListener('click', () => completeAuth('Yogesh', 'google@dreamstories.ai'));
-        $('auth-form')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const email = ($('auth-email')?.value || '').trim();
-          if (!email.includes('@')) return showToast('Enter a valid email.');
-          completeAuth(($('auth-name')?.value || email.split('@')[0]).trim(), email);
-        });
-        $('btn-logout')?.addEventListener('click', () => { state.user = null; $('app-screen')?.classList.add('hidden'); $('login-screen')?.classList.remove('hidden'); });
-      }
-
-      document.addEventListener('DOMContentLoaded', () => {
-        bindEvents();
-        setTimeout(() => {
-          if (!state.user) { $('splash-screen')?.classList.add('hidden'); $('login-screen')?.classList.remove('hidden'); }
-        }, 2100);
-      });
-    })();
-  </script>
+    });
+})();
+</script>
 </body>
 </html>
