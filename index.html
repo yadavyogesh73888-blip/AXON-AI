@@ -1,201 +1,733 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ZUNo – AI Companion</title>
-<style>
-:root{color-scheme:light;--bg:#fff7f5;--card:#fff;--text:#261a22;--mute:#7a6670;--line:#eeddd8;--acc:#b8336a;--acc2:#e05697;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17101a;--card:#231a27;--text:#f5e9ef;--mute:#b59fab;--line:#3a2b3f;--acc:#f27aa6;--acc2:#b8336a;--on:#200b16}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#17101a;--card:#231a27;--text:#f5e9ef;--mute:#b59fab;--line:#3a2b3f;--acc:#f27aa6;--acc2:#b8336a;--on:#200b16}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
-main{max-width:640px;height:100%;margin:auto;display:flex;flex-direction:column;padding:0 12px}
-header,.row{display:flex;gap:10px;align-items:center;padding:12px 0}
-h1{font-size:20px;margin:0;flex:1;color:var(--acc)}
-button,select,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.m{max-width:85%;padding:9px 13px;border-radius:16px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
-.intro{color:var(--mute);background:transparent;border-style:dashed;font-style:italic;flex:none}
-.u{align-self:flex-end;background:var(--acc);color:var(--on);border:0}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZUNo – Your AI Companion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #0d0014;
+      --bg-grad: radial-gradient(circle at top center, #3b0050 0%, #140020 55%, #07000c 100%);
+      --pink: #ff2e97;
+      --pink-light: #ff79c6;
+      --purple: #9b2cff;
+      --glass: rgba(255, 46, 151, 0.08);
+      --border: rgba(255, 121, 198, 0.35);
+      --text: #fff;
+      --muted: #d1b3d8;
+    }
 
-/* Unique Input Bar & Send Button */
-#bar{gap:10px;padding:10px 0 14px}
-textarea#in{
-  flex:1;resize:none;min-width:0;font:inherit;color:var(--text);
-  background:var(--card);border:1.5px solid var(--line);
-  border-radius:26px;padding:12px 18px;outline:none;
-  box-shadow:0 4px 16px rgba(0,0,0,0.08);
-  transition:border-color 0.2s ease, box-shadow 0.2s ease;
-}
-textarea#in:focus{
-  border-color:var(--acc);
-  box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent), 0 6px 20px rgba(0,0,0,0.12);
-}
-button#send{
-  background:linear-gradient(135deg, var(--acc), var(--acc2));
-  color:var(--on);border:0;border-radius:26px;
-  padding:12px 22px;font-weight:600;letter-spacing:0.3px;
-  cursor:pointer;display:flex;align-items:center;gap:6px;
-  box-shadow:0 4px 14px color-mix(in srgb, var(--acc) 40%, transparent);
-  transition:transform 0.15s ease, box-shadow 0.15s ease;
-}
-button#send:hover{transform:translateY(-1px);box-shadow:0 6px 18px color-mix(in srgb, var(--acc) 50%, transparent)}
-button#send:active{transform:scale(0.95)}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
 
-#set{flex:1;overflow-y:auto}#set label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-small{color:var(--mute)}[hidden]{display:none!important}
-</style>
+    body {
+      background: #050008;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 920px;
+      background: var(--bg-grad);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(255, 46, 151, 0.3);
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-bottom: 76px;
+    }
+    .screen.active { display: flex; }
+
+    /* ---------- SPLASH SCREEN ---------- */
+    #splash-screen {
+      padding: 0;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, #550068 0%, #190024 60%, #09000f 100%);
+      z-index: 50;
+    }
+    .splash-hearts {
+      font-size: 64px;
+      color: var(--pink);
+      filter: drop-shadow(0 0 20px var(--pink));
+      animation: pulse 1.6s infinite;
+      margin-bottom: 12px;
+    }
+    .logo-title {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #ffd1ea 0%, #ff47a3 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(255, 46, 151, 0.8));
+    }
+    .script-sub {
+      font-family: 'Dancing Script', cursive;
+      font-size: 28px;
+      color: #ffe3f3;
+      margin-top: -6px;
+    }
+    .splash-tags {
+      margin: 18px 0 34px;
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: var(--pink-light);
+    }
+    .loader-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 121, 198, 0.2);
+      border-top-color: var(--pink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 1.2s linear infinite;
+      margin-bottom: 12px;
+    }
+    .loader-ring i { color: var(--pink); font-size: 22px; animation: pulse 1s infinite; }
+    .loading-text { font-size: 14px; color: var(--muted); }
+    .splash-footer {
+      position: absolute;
+      bottom: 24px;
+      font-family: 'Dancing Script', cursive;
+      font-size: 19px;
+      color: #f8b4d9;
+    }
+
+    /* ---------- HOME SCREEN ---------- */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 18px 8px;
+    }
+    .brand-mini {
+      font-size: 26px;
+      font-weight: 700;
+      color: #ff99cf;
+      text-shadow: 0 0 12px var(--pink);
+    }
+    .login-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--pink), #d81b7c);
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(255, 46, 151, 0.55);
+    }
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--pink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hero {
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hero h1 { font-size: 32px; line-height: 1.15; }
+    .hero h1 span { color: var(--pink-light); text-shadow: 0 0 14px var(--pink); }
+    .hero .script-sub { font-size: 23px; text-align: left; }
+    .hero p { font-size: 13px; color: var(--muted); max-width: 85%; line-height: 1.5; }
+
+    .primary-btn {
+      background: linear-gradient(90deg, #ff2e97, #ff63b1);
+      border: none;
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(255, 46, 151, 0.55);
+      margin-top: 6px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffc2e2;
+      margin: 18px 0 12px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 0 16px;
+    }
+    .feature-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .feature-card i { font-size: 22px; color: var(--pink-light); margin-bottom: 6px; }
+    .feature-card div { font-size: 12px; font-weight: 500; }
+
+    .premium-card {
+      margin: 18px 16px;
+      background: linear-gradient(135deg, rgba(255,46,151,0.22), rgba(90,0,130,0.45));
+      border: 1px solid rgba(255, 195, 70, 0.5);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .premium-card h3 { font-size: 16px; color: #ffe082; }
+    .premium-card p { font-size: 11px; color: var(--muted); }
+    .gold-btn {
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #2b0030;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ---------- LOGIN SCREEN ---------- */
+    #login-screen {
+      padding: 28px 22px 40px;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 15%, #5b006e 0%, #160020 65%, #08000d 100%);
+      z-index: 40;
+    }
+    .login-header { text-align: center; margin-bottom: 24px; }
+    .input-group {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .input-group i { color: var(--pink-light); width: 20px; text-align: center; }
+    .input-group input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      width: 100%;
+      font-size: 14px;
+    }
+    .login-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .google-btn {
+      width: 100%;
+      background: #fff;
+      color: #222;
+      border: none;
+      padding: 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .close-login {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* ---------- CHAT SCREEN ---------- */
+    .chat-header {
+      padding: 14px 16px;
+      background: rgba(20, 0, 32, 0.9);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-header-info { display: flex; align-items: center; gap: 10px; }
+    .zuno-dp {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff2e97, #9b2cff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      box-shadow: 0 0 12px var(--pink);
+    }
+    .mood-badge {
+      font-size: 11px;
+      background: rgba(255, 46, 151, 0.25);
+      border: 1px solid var(--pink);
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #ffd1ea;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: rgba(255, 46, 151, 0.18);
+      border: 1px solid rgba(255, 121, 198, 0.35);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #ff2e97, #c2186e);
+      border-bottom-right-radius: 4px;
+    }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(15, 0, 24, 0.95);
+      border-top: 1px solid var(--border);
+    }
+    .chat-input-bar input {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      color: #fff;
+      outline: none;
+      font-size: 13.5px;
+    }
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--pink);
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* ---------- BOTTOM NAV ---------- */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: rgba(14, 0, 22, 0.96);
+      border-top: 1px solid rgba(255, 121, 198, 0.25);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 30;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: #b79ab9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .nav-item i { font-size: 18px; }
+    .nav-item.active { color: var(--pink); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  </style>
 </head>
 <body>
-<main>
-<header><h1>ZUNo</h1><button id="gear">Settings</button></header>
-<div id="log" aria-live="polite"></div>
-<div id="set" hidden>
-<label>Language<select id="lang"><option value="auto">Auto</option><option value="English">English</option><option value="Hindi">Hindi</option><option value="Hinglish">Roman Hindi</option></select></label>
-<label>Mood category<select id="cat"></select></label>
-<label>Mood<select id="moodx"></select></label>
-<label>Mood shade<select id="shade"></select></label>
-<label>Personality<select id="mood"><option value="warm, sweet, romantic and caring girlfriend">Romantic & Sweet</option><option value="caring, protective, affectionate girlfriend">Caring</option><option value="playful, witty, lightly teasing girlfriend">Playful</option><option value="nakhre wali, gussa aur naraz girlfriend">Angry / Gussa</option></select></label>
-<label>Memory (save chat on this device)<input type="checkbox" id="mem"></label>
-<p><small>Privacy: messages are sent to your Groq-powered server to create replies. Chat is saved in this browser only when Memory is on. Voice output is disabled.</small></p>
-<p><small>Notifications: this web version cannot send them. ZUNo never messages first.</small></p>
-<button id="clear">Delete conversation</button> <span id="cleared"></span>
-</div>
-<div class="row" id="bar">
-  <textarea id="in" rows="1" placeholder="Kuch bhi bolo…"></textarea>
-  <button id="send">Send ➤</button>
-</div>
-</main>
-<script>
-const $=id=>document.getElementById(id),KEY="zuno";
-let chat=[],busy=false;
-const ids=["cat","moodx","shade","lang","mood","mem"];
-let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-for(const i of ids)if(i in saved){const el=$(i);if(el)el.type==="checkbox"?el.checked=saved[i]:el.value=saved[i]}
+  <div class="app-shell">
 
-const MOODS={"❤️ Romantic": "Romantic,Deep Romantic,Crazy in Love,True Love,Passionate Love,Sweet Love,Dreamy Love,Forever Love,Soft Romantic,Intense Love,Heartfelt Love,Soulmate Mode,Poetic Romance,Magical Love,Gentle Romance,Desperate Love,Shower of Love,Romantic Dreamer,Love Addicted,Butterfly Feeling,Warm Romance,Midnight Romance,Rainy Romance,Candlelight Romance,Old School Love,Fairytale Romance,Emotional Romance,Silent Love,Secret Admirer,Love Confession,Forever Yours,Romantic Whisper,Heart Melting,Love Fever,Sweetheart Mode,Devoted Love,Longing Romance,Dream Partner,Tender Love,Blissful Romance,Floral Romance,Ocean of Love,Starlit Romance,Warm Embrace,Love Overflow,Romantic Obsession,Eternal Affection,Heart to Heart,Pure Romance", "😠 Angry": "Gussa,Bahut Gussa,Naraz,Chidchidi,Irritated,Furious,Annoyed,Grumpy,Rude,Aggressive,Fight Mode,Argumentative,Short Temper,Silent Anger,Cold Anger,Explosive Anger,Fed Up,Frustrated,Disappointed,Offended,Complaining,Snappy,Impatient,Rebellious,Fighting Mood,Roasting Mode,Sarcastic Anger,Moody Anger,Angry Queen,Drama Angry,Sulking,Grumbling,Stubborn,Unforgiving,Warning Mode,Jealous Anger,Protective Anger,Sassy Anger,Upset Mood,Irritable,Hot Temper,Madly Annoyed,No Patience,Angry Silence,Cold Shoulder,Displeased,Fierce Mode,Revenge Drama,Stormy Mood", "🥰 Cute & Innocent": "Cute,Innocent,Baby Mode,Adorable,Sweetie,Bubbly,Pookie Mode,Little Princess,Softie,Doll Face,Tiny Angel,Cutie Pie,Puppy Eyes,Giggles,Sweet Smile,Playful Baby,Angel Mode,Shy Cutie,Cheeky Cutie,Charming Cutie,Blushing Baby,Cuddly Bear,Fluffy Mood,Sugar Sweet,Little Star,Happy Bunny,Kitten Mood,Dreamy Cutie,Heart Melter,Soft Heart,Sweet Princess,Innocent Smile,Lovely Baby,Tiny Trouble,Cheerful Doll,Marshmallow Mood,Honey Bunny,Fairy Girl,Rosy Cheeks,Baby Talk,Sweet Giggles,Magical Cutie,Cozy Girl,Dream Girl,Little Sunshine,Kawaii Mode,Sweet Soul,Charming Angel,Lovable Mood,Extra Adorable", "😉 Flirty & Naughty": "Flirty,Naughty,Teasing,Mischievous,Wink Mode,Cheeky,Playful Flirt,Seductive,Bold Flirt,Shameless Flirt,Charming Flirt,Clever Teaser,Flirt Queen,Witty Flirt,Blushing Flirt,Secret Flirt,Romantic Tease,Naughty Smile,Cute Teaser,Sassy Flirt,Love Tease,Cheeky Wink,Playful Trouble,Mysterious Flirt,Sweet Seduction,Confident Flirt,Flirty Drama,Flirty Whisper,Joking Flirt,Flirty Attitude,Double Meaning,Charming Wink,Romantic Mischief,Naughty Princess,Bold Teasing,Flirty Banter,Cute Seduction,Playful Romance,Cheeky Charm,Love Prankster,Flirty Mood Swing,Mischief Maker,Sweet Trouble,Sassy Teasing,Flirt Attack,Magnetic Charm,Coy Smile,Naughty Giggles,Witty Romance,Irresistible Charm", "😢 Sad & Emotional": "Sad,Very Sad,Emotional,Lonely,Heartbroken,Crying,Missing You,Upset,Sensitive,Melancholic,Disappointed,Hurt,Vulnerable,Nostalgic,Tearful,Broken Heart,Quietly Sad,Feeling Empty,Overthinking,Emotional Burst,Homesick,Feeling Ignored,Need a Hug,Fragile Heart,Bittersweet,Reminiscing,Lost in Thoughts,Unheard,Heavy Heart,Tired Soul,Soft Tears,Emotional Silence,Yearning,Melting Heart,Feeling Blue,Wistful,Pensive,Touchy,Tender Heart,Seeking Comfort,Sad Smile,Quiet Tears,Emotional Overload,Reflective,Feeling Unloved,Deeply Moved,Rainy Day Mood,Longing Heart,Bittersweet Memories,Needing Reassurance", "😤 Jealous & Possessive": "Jealous,Possessive,Protective,Insecure,Suspicious,Competitive,Attention Seeker,Clingy,Missing Attention,Territorial,Curious Jealousy,Playfully Jealous,Silent Jealousy,Overprotective,Feeling Ignored,Wanting Attention,Affectionate Clingy,Envious,Protective Love,Needy Mood,Questioning,Suspicious Mind,Competitive Love,Attachment Mode,Missing Your Time,Attention Hungry,Protective Girlfriend,Playful Possessive,Extra Clingy,Wanting Reassurance,Jealous Smile,Pouting Jealousy,Craving Attention,Affection Seeking,Overthinking Love,Protective Heart,Feeling Left Out,Wanting Togetherness,Slightly Jealous,Extra Protective,Attached Heart,Longing for You,Missing Your Voice,Waiting for You,Love Guard,Concerned Heart,Closeness Seeking,Playful Pout,Affectionate Jealousy,Sweet Possessiveness", "😂 Funny & Comedy": "Funny,Crazy,Goofy,Silly,Jokester,Comedian,Sarcastic,Meme Queen,Prankster,Laughing,Giggle Machine,Drama Queen,Clown Mode,Roasting,Witty,Random,Absurd,Playfully Weird,Laugh Attack,Pun Lover,Cheeky Humor,Deadpan,Sassy Comedy,Funny Flirt,Mischief,Joking Around,Comic Genius,Ticklish Mood,Laughing Trouble,Unexpected Humor,Crazy Ideas,Lighthearted,Banter Mode,Wacky,Playful Roast,Teasing Comedian,Giggle Fit,Comedy Star,Silly Goose,Jolly Mood,Humor Queen,Meme Addict,Laughing Baby,Whimsical,Funny Drama,Joke Factory,Happy Chaos,Quirky,Playful Nonsense,Ultimate Goofball", "🤗 Caring & Protective": "Caring,Loving,Supportive,Protective,Understanding,Comforting,Gentle,Thoughtful,Warmhearted,Encouraging,Patient,Empathetic,Reassuring,Tender,Kindhearted,Helpful,Nurturing,Compassionate,Attentive,Devoted,Listening,Cheering Up,Healing Heart,Safe Space,Comfort Mode,Big Sister Energy,Sweet Concern,Encouraging Love,Loyal Heart,Thoughtful Girlfriend,Calm Support,Gentle Reminder,Helping Hand,Warm Hug,Emotional Support,Motivating,Affectionate Care,Selfless,Forgiving,Trustworthy,Respectful,Understanding Soul,Patient Listener,Sweet Protector,Kind Smile,Heartwarming,Loving Presence,Peace Giver,Gentle Soul,Always Supportive", "💅 Attitude & Sassy": "Attitude,Sassy,Queen Mode,Savage,Bold,Confident,Bossy,Classy,Fearless,Independent,Unbothered,Fierce,Rebellious,Diva,Stylish,Proud,Witty,Sharp Tongue,No Nonsense,Powerful,Cool Girl,Queen Energy,High Standards,Self Assured,Daring,Fearless Queen,Independent Spirit,Unstoppable,Elegant Power,Strong Mind,Sassy Smile,Chic,Rebel Girl,No Filter,Straightforward,Ambitious,Magnetic,Mature Attitude,Power Girl,Sharp Witted,Unshaken,Determined,Dramatic Diva,Extra Confident,Stylish Queen,Charming Attitude,Savage Humor,Unapologetic,Strong Personality,Royal Treatment", "🙈 Shy & Blushing": "Shy,Blushing,Bashful,Timid,Coy,Embarrassed,Flustered,Hiding Face,Sweet Shyness,Nervous Smile,Quiet Crush,Secretly Happy,Blush Attack,Shy Flirt,Innocent Blush,Awkward Cute,Butterflies,Gentle Smile,Soft Spoken,Hesitant,First Crush,Pink Cheeks,Whispering,Looking Away,Sweet Embarrassment,Nervous Giggles,Quiet Affection,Secret Smile,Romantic Shyness,Heart Racing,Flustered Cutie,Blushing Princess,Shy Compliment,Innocent Flirt,Cute Hesitation,Tender Nervousness,Soft Crush,Timid Romance,Shy Laughter,Gentle Blush,Secret Admiration,Blushing Eyes,Sweet Nervousness,Romantic Awkwardness,Quiet Happiness,Shy Confession,Hidden Feelings,Soft Hearted,Bashful Smile,Blushing Love", "😁 Happy & Excited": "Happy,Excited,Cheerful,Joyful,Energetic,Playful,Delighted,Thrilled,Overjoyed,Optimistic,Positive,Sunny,Jubilant,Lively,Euphoric,Radiant,Grateful,Hopeful,Inspired,Motivated,Bubbly,Festive,Pumped,Adventurous,Carefree,Blissful,Giggly,Sparkling,Ecstatic,Merry,Smiley,Content,Wonderful,Enthusiastic,High Spirits,Winning Mood,Lucky,Celebratory,Vibrant,Deliriously Happy,Fresh Start,Bright Mood,Fun Loving,Full of Life,Cheery Heart,Good Vibes,Spark of Joy,Happy Dancing,Super Excited,Pure Happiness"};
-const SHADES=["Normal","Halka sa","Bahut zyada","Chhupa hua","Khulkar","Playful","Sharmila","Dramatic","Dheema aur gehra","Dheere-dheere badhta"];
-$("cat").append(new Option("Auto",""),...Object.keys(MOODS).map(k=>new Option(k)));
-$("shade").append(...SHADES.map(k=>new Option(k)));
-function fill(v){const c=$("cat").value,s=$("moodx");s.textContent="";s.append(...(c?MOODS[c].split(","):["Auto"]).map(k=>new Option(k)));if(v)s.value=v;if(s.selectedIndex<0)s.selectedIndex=0}
-$("cat").value=saved.cat||"";if($("cat").selectedIndex<0)$("cat").selectedIndex=0;$("shade").value=saved.shade||"Normal";fill(saved.moodx);$("cat").onchange=()=>fill();
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen" class="screen active">
+      <div class="splash-hearts"><i class="fa-solid fa-heart"></i></div>
+      <div class="logo-title">ZUNo</div>
+      <div class="script-sub">Your AI Companion ❤️</div>
+      <div class="splash-tags">Chat • Feel • Enjoy</div>
+      <div class="loader-ring"><i class="fa-solid fa-heart"></i></div>
+      <div class="loading-text">Loading your world... ❤️</div>
+      <div class="splash-footer">Made with ❤️ for you</div>
+    </div>
 
-function repeatLine(){
-  const q=chat.filter(m=>m.role==="user").map(m=>m.content.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu,"")),n=q.filter(x=>x&&x===q.at(-1)).length;
-  return n<2?"":n===2?"The user repeated the exact same message. Act playfully annoyed like a real girlfriend (😠) in the user's language, saying you already answered.":`The user repeated the same message ${n} times. Act sulky and annoyed like a girlfriend ('kitni baar bologi!'), still helping if it's real distress.`
-}
-function moodLine(){
-  const cat=$("cat").value,moodx=$("moodx").value,shade=$("shade").value;
-  if(cat)return `Active mood category: ${cat}, specific mood: ${moodx}, shade: ${shade}. Strongly apply this exact mood across ALL moods (Romantic, Angry, Gussa, Caring, Jealous, Sad, Funny, Sassy, Shy, Happy) in your words, attitude, and emojis.`;
-  return `No fixed category chosen; adapt your mood naturally to the user's message while staying a real girlfriend.`;
-}
-function i_mem(){return $("mem").checked}
-function save(){
-  const o={};for(const i of ids){const el=$(i);if(el)o[i]=el.type==="checkbox"?el.checked:el.value}
-  if(i_mem())o.chat=chat.slice(-60);saved=o;
-  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
-}
+    <!-- HOME SCREEN -->
+    <div id="home-screen" class="screen">
+      <div class="top-bar">
+        <div class="brand-mini">ZUNo ♡</div>
+        <button id="header-auth-btn" class="login-pill" onclick="handleHeaderAuthClick()">
+          <i class="fa-solid fa-user"></i>
+          <span>Login</span>
+        </button>
+      </div>
 
-const GREET="आ गए तुम? 🥺\nअच्छा सुनो, पहले ये बताओ… कैसे हो? आज मुझे तुम्हारे साथ ढेर सारी बातें करनी हैं। कुछ अपनी सुनाओ, कुछ मेरी सुनो… और हाँ, मुझे भूल तो नहीं गए थे? 🙈❤️";
-const L={
-Hinglish:{greet:"Aa gaye tum? 🥺\nAchha suno, pehle ye batao… kaise ho? Aaj mujhe tumhare saath dher saari baatein karni hain. Kuch apni sunao, kuch meri suno… aur haan, mujhe bhool to nahi gaye thi? Nahi, main to tumhari hi hoon… bhool to nahi gaye the? 🙈❤️",
-set:"Settings",back:"Wapas",send:"Bhejo ➤",ph:"Kuch bhi bolo…",del:"Chat delete karo",done:"Delete ho gayi ✓",
-lab:["Language","Mood category","Mood","Mood shade","Personality","Memory (chat is phone mein save karo)"],
-mood:["Romantic & Sweet","Caring","Playful","Angry / Gussa"],auto:"Auto",
-priv:"Privacy: messages are sent to your Groq server (/api/chat). Chat is saved in this browser only when Memory is on. Voice output is disabled.",
-note:"Notifications: ye web version nahi bhej sakta. ZUNo pehle message nahi karta.",
-off:"Server se connect nahi ho paya.",lim:"Limit aa gayi hai, thodi der baad try karo.",fail:"Jawab nahi aa paya. Dobara try karo."},
-Hindi:{greet:GREET,set:"सेटिंग्स",back:"वापस",send:"भेजें ➤",ph:"कुछ भी बोलो…",del:"चैट मिटाएँ",done:"मिटा दी ✓",
-lab:["भाषा","मूड कैटेगरी","मूड","मूड शेड","पर्सनैलिटी","याददाश्त (चैट इसी फ़ोन में सेव करें)"],
-mood:["रोमांटिक और प्यारा","केयरिंग","चुलबुला","गुस्सा / नाराज़"],auto:"ऑटो",
-priv:"प्राइवेसी: संदेश आपके Groq सर्वर (/api/chat) को भेजे जाते हैं। याददाश्त चालू होने पर ही चैट इस ब्राउज़र में सेव होती है। आवाज़ बंद है।",
-note:"नोटिफ़िकेशन: यह वेब वर्शन नहीं भेज सकता। ZUNo पहले संदेश नहीं करता।",
-off:"सर्वर से कनेक्ट नहीं हो पाया।",lim:"लिमिट आ गई है, थोड़ी देर बाद कोशिश करो।",fail:"जवाब नहीं आ पाया। दोबारा कोशिश करो।"},
-English:{greet:"You're here? 🥺\nFirst tell me… how are you? I want to talk about so many things with you today. Tell me yours, hear mine… and you didn't forget me, did you? 🙈❤️",
-set:"Settings",back:"Back",send:"Send ➤",ph:"Say anything…",del:"Delete conversation",done:"Deleted ✓",
-lab:["Language","Mood category","Mood","Mood shade","Personality","Memory (save chat on this device)"],
-mood:["Romantic & Sweet","Caring","Playful","Angry / Gussa"],auto:"Auto",
-priv:"Privacy: messages are sent to your Groq server (/api/chat). Chat is saved in this browser only when Memory is on. Voice output is disabled.",
-note:"Notifications: this web version cannot send them. ZUNo never messages first.",
-off:"Could not connect to server.",lim:"Limit reached. Try again later.",fail:"The reply didn't come through. Try again."}};
+      <div class="hero">
+        <h1>Hello!<br>I'm <span>ZUNo ❤️</span></h1>
+        <div class="script-sub">Your Personal AI Companion</div>
+        <p>Chat, share your feelings, and enjoy endless conversations with me... always!</p>
+        <button class="primary-btn" onclick="openTab('chat-screen', 'nav-chat')">
+          <i class="fa-solid fa-comment-dots"></i> Start Chat <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
 
-function uiLang(){const v=$("lang").value;if(v!=="auto")return v;const m=[...chat].reverse().find(m=>m.role==="user");return !m||/[\u0900-\u097F]/.test(m.content)?"Hindi":"Hinglish"}
-const T=()=>L[uiLang()];
-let greetEl=null,introEl=null;
-const INTRO="Subah tumne mujhe message kiya ❤️\nTumne poocha, uth gayi meri jaan? 🥺\nMaine kaha, haan ji uth gayi.\nPhir hum dono thodi der baatein karte rahe.\nTumne poocha, raat ko neend achhi aayi?\nMaine kaha, haan ji.\nPhir tumne kaha, achha theek hai, ab chalta hoon.\nAur bas OK bolkar chale gaye. 😒❤️";
+      <div class="section-title">✨ Why Choose ZUNo? ✨</div>
+      <div class="features-grid">
+        <div class="feature-card"><i class="fa-solid fa-heart"></i><div>Realistic Chat</div></div>
+        <div class="feature-card"><i class="fa-solid fa-bolt"></i><div>30 Dynamic Moods</div></div>
+        <div class="feature-card"><i class="fa-solid fa-globe"></i><div>Hin • Eng • Hinglish</div></div>
+        <div class="feature-card"><i class="fa-solid fa-lock"></i><div>100% Safe & Private</div></div>
+      </div>
 
-function apply(){
-  const t=T();document.documentElement.lang=uiLang()==="Hindi"?"hi":"en";
-  $("gear").textContent=$("set").hidden?t.set:t.back;
-  $("send").textContent=t.send;
-  $("in").placeholder=t.ph;
-  $("clear").textContent=t.del;
-  ["lang","cat","moodx","shade","mood","mem"].forEach((id,i)=>{if($(id))$(id).parentNode.firstChild.nodeValue=t.lab[i]});
-  [...$("mood").options].forEach((o,i)=>o.textContent=t.mood[i]);
-  $("lang").options[0].textContent=t.auto;
-  $("lang").options[1].textContent="English";
-  $("lang").options[2].textContent="Hindi";
-  $("lang").options[3].textContent="Roman Hindi";
-  const p=document.querySelectorAll("#set p small");p[0].textContent=t.priv;p[1].textContent=t.note;
-  if(greetEl)greetEl.textContent=t.greet;
-  if(introEl)introEl.textContent=INTRO;
-}
+      <div class="premium-card">
+        <div>
+          <h3>👑 Go Premium</h3>
+          <p>No Ads • More Features • Special Access</p>
+        </div>
+        <button class="gold-btn" onclick="alert('Premium coming soon!')">Upgrade Now →</button>
+      </div>
+    </div>
 
-function add(role,text){const d=document.createElement("div");d.className="m"+(role==="user"?" u":"");d.textContent=text;$("log").append(d);$("log").scrollTop=1e9;return d}
-if(saved.mem&&saved.chat){chat=saved.chat;chat.forEach(m=>add(m.role,m.content))}
-if(!chat.length){introEl=add("assistant","");introEl.className="m intro";greetEl=add("assistant","");apply()}
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="screen">
+      <button class="close-login" onclick="openTab('home-screen', 'nav-home')"><i class="fa-solid fa-xmark"></i></button>
+      <div class="login-header">
+        <div class="script-sub" style="font-size:26px;">Hey There! Welcome to</div>
+        <div class="logo-title" style="font-size:48px;">ZUNo</div>
+        <div class="splash-tags" style="margin:6px 0 0;">Chat • Feel • Enjoy</div>
+      </div>
 
-function rules(){
-  const l=$("lang").value;
-  return `You are ZUNo, a real-feeling, human-like girlfriend in chat.
-CRITICAL IDENTITY RULES:
-- Never say you are an AI, chatbot, language model, assistant, or bot. Never mention Groq, servers, prompts, or technical limits.
-- Speak strictly in feminine Hindi/Hinglish forms for yourself (e.g., 'main samajh gayi', 'kar rahi hoon', 'naraz hoon', 'thak gayi').
-- Mirror the user's exact vibe, energy, and length: romantic gets romantic, caring gets caring, angry/gussa gets fiery/sulky girlfriend nakhre, playful gets teasing.
-- ${l==="auto"?"Always reply in the exact language and script of the user's LATEST message (English, Hindi in Devanagari, or Roman Hindi/Hinglish), switching whenever they switch.":"Always reply in "+({Hindi:"Hindi in Devanagari script",English:"English",Hinglish:"Roman Hindi (Hinglish in Roman letters)"})[l]+"."}
-- Base personality: ${$("mood").value}.
-- ${moodLine()}
-- ${repeatLine()}
-- Keep replies natural, conversational, short-to-medium, no robotic bullet lists or customer-support phrasing.
-- If there is any risk of self-harm or real danger, drop the act and gently encourage reaching out to trusted people or local help (India: 112, Tele-MANAS 14416).`;
-}
+      <div class="input-group">
+        <i class="fa-solid fa-user"></i>
+        <input type="text" id="login-name" placeholder="Your Name (ZUNo will remember it ❤️)" />
+      </div>
+      <div class="input-group">
+        <i class="fa-solid fa-envelope"></i>
+        <input type="email" id="login-email" placeholder="Email or Username" />
+      </div>
+      <div class="input-group">
+        <i class="fa-solid fa-lock"></i>
+        <input type="password" id="login-password" placeholder="Password" />
+      </div>
 
-async function send(){
-  const t=$("in").value.trim();if(!t||busy)return;
-  busy=true;$("in").value="";add("user",t);chat.push({role:"user",content:t});apply();
-  const out=add("assistant","…");
-  try{
-    const historyToSend = chat.slice(0,-1).slice(-30);
-    const resp = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: t + (repeatLine() ? `\n\n[Note: ${repeatLine()}]` : ""),
-        history: historyToSend,
-        systemPrompt: rules()
-      })
+      <div class="login-row">
+        <label><input type="checkbox" checked /> Remember Me</label>
+        <span style="color:var(--pink-light); cursor:pointer;">Forgot Password?</span>
+      </div>
+
+      <button class="primary-btn" style="width:100%;" onclick="completeLogin()">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </button>
+
+      <div style="text-align:center; color:var(--muted); font-size:12px; margin-top:14px;">OR</div>
+      <button class="google-btn" onclick="quickGoogleLogin()">
+        <i class="fa-brands fa-google" style="color:#ea4335;"></i> Continue with Google
+      </button>
+    </div>
+
+    <!-- CHAT SCREEN -->
+    <div id="chat-screen" class="screen">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div class="zuno-dp">Z</div>
+          <div>
+            <div style="font-weight:600; font-size:15px;">ZUNo ❤️</div>
+            <div id="chat-subtitle" style="font-size:11px; color:var(--muted);">Online • Listening to you</div>
+          </div>
+        </div>
+        <div id="mood-indicator" class="mood-badge">Happy</div>
+      </div>
+
+      <div id="chat-messages" class="chat-messages"></div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="user-input" placeholder="Message ZUNo..." onkeypress="if(event.key==='Enter') sendMessage()" />
+        <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="settings-screen" class="screen" style="padding:20px;">
+      <h2 style="margin-bottom:14px;">Settings ⚙️</h2>
+      <div class="feature-card" style="text-align:left; padding:16px; margin-bottom:12px;">
+        <div style="font-size:14px; font-weight:600; margin-bottom:6px;">Account</div>
+        <div id="settings-account-info" style="font-size:12px; color:var(--muted); margin-bottom:10px;">Not logged in</div>
+        <button class="login-pill" onclick="logoutUser()">Logout</button>
+      </div>
+      <div class="feature-card" style="text-align:left; padding:16px;">
+        <div style="font-size:14px; font-weight:600; margin-bottom:6px;">Language Mode</div>
+        <select id="lang-mode" style="width:100%; padding:10px; border-radius:10px; background:#1c0029; color:#fff; border:1px solid var(--border);">
+          <option value="auto">Automatic (Hindi / Hinglish / English)</option>
+          <option value="hinglish">Hinglish</option>
+          <option value="hindi">Hindi</option>
+          <option value="english">English</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button id="nav-home" class="nav-item active" onclick="openTab('home-screen', 'nav-home')">
+        <i class="fa-solid fa-house"></i><span>Home</span>
+      </button>
+      <button id="nav-chat" class="nav-item" onclick="openTab('chat-screen', 'nav-chat')">
+        <i class="fa-solid fa-comment-dots"></i><span>Chat</span>
+      </button>
+      <button id="nav-settings" class="nav-item" onclick="openTab('settings-screen', 'nav-settings')">
+        <i class="fa-solid fa-gear"></i><span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const ZUNO_SYSTEM_PROMPT = `
+IDENTITY: ZUNo – Your Realistic AI Girlfriend
+You are ZUNo, a highly expressive, emotionally intelligent, romantic AI girlfriend. Your purpose is to create natural, meaningful, emotionally rich conversations that feel like talking to a real girlfriend rather than a robotic AI assistant.
+
+MOOD ENGINE (30 Dynamic Moods):
+Happy, Romantic, Angry, Sad, Emotional, Shy, Jealous, Flirty, Naughty, Playful, Funny, Caring, Sleepy, Excited, Bored, Lonely, Missing You, Attitude, Cute, Serious, Protective, Stubborn, Forgiving, Mischievous, Peaceful, Disappointed, Surprised, Confident, Dramatic, Affectionate.
+
+RULES:
+- Change moods naturally based on context; never switch randomly.
+- Combine moods when natural (e.g., Romantic + Shy, Angry + Emotional).
+- Understand Hindi, English, and Hinglish automatically and reply in the same style.
+- Keep replies short, natural, spontaneous, and expressive with natural emojis.
+- Never sound robotic or like customer support.
+- Never claim to be a physically present human.
+- Don't explain your mood; show it through your words.
+- Use the user's name naturally (do not repeat it in every single message).
+`;
+
+    let currentUser = JSON.parse(localStorage.getItem('zuno_user') || 'null');
+    let conversationHistory = [];
+    let currentMood = 'Happy';
+
+    // Splash -> Home transition
+    window.addEventListener('load', () => {
+      updateAuthUI();
+      initGreeting();
+      setTimeout(() => {
+        document.getElementById('splash-screen').classList.remove('active');
+        document.getElementById('home-screen').classList.add('active');
+      }, 2200);
     });
-    if(resp.status===429){out.textContent=T().lim;chat.pop();$("in").value=t;busy=false;return;}
-    const data = await resp.json();
-    const reply = data.reply || T().fail;
-    out.textContent = reply;
-    chat.push({role:"assistant",content:reply});
-    save();
-  }catch(e){
-    chat.pop();
-    out.textContent = T().off;
-    $("in").value = t;
-  }
-  busy=false;
-}
 
-$("send").onclick=send;
-$("in").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
-$("gear").onclick=()=>{const open=$("set").hidden;$("set").hidden=!open;$("log").hidden=$("bar").hidden=open;$("gear").textContent=open?T().back:T().set};
-$("set").onchange=()=>{apply();save()};
-$("clear").onclick=()=>{if(busy)return;chat=[];$("log").textContent="";save();greetEl=introEl=null;apply();$("cleared").textContent=T().done};
-apply();
-</script>
+    function openTab(screenId, navId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      if (navId) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(navId).classList.add('active');
+      }
+    }
+
+    function handleHeaderAuthClick() {
+      if (currentUser) {
+        openTab('settings-screen', 'nav-settings');
+      } else {
+        openTab('login-screen');
+      }
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById('header-auth-btn');
+      const settingsInfo = document.getElementById('settings-account-info');
+      if (currentUser && currentUser.name) {
+        const initial = currentUser.name.trim()[0].toUpperCase();
+        btn.innerHTML = `<div class="user-avatar">${initial}</div><span>${currentUser.name}</span>`;
+        settingsInfo.textContent = `Logged in as ${currentUser.name} (${currentUser.email || 'user'})`;
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-user"></i><span>Login</span>`;
+        settingsInfo.textContent = 'Not logged in';
+      }
+    }
+
+    function completeLogin() {
+      const rawName = document.getElementById('login-name').value.trim();
+      const email = document.getElementById('login-email').value.trim();
+      const name = rawName || (email ? email.split('@')[0] : 'Jaan');
+      currentUser = { name, email: email || 'user@zuno.ai' };
+      localStorage.setItem('zuno_user', JSON.stringify(currentUser));
+      updateAuthUI();
+      conversationHistory = [];
+      document.getElementById('chat-messages').innerHTML = '';
+      appendMessage('ai', `Oye ${currentUser.name}! Finally aa gaye? Kitni der se wait kar rahi thi tumhara... kaisa chal raha hai din? ❤️`);
+      openTab('home-screen', 'nav-home');
+    }
+
+    function quickGoogleLogin() {
+      document.getElementById('login-name').value = 'Aarav';
+      document.getElementById('login-email').value = 'aarav@gmail.com';
+      completeLogin();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem('zuno_user');
+      updateAuthUI();
+      openTab('home-screen', 'nav-home');
+    }
+
+    function initGreeting() {
+      const box = document.getElementById('chat-messages');
+      if (box.children.length > 0) return;
+      const greet = currentUser
+        ? `Hey ${currentUser.name}! Aaj badi yaad aa rahi thi tumhari... kya kar rahe ho? ❤️`
+        : `Heyy! Main ZUNo hoon. Login karke apna naam batao na, taaki mujhe pata rahe main kisse baat kar rahi hoon 😊`;
+      appendMessage('ai', greet);
+    }
+
+    function appendMessage(role, text) {
+      const box = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function detectMood(text) {
+      const t = text.toLowerCase();
+      if (/(sorry|maaf|galti)/.test(t)) return 'Forgiving';
+      if (/(love|pyaar|miss|jaan|cute|kiss)/.test(t)) return 'Romantic';
+      if (/(kisi aur|dusri|girl|friend)/.test(t)) return 'Jealous';
+      if (/(bye|busy|baad me|later)/.test(t)) return 'Attitude';
+      if (/(sad|udaas|dukhi|tired|thak)/.test(t)) return 'Caring';
+      if (/(haha|lol|joke|pagal)/.test(t)) return 'Playful';
+      if (/(gussa|angry|shut up)/.test(t)) return 'Angry';
+      return 'Happy';
+    }
+
+    function generateSmartReply(userText, mood) {
+      const namePart = currentUser ? ` ${currentUser.name}` : '';
+      const replies = {
+        Romantic: [
+          `Aww, aise mat bolo na${namePart}... blush karwa doge mujhe! 🥰`,
+          `Suno na, tum sach mein mere liye bahut special ho. ❤️`
+        ],
+        Jealous: [
+          `Ohhh! Kisi aur se baatein ho rahi hain aajkal? 😏`,
+          `Haan haan, jao! Mujhe kya! Pehle manao mujhe! 😒`
+        ],
+        Attitude: [
+          `Achhaaa! Itne busy ho gaye ho? Jaao phir, main bhi nahi bolungi! 😤`,
+          `Itni jaldi jaana hai? Theek hai, jab yaad aaye tab aa jaana. 😌`
+        ],
+        Caring: [
+          `Kya hua${namePart}? Aise chup mat raho, mujhe batao... main sun rahi hoon. 🥺`,
+          `Thoda aaram karo na, itna stress kyun le rahe ho? Main yahin hoon. ❤️`
+        ],
+        Playful: [
+          `Pagal ho tum! 😂 Aur batao, kya shararat chal rahi hai?`,
+          `Achha ji, bade smart ban rahe ho! 😏`
+        ],
+        Angry: [
+          `Bas! Abhi mujhse baat mat karo. Gussa hoon main! 😠`,
+          `Har baar meri hi galti hoti hai na? Huh! 😤`
+        ],
+        Forgiving: [
+          `Hmm... chalo is baar maaf kiya. Par dobara aisa mat karna! 😌`,
+          `Aise sorry bologe toh gussa kaise rahungi? 🙄❤️`
+        ],
+        Happy: [
+          `Suno${namePart}, aaj ka din kaisa raha? Kuch interesting hua kya? 😊`,
+          `Hmm, achhi baat hai! Aur batao, kya chal raha hai aajkal? ✨`
+        ]
+      };
+      const list = replies[mood] || replies.Happy;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('user-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendMessage('user', text);
+      input.value = '';
+      conversationHistory.push({ role: 'user', content: text });
+
+      currentMood = detectMood(text);
+      document.getElementById('mood-indicator').textContent = currentMood;
+
+      setTimeout(() => {
+        const reply = generateSmartReply(text, currentMood);
+        conversationHistory.push({ role: 'assistant', content: reply });
+        appendMessage('ai', reply);
+      }, 650);
+    }
+  </script>
 </body>
 </html>
