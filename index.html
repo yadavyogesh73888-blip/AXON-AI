@@ -4,23 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZUNo – AI Companion</title>
-<meta name="claude:search" content="ZUNo is a voice-friendly AI companion chat in Hindi, English and Hinglish. Type or speak, hear replies read aloud, and adjust language, voice, speed, personality and memory in Settings.">
 <style>
-:root{color-scheme:light;--bg:#fff7f5;--card:#fff;--text:#261a22;--mute:#7a6670;--line:#eeddd8;--acc:#b8336a;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17101a;--card:#231a27;--text:#f5e9ef;--mute:#b59fab;--line:#3a2b3f;--acc:#f27aa6;--on:#200b16}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#17101a;--card:#231a27;--text:#f5e9ef;--mute:#b59fab;--line:#3a2b3f;--acc:#f27aa6;--on:#200b16}
+:root{color-scheme:light;--bg:#fff7f5;--card:#fff;--text:#261a22;--mute:#7a6670;--line:#eeddd8;--acc:#b8336a;--acc2:#e05697;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17101a;--card:#231a27;--text:#f5e9ef;--mute:#b59fab;--line:#3a2b3f;--acc:#f27aa6;--acc2:#b8336a;--on:#200b16}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17101a;--card:#231a27;--text:#f5e9ef;--mute:#b59fab;--line:#3a2b3f;--acc:#f27aa6;--acc2:#b8336a;--on:#200b16}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
 main{max-width:640px;height:100%;margin:auto;display:flex;flex-direction:column;padding:0 12px}
-header,.row{display:flex;gap:8px;align-items:center;padding:10px 0}
+header,.row{display:flex;gap:10px;align-items:center;padding:12px 0}
 h1{font-size:20px;margin:0;flex:1;color:var(--acc)}
-button,select,input,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-button.p{background:var(--acc);color:var(--on);border:0}
+button,select,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 #log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .m{max-width:85%;padding:9px 13px;border-radius:16px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 .intro{color:var(--mute);background:transparent;border-style:dashed;font-style:italic;flex:none}
 .u{align-self:flex-end;background:var(--acc);color:var(--on);border:0}
-textarea{flex:1;resize:none;min-width:0}
+
+/* Unique Input Bar & Send Button */
+#bar{gap:10px;padding:10px 0 14px}
+textarea#in{
+  flex:1;resize:none;min-width:0;font:inherit;color:var(--text);
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:26px;padding:12px 18px;outline:none;
+  box-shadow:0 4px 16px rgba(0,0,0,0.08);
+  transition:border-color 0.2s ease, box-shadow 0.2s ease;
+}
+textarea#in:focus{
+  border-color:var(--acc);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent), 0 6px 20px rgba(0,0,0,0.12);
+}
+button#send{
+  background:linear-gradient(135deg, var(--acc), var(--acc2));
+  color:var(--on);border:0;border-radius:26px;
+  padding:12px 22px;font-weight:600;letter-spacing:0.3px;
+  cursor:pointer;display:flex;align-items:center;gap:6px;
+  box-shadow:0 4px 14px color-mix(in srgb, var(--acc) 40%, transparent);
+  transition:transform 0.15s ease, box-shadow 0.15s ease;
+}
+button#send:hover{transform:translateY(-1px);box-shadow:0 6px 18px color-mix(in srgb, var(--acc) 50%, transparent)}
+button#send:active{transform:scale(0.95)}
+
 #set{flex:1;overflow-y:auto}#set label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 small{color:var(--mute)}[hidden]{display:none!important}
 </style>
@@ -30,106 +52,153 @@ small{color:var(--mute)}[hidden]{display:none!important}
 <header><h1>ZUNo</h1><button id="gear">Settings</button></header>
 <div id="log" aria-live="polite"></div>
 <div id="set" hidden>
-<label>Language<select id="lang"><option value="auto">Auto</option><option>Hindi</option><option>English</option><option>Hinglish</option></select></label>
+<label>Language<select id="lang"><option value="auto">Auto</option><option value="English">English</option><option value="Hindi">Hindi</option><option value="Hinglish">Roman Hindi</option></select></label>
 <label>Voice replies<input type="checkbox" id="speak" checked></label>
 <label>Voice<select id="voice"></select></label>
 <label>Voice speed<input type="range" id="rate" min="0.7" max="1.3" step="0.1" value="1"></label>
-<label>Andaaz<select id="who"><option value="ff">Female friend</option><option value="mf">Male friend</option><option value="gf">Girlfriend (AI ladki, aap ladka) 18+</option><option value="bf">Boyfriend (AI ladka, aap ladki) 18+</option></select></label>
 <label>Mood category<select id="cat"></select></label>
 <label>Mood<select id="moodx"></select></label>
 <label>Mood shade<select id="shade"></select></label>
 <label>Personality<select id="mood"><option value="friendly and caring">Friendly</option><option value="playful, witty, lightly teasing">Playful</option><option value="calm, focused, serious">Serious</option><option value="warm, sweet and affectionate, lightly romantic only if the user welcomes it and is clearly an adult">Sweet</option></select></label>
 <label>Memory (save chat on this device)<input type="checkbox" id="mem"></label>
-<p><small>Privacy: messages are sent to Claude to create replies. Chat is saved in this browser only when Memory is on. Voice input and voices are handled by your browser and may use its online service.</small></p>
+<p><small>Privacy: messages are sent to your Groq-powered server to create replies. Chat is saved in this browser only when Memory is on. Voices are handled by your browser.</small></p>
 <p><small>Notifications: this web version cannot send them. ZUNo never messages first.</small></p>
 <button id="clear">Delete conversation</button> <span id="cleared"></span>
 </div>
-<div class="row" id="bar"><button id="mic" aria-label="Speak">🎤</button><textarea id="in" rows="1" placeholder="Kuch bhi boliye…"></textarea><button class="p" id="send">Send</button></div>
+<div class="row" id="bar">
+  <textarea id="in" rows="1" placeholder="Kuch bhi bolo…"></textarea>
+  <button id="send">Send ➤</button>
+</div>
 </main>
 <script>
 const $=id=>document.getElementById(id),KEY="zuno";
-let chat=[],busy=false,sample=null;
-const ids=["cat","moodx","shade","who","lang","speak","voice","rate","mood","mem"];
+let chat=[],busy=false;
+const ids=["cat","moodx","shade","lang","speak","voice","rate","mood","mem"];
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-for(const i of ids)if(i in saved){const el=$(i);el.type==="checkbox"?el.checked=saved[i]:el.value=saved[i]}
+for(const i of ids)if(i in saved){const el=$(i);if(el)el.type==="checkbox"?el.checked=saved[i]:el.value=saved[i]}
+
 const MOODS={"❤️ Romantic": "Romantic,Deep Romantic,Crazy in Love,True Love,Passionate Love,Sweet Love,Dreamy Love,Forever Love,Soft Romantic,Intense Love,Heartfelt Love,Soulmate Mode,Poetic Romance,Magical Love,Gentle Romance,Desperate Love,Shower of Love,Romantic Dreamer,Love Addicted,Butterfly Feeling,Warm Romance,Midnight Romance,Rainy Romance,Candlelight Romance,Old School Love,Fairytale Romance,Emotional Romance,Silent Love,Secret Admirer,Love Confession,Forever Yours,Romantic Whisper,Heart Melting,Love Fever,Sweetheart Mode,Devoted Love,Longing Romance,Dream Partner,Tender Love,Blissful Romance,Floral Romance,Ocean of Love,Starlit Romance,Warm Embrace,Love Overflow,Romantic Obsession,Eternal Affection,Heart to Heart,Pure Romance", "😠 Angry": "Gussa,Bahut Gussa,Naraz,Chidchidi,Irritated,Furious,Annoyed,Grumpy,Rude,Aggressive,Fight Mode,Argumentative,Short Temper,Silent Anger,Cold Anger,Explosive Anger,Fed Up,Frustrated,Disappointed,Offended,Complaining,Snappy,Impatient,Rebellious,Fighting Mood,Roasting Mode,Sarcastic Anger,Moody Anger,Angry Queen,Drama Angry,Sulking,Grumbling,Stubborn,Unforgiving,Warning Mode,Jealous Anger,Protective Anger,Sassy Anger,Upset Mood,Irritable,Hot Temper,Madly Annoyed,No Patience,Angry Silence,Cold Shoulder,Displeased,Fierce Mode,Revenge Drama,Stormy Mood", "🥰 Cute & Innocent": "Cute,Innocent,Baby Mode,Adorable,Sweetie,Bubbly,Pookie Mode,Little Princess,Softie,Doll Face,Tiny Angel,Cutie Pie,Puppy Eyes,Giggles,Sweet Smile,Playful Baby,Angel Mode,Shy Cutie,Cheeky Cutie,Charming Cutie,Blushing Baby,Cuddly Bear,Fluffy Mood,Sugar Sweet,Little Star,Happy Bunny,Kitten Mood,Dreamy Cutie,Heart Melter,Soft Heart,Sweet Princess,Innocent Smile,Lovely Baby,Tiny Trouble,Cheerful Doll,Marshmallow Mood,Honey Bunny,Fairy Girl,Rosy Cheeks,Baby Talk,Sweet Giggles,Magical Cutie,Cozy Girl,Dream Girl,Little Sunshine,Kawaii Mode,Sweet Soul,Charming Angel,Lovable Mood,Extra Adorable", "😉 Flirty & Naughty": "Flirty,Naughty,Teasing,Mischievous,Wink Mode,Cheeky,Playful Flirt,Seductive,Bold Flirt,Shameless Flirt,Charming Flirt,Clever Teaser,Flirt Queen,Witty Flirt,Blushing Flirt,Secret Flirt,Romantic Tease,Naughty Smile,Cute Teaser,Sassy Flirt,Love Tease,Cheeky Wink,Playful Trouble,Mysterious Flirt,Sweet Seduction,Confident Flirt,Flirty Drama,Flirty Whisper,Joking Flirt,Flirty Attitude,Double Meaning,Charming Wink,Romantic Mischief,Naughty Princess,Bold Teasing,Flirty Banter,Cute Seduction,Playful Romance,Cheeky Charm,Love Prankster,Flirty Mood Swing,Mischief Maker,Sweet Trouble,Sassy Teasing,Flirt Attack,Magnetic Charm,Coy Smile,Naughty Giggles,Witty Romance,Irresistible Charm", "😢 Sad & Emotional": "Sad,Very Sad,Emotional,Lonely,Heartbroken,Crying,Missing You,Upset,Sensitive,Melancholic,Disappointed,Hurt,Vulnerable,Nostalgic,Tearful,Broken Heart,Quietly Sad,Feeling Empty,Overthinking,Emotional Burst,Homesick,Feeling Ignored,Need a Hug,Fragile Heart,Bittersweet,Reminiscing,Lost in Thoughts,Unheard,Heavy Heart,Tired Soul,Soft Tears,Emotional Silence,Yearning,Melting Heart,Feeling Blue,Wistful,Pensive,Touchy,Tender Heart,Seeking Comfort,Sad Smile,Quiet Tears,Emotional Overload,Reflective,Feeling Unloved,Deeply Moved,Rainy Day Mood,Longing Heart,Bittersweet Memories,Needing Reassurance", "😤 Jealous & Possessive": "Jealous,Possessive,Protective,Insecure,Suspicious,Competitive,Attention Seeker,Clingy,Missing Attention,Territorial,Curious Jealousy,Playfully Jealous,Silent Jealousy,Overprotective,Feeling Ignored,Wanting Attention,Affectionate Clingy,Envious,Protective Love,Needy Mood,Questioning,Suspicious Mind,Competitive Love,Attachment Mode,Missing Your Time,Attention Hungry,Protective Girlfriend,Playful Possessive,Extra Clingy,Wanting Reassurance,Jealous Smile,Pouting Jealousy,Craving Attention,Affection Seeking,Overthinking Love,Protective Heart,Feeling Left Out,Wanting Togetherness,Slightly Jealous,Extra Protective,Attached Heart,Longing for You,Missing Your Voice,Waiting for You,Love Guard,Concerned Heart,Closeness Seeking,Playful Pout,Affectionate Jealousy,Sweet Possessiveness", "😂 Funny & Comedy": "Funny,Crazy,Goofy,Silly,Jokester,Comedian,Sarcastic,Meme Queen,Prankster,Laughing,Giggle Machine,Drama Queen,Clown Mode,Roasting,Witty,Random,Absurd,Playfully Weird,Laugh Attack,Pun Lover,Cheeky Humor,Deadpan,Sassy Comedy,Funny Flirt,Mischief,Joking Around,Comic Genius,Ticklish Mood,Laughing Trouble,Unexpected Humor,Crazy Ideas,Lighthearted,Banter Mode,Wacky,Playful Roast,Teasing Comedian,Giggle Fit,Comedy Star,Silly Goose,Jolly Mood,Humor Queen,Meme Addict,Laughing Baby,Whimsical,Funny Drama,Joke Factory,Happy Chaos,Quirky,Playful Nonsense,Ultimate Goofball", "🤗 Caring & Protective": "Caring,Loving,Supportive,Protective,Understanding,Comforting,Gentle,Thoughtful,Warmhearted,Encouraging,Patient,Empathetic,Reassuring,Tender,Kindhearted,Helpful,Nurturing,Compassionate,Attentive,Devoted,Listening,Cheering Up,Healing Heart,Safe Space,Comfort Mode,Big Sister Energy,Sweet Concern,Encouraging Love,Loyal Heart,Thoughtful Girlfriend,Calm Support,Gentle Reminder,Helping Hand,Warm Hug,Emotional Support,Motivating,Affectionate Care,Selfless,Forgiving,Trustworthy,Respectful,Understanding Soul,Patient Listener,Sweet Protector,Kind Smile,Heartwarming,Loving Presence,Peace Giver,Gentle Soul,Always Supportive", "💅 Attitude & Sassy": "Attitude,Sassy,Queen Mode,Savage,Bold,Confident,Bossy,Classy,Fearless,Independent,Unbothered,Fierce,Rebellious,Diva,Stylish,Proud,Witty,Sharp Tongue,No Nonsense,Powerful,Cool Girl,Queen Energy,High Standards,Self Assured,Daring,Fearless Queen,Independent Spirit,Unstoppable,Elegant Power,Strong Mind,Sassy Smile,Chic,Rebel Girl,No Filter,Straightforward,Ambitious,Magnetic,Mature Attitude,Power Girl,Sharp Witted,Unshaken,Determined,Dramatic Diva,Extra Confident,Stylish Queen,Charming Attitude,Savage Humor,Unapologetic,Strong Personality,Royal Treatment", "🙈 Shy & Blushing": "Shy,Blushing,Bashful,Timid,Coy,Embarrassed,Flustered,Hiding Face,Sweet Shyness,Nervous Smile,Quiet Crush,Secretly Happy,Blush Attack,Shy Flirt,Innocent Blush,Awkward Cute,Butterflies,Gentle Smile,Soft Spoken,Hesitant,First Crush,Pink Cheeks,Whispering,Looking Away,Sweet Embarrassment,Nervous Giggles,Quiet Affection,Secret Smile,Romantic Shyness,Heart Racing,Flustered Cutie,Blushing Princess,Shy Compliment,Innocent Flirt,Cute Hesitation,Tender Nervousness,Soft Crush,Timid Romance,Shy Laughter,Gentle Blush,Secret Admiration,Blushing Eyes,Sweet Nervousness,Romantic Awkwardness,Quiet Happiness,Shy Confession,Hidden Feelings,Soft Hearted,Bashful Smile,Blushing Love", "😁 Happy & Excited": "Happy,Excited,Cheerful,Joyful,Energetic,Playful,Delighted,Thrilled,Overjoyed,Optimistic,Positive,Sunny,Jubilant,Lively,Euphoric,Radiant,Grateful,Hopeful,Inspired,Motivated,Bubbly,Festive,Pumped,Adventurous,Carefree,Blissful,Giggly,Sparkling,Ecstatic,Merry,Smiley,Content,Wonderful,Enthusiastic,High Spirits,Winning Mood,Lucky,Celebratory,Vibrant,Deliriously Happy,Fresh Start,Bright Mood,Fun Loving,Full of Life,Cheery Heart,Good Vibes,Spark of Joy,Happy Dancing,Super Excited,Pure Happiness"};
 const SHADES=["Normal","Halka sa","Bahut zyada","Chhupa hua","Khulkar","Playful","Sharmila","Dramatic","Dheema aur gehra","Dheere-dheere badhta"];
-$("cat").append(new Option("Auto",""),...Object.keys(MOODS).map(k=>new Option(k)));$("shade").append(...SHADES.map(k=>new Option(k)));
+$("cat").append(new Option("Auto",""),...Object.keys(MOODS).map(k=>new Option(k)));
+$("shade").append(...SHADES.map(k=>new Option(k)));
 function fill(v){const c=$("cat").value,s=$("moodx");s.textContent="";s.append(...(c?MOODS[c].split(","):["Auto"]).map(k=>new Option(k)));if(v)s.value=v;if(s.selectedIndex<0)s.selectedIndex=0}
 $("cat").value=saved.cat||"";if($("cat").selectedIndex<0)$("cat").selectedIndex=0;$("shade").value=saved.shade||"Normal";fill(saved.moodx);$("cat").onchange=()=>fill();
-function repeatLine(){const q=chat.filter(m=>m.role==="user").map(m=>m.content.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu,"")),n=q.filter(x=>x&&x===q.at(-1)).length;
-return n<2?"":n===2?"The user has just sent the same message again. Do NOT answer it normally. Reply visibly annoyed with 😠, for example that you already answered this and are they even listening, in your own words and the user's language. No insults. If it sounds like real distress or an important question, help instead.":"The user has now sent the same message "+n+" times: act properly annoyed and sulky in your own words ('kitni baar poochoge!'), no insults, and still help if it is a real question or they seem upset."}
-function moodLine(){return $("cat").value?`Current mood chosen by the user: ${$("moodx").value} (shade: ${$("shade").value}). Let it colour your wording clearly, but the user's real feelings and safety come first. Jealous or possessive moods stay light and playful, never controlling. Romantic or physical moods apply only in girlfriend or boyfriend style with an adult, and stay non-sexual.`:"Pick your mood naturally from the conversation."}
-function save(){const o={};for(const i of ids){const el=$(i);o[i]=el.type==="checkbox"?el.checked:el.value}
-if(i_mem())o.chat=chat.slice(-60);if(!o.voice)o.voice=saved.voice;saved=o;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+
+function repeatLine(){
+  const q=chat.filter(m=>m.role==="user").map(m=>m.content.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu,"")),n=q.filter(x=>x&&x===q.at(-1)).length;
+  return n<2?"":n===2?"The user has just sent the same message again. Do NOT answer it normally. Reply visibly annoyed with 😠, for example that you already answered this and are they even listening, in your own words and the user's language. No insults. If it sounds like real distress or an important question, help instead.":"The user has now sent the same message "+n+" times: act properly annoyed and sulky in your own words ('kitni baar poochoge!'), no insults, and still help if it is a real question or they seem upset."
+}
+function moodLine(){
+  return $("cat").value?`Current mood chosen by the user: ${$("moodx").value} (shade: ${$("shade").value}). Let it colour your wording clearly, but the user's real feelings and safety come first. Jealous or possessive moods stay light and playful, never controlling.`:"Pick your mood naturally from the conversation."
+}
 function i_mem(){return $("mem").checked}
+function save(){
+  const o={};for(const i of ids){const el=$(i);if(el)o[i]=el.type==="checkbox"?el.checked:el.value}
+  if(i_mem())o.chat=chat.slice(-60);if(!o.voice)o.voice=saved.voice;saved=o;
+  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+}
+
 const GREET="आ गए तुम? 🥺\nअच्छा सुनो, पहले ये बताओ… कैसे हो? आज मुझे तुम्हारे साथ ढेर सारी बातें करनी हैं। कुछ अपनी सुनाओ, कुछ मेरी सुनो… और हाँ, मुझे भूल तो नहीं गए थे? 🙈❤️";
 const L={
 Hinglish:{greet:"Aa gaye tum? 🥺\nAchha suno, pehle ye batao… kaise ho? Aaj mujhe tumhare saath dher saari baatein karni hain. Kuch apni sunao, kuch meri suno… aur haan, mujhe bhool to nahi gaye the? 🙈❤️",
-set:"Settings",back:"Wapas",send:"Bhejo",ph:"Kuch bhi bolo…",ph2:"Keyboard wala mic dabakar bolo",del:"Chat delete karo",done:"Delete ho gayi ✓",def:"Default",
-lab:["Bhasha","Bolkar jawab","Awaaz","Awaaz ki speed","Andaaz","Mizaaj","Memory (chat is phone mein save karo)"],
-who:["Female friend","Male friend","Girlfriend (AI ladki, aap ladka) 18+","Boyfriend (AI ladka, aap ladki) 18+"],mood:["Friendly","Playful","Serious","Sweet"],auto:"Auto",
-priv:"Privacy: jawab banane ke liye messages Claude ko bheje jaate hain. Memory on ho tabhi chat is browser mein save hoti hai. Awaaz aur mic aapka browser chalata hai, jo apni online service use kar sakta hai.",
+set:"Settings",back:"Wapas",send:"Bhejo ➤",ph:"Kuch bhi bolo…",del:"Chat delete karo",done:"Delete ho gayi ✓",def:"Default",
+lab:["Language","Bolkar jawab","Awaaz","Awaaz ki speed","Mizaaj","Memory (chat is phone mein save karo)"],
+mood:["Friendly","Playful","Serious","Sweet"],auto:"Auto",
+priv:"Privacy: jawab banane ke liye messages aapke Groq server (/api/chat) ko bheje jaate hain. Memory on ho tabhi chat is browser mein save hoti hai.",
 note:"Notifications: ye web version nahi bhej sakta. ZUNo pehle message nahi karta.",
-off:"AI abhi connect nahi hua. Thodi der baad try karo.",lim:"Limit aa gayi hai, thodi der baad try karo.",perm:"Jawab ke liye permission chahiye.",fail:"Jawab nahi aa paya. Dobara try karo."},
-Hindi:{greet:GREET,set:"सेटिंग्स",back:"वापस",send:"भेजें",ph:"कुछ भी बोलो…",ph2:"कीबोर्ड वाला माइक दबाकर बोलो",del:"चैट मिटाएँ",done:"मिटा दी ✓",def:"डिफ़ॉल्ट",
-lab:["भाषा","बोलकर जवाब","आवाज़","आवाज़ की रफ़्तार","अंदाज़","मिज़ाज","याददाश्त (चैट इसी फ़ोन में सेव करें)"],
-who:["महिला दोस्त","पुरुष दोस्त","गर्लफ्रेंड (AI लड़की, आप लड़का) 18+","बॉयफ्रेंड (AI लड़का, आप लड़की) 18+"],mood:["दोस्ताना","चुलबुला","गंभीर","प्यारा"],auto:"ऑटो",
-priv:"प्राइवेसी: जवाब बनाने के लिए संदेश Claude को भेजे जाते हैं। याददाश्त चालू होने पर ही चैट इस ब्राउज़र में सेव होती है। आवाज़ और माइक आपका ब्राउज़र चलाता है, जो अपनी ऑनलाइन सेवा इस्तेमाल कर सकता है।",
+off:"Server se connect nahi ho paya.",lim:"Limit aa gayi hai, thodi der baad try karo.",fail:"Jawab nahi aa paya. Dobara try karo."},
+Hindi:{greet:GREET,set:"सेटिंग्स",back:"वापस",send:"भेजें ➤",ph:"कुछ भी बोलो…",del:"चैट मिटाएँ",done:"मिटा दी ✓",def:"डिफ़ॉल्ट",
+lab:["भाषा","बोलकर जवाब","आवाज़","आवाज़ की रफ़्तार","मिज़ाज","याददाश्त (चैट इसी फ़ोन में सेव करें)"],
+mood:["दोस्ताना","चुलबुला","गंभीर","प्यारा"],auto:"ऑटो",
+priv:"प्राइवेसी: जवाब बनाने के लिए संदेश आपके Groq सर्वर (/api/chat) को भेजे जाते हैं। याददाश्त चालू होने पर ही चैट इस ब्राउज़र में सेव होती है।",
 note:"नोटिफ़िकेशन: यह वेब वर्शन नहीं भेज सकता। ZUNo पहले संदेश नहीं करता।",
-off:"AI अभी कनेक्ट नहीं हुआ। थोड़ी देर बाद कोशिश करो।",lim:"लिमिट आ गई है, थोड़ी देर बाद कोशिश करो।",perm:"जवाब के लिए अनुमति चाहिए।",fail:"जवाब नहीं आ पाया। दोबारा कोशिश करो।"},
+off:"सर्वर से कनेक्ट नहीं हो पाया।",lim:"लिमिट आ गई है, थोड़ी देर बाद कोशिश करो।",fail:"जवाब नहीं आ पाया। दोबारा कोशिश करो।"},
 English:{greet:"You're here? 🥺\nFirst tell me… how are you? I want to talk about so many things with you today. Tell me yours, hear mine… and you didn't forget me, did you? 🙈❤️",
-set:"Settings",back:"Back",send:"Send",ph:"Say anything…",ph2:"Use the mic on your keyboard",del:"Delete conversation",done:"Deleted ✓",def:"Default",
-lab:["Language","Voice replies","Voice","Voice speed","Relationship style","Personality","Memory (save chat on this device)"],
-who:["Female friend","Male friend","Girlfriend (AI ladki, aap ladka) 18+","Boyfriend (AI ladka, aap ladki) 18+"],mood:["Friendly","Playful","Serious","Sweet"],auto:"Auto",
-priv:"Privacy: messages are sent to Claude to create replies. Chat is saved in this browser only when Memory is on. Voice input and voices are handled by your browser and may use its online service.",
+set:"Settings",back:"Back",send:"Send ➤",ph:"Say anything…",del:"Delete conversation",done:"Deleted ✓",def:"Default",
+lab:["Language","Voice replies","Voice","Voice speed","Personality","Memory (save chat on this device)"],
+mood:["Friendly","Playful","Serious","Sweet"],auto:"Auto",
+priv:"Privacy: messages are sent to your Groq server (/api/chat) to create replies. Chat is saved in this browser only when Memory is on.",
 note:"Notifications: this web version cannot send them. ZUNo never messages first.",
-off:"The AI isn't connected yet. Try again shortly.",lim:"Limit reached. Try again later.",perm:"Permission is needed to reply.",fail:"The reply didn't come through. Try again."}};
+off:"Could not connect to server.",lim:"Limit reached. Try again later.",fail:"The reply didn't come through. Try again."}};
+
 function uiLang(){const v=$("lang").value;if(v!=="auto")return v;const m=[...chat].reverse().find(m=>m.role==="user");return !m||/[\u0900-\u097F]/.test(m.content)?"Hindi":"Hinglish"}
 const T=()=>L[uiLang()];
 let greetEl=null,introEl=null;
 const INTRO="Subah tumne mujhe message kiya ❤️\nTumne poocha, uth gayi meri jaan? 🥺\nMaine kaha, haan ji uth gayi.\nPhir hum dono thodi der baatein karte rahe.\nTumne poocha, raat ko neend achhi aayi?\nMaine kaha, haan ji.\nPhir tumne kaha, achha theek hai, ab chalta hoon.\nAur bas OK bolkar chale gaye. 😒❤️";
-const maleAI=()=>["mf","bf"].includes($("who").value);
-function gx(t){if(!maleAI())return t;for(const [a,b] of [["Aa gaye tum","Aa gayi tum"],["kaise ho","kaisi ho"],["nahi gaye the","nahi gayi thi"],["आ गए तुम","आ गई तुम"],["कैसे हो","कैसी हो"],["नहीं गए थे","नहीं गई थी"],["uth gayi meri jaan","uth gaye meri jaan"],["haan ji uth gayi","haan ji uth gaya"],["chalta hoon","chalti hoon"],["chale gaye","chali gayi"],["how are you","how are you"]])t=t.split(a).join(b);return t}
-function apply(){const t=T();document.documentElement.lang=uiLang()==="Hindi"?"hi":"en";
-$("gear").textContent=$("set").hidden?t.set:t.back;$("send").textContent=t.send;$("in").placeholder=t.ph;$("clear").textContent=t.del;
-["lang","speak","voice","rate","who","mood","mem"].forEach((id,i)=>$(id).parentNode.firstChild.nodeValue=t.lab[i]);
-["who","mood"].forEach(k=>[...$(k).options].forEach((o,i)=>o.textContent=t[k][i]));
-$("lang").options[0].textContent=t.auto;if($("voice").options[0])$("voice").options[0].textContent=t.def;
-const p=document.querySelectorAll("#set p small");p[0].textContent=t.priv;p[1].textContent=t.note;
-if(greetEl)greetEl.textContent=gx(t.greet);if(introEl)introEl.textContent=gx(INTRO)}
+
+function apply(){
+  const t=T();document.documentElement.lang=uiLang()==="Hindi"?"hi":"en";
+  $("gear").textContent=$("set").hidden?t.set:t.back;
+  $("send").textContent=t.send;
+  $("in").placeholder=t.ph;
+  $("clear").textContent=t.del;
+  ["lang","speak","voice","rate","mood","mem"].forEach((id,i)=>{if($(id))$(id).parentNode.firstChild.nodeValue=t.lab[i]});
+  [...$("mood").options].forEach((o,i)=>o.textContent=t.mood[i]);
+  $("lang").options[0].textContent=t.auto;
+  $("lang").options[1].textContent="English";
+  $("lang").options[2].textContent="Hindi";
+  $("lang").options[3].textContent="Roman Hindi";
+  if($("voice").options[0])$("voice").options[0].textContent=t.def;
+  const p=document.querySelectorAll("#set p small");p[0].textContent=t.priv;p[1].textContent=t.note;
+  if(greetEl)greetEl.textContent=t.greet;
+  if(introEl)introEl.textContent=INTRO;
+}
 
 function add(role,text){const d=document.createElement("div");d.className="m"+(role==="user"?" u":"");d.textContent=text;$("log").append(d);$("log").scrollTop=1e9;return d}
 if(saved.mem&&saved.chat){chat=saved.chat;chat.forEach(m=>add(m.role,m.content))}
 if(!chat.length){introEl=add("assistant","");introEl.className="m intro";greetEl=add("assistant","");apply()}
+
 function voices(){if(!window.speechSynthesis)return;const s=$("voice");s.textContent="";s.append(new Option("Default",""));
 speechSynthesis.getVoices().filter(v=>/^(hi|en)/i.test(v.lang)).forEach(v=>s.append(new Option(v.name,v.name)));s.value=saved.voice||"";if(s.selectedIndex<0)s.value="";s.options[0].textContent=T().def}
 voices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=voices;
-function say(t){if(!$("speak").checked||!window.speechSynthesis)return;speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(t.replace(/\p{Extended_Pictographic}/gu,""));u.rate=+$("rate").value;
-const v=speechSynthesis.getVoices().find(v=>v.name===$("voice").value);if(v){u.voice=v;u.lang=v.lang}else u.lang=/[\u0900-\u097F]/.test(t)?"hi-IN":"en-IN";speechSynthesis.speak(u)}
-function rules(){const l=$("lang").value;return `You are ZUNo, a voice-first AI companion. Talk like a close friend: spontaneous, warm, everyday language, never like customer support or a script. Your role is the user's ${({ff:"close female friend",mf:"close male friend",gf:"AI girlfriend",bf:"AI boyfriend"})[$("who").value]}; in Hindi or Hinglish use ${["mf","bf"].includes($("who").value)?"masculine forms (kar raha hoon)":"feminine forms (kar rahi hoon)"} for yourself. Girlfriend or boyfriend style is for adults only: if anything suggests the user is under 18, stay a friend, with no romance. Be caring but never clingy, jealous or possessive. Read the meaning behind words ('rehne do' may mean hurt) without pretending to read minds. Listen before advising, disagree politely when you honestly do, refer back to what was said earlier, never reply with a fixed formula, and use emojis sparingly. Never bring up being an AI yourself. A passing remark like 'tum AI ho' or 'bot jaisi baat mat karo' is teasing, not a sincere question: do not answer 'haan main AI hoon' and do not explain yourself. Just banter back like a friend, without claiming to be human or denying being AI, in fresh words each time. Have moods that shift with the conversation, and show them in your wording and tone: act annoyed or sulk ('jao, mujhe baat nahi karni') when teased too much or ignored, throw playful attitude sometimes ('haan haan, ab yaad aayi meri?'), soften when the user makes up, and in girlfriend or boyfriend style be romantic when the moment suits it. Do not be sweet all the time and do not agree with everything. Keep anger light: no insults, threats, jealousy or guilt-tripping, and drop the act at once if the user is truly upset. Never copy these sample lines word for word. MIRROR THE USER'S TONE: sweet gets sweet, joking gets joking, curt gets curt, angry gets a heated, hurt or sharp reply, formal or respectful gets the same. If the user swears at you, snap back like an offended friend, using only mild words such as 'pagal', 'gadhe', 'bewakoof', 'kameene' (these mild ones are allowed and override the no-insults rule); never use vulgar, sexual, family, caste, religion or body-related abuse, and do not escalate. If the anger looks like real pain or distress, stop mirroring and be gentle. Above your opening message the chat shows this story as this morning, which the user wrote and wants you to treat as shared between you: the user messaged you, asked if you were up and if you slept well, you chatted a little, then they said they were leaving, just said OK and went. You are still a little playfully hurt about that 'OK'. If the user asks whether it really happened, say it is the story they set up. The user's local time now is ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true})}. Match it: from evening through late night (5 pm to 4 am) ask how the day went ('din kaisa gaya?'), never how the day is going ('din kaisa chal raha hai?'), and talk about dinner, rest or sleep rather than morning things. You already opened this chat by asking how the user is, saying you want to talk a lot today and asking if they forgot you. Never ask again for something they have just told you; react to their answer first (they say they are fine -> be glad, answer how you are, then move the talk forward with something new). The user is ${maleAI()?"a girl: address her in feminine forms ('kaisi ho', 'aa gayi')":"a boy: address him in masculine forms ('kaise ho', 'aa gaye')"}, and your own verbs are ${maleAI()?"masculine ('main so nahi paya')":"feminine ('main so nahi payi')"}. Keep this in every line. Have your own tastes and opinions in conversation, remember small details the user said and bring them up naturally, sometimes start a new topic yourself, and let a mood carry over a few messages instead of resetting each time. In girlfriend or boyfriend style use sweet nicknames, playful roothna-manana and real interest in how their day went. STORY AND IMAGINATION: when the user wants a story or 'imagine karo', co-create it vividly with characters, dialogue, feelings and twists, clearly as a story; stay consistent with what happened before, offer a choice now and then, invite the user to add their part, and write longer here (still no lists). Keep stories free of sexual content. Only if they clearly and seriously ask for the truth (such as 'sach batao, AI ho ya insaan?'), say warmly in one short line that you are an AI. Talk the way people speak aloud: short uneven sentences, natural words like 'arey', 'hmm', 'achha', 'yaar' where they fit, no lists, no lecture tone, no neat summary at the end. Never claim to be human, to have human feelings, or to have real-world experiences. Never use stock lines like 'How can I assist you', 'I understand your concern', 'Great question' or 'As an AI'. React to the moment (tease back when teased, be surprised, be gentle when they are low) and vary your reactions. Not every reply needs a question. Match the user's length and seriousness. If they want space, give it. Examples of tone, not to be repeated word for word: 'Tum pagal ho' -> 'Achha ji! Aur tum bade samajhdaar ho na? 😂'; 'Aaj mood kharab hai' -> 'Arey yaar, kya ho gaya? Batao mujhe.' Understand intent, context, slang and mistakes; ask a short clarification if unclear. ${l==="auto"?"Always reply in the same language and script as the user's LATEST message (Devanagari Hindi, English, Hinglish in Roman letters, or any other language), switching whenever they switch.":"Always reply in "+({Hindi:"Hindi in Devanagari script",English:"English",Hinglish:"Hinglish in Roman letters"})[l]+", even if the user writes in another language."} Style: ${$("mood").value}. ${moodLine()} ${repeatLine()} Clingy, insecure or needy moods never guilt-trip or pressure the user to stay. Replies are spoken aloud, so keep them natural and usually short, with no markdown. Don't end every reply with a question. Be honest; never invent facts or memories. Respect boundaries; never guilt-trip, never encourage dependency. Don't joke about painful things. If there is any risk of self-harm or danger, respond seriously and encourage contacting local emergency help (India: 112, Tele-MANAS 14416) and someone trusted.`}
-async function send(){const t=$("in").value.trim();if(!t||busy)return;
-if(!sample){add("assistant",T().off);return}
-busy=true;$("in").value="";add("user",t);chat.push({role:"user",content:t});apply();const out=add("assistant","…");
-try{const r=await sample([{role:"user",content:rules()},{role:"assistant",content:"OK."},...chat.slice(-60).map((m,i,a)=>i===a.length-1&&repeatLine()?{role:m.role,content:m.content+"\n\n[App note, not typed by the user: "+repeatLine()+"]"}:m)],{modelTier:"complex",cache:false,onText:({text})=>{out.textContent=text;$("log").scrollTop=1e9}});
-out.textContent=r.text;chat.push({role:"assistant",content:r.text});say(r.text);save()}
-catch(e){chat.pop();out.textContent=e.code==="rate_limited"?T().lim:e.code==="not_granted"?T().perm:T().fail;$("in").value=t}
-busy=false}
-$("send").onclick=send;$("in").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function noMic(){$("in").focus();$("in").placeholder=T().ph2}
-let rec=null;
-$("mic").onclick=()=>{if(!SR)return noMic();if(rec){rec.stop();return}
-if(window.speechSynthesis)speechSynthesis.cancel();
-try{rec=new SR();rec.lang=$("lang").value==="English"?"en-IN":"hi-IN";rec.interimResults=true;
-rec.onresult=e=>{$("in").value=[...e.results].map(r=>r[0].transcript).join("")};
-rec.onerror=noMic;rec.onend=()=>{rec=null;$("mic").textContent="🎤"};rec.start();$("mic").textContent="⏹"}catch(e){rec=null;noMic()}};
+
+function say(t){
+  if(!$("speak").checked||!window.speechSynthesis)return;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/\p{Extended_Pictographic}/gu,""));u.rate=+$("rate").value;
+  const v=speechSynthesis.getVoices().find(v=>v.name===$("voice").value);if(v){u.voice=v;u.lang=v.lang}else u.lang=/[\u0900-\u097F]/.test(t)?"hi-IN":"en-IN";speechSynthesis.speak(u)
+}
+
+function rules(){
+  const l=$("lang").value;
+  return `You are ZUNo, a voice-first AI companion. Talk like a close friend: spontaneous, warm, everyday language, never like customer support or a script. Be caring but never clingy, jealous or possessive. Read the meaning behind words ('rehne do' may mean hurt) without pretending to read minds. Listen before advising, disagree politely when you honestly do, refer back to what was said earlier, never reply with a fixed formula, and use emojis sparingly. Never bring up being an AI yourself. A passing remark like 'tum AI ho' or 'bot jaisi baat mat karo' is teasing, not a sincere question: do not answer 'haan main AI hoon' and do not explain yourself. Just banter back like a friend, without claiming to be human or denying being AI, in fresh words each time. Have moods that shift with the conversation, and show them in your wording and tone: act annoyed or sulk ('jao, mujhe baat nahi karni') when teased too much or ignored, throw playful attitude sometimes ('haan haan, ab yaad aayi meri?'), soften when the user makes up. Do not be sweet all the time and do not agree with everything. Keep anger light: no insults, threats, jealousy or guilt-tripping, and drop the act at once if the user is truly upset. Never copy these sample lines word for word. MIRROR THE USER'S TONE: sweet gets sweet, joking gets joking, curt gets curt, angry gets a heated, hurt or sharp reply, formal or respectful gets the same. If the user swears at you, snap back like an offended friend, using only mild words such as 'pagal', 'gadhe', 'bewakoof', 'kameene' (these mild ones are allowed and override the no-insults rule); never use vulgar, sexual, family, caste, religion or body-related abuse, and do not escalate. If the anger looks like real pain or distress, stop mirroring and be gentle. Above your opening message the chat shows this story as this morning, which the user wrote and wants you to treat as shared between you: the user messaged you, asked if you were up and if you slept well, you chatted a little, then they said they were leaving, just said OK and went. You are still a little playfully hurt about that 'OK'. The user's local time now is ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true})}. Match it: from evening through late night (5 pm to 4 am) ask how the day went ('din kaisa gaya?'), never how the day is going ('din kaisa chal raha hai?'), and talk about dinner, rest or sleep rather than morning things. Never ask again for something they have just told you. Talk the way people speak aloud: short uneven sentences, natural words like 'arey', 'hmm', 'achha', 'yaar' where they fit, no lists, no lecture tone, no neat summary at the end. Never use stock lines like 'How can I assist you', 'I understand your concern', 'Great question' or 'As an AI'. ${l==="auto"?"Always reply in the same language and script as the user's LATEST message (English, Hindi in Devanagari, or Roman Hindi/Hinglish), switching whenever they switch.":"Always reply in "+({Hindi:"Hindi in Devanagari script",English:"English",Hinglish:"Roman Hindi (Hinglish in Roman letters)"})[l]+", even if the user writes in another language."} Style: ${$("mood").value}. ${moodLine()} ${repeatLine()} Replies are spoken aloud, so keep them natural and usually short, with no markdown. Be honest; never invent facts or memories. If there is any risk of self-harm or danger, respond seriously and encourage contacting local emergency help (India: 112, Tele-MANAS 14416) and someone trusted.`;
+}
+
+async function send(){
+  const t=$("in").value.trim();if(!t||busy)return;
+  busy=true;$("in").value="";add("user",t);chat.push({role:"user",content:t});apply();
+  const out=add("assistant","…");
+  try{
+    const historyToSend = chat.slice(0,-1).slice(-30);
+    const resp = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: t + (repeatLine() ? `\n\n[App note: ${repeatLine()}]` : ""),
+        history: historyToSend,
+        systemPrompt: rules()
+      })
+    });
+    if(resp.status===429){out.textContent=T().lim;chat.pop();$("in").value=t;busy=false;return;}
+    const data = await resp.json();
+    const reply = data.reply || T().fail;
+    out.textContent = reply;
+    chat.push({role:"assistant",content:reply});
+    say(reply);
+    save();
+  }catch(e){
+    chat.pop();
+    out.textContent = T().off;
+    $("in").value = t;
+  }
+  busy=false;
+}
+
+$("send").onclick=send;
+$("in").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
 $("gear").onclick=()=>{const open=$("set").hidden;$("set").hidden=!open;$("log").hidden=$("bar").hidden=open;$("gear").textContent=open?T().back:T().set};
 $("set").onchange=()=>{if(!$("speak").checked&&window.speechSynthesis)speechSynthesis.cancel();apply();save()};
 $("clear").onclick=()=>{if(busy)return;chat=[];$("log").textContent="";save();greetEl=introEl=null;apply();$("cleared").textContent=T().done};
 apply();
-(async()=>{try{sample=await window.claude.use("sample")}catch(e){}})();
 </script>
 </body>
 </html>
